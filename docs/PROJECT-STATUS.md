@@ -1,7 +1,8 @@
 # Rocky Blog — 项目需求、状态与 Agent 交接
 
-> **最后核对日期：** 2026-11-28  
-> **核对基线：** `main`，`9b10f2e9e0f17c775010699b5a34e5d17eab1483`  
+> **最后核对日期：** 2026-11-28（Pacific）  
+> **代码验证基线：** `main`，`1e847a6b7d3956fbe4e2dec9a747ae1e0902bede`  
+> **文档同步基线：** `main`，`176c8e2963e324960ab030da6c9ef6474826efde`  
 > 本文记录可从当前仓库、CI 和部署状态核实的事实，以及维护者已经明确的产品要求。它不是虚构的进度百分比，也不代替代码验证。后续提交可能改变状态；每次交付都应重新核对。
 
 ## 1. 项目是什么
@@ -121,12 +122,13 @@ Rocky Blog 是一个由外部 MuseAI 提供文章内容、以阅读和发现为�
 
 ## 4. 已确认的验证状态
 
-**本次代码验证基线：** `main`，commit `1e847a6b7d3956fbe4e2dec9a747ae1e0902bede`（2026-11-28 Pacific）。
+**代码验证基线：** `main`，commit `1e847a6b7d3956fbe4e2dec9a747ae1e0902bede`（2026-11-28 Pacific）。
 
-- **Vercel 部署：** [`dpl_2J7Uc1e4obdfGR1fuHUgiY29oqxX`](https://vercel.com/rockybabcocks-projects/rocky-blog/2J7Uc1e4obdfGR1fuHUgiY29oqxX) — **READY**，目标环境 production，构建提交与上述 commit 一致。
-- **Vercel commit status：** **success**。
-- **构建修复证据：** 上一版 `de66c16` 的 `/en` 预渲染曾因 `FeaturedShowcase.astro` 引用未定义的 `idx` 而失败；`1e847a6` 将精选卡片接入稳定图库选择器并移除该错误，新的 Vercel 构建完成。
-- **GitHub Actions：** 本次未将 Actions 结果作为验收证据；不要把 Vercel build success 等同于 lint、unit tests 或 Knip 全部通过。
+- **代码修复部署：** [`dpl_2J7Uc1e4obdfGR1fuHUgiY29oqxX`](https://vercel.com/rockybabcocks-projects/rocky-blog/2J7Uc1e4obdfGR1fuHUgiY29oqxX) — **READY**，production。
+- **文档同步部署：** [`dpl_HVU8Ai9tiVUfNtxD11dnQos1voMT`](https://vercel.com/rockybabcocks-projects/rocky-blog/HVU8Ai9tiVUfNtxD11dnQos1voMT) — **READY**，production，提交 `176c8e2963e324960ab030da6c9ef6474826efde`。此提交相对代码验证基线只更新文档、Agent 指引和配置注释，没有改变应用运行时代码。
+- **Vercel commit status：** 两个提交对应的 Vercel 状态均为 **success**。
+- **构建修复证据：** 上一版 `de66c16` 的 `/en` 预渲染曾因 `FeaturedShowcase.astro` 引用未定义的 `idx` 而失败；`1e847a6` 将精选卡片接入稳定图库选择器并移除该错误，后续生产构建完成。
+- **GitHub Actions：** 本次未取得 push 触发的 Actions 运行结果；不要把 Vercel build success 等同于 lint、unit tests 或 Knip 全部通过。
 - **其他未验证项：** 本次未在本地容器执行完整 `pnpm check`、`pnpm lint`、`pnpm test`，也未运行桌面 / 移动端 Playwright 视觉回归。
 
 **图库二进制状态：** manifest 有 7 条已检查来源页及许可标识的 Unsplash 记录，但 `public/img/gallery/` 当前只有原创 `_placeholder.svg`；7 张 WebP 尚未同步进仓库，因此当前站点构建仍会使用占位图。这一状态不得描述为“7 张照片已在网站展示”。
