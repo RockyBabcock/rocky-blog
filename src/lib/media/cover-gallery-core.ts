@@ -59,7 +59,12 @@ export function validateCoverGalleryEntry(value: unknown): CoverGalleryEntry | n
   if (typeof value.title !== 'string' || !value.title.trim()) return null;
   if (typeof value.alt !== 'string' || !value.alt.trim()) return null;
   if (typeof value.photographer !== 'string' || !value.photographer.trim()) return null;
-  if (!Array.isArray(value.tags) || value.tags.length === 0 || !value.tags.every((tag) => typeof tag === 'string' && tag.trim())) return null;
+  if (
+    !Array.isArray(value.tags) ||
+    value.tags.length === 0 ||
+    !value.tags.every((tag) => typeof tag === 'string' && tag.trim())
+  )
+    return null;
   if (!isHttpsUrl(value.sourceUrl, providerRule.source)) return null;
   if (!isHttpsUrl(value.downloadUrl, providerRule.download)) return null;
   const sourcePath = new URL(value.sourceUrl as string).pathname;

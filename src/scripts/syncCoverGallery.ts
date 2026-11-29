@@ -29,7 +29,9 @@ async function main() {
   for (const rawEntry of manifest.entries) {
     const entry = validateCoverGalleryEntry(rawEntry);
     if (!entry) {
-      throw new Error('A gallery entry failed provenance validation. Check provider, source URL, download URL, license, and metadata.');
+      throw new Error(
+        'A gallery entry failed provenance validation. Check provider, source URL, download URL, license, and metadata.',
+      );
     }
 
     const response = await fetch(entry.downloadUrl, {
@@ -39,8 +41,11 @@ async function main() {
     if (!response.ok) throw new Error(`Image download failed (${response.status}): ${entry.id}`);
     const finalHost = new URL(response.url).hostname;
     const expectedHost =
-      entry.provider === 'unsplash' ? 'images.unsplash.com' :
-      entry.provider === 'pexels' ? 'images.pexels.com' : 'upload.wikimedia.org';
+      entry.provider === 'unsplash'
+        ? 'images.unsplash.com'
+        : entry.provider === 'pexels'
+          ? 'images.pexels.com'
+          : 'upload.wikimedia.org';
     if (finalHost !== expectedHost) throw new Error(`Image redirected to an unapproved host: ${entry.id}`);
 
     const contentType = response.headers.get('content-type')?.split(';')[0].trim().toLowerCase();
