@@ -7,7 +7,7 @@ import { getPostReadingTime } from '@lib/content/posts';
 import { getEnabledSeries } from '@lib/content/series';
 import { formatLocalizedDateTime } from '@lib/date';
 import { getLqipStyle } from '@lib/lqip';
-import { getCoverEntryForKey, getCoverForKey } from '@lib/media/cover-gallery';
+import { getCoverSelectionForKey } from '@lib/media/cover-gallery';
 import { postTitleMorphName } from '@lib/morph-transitions';
 import { Icon } from 'astro-icon/components';
 import type { BlogPost } from 'types/blog';
@@ -30,10 +30,11 @@ const { date, updated, title: dataTitle, draft } = data?.data ?? {};
 const readState = data ? getPostReadingTime(data) : null;
 const isDraft = import.meta.env.DEV && draft === true;
 
-// Prefer an article's explicit cover; otherwise use the local, provenance-checked gallery.
+// All default covers use one stable, provenance-checked local gallery selection.
 const bannerKey = data ? getPostSlug(data) : (title ?? 'homepage');
-const bannerEntry = getCoverEntryForKey(bannerKey);
-const bannerImage = bannerEntry?.file ?? getCoverForKey(bannerKey);
+const bannerSelection = getCoverSelectionForKey(bannerKey);
+const bannerEntry = bannerSelection.entry;
+const bannerImage = bannerSelection.file;
 const bannerLqipStyle = compact ? undefined : getLqipStyle(bannerImage);
 
 const locale = getLocaleFromUrl(Astro.url.pathname);

@@ -11,10 +11,10 @@ import EditorialKicker from '@components/common/EditorialKicker.astro';
 import ResponsiveImage from '@components/common/ResponsiveImage.astro';
 import BookmarkToggleButton from '@components/post/BookmarkToggleButton.astro';
 import { Routes } from '@constants/router';
-import { defaultCoverList } from '@constants/site-config';
 import { buildCategoryPath, getCategoryArr, translateCategoryName } from '@lib/content';
 import { formatLocalizedDate } from '@lib/date';
 import { getLqipProps } from '@lib/lqip';
+import { getCoverForKey } from '@lib/media/cover-gallery';
 import { postTitleMorphName } from '@lib/morph-transitions';
 import { routeBuilder } from '@lib/route';
 import { Icon } from 'astro-icon/components';
@@ -31,8 +31,8 @@ const { posts, locale, sectionNumber = '01' } = Astro.props;
 const leadPost = posts[0];
 const secondaryPosts = posts.slice(1, 4);
 
-function resolvePostMeta(post: PostCardData, fallbackIndex: number) {
-  const cover = post.cover ?? defaultCoverList[fallbackIndex % defaultCoverList.length];
+function resolvePostMeta(post: PostCardData) {
+  const cover = getCoverForKey(post.slug);
   const href = localizedPath(routeBuilder(Routes.Post, { slug: post.slug, link: post.link, title: post.title }), locale);
   const categoryArr = getCategoryArr(post.categories?.[0]);
   const categoryLink = localizedPath(buildCategoryPath(categoryArr), locale);
@@ -49,7 +49,7 @@ function resolvePostMeta(post: PostCardData, fallbackIndex: number) {
   };
 }
 
-const leadMeta = leadPost ? resolvePostMeta(leadPost, 0) : null;
+const leadMeta = leadPost ? resolvePostMeta(leadPost) : null;
 const layoutMode = secondaryPosts.length === 0 ? 'single' : secondaryPosts.length === 1 ? '2' : 'many';
 ---
 
@@ -164,7 +164,7 @@ const layoutMode = secondaryPosts.length === 0 ? 'single' : secondaryPosts.lengt
         {secondaryPosts.length > 0 && (
           <div class="featured-sub-stack">
             {secondaryPosts.map((post) => {
-              const meta = resolvePostMeta(post, idx + 2);
+              const meta = resolvePostMeta(post);
               const isSingleSecondary = secondaryPosts.length === 1;
               return (
                 <article

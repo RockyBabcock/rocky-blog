@@ -43,7 +43,7 @@ const categoryPosts: CategoryWithPosts[] = (
         link: category.link,
         label: category?.label,
         description: category?.description,
-        image: category.image ?? getCoverForKey(category.link),
+        image: getCoverForKey(category.link),
         category: categoryInfo,
         parentCategory: getParentCategory(categoryInfo, categories),
         posts: toPostRefs(posts),

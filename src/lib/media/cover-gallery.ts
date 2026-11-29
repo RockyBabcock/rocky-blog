@@ -14,10 +14,21 @@ export const coverGalleryPaths = coverGallery.map((entry) => entry.file);
 /** Keep existing post-card APIs safe while the licensed photo catalogue is being populated. */
 export const defaultCoverList = coverGalleryPaths.length > 0 ? coverGalleryPaths : [COVER_GALLERY_PLACEHOLDER];
 
+export interface CoverSelection {
+  file: string;
+  entry?: CoverGalleryEntry;
+}
+
+/** Resolve the local cover path and its provenance record in one deterministic lookup. */
+export function getCoverSelectionForKey(key: string): CoverSelection {
+  const entry = selectCoverEntry(key, coverGallery);
+  return { file: entry?.file ?? COVER_GALLERY_PLACEHOLDER, entry };
+}
+
 export function getCoverEntryForKey(key: string): CoverGalleryEntry | undefined {
-  return selectCoverEntry(key, coverGallery);
+  return getCoverSelectionForKey(key).entry;
 }
 
 export function getCoverForKey(key: string): string {
-  return getCoverEntryForKey(key)?.file ?? COVER_GALLERY_PLACEHOLDER;
+  return getCoverSelectionForKey(key).file;
 }

@@ -4,7 +4,7 @@ import ResponsiveImage from '@components/common/ResponsiveImage.astro';
 import type { FeaturedSeriesItem } from '@lib/config/types';
 import { translateSeriesField } from '@lib/content';
 import { getLqipStyle } from '@lib/lqip';
-import { getCoverEntryForKey, getCoverForKey } from '@lib/media/cover-gallery';
+import { getCoverSelectionForKey } from '@lib/media/cover-gallery';
 import { getSanitizeHtml } from '@lib/sanitize';
 import { Icon } from 'astro-icon/components';
 import { marked } from 'marked';
@@ -23,8 +23,9 @@ const locale = getLocaleFromUrl(Astro.url.pathname);
 const seriesLabel = translateSeriesField(series.slug, 'label', series.label, locale);
 const seriesFullName = translateSeriesField(series.slug, 'fullName', series.fullName, locale);
 const seriesTitle = seriesFullName || seriesLabel || series.categoryName;
-const coverEntry = getCoverEntryForKey(series.slug);
-const coverImage = coverEntry?.file ?? getCoverForKey(series.slug);
+const coverSelection = getCoverSelectionForKey(series.slug);
+const coverEntry = coverSelection.entry;
+const coverImage = coverSelection.file;
 
 // Convert Markdown description to HTML and sanitize for XSS protection
 const rawHtml = series.description ? await marked.parse(series.description) : '';
