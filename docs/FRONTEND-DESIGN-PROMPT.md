@@ -66,7 +66,7 @@ Whitespace is a design tool, not a substitute for content. Keep the page breatha
 
 ## 2.1 External design research — principles to adapt, never copy
 
-Before editing, read [`docs/design/EDITORIAL-REFERENCE-AND-ADAPTATION.md`](./design/EDITORIAL-REFERENCE-AND-ADAPTATION.md) and [`docs/design/INTERFACE-DESIGN-REFERENCE-EXPANSION.md`](./design/INTERFACE-DESIGN-REFERENCE-EXPANSION.md). The second guide expands the benchmark set beyond blog themes to premium product interfaces, creative portfolios, experimental editorial sites, photography-led storytelling, and open-source component systems. For photography, also read [`docs/media/COVER-GALLERY.md`](./media/COVER-GALLERY.md).
+Before editing, read [`docs/design/EDITORIAL-REFERENCE-AND-ADAPTATION.md`](./design/EDITORIAL-REFERENCE-AND-ADAPTATION.md) and [`docs/design/INTERFACE-DESIGN-REFERENCE-EXPANSION.md`](./design/INTERFACE-DESIGN-REFERENCE-EXPANSION.md). The second guide expands the benchmark set beyond blog themes to premium product interfaces, creative portfolios, experimental editorial sites, photography-led storytelling, and open-source component systems. For photography, also read [`docs/media/COVER-GALLERY.md`](./media/COVER-GALLERY.md) and [`docs/overview/13-cover-gallery.md`](./overview/13-cover-gallery.md).
 
 The benchmark set is deliberate:
 
@@ -100,18 +100,18 @@ Use the expanded design guide as a research map, not as a template catalogue. St
 The local photo gallery is the sole default cover source. It replaces the previous numbered anime illustration set.
 
 - Read `docs/media/COVER-GALLERY.md` and inspect `src/lib/media/cover-gallery.json`.
-- The repository now has gallery infrastructure and an abstract SVG fallback, but the initial manifest may still be empty. Do not describe the placeholder as a photograph.
-- Curate and add a first batch of approximately 12–18 genuinely licensed landscape / architecture / nature photographs, provided the environment can verify their individual source pages and download them.
+- The manifest currently contains seven source-page records checked against their Unsplash photo pages and license labels. Their optimized WebP binaries have not yet been checked into `public/img/gallery/`; until synchronization succeeds, the UI must continue to use the neutral SVG fallback. Never describe that placeholder as a photograph.
+- Expand the library gradually toward 24–36 diverse landscape / architecture / nature photographs after individually verifying each source page and importing its local binary. Prioritize variety over hitting a quota.
 - Prefer Pexels, Unsplash, and Wikimedia Commons files explicitly marked CC0 1.0. Check each individual image page, creator, exact license, and source URL; record all provenance in the manifest.
 - Prefer wide, crop-friendly photos: coastlines, forests, mountains, deserts, lakes, rivers, clouds, architecture, city streets, textures, and documentary landscape details.
 - Avoid people, logos, trademarks, artwork, recognizable copyrighted objects, and anything with ambiguous rights.
 - Do not use Pinterest images, reposts, search-result thumbnails, unknown stock sites, hotlinked CDNs, or AI-generated anime / character art.
 - Run `pnpm gallery:sync` to store optimized local WebP assets, then `pnpm generate:lqips`.
 - The app must use local image files only at runtime. It must not fetch external image hosts to render covers.
-- Use the gallery for unassigned article covers, the hero, featured content, categories, and series. Preserve a deliberately configured, rights-cleared frontmatter cover when one exists.
+- Use the gallery for article covers, the hero, featured content, categories, and series. Do not allow frontmatter or YAML custom image fields to bypass the gallery; stable slug / category / series keys determine cover selection.
 - Make the photo gallery useful as a curated library, not as a public stock-image download product.
 
-If the environment cannot verify or import actual photo assets, leave the gallery empty, preserve the neutral fallback, report the exact blocker, and never fabricate license metadata.
+If the environment cannot import actual photo assets, preserve the manifest provenance, keep missing binaries filtered out, preserve the neutral fallback, report the exact blocker, and never claim that a metadata record is an imported image. Visually inspect each downloaded image for people, logos, trademarks, artwork, and other third-party-rights issues before treating the asset as ready.
 
 ### No anime / 2D visual direction
 
@@ -171,7 +171,7 @@ Inspect and reuse the existing implementation before creating new primitives.
 
 The current design system contains archival-paper / charcoal surfaces, editorial rules, section indexing, responsive images, and legacy botanical / celestial accents. Treat these as existing implementation assets, not a fixed visual ceiling. Evolve the palette and visual grammar toward photography, landscape tones, tactile materials, and contemporary interface craft.
 
-**Extend and refine this system instead of creating a competing one.** Prefer existing CSS custom properties, semantic tokens, spacing conventions, typography, reusable editorial primitives, `ResponsiveImage`, the local cover gallery, and current interaction primitives. Botanical marks may remain as secondary details only when they do not pull the design back toward anime / Sakura-first styling.
+**Extend and refine this system instead of creating a competing one.** Prefer existing CSS custom properties, semantic tokens, spacing conventions, typography, reusable editorial primitives, `ResponsiveImage`, the local cover gallery, and current interaction primitives. Existing geometric / botanical line marks may remain only as restrained secondary details; do not reintroduce sakura petals or Sakura-first styling.
 
 If a reusable design primitive is genuinely missing, add it once in the appropriate shared component or stylesheet layer and document its purpose.
 

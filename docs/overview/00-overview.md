@@ -52,7 +52,7 @@ Rocky Blog 是一个静态优先的个人博客，围绕内容呈现、文章阅
 - Reading Shelf 个人阅读书架与本地收藏。
 - 分类 / 归档列表内搜索和排序工具栏。
 - 本地阅读历史、继续阅读和系列进度。
-- 页面转场、滚动显现、樱花装饰和动效等级。
+- 页面转场、滚动显现、交互反馈和动效等级。
 
 ## 主要目录
 
@@ -65,7 +65,7 @@ src/
   content/blog/          Markdown / MDX 内容与译文
   i18n/                  UI 字典和 locale 工具
   layouts/               页面布局与 HeadMeta
-  lib/                   内容、配置、搜索、加密等逻辑
+  lib/                   内容、配置、搜索、加密与 media 图库逻辑
   pages/                 文件路由
   scripts/               构建辅助脚本
   store/                 Nanostores 与本地状态
@@ -83,4 +83,4 @@ src/
 
 ## 继续阅读
 
-[架构](./01-architecture.md) · [内容](./02-content-system.md) · [路由](./03-routing.md) · [组件](./04-component-patterns.md) · [UI](./05-ui-components.md) · [状态](./06-state-management.md) · [主题](./07-theme-system.md) · [动效](./08-animation-system.md) · [样式](./09-styling.md) · [Markdown](./10-markdown-system.md) · [国际化与 SEO](./11-i18n-and-seo.md) · [构建](./12-astro-7-upgrade.md)
+[架构](./01-architecture.md) · [内容](./02-content-system.md) · [路由](./03-routing.md) · [组件](./04-component-patterns.md) · [UI](./05-ui-components.md) · [状态](./06-state-management.md) · [主题](./07-theme-system.md) · [动效](./08-animation-system.md) · [样式](./09-styling.md) · [Markdown](./10-markdown-system.md) · [国际化与 SEO](./11-i18n-and-seo.md) · [构建](./12-astro-7-upgrade.md) · [摄影图库](./13-cover-gallery.md)

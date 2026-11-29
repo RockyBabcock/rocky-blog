@@ -78,3 +78,18 @@ Pagefind 索引由构建流程生成，搜索不依赖自建 API。搜索组件�
 | `src/i18n/` | UI 字典与语言工具 |
 | `src/styles/` | 全局、主题、Markdown 和模块样式 |
 | `config/` | 站点级 YAML 配置 |
+
+
+## 摄影图库与封面选择
+
+默认封面采用单一的本地图库，处理链路如下：
+
+- `src/lib/media/cover-gallery.json` 保存来源与授权元数据。
+- `cover-gallery-core.ts` 负责纯函数校验、去重和稳定 hash 选择。
+- `cover-gallery.ts` 根据 `import.meta.glob` 发现已经存在的本地文件，并暴露 `getCoverSelectionForKey()`、`getCoverForKey()` 和 `getCoverEntryForKey()`。
+- `src/scripts/syncCoverGallery.ts` 将已核验的原始照片下载、验证并转换为仓库内 WebP。
+- 页面组件只消费 selector 返回的本地路径与 provenance，不解析 manifest、不生成 CDN URL，也不自行随机抽图。
+
+Manifest 记录不代表照片已经入库。只有本地文件真实存在且 provenance 有效的记录才参与选择；否则使用 `public/img/gallery/_placeholder.svg`。文章、精选卡片、紧凑行、分类、系列和站点 Hero 必须使用稳定内容 key，避免刷新或翻译路由改变同一篇文章的封面。
+
+详细文件职责、选择 key、命令和验证约定见 [13 — 摄影图库与封面数据流](./13-cover-gallery.md)。

@@ -50,12 +50,12 @@ Rocky Blog 是一个由外部 MuseAI 提供文章内容、以阅读和发现为�
 
 ### 2.3 封面图库与图片授权
 
-- 默认封面、首页 Hero、分类和系列图像通过本地图库提供，不在运行时热链 Unsplash / Pexels 等第三方 CDN。
+- 默认封面、首页 Hero、首页精选、分类和系列图像统一从本地图库提供；组件使用稳定内容 key，不在运行时热链第三方 CDN。
 - 图库位置：`public/img/gallery/`；来源和授权记录：`src/lib/media/cover-gallery.json`；规范见 [`docs/media/COVER-GALLERY.md`](./media/COVER-GALLERY.md)。
 - 每张图片都要保留具体作品页、摄影师、来源平台、下载地址、许可链接和核验日期。搜索结果或 CDN 地址不能代替作品页授权核对。
 - 只使用核验后的 Unsplash License、Pexels License 或 Wikimedia CC0 1.0 图片；排除 NC / ND / 未知授权、动漫、漫画、人物肖像、商标、品牌与版权作品。
-- 在图库仍为空时，使用明确标记的原创地形 SVG 占位图；不得称其为摄影，也不得回退旧二次元图。
-- 单篇文章已有明确、合法的自定义封面时保留；未指定时按稳定 key 从本地图册选择。
+- 无可用本地 WebP 时使用明确标记的原创地形 SVG 占位图；不得称其为摄影，也不得回退旧二次元图。
+- 历史文章 `cover` 和 YAML 自定义图片字段不再绕过图库选择；所有默认封面按稳定 key 分配。
 
 ### 2.4 功能必须真实、完整且有边界
 
@@ -115,26 +115,23 @@ Rocky Blog 是一个由外部 MuseAI 提供文章内容、以阅读和发现为�
 | 内容保护 | 整篇和局部 AES-256-GCM 静态加密 |
 | 国际化 | 中文、英语、日语、法语 UI 字典和路由支持 |
 | SEO | canonical、Open Graph、Twitter metadata、hreflang、sitemap、robots |
-| 交互与动效 | 页面转场、滚动显现、樱花装饰、动效等级与 reduced-motion 支持 |
+| 交互与动效 | 页面转场、滚动显现、动效等级与 reduced-motion 支持；无樱花循环动画 |
 
 实现细节必须以当前源代码为准，入口索引见 [架构总览](./overview/00-overview.md)。
 
 ## 4. 已确认的验证状态
 
-**此前验证代码基线：** `main`，commit `3a88077f923c4d28b1420ac139c3c07c7d0314ad`（2026-11-28）。
+**本次代码验证基线：** `main`，commit `1e847a6b7d3956fbe4e2dec9a747ae1e0902bede`（2026-11-28 Pacific）。
 
-**本次视觉 / 图库重构起始基线：** `main`，commit `9b10f2e9e0f17c775010699b5a34e5d17eab1483`（2026-11-28 Pacific）。本次改动在合并后必须重新检查 GitHub Actions 与 Vercel 状态，不能沿用此前 success 结论。
+- **Vercel 部署：** [`dpl_2J7Uc1e4obdfGR1fuHUgiY29oqxX`](https://vercel.com/rockybabcocks-projects/rocky-blog/2J7Uc1e4obdfGR1fuHUgiY29oqxX) — **READY**，目标环境 production，构建提交与上述 commit 一致。
+- **Vercel commit status：** **success**。
+- **构建修复证据：** 上一版 `de66c16` 的 `/en` 预渲染曾因 `FeaturedShowcase.astro` 引用未定义的 `idx` 而失败；`1e847a6` 将精选卡片接入稳定图库选择器并移除该错误，新的 Vercel 构建完成。
+- **GitHub Actions：** 本次未将 Actions 结果作为验收证据；不要把 Vercel build success 等同于 lint、unit tests 或 Knip 全部通过。
+- **其他未验证项：** 本次未在本地容器执行完整 `pnpm check`、`pnpm lint`、`pnpm test`，也未运行桌面 / 移动端 Playwright 视觉回归。
 
-- GitHub Actions CI：Run `46125825298`，结论为 **success**。
-- 通过步骤：依赖安装、Biome lint、Knip strict、Astro / TypeScript 检查、核心单元测试、生产构建和 Pagefind 索引生成。
-- Vercel commit status：**success**。
-- 部署目标：[Vercel deployment](https://vercel.com/rockybabcocks-projects/rocky-blog/3LXzNYzKtcFHFTQJxZ9pcdVxj6Ea)。
+**图库二进制状态：** manifest 有 7 条已检查来源页及许可标识的 Unsplash 记录，但 `public/img/gallery/` 当前只有原创 `_placeholder.svg`；7 张 WebP 尚未同步进仓库，因此当前站点构建仍会使用占位图。这一状态不得描述为“7 张照片已在网站展示”。
 
-本次最新代码基线已包含一轮首页视觉细节调整（Featured、Latest Writing、Series、Topics、Timeline、Sidebars、文章卡片和编辑式样式）。后续视觉 Agent 必须先检查这些实际改动，再决定补强点；不得将其当作旧版界面，也不得无依据地整套覆盖。
-
-**验证边界：** 当前 CI workflow 没有自动运行所有 Playwright 浏览器专项脚本。CI 绿色表示上述流水线通过，不代表所有浏览器、设备、语言和视觉回归测试都已完成。需要时应单独运行 `package.json` 中对应的 `test:*:browser` 脚本并记录结果。
-
-**状态更新规则：** 每次后续代码 / 文档提交都必须重新查看该提交的 CI 和 Vercel 状态。不能把此处记录的成功状态直接沿用到更新后的 commit；若未重新核验，应明确标记为 Pending / Not verified。
+**状态更新规则：** 每次后续代码提交必须重新查看该提交的 GitHub Actions / Vercel 状态。文档-only 提交也应记录与已验证代码 commit 的关系；若尚未重新构建，明确标记为 Docs-only / Runtime not rebuilt。
 
 ## 5. 当前需要持续关注的事项
 
@@ -142,7 +139,7 @@ Rocky Blog 是一个由外部 MuseAI 提供文章内容、以阅读和发现为�
 | --- | --- | --- |
 | 文档与 Agent 规则一致性 | **本次审查已完成**；后续随实现变更持续维护 | 产品范围、状态记录、Agent 入口、贡献指南、架构文档和专项 Skill 必须保持一致 |
 | 首页和主要页面的视觉丰富度 | 持续优化目标 | 以真实页面为对象逐模块改进；不得宣称已完成最终视觉验收 |
-| 跨行业视觉参考与本地图册 | 新增跨行业设计研究和图库 / 授权规范；图库导入与运行时选择结构已实现，真实摄影条目仍需逐张核验后导入 | 所有 Agent 读取 `docs/design/INTERFACE-DESIGN-REFERENCE-EXPANSION.md`、`docs/media/COVER-GALLERY.md`、`docs/FRONTEND-DESIGN-PROMPT.md`；参考产品界面、创意作品集、实验出版物和开源 UI，转译为 Rocky 风格，不克隆品牌 |
+| 跨行业视觉参考与本地图册 | 跨行业设计研究、图库架构和授权文档已建立；7 条 Unsplash 记录的摄影师 / 原始作品页 / 许可标识已核对，但 7 张 WebP 尚未导入仓库，实际界面仍使用占位图 | 所有 Agent 读取 `docs/design/INTERFACE-DESIGN-REFERENCE-EXPANSION.md`、`docs/overview/13-cover-gallery.md`、`docs/media/COVER-GALLERY.md`、`docs/FRONTEND-DESIGN-PROMPT.md`；参考产品界面、创意作品集、实验出版物和开源 UI，转译为 Rocky 风格，不克隆品牌 |
 | 四种语言的 UI 完整性 | 已有四套字典，持续回归 | 新增文案时同步四种语言；文章译文逐篇核实 |
 | 真实浏览器 / 移动端回归 | 需要按变更范围执行 | CI 绿色不等于浏览器专项测试通过 |
 | 规范 URL / 域名 | **需要维护者确认** | `config/site.yaml` 当前 `site.url` 为 `https://rockybabcock.github.io`，GitHub 仓库 Homepage 元数据为 `https://rocky-blog.vercel.app`。两者不同；canonical、sitemap、OG 绝对 URL 会受影响。不要推测哪一个才是最终主域名，也不要自行替换，需由维护者确认 |

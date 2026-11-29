@@ -10,11 +10,13 @@ The gallery is local-first: production pages render local assets and do not hotl
 
 ## Current state
 
-The manifest now contains seven individually reviewed Unsplash landscape photographs covering alpine weather, winter mountains, a glacier night sky, forested coastline, deep-blue lakes, and dramatic California light. Each record retains its photographer, original photo page, direct download URL, license, and verification date.
+The manifest contains seven Unsplash photo records. Each original photo page was opened to check the photographer, the individual work, and the page's **Free to use under the Unsplash License** label. This verifies source-page metadata and the stated Unsplash license; it does **not** independently clear every possible third-party right depicted inside the image.
 
-The binary WebP files are generated locally from those exact records. Run `pnpm gallery:sync` to download and optimize them, then `pnpm generate:lqips` before building. A manifest entry is not treated as an available image until its local WebP exists; missing files are filtered out and use the neutral fallback. The SVG at `public/img/gallery/_placeholder.svg` is an original abstract topographic surface, **not a photograph** and not represented as licensed stock imagery.
+The seven optimized WebP binaries are **not yet present** in the current repository snapshot. `public/img/gallery/` currently contains only `_placeholder.svg`, an original abstract topographic surface that is **not a photograph**. The runtime therefore filters out all seven manifest records until their local files exist and displays the neutral placeholder.
 
-The gallery is the single source of truth for rendered article, home hero, and series covers. Legacy per-article `cover` values and manual series cover overrides do not bypass the curated gallery.
+Before committing an image binary, visually inspect the actual image for recognizable people, logos, trademarks, artwork, private-property restrictions, or other third-party-rights issues. Then run `pnpm gallery:sync` and `pnpm generate:lqips`. Keep manifest provenance even after the local binary has been generated.
+
+The gallery is the single source of truth for default article, home hero, featured, category, and series covers. Legacy per-article `cover` values and optional YAML image overrides do not bypass the curated gallery.
 
 ## Folder and files
 
@@ -22,7 +24,7 @@ The gallery is the single source of truth for rendered article, home hero, and s
 - `public/img/gallery/_placeholder.svg` — neutral fallback when no verified photo is available.
 - `src/lib/media/cover-gallery.json` — source metadata and license manifest.
 - `src/lib/media/cover-gallery-core.ts` — pure provenance validation, filtering, and deterministic selection.
-- `src/lib/media/cover-gallery.ts` — runtime gallery discovery and cover selection.
+- `src/lib/media/cover-gallery.ts` — runtime gallery discovery plus `getCoverSelectionForKey()` / `getCoverForKey()` / `getCoverEntryForKey()`.
 - `src/scripts/syncCoverGallery.ts` — downloads and normalizes manifest images into local WebP.
 - `src/lib/media/cover-gallery.test.ts` — validation and deterministic-selection tests.
 
@@ -99,6 +101,8 @@ The script does not prove that a record's license claim is correct. A human must
 
 ## Selection behavior
 
+The unified runtime selector is described in [the Cover Gallery Architecture chapter](../overview/13-cover-gallery.md). Components must not implement their own hash, random selection, manifest parsing, or remote image URL construction.
+
 - Article covers are selected from the verified local gallery by a stable hash of the article slug. The same article keeps the same cover across builds and language routes.
 - Home-page featured cards, article cards, compact rows, the main hero, and series covers use the same selection API; list order no longer randomizes an article's cover.
 - Legacy article `cover` metadata and optional series cover settings are not used by rendered cover surfaces. Add photographs to this manifest instead.
@@ -106,7 +110,7 @@ The script does not prove that a record's license claim is correct. A human must
 
 ## Curated photographs
 
-| Subject | Photographer | Original photo page |
+| Curated label | Photographer | Original photo page |
 |---|---|---|
 | Misty alpine ridge | Chris Herath | https://unsplash.com/photos/landscape-photography-of-mountain-uTEl14s8t9Q |
 | Winter alpine light | Paul Pastourmatzis | https://unsplash.com/photos/landscape-photography-of-mountains-UWebmzDCWjI |

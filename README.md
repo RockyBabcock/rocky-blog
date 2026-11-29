@@ -99,6 +99,7 @@ Muse 应先遵循 [Muse 内容生产规范](./docs/muse/README.md)，其中包�
 | [快速开始](./GETTING-STARTED.md) | 安装、配置、Muse 内容接入与部署 |
 | [完整使用指南](./src/content/blog/tools/astro-koharu-guide.md) | 面向站点维护者的操作手册 |
 | [架构总览](./docs/overview/00-overview.md) | 代码结构与系统边界 |
+| [摄影图库架构](./docs/overview/13-cover-gallery.md) | 图库职责边界、稳定封面选择、来源记录与本地图片导入 |
 | [国际化与 SEO](./docs/overview/11-i18n-and-seo.md) | 四种语言、路由、hreflang 与索引 |
 | [贡献指南](./CONTRIBUTING.md) | 分支、检查与提交约定 |
 | [AI Agent 约定](./AGENTS.md) | 通用规范；Gemini、Claude Code 与 GitHub Copilot 使用各自入口文件统一指向该规范 |

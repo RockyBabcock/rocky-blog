@@ -1,0 +1,99 @@
+# 13 — 摄影图库与封面数据流
+
+## 目标与边界
+
+Rocky Blog 的默认封面使用本地摄影图库。图库是维护者管理的项目资源，不是在线图床、公开图片搜索或图片下载产品。
+
+默认封面只从来源记录有效、且优化后的本地图片文件已提交到仓库的摄影作品中选择。没有本地文件的 manifest 记录不会进入运行时图库。访问者浏览页面时，站点不向 Unsplash、Pexels 或 Wikimedia 的 CDN 请求图片。
+
+## 单一数据源与职责
+
+| 文件 / 目录 | 职责 |
+| --- | --- |
+| `src/lib/media/cover-gallery.json` | 来源、摄影师、许可和核验日期的 manifest |
+| `src/lib/media/cover-gallery-core.ts` | 纯函数元数据校验、去重、稳定选择和占位常量 |
+| `src/lib/media/cover-gallery.ts` | 发现本地图片、过滤缺失资产并提供运行时选择 API |
+| `src/scripts/syncCoverGallery.ts` | 下载原图、校验 provider / host / 尺寸并生成 WebP |
+| `src/lib/media/cover-gallery.test.ts` | 来源校验、文件存在性、重复项和稳定分配测试 |
+| `public/img/gallery/` | 实际发布使用的本地图片文件 |
+| `public/img/gallery/_placeholder.svg` | 无可用本地照片时的原创中性 SVG 占位图 |
+| `docs/media/COVER-GALLERY.md` | 授权规则、来源清单与导入步骤 |
+
+**Manifest 不是图片本身。** 即使 JSON 记录完整，只要 `public/img/gallery/<fileName>.webp` 不存在，运行时仍会过滤该记录并使用占位图。
+
+## 数据流
+
+1. 维护者在单张照片的原始作品页核验摄影师、作品、provider、许可标识和潜在第三方权利问题。
+2. 把完整 provenance 记录加入 `cover-gallery.json`，不能只写 CDN 地址。
+3. 执行 `pnpm gallery:sync`，由同步脚本验证 manifest、下载并转换为本地 WebP。
+4. 执行 `pnpm generate:lqips`，生成本地图片的低质量占位数据。
+5. `cover-gallery.ts` 使用 `import.meta.glob()` 发现仓库中实际存在的图片文件。
+6. `resolveCoverGallery()` 只暴露来源有效、文件存在、ID 与输出文件名不重复的记录。
+7. 页面组件使用选择 API 取得本地路径和来源记录；浏览器只请求同源图片路径。
+
+## 统一选择 API
+
+页面组件不得自行读取 manifest、重写 hash、shuffle 封面数组、使用数组下标分配图片或构造远程 CDN URL。
+
+- `getCoverSelectionForKey(key)`：返回 `{ file, entry }`，需要本地路径和摄影师来源时使用；`entry` 在本地图片缺失时为 `undefined`。
+- `getCoverForKey(key)`：只返回可渲染的本地路径，适用于不展示摄影来源的卡片。
+- `getCoverEntryForKey(key)`：只返回当前本地图库中可用图片的来源记录。
+- 选择函数 `selectCoverEntry()` 位于 `cover-gallery-core.ts`，使用稳定 hash；相同 key 和相同图库顺序会选择同一记录。
+- 选择 key 必须是稳定内容标识，不能使用随机值、当前时间或可变列表下标。
+
+当前 key 约定：
+
+| 使用位置 | Key |
+| --- | --- |
+| 文章 Hero / 文章卡片 / 紧凑文章行 / 首页精选 | 文章 slug |
+| 分类卡片 | 分类 link / slug |
+| 系列封面 | series slug |
+| 首页 Hero | `homepage` |
+| 默认 Hero 工具 | `site-hero` |
+
+图库顺序调整时，稳定 hash 可能改变部分内容的图片分配。未来如需要人工指定一张特定照片，应在图库选择层设计有 provenance 校验的映射；不要在组件中开设自定义封面旁路。
+
+## 组件边界
+
+- `Cover.astro`：站点首页与文章 Hero，通过 `getCoverSelectionForKey()` 同时取得图片路径与来源信息。
+- `SeriesCover.astro`：系列页 Hero，使用相同 API。
+- `FeaturedShowcase.astro`：精选主卡和次级卡，按文章 slug 选择。
+- `PostList.astro`：负责为文章卡片和紧凑行解析 `coverImage` prop。
+- `PostItemCard.astro` 与 `CompactPostRow.astro`：只展示传入的 `coverImage`，不自行决定图片。
+- `CategoryCards.astro`：按分类 link 稳定选择。
+
+文章 frontmatter 的历史 `cover` 字段仍可能存在于兼容 schema 或旧内容中，但默认封面渲染不再读取它。`featuredCategories.image` 与 `featuredSeries.cover` 也不能绕过图库。
+
+## 当前图库状态
+
+manifest 目前包含 7 条 Unsplash 记录。对应的原始作品页已逐条打开，核对摄影师、具体作品和页面上的 **Free to use under the Unsplash License** 标识。这验证的是来源页面信息和所声明的 Unsplash 许可，并不等于对照片画面内所有潜在第三方权利完成了独立审查。
+
+当前仓库的 `public/img/gallery/` 只有 `_placeholder.svg`，7 张照片的优化 WebP 二进制尚未导入。因此这 7 条记录暂时不会参与运行时选择，实际页面仍使用中性占位图。下载后的每张图还应目视检查，排除可识别人物、商标、标志、艺术作品和其他需要额外授权的内容。
+
+每张照片的来源页及维护要求见 [`docs/media/COVER-GALLERY.md`](../media/COVER-GALLERY.md)。不要把 manifest 记录数当作已入库的图片数。
+
+## 导入与验证
+
+在项目根目录运行：
+
+```bash
+pnpm gallery:sync
+pnpm generate:lqips
+pnpm test:gallery
+pnpm check
+pnpm build
+```
+
+同步完成后，检查新增 WebP 确实存在于 `public/img/gallery/`，目视核验画面和裁切质量，并把二进制与 manifest 一并提交。
+
+如果某个文件下载失败，不要把远程 URL 直接用于页面。应重新检查原始作品页和下载地址；本地文件出现前，运行时继续过滤该项并使用占位图。
+
+## 维护规则
+
+- 不使用动漫、漫画、角色插画、Pinterest repost 或授权不明的图片。
+- 不在运行时 hotlink 图片 CDN。
+- 不用随机数、shuffle 或列表下标分配文章封面。
+- 不在组件中复制选择算法或读取 JSON manifest。
+- 不把 SVG placeholder 描述成实景摄影。
+- 不把来源元数据条目数描述成已入库图片数。
+- 修改字段、选择算法、来源或同步脚本时，必须同步更新本章、`docs/media/COVER-GALLERY.md` 和测试。

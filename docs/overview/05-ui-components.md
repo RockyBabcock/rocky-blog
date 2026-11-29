@@ -35,13 +35,13 @@
 - 分类和归档文章列表的集合内搜索 / 排序工具栏。
 - Reading History 与 Series Progress。
 - 目录定位、阅读进度和 Focus Mode。
-- 页面过渡、悬停反馈与受控动效。樱花花瓣默认关闭；封面图像统一由本地授权摄影图库与明确的单篇自定义封面提供。
+- 页面过渡、悬停反馈与受控动效；不使用樱花花瓣循环效果。默认封面统一由本地授权摄影图库按稳定 key 选择。
 
 以上是现有产品能力的说明，不代表每个模块都必须在所有视口同时显示。
 
 ## 视觉设计原则
 
-具体视觉方向、首页模块验收标准、响应式 / 无障碍要求和实施流程见 [前端设计实施 Prompt](../FRONTEND-DESIGN-PROMPT.md)。跨行业的产品界面、创意作品集、实验性出版物、摄影叙事与开源 UI 参考见 [Expanded Interface Design Research](../design/INTERFACE-DESIGN-REFERENCE-EXPANSION.md)；博客和出版物阅读模式见 [Editorial Design Reference](../design/EDITORIAL-REFERENCE-AND-ADAPTATION.md)。图片来源、授权核验与本地导入规范见 [Cover Gallery & Image Licensing](../media/COVER-GALLERY.md)。任何视觉优化均不得删除现有页面模块或削弱已有交互。
+具体视觉方向、首页模块验收标准、响应式 / 无障碍要求和实施流程见 [前端设计实施 Prompt](../FRONTEND-DESIGN-PROMPT.md)。跨行业的产品界面、创意作品集、实验性出版物、摄影叙事与开源 UI 参考见 [Expanded Interface Design Research](../design/INTERFACE-DESIGN-REFERENCE-EXPANSION.md)；博客和出版物阅读模式见 [Editorial Design Reference](../design/EDITORIAL-REFERENCE-AND-ADAPTATION.md)。图片来源、授权核验与本地导入规范见 [Cover Gallery & Image Licensing](../media/COVER-GALLERY.md)；封面数据流、selector API 和组件职责见 [摄影图库架构](./13-cover-gallery.md)。任何视觉优化均不得删除现有页面模块或削弱已有交互。
 
 - 先建立主次关系，再添加装饰细节。
 - 使用标题、眉题、编号、时间、分类标签、细线、缩进、背景层次和留白塑造编辑式节奏。

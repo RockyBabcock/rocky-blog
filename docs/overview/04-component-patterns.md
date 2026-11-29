@@ -39,6 +39,19 @@ Markdown 增强由内容管线与客户端 ContentEnhancer 共同完成。渲染
 
 图片灯箱、代码工具栏和目录交互应在不破坏文章语义与无 JS 阅读能力的前提下增强。
 
+
+## 封面组件与图库 API
+
+封面数据选择不属于展示组件本身。`src/lib/media/cover-gallery.ts` 是页面封面资源的唯一运行时入口：
+
+- 需要图片和摄影来源时使用 `getCoverSelectionForKey(key)`。
+- 只需要本地图片路径时使用 `getCoverForKey(key)`。
+- 只需要摄影来源记录时使用 `getCoverEntryForKey(key)`。
+- 文章卡片由 `PostList.astro` 解析封面，再通过 `coverImage` prop 传给 `PostItemCard.astro` / `CompactPostRow.astro`；展示组件不负责选择。
+- 首页精选、文章 Hero、分类卡片和系列 Hero 使用同一个稳定选择规则。禁止在组件中使用 `shuffle()`、数组下标或 `Math.random()` 分配默认封面。
+
+不要在 UI 组件中直接读取 JSON manifest 或使用第三方图片 CDN。图库结构与导入流程见 [13 — 摄影图库与封面数据流](./13-cover-gallery.md)。
+
 ## 可访问性
 
 - 使用原生 button / anchor 语义，不要用无键盘行为的 div 模拟控件。

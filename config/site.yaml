@@ -87,7 +87,7 @@ categoryMap:
 # 字段说明：
 #   link: 分类链接路径，对应 categoryMap 中的英文 slug
 #   label: 卡片上显示的分类名称
-#   image: 可选的自定义封面；未提供时从本地授权图库按分类稳定选取
+#   image: 不在此处配置；分类封面统一由本地授权图库按 link 稳定选取
 #   description: 分类描述文字，显示在卡片上
 # -----------------------------------------------------------------------------
 featuredCategories:
@@ -115,7 +115,7 @@ featuredCategories:
 #   label: 侧边栏/导航中显示的简短名称（可选）
 #   fullName: 系列页面标题显示的完整名称（可选）
 #   description: 系列介绍文字，支持多行 Markdown（可选）
-#   cover: 系列页面头图路径，相对于 public 目录（可选）
+#   cover: 保留的旧配置字段，不用于页面封面；系列封面统一由本地图库按 slug 稳定选取
 #   enabled: 是否启用此系列，设为 false 可关闭（可选，默认 true）
 #   icon: 导航图标，Iconify 格式如 'ri:newspaper-line'（可选）
 #   highlightOnHome: 是否在首页高亮显示最新文章（可选，默认 true，显式设为 false 可禁用）

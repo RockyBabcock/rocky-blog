@@ -21,7 +21,7 @@ Do not treat an old tutorial, screenshot, changelog entry, or performance report
 - Pagefind static search, command palette, recent / continue reading, local reading history, local saved-article Reading Shelf, collection filters, and series reading progress.
 - Light / dark themes, built-in reader font presets, typography controls, reading progress, focus mode, and table of contents.
 - GFM, Shiki, KaTeX, Mermaid, Infographic, Shoka-style Markdown extensions, encrypted content, image lightbox / zoom, responsive images, and LQIP.
-- Existing page transitions, scroll reveals, interaction feedback, and reduced-motion support. Keep optional Sakura mechanics dormant by default; do not make petals or anime-adjacent motifs the visual identity.
+- Existing page transitions, scroll reveals, interaction feedback, and reduced-motion support. Do not add continuous decorative particle effects or use seasonal animation as the site's visual identity.
 - Chinese, English, Japanese, and French UI / routing support.
 - canonical, Open Graph, hreflang, sitemap, robots, and Pagefind.
 
@@ -67,7 +67,7 @@ Use **Cinematic Editorial × Landscape Photography × Contemporary Interface Cra
 - Improve visual composition even when this means rethinking current layout or component grouping; preserve every approved module and interaction.
 - Read `docs/design/INTERFACE-DESIGN-REFERENCE-EXPANSION.md` for cross-industry visual references and `docs/design/EDITORIAL-REFERENCE-AND-ADAPTATION.md` for blog / publication reading patterns.
 - For cover imagery, read `docs/media/COVER-GALLERY.md`; never introduce unverified, unlicensed, anime, or runtime-hotlinked assets.
-- For every frontend task, read `docs/FRONTEND-DESIGN-PROMPT.md` and follow its audit → plan → implement → verify → report workflow.
+- For every frontend task, read `docs/FRONTEND-DESIGN-PROMPT.md` and follow its audit → plan → implement → verify → report workflow. For changes to covers, photography, or image loading, also read `docs/overview/13-cover-gallery.md`.
 - Check desktop / mobile, light / dark, keyboard focus, touch, and reduced-motion before calling visual work complete.
 
 ## 5. Locale contract
@@ -102,6 +102,14 @@ MuseAI is the maintainer-designated and sole article authoring / translation age
 - Keep dependency flow acyclic and data transformations testable.
 
 Before creating an abstraction, search for an existing equivalent. Search all import sites before renaming or deleting exports. Do not casually change public article slugs.
+
+### Cover gallery and media boundary
+
+- All default covers must use the single local gallery in `src/lib/media/`; read [`docs/overview/13-cover-gallery.md`](./docs/overview/13-cover-gallery.md) and [`docs/media/COVER-GALLERY.md`](./docs/media/COVER-GALLERY.md) before changing image or cover behavior.
+- Keep responsibilities separated: `cover-gallery.json` stores provenance, `cover-gallery-core.ts` owns pure validation / stable selection, `cover-gallery.ts` discovers local files and exposes selection APIs, and `syncCoverGallery.ts` imports optimized binaries.
+- Components must call `getCoverSelectionForKey()` when both the local file path and attribution are needed, or `getCoverForKey()` when only the path is needed. Never duplicate hashing, shuffle cover arrays, or construct remote image URLs in components.
+- Every selection key must be stable across builds and locales (article slug, category slug, series slug, or a documented site key). A manifest entry is unavailable until its local image file is committed.
+- No frontmatter or YAML cover override may bypass the curated gallery. Do not hotlink Unsplash / Pexels / Wikimedia image CDNs at runtime.
 
 ### Client navigation lifecycle
 
