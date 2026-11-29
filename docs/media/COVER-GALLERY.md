@@ -129,4 +129,4 @@ Pexels states that its photos may be used free for personal and commercial proje
 
 The site displays a compact photographer/source credit on gallery-backed hero and series covers, with the credit linking to the original photo page. Credits are also shown on article-card image treatments. The manifest remains the authoritative provenance record even when visible credit is not required by the license. Keep photographer, source page, download URL, provider, exact license URL, and verification date after optimization.
 
-Never remove the manifest source and license details after optimizing a photo.
+Never remove the manifest source and license details after optimizing a photo. Do not mark the gallery as populated until every manifest record has a matching checked-in local file and `pnpm gallery:verify` passes. A failed verification caused by missing WebP files is an explicit asset-sync blocker, not a reason to bypass or weaken the verifier.
