@@ -6,9 +6,3 @@
  * installing `@iconify-json/<set>` as well.
  */
 export const BUNDLED_ICON_SETS = ['gg', 'fa6-regular', 'fa6-solid', 'ri'] as const;
-
-/** Whether `name` looks like `set:icon` with a set that astro-icon can render. */
-export function isBundledIcon(name: string): boolean {
-  const [set, icon, ...rest] = name.split(':');
-  return rest.length === 0 && Boolean(icon) && (BUNDLED_ICON_SETS as readonly string[]).includes(set);
-}

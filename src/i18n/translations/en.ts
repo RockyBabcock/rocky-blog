@@ -32,6 +32,10 @@ export const uiStrings: UIStrings = {
   'nav.archives': 'Archives',
   'nav.about': 'About',
   'nav.weekly': 'Weekly',
+  'nav.projects': 'Projects',
+  'nav.projectHomepage': 'Homepage',
+  'nav.worldSignal': 'WorldSignal',
+  'nav.projectLinkUnavailable': 'Project link not configured yet',
 
   // ── Common ──────────────────────────────────────────────────
   'common.search': 'Search',

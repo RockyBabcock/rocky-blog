@@ -10,6 +10,7 @@ import { useIsMounted } from '@hooks/useIsMounted';
 import { useTranslation } from '@hooks/useTranslation';
 import { Icon } from '@iconify/react';
 import { getRelativeTimeToken, isEntryCompleted } from '@lib/reading-history';
+import { showToast } from '@lib/toast';
 import { useStore } from '@nanostores/react';
 import { $readingHistory, clearAllReadingHistory, initReadingHistory, removeReadingItem } from '@store/reading-history';
 import { useEffect } from 'react';
@@ -34,12 +35,7 @@ export default function RecentReadingStrip({ locale, limit = 4 }: RecentReadingS
 
   const handleClearAll = async () => {
     clearAllReadingHistory();
-    try {
-      const { toast } = await import('sonner');
-      toast.success(t('history.cleared'));
-    } catch {
-      // Non-fatal
-    }
+    await showToast('success', t('history.cleared'));
   };
 
   return (

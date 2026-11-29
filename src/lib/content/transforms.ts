@@ -127,7 +127,5 @@ export const toPostCardData = (post: BlogPost, locale: string = defaultLocale) =
 
 // 批量转换便捷函数
 export const toPostRefs = (posts: BlogPost[]) => pickPosts(posts, POST_REF_KEYS);
-/** @deprecated Use `pickPosts(posts, fields)` to request only the needed fields. */
-export const toPostRefsWithCategory = (posts: BlogPost[]) => pickPosts(posts, POST_REF_WITH_CATEGORY_KEYS);
 export const toPostCardDataList = (posts: BlogPost[], locale: string = defaultLocale) =>
   pickPosts(posts, POST_CARD_DATA_KEYS, locale);

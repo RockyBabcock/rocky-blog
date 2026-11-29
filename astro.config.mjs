@@ -241,7 +241,6 @@ export default defineConfig({
         '@iconify/react',
         '@nanostores/react',
         '@radix-ui/react-dialog',
-        '@radix-ui/react-dropdown-menu',
         '@radix-ui/react-slot',
         '@radix-ui/react-switch',
         'astro > aria-query',

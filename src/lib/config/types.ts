@@ -75,11 +75,6 @@ export interface FeaturedSeriesItem {
 }
 
 /**
- * @deprecated Use FeaturedSeriesItem instead
- */
-export type FeaturedSeries = FeaturedSeriesItem;
-
-/**
  * Runtime site configuration: {@link SiteBasicConfig} with `url` renamed to
  * `site` and featured content normalized.
  */
@@ -166,6 +161,10 @@ export interface RouterItem {
   /** Translation key for locale-aware name (e.g., 'nav.home'). Falls back to `name` if absent. */
   nameKey?: string;
   path?: string;
+  /** External project URL (absolute http:// or https:// when configured, or null while pending). */
+  url?: string | null;
+  /** Marks this item as an external project link outside Rocky Blog. */
+  external?: boolean;
   icon?: string;
   /** Keep this link on its canonical path instead of adding a locale prefix. */
   localeIndependent?: boolean;

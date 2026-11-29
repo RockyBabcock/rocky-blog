@@ -11,7 +11,6 @@ export {
   contentConfig,
   defaultCoverList,
   enabledSeriesSlugs,
-  i18nConfig,
   icpConfig,
   motionConfig,
   routers,

@@ -24,7 +24,7 @@ const { page, locale } = Astro.props;
 const postCardData = toPostCardDataList(page.data, locale);
 ---
 
-<Layout locale={locale} title={seoConfig.title}>
+<Layout locale={locale} title={seoConfig.title} articleTools={false}>
   <TwoColumnLayout>
     <Cover slot="cover" />
     <HomeSider slot="sider" />

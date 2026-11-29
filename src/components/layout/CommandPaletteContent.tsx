@@ -10,14 +10,16 @@
 import { LazyMotionProvider } from '@components/common/LazyMotionProvider';
 import { Dialog, DialogPortal } from '@components/ui/dialog';
 import { animation } from '@constants/design-tokens';
-import { enabledSeriesSlugs, siteConfig } from '@constants/site-config';
+import { RESERVED_ROUTES } from '@constants/router';
+import { configuredSeriesSlugs, enabledSeriesSlugs, routers, siteConfig } from '@constants/site-config';
 import { useMotionLevel } from '@hooks/useMotionLevel';
 import { useTranslation } from '@hooks/useTranslation';
 import { Icon } from '@iconify/react';
 import { type CommandGroup, type CommandItem, filterCommands, nextActiveIndex } from '@lib/commands';
 import { isEntryCompleted } from '@lib/reading-history';
 import { isArticleSaved, type SaveArticleInput } from '@lib/saved-articles';
-import { cn } from '@lib/utils';
+import { showToast } from '@lib/toast';
+import { cn, filterNavItems, getValidExternalNavUrl } from '@lib/utils';
 import { useStore } from '@nanostores/react';
 import { toggleFocusMode } from '@store/focus-mode';
 import { $isCommandOpen, closeModal, openModal, openSearchWithQuery } from '@store/modal';
@@ -25,7 +27,7 @@ import { $readingHistory, initReadingHistory } from '@store/reading-history';
 import { $savedArticles, initSavedArticles, toggleSavedArticleItem } from '@store/saved-articles';
 import { AnimatePresence, m } from 'motion/react';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
-import { localizedPath } from '@/i18n';
+import { localizedPath, resolveNavName } from '@/i18n';
 
 function toggleSiteTheme(): void {
   const root = document.documentElement;
@@ -199,6 +201,23 @@ export default function CommandPaletteContent() {
         icon: 'ri:user-smile-line',
         href: localizedPath('/about', locale),
       },
+      ...filterNavItems(routers, configuredSeriesSlugs, enabledSeriesSlugs, RESERVED_ROUTES).flatMap<CommandItem>((item) => {
+        const externalUrl = getValidExternalNavUrl(item);
+        if (!externalUrl) return [];
+        const label = resolveNavName(item.nameKey, item.name, locale);
+        if (!label) return [];
+        return [
+          {
+            id: `nav-ext-${item.nameKey ?? item.name ?? externalUrl}`,
+            label,
+            description: t('nav.projects'),
+            group: 'navigation',
+            keywords: [label, item.name ?? '', 'project', 'external', t('nav.projects')],
+            icon: item.icon || 'ri:arrow-right-up-line',
+            href: externalUrl,
+          },
+        ];
+      }),
     ];
 
     const recent: CommandItem[] = history.slice(0, 5).map((entry) => ({
@@ -259,12 +278,10 @@ export default function CommandPaletteContent() {
           closeModal();
           if (currentPostMeta) {
             const { saved, persisted } = toggleSavedArticleItem(currentPostMeta);
-            void import('sonner')
-              .then(({ toast }) => {
-                if (!persisted) toast.error(t('bookmark.storageUnavailable'));
-                else toast.success(saved ? t('bookmark.toastSaved') : t('bookmark.toastRemoved'));
-              })
-              .catch(() => {});
+            void showToast(
+              persisted ? 'success' : 'error',
+              !persisted ? t('bookmark.storageUnavailable') : saved ? t('bookmark.toastSaved') : t('bookmark.toastRemoved'),
+            );
           }
           break;
         case 'theme':

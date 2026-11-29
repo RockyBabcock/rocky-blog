@@ -14,6 +14,7 @@ import { Icon } from '@iconify/react';
 import { getRelativeTimeToken, isEntryCompleted } from '@lib/reading-history';
 import { enrichSavedArticles } from '@lib/saved-articles';
 import { computeSeriesProgress, type SeriesRouteItem } from '@lib/series-progress';
+import { showToast } from '@lib/toast';
 import { cn } from '@lib/utils';
 import { useStore } from '@nanostores/react';
 import { openModal } from '@store/modal';
@@ -66,12 +67,7 @@ export default function RightRailWidgets({ locale, seriesList }: RightRailWidget
 
   const handleClearAll = async () => {
     clearAllReadingHistory();
-    try {
-      const { toast } = await import('sonner');
-      toast.success(t('history.cleared'));
-    } catch {
-      // Non-fatal
-    }
+    await showToast('success', t('history.cleared'));
   };
 
   return (

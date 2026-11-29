@@ -28,7 +28,7 @@ const { post, siderType, isPostPage, articleTools = true } = Astro.props;
   <main class="relative z-[1] flex grow flex-col gap-4">
     {(<slot />)}
   </main>
-  <FloatingGroup client:only="react" />
+  <FloatingGroup client:idle />
   <SettingsPanel client:idle />
   <MobileDrawer type={siderType} post={post} />
   <SearchDialog client:idle />

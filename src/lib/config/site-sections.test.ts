@@ -1,10 +1,12 @@
 import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
+import { filterNavItems, getValidExternalNavUrl } from '../utils';
 import { DEFAULT_ROUTERS } from './routes';
 import {
   BUILT_IN_COVERS,
   buildSeoConfig,
   normalizeDefaultCoverList,
+  normalizeExternalNavUrl,
   normalizeI18nConfig,
   normalizeIcpConfig,
   normalizeNavigation,
@@ -85,6 +87,80 @@ describe('site-sections normalizers', () => {
     const { warnings, warn } = createWarnCollector();
     assert.deepEqual(normalizeNavigation([{ name: 'Broken' }], warn), DEFAULT_ROUTERS);
     assert.equal(warnings.length, 2);
+  });
+
+  it('preserves external project navigation items with null/omitted URL cleanly and validates http(s) URLs', () => {
+    const { warnings, warn } = createWarnCollector();
+
+    assert.equal(normalizeExternalNavUrl(null, 'navigation[0]', warn), null);
+    assert.equal(normalizeExternalNavUrl(undefined, 'navigation[0]', warn), null);
+    assert.equal(
+      normalizeExternalNavUrl(' https://worldsignal.org/app ', 'navigation[1]', warn),
+      'https://worldsignal.org/app',
+    );
+    assert.equal(normalizeExternalNavUrl('http://localhost:8080/home', 'navigation[2]', warn), 'http://localhost:8080/home');
+    assert.deepEqual(warnings, []);
+
+    const nav = normalizeNavigation(
+      [
+        { name: 'Homepage', nameKey: 'nav.projectHomepage', external: true, url: null, icon: 'ri:home-4-line' },
+        { name: 'WorldSignal', nameKey: 'nav.worldSignal', external: true, icon: 'ri:global-line' },
+        { name: 'LiveApp', external: true, url: 'https://live.example.org/dashboard' },
+      ],
+      warn,
+    );
+
+    assert.deepEqual(nav, [
+      { name: 'Homepage', nameKey: 'nav.projectHomepage', external: true, url: null, icon: 'ri:home-4-line' },
+      { name: 'WorldSignal', nameKey: 'nav.worldSignal', external: true, url: null, icon: 'ri:global-line' },
+      { name: 'LiveApp', external: true, url: 'https://live.example.org/dashboard' },
+    ]);
+    assert.deepEqual(warnings, []);
+  });
+
+  it('warns and degrades malformed or unsafe external URLs safely to null', () => {
+    const { warnings, warn } = createWarnCollector();
+    const badInputs: unknown[] = [
+      'javascript:alert(1)',
+      'mailto:test@example.com',
+      'data:text/html,hi',
+      '/relative/path',
+      'not a url',
+      '   ',
+      123,
+    ];
+
+    for (const input of badInputs) {
+      assert.equal(normalizeExternalNavUrl(input, 'navigation[x]', warn), null);
+    }
+    assert.equal(warnings.length, badInputs.length);
+
+    const degraded = normalizeNavigation([{ name: 'Unsafe', external: true, url: 'javascript:void(0)' }], warn);
+    assert.deepEqual(degraded, [{ name: 'Unsafe', external: true, url: null }]);
+    assert.equal(warnings.length, badInputs.length + 1);
+  });
+
+  it('preserves external items in filterNavItems and validates runtime external URLs', () => {
+    const items = [
+      { name: 'Home', path: '/' },
+      { name: 'DisabledSeries', path: '/disabled-series' },
+      { name: 'Homepage', nameKey: 'nav.projectHomepage', external: true, url: null },
+      { name: 'WorldSignal', nameKey: 'nav.worldSignal', external: true, url: 'https://worldsignal.example/feed' },
+    ];
+
+    const filtered = filterNavItems(items, new Set(['disabled-series']), new Set(), new Set(['/']));
+    assert.deepEqual(
+      filtered.map((item) => item.name),
+      ['Home', 'Homepage', 'WorldSignal'],
+    );
+
+    assert.equal(getValidExternalNavUrl({ external: true, url: null }), null);
+    assert.equal(getValidExternalNavUrl({ external: true, url: 'javascript:alert(1)' }), null);
+    assert.equal(getValidExternalNavUrl({ external: true, url: '/relative' }), null);
+    assert.equal(
+      getValidExternalNavUrl({ external: true, url: 'https://worldsignal.example/feed' }),
+      'https://worldsignal.example/feed',
+    );
   });
 
   it('validates i18nConfig locales, deduplicates codes, and checks defaultLocale', () => {

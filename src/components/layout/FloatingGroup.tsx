@@ -131,19 +131,23 @@ function ProgressRing({ springy }: { springy: boolean }) {
 
 export default function FloatingGroup() {
   const { t } = useTranslation();
+  const isMounted = useIsMounted();
   // Phones and tablets start folded so the stack does not cover the text being read.
-  const [isExpanded, setIsExpanded] = useState(() => !window.matchMedia('(max-width: 992px)').matches);
+  const [isExpanded, setIsExpanded] = useState(false);
   const isDrawerOpen = useStore($isDrawerOpen);
   const isSettingsOpen = useStore($isSettingsOpen);
   const showProgress = useStore(scrollProgressEnabled);
   const reduced = useMotionLevel() === 'reduced';
 
-  // Initialize settings state on mount
+  // Initialize settings state and viewport-default expansion on mount
   useEffect(() => {
     initSettings();
+    setIsExpanded(!window.matchMedia('(max-width: 992px)').matches);
   }, []);
 
   const toggleExpand = () => setIsExpanded((prev) => !prev);
+
+  if (!isMounted) return null;
 
   // Hide when drawer is open
   const isHidden = isDrawerOpen;

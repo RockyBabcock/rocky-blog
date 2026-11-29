@@ -40,7 +40,6 @@ export {
   getPostLastCategory,
   getPostReadingTime,
   getPostsByCategory,
-  getPostsBySticky,
   getSortedPosts,
 } from './content/posts';
 // =============================================================================
@@ -51,7 +50,6 @@ export {
   getEnabledSeries,
   getFeaturedCategoryNames,
   getPostsBySeriesSlug,
-  getSeriesBySlug,
   getSeriesPosts,
 } from './content/series';
 

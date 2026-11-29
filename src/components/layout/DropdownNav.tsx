@@ -69,7 +69,7 @@ const DropdownNavComponent = ({
     >
       <button
         type="button"
-        className={cn('relative inline-flex h-10 items-center py-2 pr-5 pl-3 text-base tracking-wider', className)}
+        className={cn('nav-item-link nav-dropdown-trigger relative inline-flex h-10 items-center whitespace-nowrap', className)}
         aria-expanded={open}
         aria-haspopup="true"
         aria-label={t(locale, 'common.menuLabel', { name })}
@@ -79,15 +79,16 @@ const DropdownNavComponent = ({
       >
         {icon && (
           <span className="mr-1.5 inline-flex h-4 w-4 shrink-0 items-center justify-center">
-            <Icon icon={icon} className="h-4 w-4" />
+            <Icon icon={icon} className="h-4 w-4" aria-hidden="true" />
           </span>
         )}
-        {name}
+        <span>{name}</span>
         <Icon
           icon="ri:arrow-drop-down-fill"
-          className={cn('ease-out-expo absolute right-0 size-6 transition-transform duration-300', {
+          className={cn('ease-out-expo absolute right-0.5 size-5 transition-transform duration-300', {
             'rotate-180': open,
           })}
+          aria-hidden="true"
         />
       </button>
     </Popover>

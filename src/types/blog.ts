@@ -52,13 +52,6 @@ export interface PostRef {
 }
 
 /**
- * 带分类的文章引用 - 用于列表展示（4 字段）
- */
-export interface PostRefWithCategory extends PostRef {
-  categoryName?: string;
-}
-
-/**
  * 文章卡片数据 - 用于卡片展示
  */
 export interface PostCardData {

@@ -109,6 +109,41 @@ export function normalizeDefaultCoverList(raw: unknown, warn: ConfigWarn = conso
   return validCovers.length > 0 ? validCovers : [...BUILT_IN_COVERS];
 }
 
+/**
+ * Validate an external navigation URL.
+ *
+ * - `null` or `undefined` is a valid intentionally unconfigured state (zero warnings, returns `null`).
+ * - Valid absolute `http://` or `https://` URLs with a hostname are normalized and returned.
+ * - Any malformed URL, relative path, or non-HTTP(S) scheme warns and safely degrades to `null`.
+ */
+export function normalizeExternalNavUrl(rawUrl: unknown, label: string, warn: ConfigWarn = console.warn): string | null {
+  if (rawUrl === null || rawUrl === undefined) return null;
+  if (typeof rawUrl !== 'string') {
+    warn(`[config] ${label}.url: expected an absolute http(s) URL string or null, rendering as unavailable`);
+    return null;
+  }
+
+  const trimmed = rawUrl.trim();
+  if (!trimmed) {
+    warn(`[config] ${label}.url: empty URL string is invalid for external navigation, rendering as unavailable`);
+    return null;
+  }
+
+  try {
+    const parsed = new URL(trimmed);
+    if ((parsed.protocol !== 'http:' && parsed.protocol !== 'https:') || !parsed.hostname) {
+      warn(
+        `[config] ${label}.url: unsupported protocol "${parsed.protocol}" (only http:// and https:// are allowed), rendering as unavailable`,
+      );
+      return null;
+    }
+    return parsed.href;
+  } catch {
+    warn(`[config] ${label}.url: malformed external URL "${trimmed}", rendering as unavailable`);
+    return null;
+  }
+}
+
 function normalizeRouterItems(items: unknown[], prefix: string, warn: ConfigWarn): RouterItem[] {
   const result: RouterItem[] = [];
 
@@ -127,8 +162,22 @@ function normalizeRouterItems(items: unknown[], prefix: string, warn: ConfigWarn
       continue;
     }
 
-    const path = readNonEmptyString(entry.path);
     const icon = readNonEmptyString(entry.icon);
+    const isExternal = entry.external === true;
+
+    if (isExternal) {
+      const url = normalizeExternalNavUrl(entry.url, label, warn);
+      result.push({
+        ...(name !== undefined && { name }),
+        ...(nameKey !== undefined && { nameKey }),
+        external: true,
+        url,
+        ...(icon !== undefined && { icon }),
+      });
+      continue;
+    }
+
+    const path = readNonEmptyString(entry.path);
     const localeIndependent = typeof entry.localeIndependent === 'boolean' ? entry.localeIndependent : undefined;
 
     let children: RouterItem[] | undefined;

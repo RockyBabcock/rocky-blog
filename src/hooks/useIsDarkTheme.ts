@@ -5,7 +5,7 @@
  * the `dark` class on `document.documentElement`.
  * Uses useSyncExternalStore for optimal React 18+ compatibility.
  *
- * Note: This is different from `usePrefersColorSchemeDark()` which
+ * Note: This is different from `useMediaQuery('(prefers-color-scheme: dark)')` which
  * monitors the user's system preference. This hook monitors the actual
  * page theme which can be manually toggled by the user.
  *

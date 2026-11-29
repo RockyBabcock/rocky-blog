@@ -255,7 +255,9 @@ motion:
 # =============================================================================
 # 字段说明：
 #   name: 菜单项显示名称
-#   path: 链接路径（有 children 时可省略，点击展开子菜单）
+#   path: 站内链接路径（有 children 时可省略，点击展开子菜单）
+#   external: (可选) 设为 true 表示外部独立项目入口（不加语言前缀、不匹配站内当前页）
+#   url: (external: true 时使用) 外部项目的完整 http(s) URL；填 null 表示暂未配置，UI 将安全展示为不可点击状态
 #   icon: Iconify 图标标识，格式 "集合:图标名"
 #   children: (可选) 子菜单列表，结构与父级相同
 # -----------------------------------------------------------------------------
@@ -294,6 +296,17 @@ navigation:
     nameKey: nav.about
     path: /about
     icon: fa6-regular:circle-user
+  # 外部项目入口（后续填入完整 https://... 地址后自动变为可点击链接）
+  - name: Homepage
+    nameKey: nav.projectHomepage
+    external: true
+    url: null
+    icon: ri:home-4-line
+  - name: WorldSignal
+    nameKey: nav.worldSignal
+    external: true
+    url: null
+    icon: ri:global-line
 
 # =============================================================================
 # SEO Configuration

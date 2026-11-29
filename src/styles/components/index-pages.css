@@ -1,4 +1,4 @@
-/* Shared vocabulary of the index pages (archives, categories, tags, friends): a quiet summary line,
+/* Shared vocabulary of the index pages (archives, categories, tags): a quiet summary line,
    text crumbs and tabs, sakura year rules (the home page divider, left-aligned) and dense post rows. */
 .index-surface {
   /* Small accent text needs more contrast than the decorative primary color. */

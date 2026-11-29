@@ -31,6 +31,10 @@ export const uiStrings = {
   'nav.archives': '归档',
   'nav.about': '关于',
   'nav.weekly': '周刊',
+  'nav.projects': '项目',
+  'nav.projectHomepage': 'Homepage',
+  'nav.worldSignal': 'WorldSignal',
+  'nav.projectLinkUnavailable': '项目链接暂未配置',
 
   // ── Common ──────────────────────────────────────────────────
   'common.search': '搜索',

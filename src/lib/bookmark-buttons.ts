@@ -7,6 +7,7 @@
  */
 
 import { isArticleSaved, type SavedArticleEntry } from '@lib/saved-articles';
+import { showToast } from '@lib/toast';
 import {
   $savedArticles,
   $savedArticlesStorageAvailable,
@@ -66,13 +67,7 @@ async function handleBookmarkClick(button: HTMLButtonElement): Promise<void> {
       : (button.dataset.toastRemoved ?? '');
 
   if (message) {
-    try {
-      const { toast } = await import('sonner');
-      if (!persisted) toast.error(message);
-      else toast.success(message);
-    } catch {
-      // Non-fatal
-    }
+    await showToast(persisted ? 'success' : 'error', message);
   }
 }
 

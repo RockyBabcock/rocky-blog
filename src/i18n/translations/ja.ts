@@ -32,6 +32,10 @@ export const uiStrings: UIStrings = {
   'nav.archives': 'アーカイブ',
   'nav.about': 'ブログについて',
   'nav.weekly': '週刊',
+  'nav.projects': 'プロジェクト',
+  'nav.projectHomepage': 'Homepage',
+  'nav.worldSignal': 'WorldSignal',
+  'nav.projectLinkUnavailable': 'プロジェクトのリンクは未設定です',
 
   // ── 一般 ──────────────────────────────────────────────────
   'common.search': '検索',

@@ -9,13 +9,14 @@ import ThemeToggle from '@components/theme/ThemeToggle';
 import { RESERVED_ROUTES } from '@constants/router';
 import { configuredSeriesSlugs, enabledSeriesSlugs, routers } from '@constants/site-config';
 import { useGlideIndicator } from '@hooks/useGlideIndicator';
+import { useIsMounted } from '@hooks/useIsMounted';
 import { useIsTablet } from '@hooks/useMediaQuery';
 import { useScrollTrigger } from '@hooks/useScrollTrigger';
 import { Icon } from '@iconify/react';
-import { filterNavItems } from '@lib/utils';
+import { filterNavItems, getValidExternalNavUrl } from '@lib/utils';
 import { memo, useEffect, useRef, useState } from 'react';
 import { flushSync } from 'react-dom';
-import { defaultLocale, localizedPath, resolveNavName, stripLocaleFromPath } from '@/i18n';
+import { defaultLocale, localizedPath, resolveNavName, stripLocaleFromPath, t } from '@/i18n';
 import DropdownNav from './DropdownNav';
 import LanguageSwitcher from './LanguageSwitcher';
 import { SearchTrigger } from './SearchTrigger';
@@ -27,8 +28,11 @@ interface NavigatorProps {
 
 // Pre-filter navigation items at module load (config is static)
 const filteredRouters = filterNavItems(routers, configuredSeriesSlugs, enabledSeriesSlugs, RESERVED_ROUTES);
+const internalRouters = filteredRouters.filter((item) => !item.external);
+const externalRouters = filteredRouters.filter((item) => item.external);
 
-const navKey = (item: (typeof filteredRouters)[number]) => `nav:${item.name ?? item.path ?? item.nameKey ?? ''}`;
+const navKey = (item: (typeof filteredRouters)[number]) =>
+  `nav:${item.external ? 'ext:' : ''}${item.nameKey ?? item.name ?? item.path ?? item.url ?? ''}`;
 const languageMenuKey = 'language';
 
 // Icon component for navigation items - uses @iconify/react for dynamic icons.
@@ -38,7 +42,7 @@ const languageMenuKey = 'language';
 function NavIcon({ name }: { name: string }) {
   return (
     <span className="mr-1.5 inline-flex h-4 w-4 shrink-0 items-center justify-center">
-      <Icon icon={name} className="h-4 w-4" />
+      <Icon icon={name} className="h-4 w-4" aria-hidden="true" />
     </span>
   );
 }
@@ -61,7 +65,7 @@ function ButtonLink({ url, label, isActive, glideKey, onIntent, children }: Butt
       data-glide-key={glideKey}
       onPointerEnter={onIntent}
       onFocus={onIntent}
-      className="relative flex items-center px-3 py-2 text-base tracking-wider"
+      className="nav-item-link relative flex items-center whitespace-nowrap"
     >
       {children}
     </a>
@@ -74,8 +78,9 @@ const Navigator = memo(function Navigator({ currentPath, locale = defaultLocale 
     throttleMs: 80,
   });
 
+  const isMounted = useIsMounted();
   const isTablet = useIsTablet();
-  // Built pages keep their trailing slash ("/friends/"); configured nav paths have none.
+  // Built pages keep their trailing slash ("/about/"); configured nav paths have none.
   const pagePath = currentPath.replace(/(.)\/$/, '$1');
   const strippedPath = stripLocaleFromPath(pagePath);
   const isPostPageMobile = isTablet && strippedPath.startsWith('/post/');
@@ -84,7 +89,7 @@ const Navigator = memo(function Navigator({ currentPath, locale = defaultLocale 
   const [intent, setIntent] = useState<string | null>(null);
   // Share one open menu across pointer and keyboard sessions. A nav dropdown also holds the pill on its trigger.
   const [openKey, setOpenKey] = useState<string | null>(null);
-  const activeItem = filteredRouters.find((item) =>
+  const activeItem = internalRouters.find((item) =>
     item.children?.length
       ? item.children.some((child) => child.path && strippedPath.startsWith(child.path))
       : item.path === strippedPath,
@@ -144,19 +149,21 @@ const Navigator = memo(function Navigator({ currentPath, locale = defaultLocale 
     }
   }, [direction, isPostPageMobile]);
 
+  const unavailableLabel = t(locale, 'nav.projectLinkUnavailable');
+
   return (
-    <div className="tablet:col-start-3 tablet:grow-0 tablet:justify-self-end flex grow items-center">
+    <div className="tablet:col-start-3 tablet:grow-0 tablet:justify-self-end flex min-w-0 grow items-center">
       {/* Desktop navigation */}
       <nav
         ref={navRef}
-        className="tablet:hidden relative isolate flex grow items-center"
+        className="tablet:hidden relative isolate flex min-w-0 grow items-center"
         onPointerLeave={() => setIntent(null)}
         onBlur={(event) => {
           if (!event.currentTarget.contains(event.relatedTarget)) setIntent(null);
         }}
       >
         <span ref={indicatorRef} aria-hidden="true" className="nav-indicator" />
-        {filteredRouters.map((item) => {
+        {internalRouters.map((item) => {
           const displayName = resolveNavName(item.nameKey, item.name, locale);
           const key = navKey(item);
           if (item.children?.length) {
@@ -189,9 +196,69 @@ const Navigator = memo(function Navigator({ currentPath, locale = defaultLocale 
             </ButtonLink>
           );
         })}
+
+        {externalRouters.length > 0 && (
+          <>
+            <span className="nav-project-divider" aria-hidden="true" />
+            <div className="nav-project-group" data-nav-project-group="true">
+              {externalRouters.map((item) => {
+                const displayName = resolveNavName(item.nameKey, item.name, locale);
+                if (!displayName) return null;
+                const key = navKey(item);
+                const validUrl = getValidExternalNavUrl(item);
+
+                if (!validUrl) {
+                  return (
+                    <button
+                      key={key}
+                      type="button"
+                      disabled
+                      aria-disabled="true"
+                      aria-label={`${displayName} (${unavailableLabel})`}
+                      title={isMounted ? unavailableLabel : undefined}
+                      data-tooltip-interactive="false"
+                      data-nav-external="true"
+                      data-nav-unavailable="true"
+                      className="nav-item-link nav-external-link is-unavailable relative flex items-center whitespace-nowrap"
+                    >
+                      {item.icon && <NavIcon name={item.icon} />}
+                      <span>{displayName}</span>
+                      <Icon
+                        icon="ri:arrow-right-up-line"
+                        className="nav-external-arrow ml-0.5 size-3 shrink-0"
+                        aria-hidden="true"
+                      />
+                    </button>
+                  );
+                }
+
+                return (
+                  <a
+                    key={key}
+                    href={validUrl}
+                    aria-label={displayName}
+                    data-glide-key={key}
+                    data-nav-external="true"
+                    onPointerEnter={() => setIntent(key)}
+                    onFocus={() => setIntent(key)}
+                    className="nav-item-link nav-external-link relative flex items-center whitespace-nowrap"
+                  >
+                    {item.icon && <NavIcon name={item.icon} />}
+                    <span>{displayName}</span>
+                    <Icon
+                      icon="ri:arrow-right-up-line"
+                      className="nav-external-arrow ml-0.5 size-3 shrink-0"
+                      aria-hidden="true"
+                    />
+                  </a>
+                );
+              })}
+            </div>
+          </>
+        )}
       </nav>
 
-      <div className="ml-auto flex items-center gap-2">
+      <div className="ml-auto flex shrink-0 items-center gap-2">
         <SearchTrigger locale={locale} />
         <div className="tablet:hidden flex-center">
           <LanguageSwitcher

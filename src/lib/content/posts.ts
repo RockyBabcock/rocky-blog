@@ -80,30 +80,6 @@ export async function getPostById(id: string, locale?: string): Promise<Collecti
 }
 
 /**
- * Get posts separated by sticky status
- * @returns Object containing sticky and non-sticky posts, both sorted by date (newest first)
- */
-export async function getPostsBySticky(locale?: string): Promise<{
-  stickyPosts: CollectionEntry<'blog'>[];
-  nonStickyPosts: CollectionEntry<'blog'>[];
-}> {
-  const posts = await getSortedPosts(locale);
-
-  const stickyPosts: CollectionEntry<'blog'>[] = [];
-  const nonStickyPosts: CollectionEntry<'blog'>[] = [];
-
-  for (const post of posts) {
-    if (post.data?.sticky) {
-      stickyPosts.push(post);
-    } else {
-      nonStickyPosts.push(post);
-    }
-  }
-
-  return { stickyPosts, nonStickyPosts };
-}
-
-/**
  * Get post count (excluding drafts in production)
  * Leverages getSortedPosts cache instead of a separate getCollection call.
  */

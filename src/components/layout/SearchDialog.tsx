@@ -1,5 +1,6 @@
 import { useEscapeKey, useKeyboardShortcut } from '@hooks/useKeyboardShortcut';
 import { useTranslation } from '@hooks/useTranslation';
+import { showToast } from '@lib/toast';
 import { useStore } from '@nanostores/react';
 import { $isAnyModalOpen, $isSearchOpen, closeModal, openModal } from '@store/modal';
 import { useEffect, useState } from 'react';
@@ -37,7 +38,7 @@ export default function SearchDialog() {
         if (cancelled) return;
         if ($isSearchOpen.get()) closeModal();
         console.error('[Search] Dialog failed to load:', error);
-        void import('sonner').then(({ toast }) => toast.error(t('search.loadError'))).catch(() => {});
+        void showToast('error', t('search.loadError'));
       });
     return () => {
       cancelled = true;

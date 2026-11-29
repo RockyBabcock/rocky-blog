@@ -49,7 +49,7 @@ export function getEnabledSeries(): FeaturedSeriesItem[] {
 /**
  * 根据 slug 查找 Featured Series
  */
-export function getSeriesBySlug(slug: string): FeaturedSeriesItem | undefined {
+function getSeriesBySlug(slug: string): FeaturedSeriesItem | undefined {
   const normalizedSlug = slug.trim().toLowerCase();
   return siteConfig.featuredSeries.find((series) => series.slug.toLowerCase() === normalizedSlug && series.enabled !== false);
 }

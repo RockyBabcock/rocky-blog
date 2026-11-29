@@ -121,4 +121,23 @@ describe('config/site.yaml consistency', () => {
       }
     }
   });
+
+  it('configures Homepage and WorldSignal as external project navigation entries without fabricated URLs', () => {
+    const warnings: string[] = [];
+    const navigation = normalizeNavigation(rawYaml.navigation, (msg) => warnings.push(msg));
+    const homepage = navigation.find((item) => item.nameKey === 'nav.projectHomepage');
+    const worldSignal = navigation.find((item) => item.nameKey === 'nav.worldSignal');
+
+    assert.ok(homepage, 'Homepage external navigation entry must be configured');
+    assert.equal(homepage.external, true);
+    assert.equal(homepage.path, undefined);
+    assert.equal(homepage.url, null);
+
+    assert.ok(worldSignal, 'WorldSignal external navigation entry must be configured');
+    assert.equal(worldSignal.external, true);
+    assert.equal(worldSignal.path, undefined);
+    assert.equal(worldSignal.url, null);
+
+    assert.deepEqual(warnings, []);
+  });
 });

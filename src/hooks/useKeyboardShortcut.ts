@@ -10,12 +10,12 @@
  * useKeyboardShortcut({
  *   key: 'k',
  *   modifiers: ['meta'], // Cmd+K on Mac, Ctrl+K on Windows
- *   handler: () => openSearch(),
+ *   handler: () => openModal('search'),
  * });
  *
  * // Multiple shortcuts
  * useKeyboardShortcuts([
- *   { key: 'k', modifiers: ['meta'], handler: openSearch },
+ *   { key: 'k', modifiers: ['meta'], handler: () => openModal('search') },
  *   { key: 'Escape', handler: closeModal },
  * ]);
  * ```

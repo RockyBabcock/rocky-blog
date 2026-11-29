@@ -9,6 +9,7 @@ import { useIsMounted } from '@hooks/useIsMounted';
 import { useTranslation } from '@hooks/useTranslation';
 import { Icon } from '@iconify/react';
 import { isArticleSaved } from '@lib/saved-articles';
+import { showToast } from '@lib/toast';
 import { cn } from '@lib/utils';
 import { useStore } from '@nanostores/react';
 import {
@@ -77,13 +78,7 @@ export default function SaveArticleButton({
         : t('bookmark.toastRemoved');
 
     setLiveMessage(msg);
-    try {
-      const { toast } = await import('sonner');
-      if (!persisted) toast.error(msg);
-      else toast.success(msg);
-    } catch {
-      // aria-live remains active
-    }
+    await showToast(persisted ? 'success' : 'error', msg);
   };
 
   return (

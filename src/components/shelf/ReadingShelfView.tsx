@@ -17,6 +17,7 @@ import {
   type ShelfFilterStatus,
   type ShelfSortOrder,
 } from '@lib/saved-articles';
+import { showToast } from '@lib/toast';
 import { cn } from '@lib/utils';
 import { useStore } from '@nanostores/react';
 import { $readingHistory, initReadingHistory } from '@store/reading-history';
@@ -98,12 +99,7 @@ export default function ReadingShelfView({ locale, catalog }: ReadingShelfViewPr
 
   const handleRemove = async (entry: EnrichedSavedArticle) => {
     removeSavedArticleItem(entry.slug, entry.locale);
-    try {
-      const { toast } = await import('sonner');
-      toast.success(t('bookmark.toastRemoved'));
-    } catch {
-      // Non-fatal
-    }
+    await showToast('success', t('bookmark.toastRemoved'));
   };
 
   const handleConfirmClear = async () => {
@@ -111,12 +107,7 @@ export default function ReadingShelfView({ locale, catalog }: ReadingShelfViewPr
     setConfirmingClear(false);
     setStatusFilter('all');
     setQuery('');
-    try {
-      const { toast } = await import('sonner');
-      toast.success(t('shelf.cleared'));
-    } catch {
-      // Non-fatal
-    }
+    await showToast('success', t('shelf.cleared'));
   };
 
   const resetFilters = () => {
