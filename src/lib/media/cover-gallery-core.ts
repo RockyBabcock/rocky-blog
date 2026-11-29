@@ -94,21 +94,32 @@ export function validateCoverGalleryEntry(value: unknown): CoverGalleryEntry | n
 
 /** Drop malformed entries and entries whose checked-in local image is missing. */
 export function resolveCoverGallery(entries: readonly unknown[], availableFiles: ReadonlySet<string>): CoverGalleryEntry[] {
+  const seenIds = new Set<string>();
+  const seenFiles = new Set<string>();
+
   return entries.flatMap((entry) => {
     const valid = validateCoverGalleryEntry(entry);
-    return valid && availableFiles.has(valid.file) ? [valid] : [];
+    if (!valid || !availableFiles.has(valid.file) || seenIds.has(valid.id) || seenFiles.has(valid.file)) return [];
+    seenIds.add(valid.id);
+    seenFiles.add(valid.file);
+    return [valid];
   });
 }
 
-/** Stable cover selection keeps article imagery consistent across builds and locales. */
-export function selectCoverPath(key: string, entries: readonly CoverGalleryEntry[]): string | undefined {
+/** Stable entry selection keeps article imagery and photo credits consistent across builds and locales. */
+export function selectCoverEntry(key: string, entries: readonly CoverGalleryEntry[]): CoverGalleryEntry | undefined {
   if (entries.length === 0) return undefined;
   let hash = 2166136261;
   for (const character of key) {
     hash ^= character.charCodeAt(0);
     hash = Math.imul(hash, 16777619);
   }
-  return entries[(hash >>> 0) % entries.length].file;
+  return entries[(hash >>> 0) % entries.length];
+}
+
+/** Backward-compatible path selector for existing image consumers. */
+export function selectCoverPath(key: string, entries: readonly CoverGalleryEntry[]): string | undefined {
+  return selectCoverEntry(key, entries)?.file;
 }
 
 export const COVER_GALLERY_PLACEHOLDER = '/img/gallery/_placeholder.svg';

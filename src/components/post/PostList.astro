@@ -1,10 +1,10 @@
 ---
 import CompactPostRow from '@components/home/CompactPostRow.astro';
 import EmptySvg from '@components/svg/EmptySvg';
-import { contentConfig, defaultCoverList } from '@constants/site-config';
+import { contentConfig } from '@constants/site-config';
 import { splitLatestPosts } from '@lib/editorial';
+import { getCoverForKey } from '@lib/media/cover-gallery';
 import type { Page } from 'astro';
-import { shuffle } from 'es-toolkit';
 import type { BlogPost, PostCardData } from 'types/blog';
 import { getLocaleFromUrl, t } from '@/i18n';
 import Paginator from './Paginator.astro';
@@ -22,8 +22,6 @@ interface Props {
 
 const { posts, page, showPaginator = true, baseUrl, isHomePage = false, mixedRhythm = false } = Astro.props;
 const locale = getLocaleFromUrl(Astro.url.pathname);
-const covers = shuffle(defaultCoverList);
-
 const imagePosition = contentConfig.postCardImagePosition;
 const isUniformPosition = imagePosition !== 'alternating';
 
@@ -64,7 +62,7 @@ const { featuredCards, compactRows } =
             key={post.slug}
             data={post}
             leftClip={getLeftClip(index)}
-            randomCover={covers[index % covers.length]}
+            coverImage={getCoverForKey(post.slug)}
             isUniformPosition={isUniformPosition}
           />
         ))}
@@ -74,7 +72,7 @@ const { featuredCards, compactRows } =
           {compactRows.map((post, idx) => (
             <CompactPostRow
               data={post}
-              randomCover={covers[(idx + featuredCards.length) % covers.length]}
+              coverImage={getCoverForKey(post.slug)}
               locale={locale}
               index={idx + featuredCards.length + 1}
             />

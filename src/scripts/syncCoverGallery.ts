@@ -1,7 +1,7 @@
 import { mkdir, readFile } from 'node:fs/promises';
 import path from 'node:path';
 import sharp from 'sharp';
-import { validateCoverGalleryEntry } from '../lib/media/cover-gallery-core';
+import { validateCoverGalleryEntry, type CoverGalleryEntry } from '../lib/media/cover-gallery-core';
 
 const root = process.cwd();
 const manifestPath = path.join(root, 'src/lib/media/cover-gallery.json');
@@ -25,14 +25,27 @@ async function main() {
     return;
   }
 
-  let synced = 0;
-  for (const rawEntry of manifest.entries) {
+  const entries = manifest.entries.map((rawEntry): CoverGalleryEntry => {
     const entry = validateCoverGalleryEntry(rawEntry);
     if (!entry) {
       throw new Error(
         'A gallery entry failed provenance validation. Check provider, source URL, download URL, license, and metadata.',
       );
     }
+    return entry;
+  });
+
+  const seenIds = new Set<string>();
+  const seenFiles = new Set<string>();
+  for (const entry of entries) {
+    if (seenIds.has(entry.id)) throw new Error(`Duplicate cover-gallery id: ${entry.id}`);
+    if (seenFiles.has(entry.file)) throw new Error(`Duplicate cover-gallery output file: ${entry.file}`);
+    seenIds.add(entry.id);
+    seenFiles.add(entry.file);
+  }
+
+  let synced = 0;
+  for (const entry of entries) {
 
     const response = await fetch(entry.downloadUrl, {
       headers: { 'User-Agent': 'RockyBlog-CoverGallery/1.0' },

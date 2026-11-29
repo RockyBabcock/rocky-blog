@@ -7,14 +7,13 @@ import { getPostReadingTime } from '@lib/content/posts';
 import { getEnabledSeries } from '@lib/content/series';
 import { formatLocalizedDateTime } from '@lib/date';
 import { getLqipStyle } from '@lib/lqip';
-import { getCoverForKey } from '@lib/media/cover-gallery';
+import { getCoverEntryForKey, getCoverForKey } from '@lib/media/cover-gallery';
 import { postTitleMorphName } from '@lib/morph-transitions';
 import { Icon } from 'astro-icon/components';
 import type { BlogPost } from 'types/blog';
 import { MAX_WIDTH } from '@/constants/layout';
 import { getLocaleFromUrl, localizedPath, t } from '@/i18n';
 import HeroImage from './HeroImage.astro';
-import SakuraPetals from './SakuraPetals.astro';
 import WaveSvg from './wave';
 
 export interface CoverProps {
@@ -32,7 +31,9 @@ const readState = data ? getPostReadingTime(data) : null;
 const isDraft = import.meta.env.DEV && draft === true;
 
 // Prefer an article's explicit cover; otherwise use the local, provenance-checked gallery.
-const bannerImage = data?.data.cover ?? getCoverForKey(data ? getPostSlug(data) : (title ?? 'homepage'));
+const bannerKey = data ? getPostSlug(data) : (title ?? 'homepage');
+const bannerEntry = getCoverEntryForKey(bannerKey);
+const bannerImage = bannerEntry?.file ?? getCoverForKey(bannerKey);
 const bannerLqipStyle = compact ? undefined : getLqipStyle(bannerImage);
 
 const locale = getLocaleFromUrl(Astro.url.pathname);
@@ -67,7 +68,6 @@ const primarySeriesHref = primarySeries ? localizedPath(`/${primarySeries.slug}`
   <div class="cover-scrim absolute inset-0 h-full"></div>
   {!compact && <BotanicalMarks variant="hero-celestial" />}
   {!compact && <div class="hero-editorial-frame" aria-hidden="true" />}
-  {!compact && <SakuraPetals />}
   <div
     class:list={[
       'cover-copy absolute inset-0 z-[3] flex flex-col items-center justify-center px-5 text-white',
@@ -193,6 +193,21 @@ const primarySeriesHref = primarySeries ? localizedPath(`/${primarySeries.slug}`
       decoding="async"
     /> : <img src={bannerImage} alt="" class="h-full w-full object-cover" width="1920" height="1080" sizes="100vw" loading="eager" fetchpriority="high" decoding="async" />}
   </div>
+  {
+    bannerEntry && (
+      <a
+        href={bannerEntry.sourceUrl}
+        target="_blank"
+        rel="noopener noreferrer"
+        aria-label={`Photo by ${bannerEntry.photographer} on ${bannerEntry.provider}`}
+        class="cover-photo-credit absolute right-5 bottom-8 z-[4] inline-flex max-w-[calc(100%-2.5rem)] items-center gap-2 rounded-full border border-white/20 bg-black/20 px-3 py-1.5 text-[9px] tracking-[0.12em] text-white/80 backdrop-blur-md transition-colors hover:border-white/45 hover:text-white focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white md:right-4 md:bottom-7"
+      >
+        <span class="font-semibold tracking-[0.18em] text-white/55">IMAGE</span>
+        <span class="truncate">{bannerEntry.photographer}</span>
+        <span class="text-white/55">/ {bannerEntry.provider.toUpperCase()}</span>
+      </a>
+    )
+  }
   <WaveSvg />
 </div>
 

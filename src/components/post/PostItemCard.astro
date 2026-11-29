@@ -11,7 +11,6 @@ import BookmarkToggleButton from '@components/post/BookmarkToggleButton.astro';
 import { Badge } from '@components/ui/badge';
 import { ScrollableRow } from '@components/ui/ScrollableRow';
 import { Routes } from '@constants/router';
-import { defaultCoverList } from '@constants/site-config';
 import { buildCategoryPath, buildTagPath, getCategoryArr, translateCategoryName } from '@lib/content';
 import { formatLocalizedDate } from '@lib/date';
 import { getLqipProps } from '@lib/lqip';
@@ -25,16 +24,16 @@ import type { PostCardData } from '@/types/blog';
 export interface PostItemCardProps {
   data: PostCardData;
   leftClip?: boolean;
-  randomCover: string;
+  coverImage: string;
   isUniformPosition?: boolean;
 }
 
-const { randomCover, data, leftClip = true, isUniformPosition = false } = Astro.props as PostItemCardProps;
+const { coverImage, data, leftClip = true, isUniformPosition = false } = Astro.props as PostItemCardProps;
 
-const { cover, date, categories, title, draft, description, slug, link, tags, wordCount, readingTime, postLocale } = data ?? {};
+const { date, categories, title, draft, description, slug, link, tags, wordCount, readingTime, postLocale } = data ?? {};
 
 const locale = getLocaleFromUrl(Astro.url.pathname);
-const finalCover = cover ?? randomCover ?? defaultCoverList[0];
+const finalCover = coverImage;
 const href = localizedPath(routeBuilder(Routes.Post, { slug, link, title }), locale);
 const isDraft = import.meta.env.DEV && draft === true;
 const isFallback = postLocale != null && locale !== defaultLocale && postLocale !== locale;

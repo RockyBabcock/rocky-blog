@@ -10,9 +10,11 @@ The gallery is local-first: production pages render local assets and do not hotl
 
 ## Current state
 
-The gallery structure, manifest validation, local discovery, fallback behavior, and import script are in place.
+The manifest now contains seven individually reviewed Unsplash landscape photographs covering alpine weather, winter mountains, a glacier night sky, forested coastline, deep-blue lakes, and dramatic California light. Each record retains its photographer, original photo page, direct download URL, license, and verification date.
 
-The manifest currently starts with an empty `entries` array. This is intentional: no external photograph has been added until its individual source page and license have been checked and its optimized binary has been committed. The SVG fallback at `public/img/gallery/_placeholder.svg` is an original abstract topographic surface, **not a photograph** and not represented as licensed stock imagery.
+The binary WebP files are generated locally from those exact records. Run `pnpm gallery:sync` to download and optimize them, then `pnpm generate:lqips` before building. A manifest entry is not treated as an available image until its local WebP exists; missing files are filtered out and use the neutral fallback. The SVG at `public/img/gallery/_placeholder.svg` is an original abstract topographic surface, **not a photograph** and not represented as licensed stock imagery.
+
+The gallery is the single source of truth for rendered article, home hero, and series covers. Legacy per-article `cover` values and manual series cover overrides do not bypass the curated gallery.
 
 ## Folder and files
 
@@ -97,14 +99,23 @@ The script does not prove that a record's license claim is correct. A human must
 
 ## Selection behavior
 
-- An article's explicit `cover` frontmatter remains supported. This is useful for one-off, rights-cleared images.
-- When frontmatter has no cover, the article slug deterministically selects a photo from the checked-in gallery.
-- Category and series covers select from the same local gallery unless explicitly configured.
-- If the verified photo gallery is empty, the site uses the neutral topographic SVG fallback. It does not fall back to the removed anime assets.
-- The site hero uses a stable gallery key, so its image remains consistent across page builds.
+- Article covers are selected from the verified local gallery by a stable hash of the article slug. The same article keeps the same cover across builds and language routes.
+- Home-page featured cards, article cards, compact rows, the main hero, and series covers use the same selection API; list order no longer randomizes an article's cover.
+- Legacy article `cover` metadata and optional series cover settings are not used by rendered cover surfaces. Add photographs to this manifest instead.
+- If a photo's local WebP is missing, it is excluded from selection. If no verified local photo is available, the site uses the neutral topographic SVG fallback, never old anime / illustration assets.
 
-## Image credit and record keeping
+## Curated photographs
 
-Unsplash and Pexels do not generally require contributor attribution under their standard free-use licenses, but retaining credits is encouraged. CC0 does not require attribution. Keep photographer and source information in the manifest regardless; it is the provenance record for future maintenance.
+| Subject | Photographer | Original photo page |
+|---|---|---|
+| Misty alpine ridge | Chris Herath | https://unsplash.com/photos/landscape-photography-of-mountain-uTEl14s8t9Q |
+| Winter alpine light | Paul Pastourmatzis | https://unsplash.com/photos/landscape-photography-of-mountains-UWebmzDCWjI |
+| Glacier night sky | Caleb White | https://unsplash.com/photos/landscape-photography-of-mountain-PLfzwAmflos |
+| Forested coastal river | Diwei Zhu | https://unsplash.com/photos/river-mouth-meeting-ocean-waves-along-a-forested-coastline-alonvKRtKpk |
+| Deep blue forest lake | Jordan Moore | https://unsplash.com/photos/forest-meets-rocky-shoreline-along-a-deep-blue-lake-bHSnqcJrBO4 |
+| Yosemite cloud reflection | Katie Mukhina | https://unsplash.com/photos/dramatic-sunset-over-a-rocky-mountain-landscape-XwTdNWEzoR8 |
+| Clouded open landscape | Adriel Kloppenburg | https://unsplash.com/photos/landscape-photography-of-mountain-and-lake-EKIyHUrUHWU |
+
+Unsplash's standard license permits free personal and commercial use without mandatory attribution; displaying photographer credit is encouraged. Keep photographer and source information in the manifest regardless; it is the provenance record for future maintenance. Always re-check the individual photo page and the license before adding or replacing an image.
 
 Never remove the manifest source and license details after optimizing a photo.

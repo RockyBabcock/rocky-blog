@@ -1,4 +1,150 @@
 {
   "version": 1,
-  "entries": []
+  "entries": [
+    {
+      "id": "misty-alpine-ridge",
+      "fileName": "misty-alpine-ridge",
+      "title": "Misty alpine ridge",
+      "alt": "Fog drifting across a rugged alpine mountainside above Mürren, Switzerland",
+      "tags": [
+        "mountain",
+        "alps",
+        "fog",
+        "switzerland",
+        "travel"
+      ],
+      "photographer": "Chris Herath",
+      "provider": "unsplash",
+      "sourceUrl": "https://unsplash.com/photos/landscape-photography-of-mountain-uTEl14s8t9Q",
+      "downloadUrl": "https://images.unsplash.com/photo-1473865327424-e85f6d40d354?auto=format&fit=crop&fm=jpg&ixid=NHwxMjA3fDA%3D&ixlib=rb-4.1.0&q=60&w=3000",
+      "license": "unsplash",
+      "licenseUrl": "https://unsplash.com/license",
+      "verifiedAt": "2026-11-28"
+    },
+    {
+      "id": "winter-alpine-light",
+      "fileName": "winter-alpine-light",
+      "title": "Winter alpine light",
+      "alt": "Snow-covered alpine peaks and winter scenery near Innsbruck, Austria",
+      "tags": [
+        "mountain",
+        "alps",
+        "winter",
+        "snow",
+        "austria",
+        "travel"
+      ],
+      "photographer": "Paul Pastourmatzis",
+      "provider": "unsplash",
+      "sourceUrl": "https://unsplash.com/photos/landscape-photography-of-mountains-UWebmzDCWjI",
+      "downloadUrl": "https://images.unsplash.com/photo-1482914988630-16b155655e15?auto=format&fit=crop&fm=jpg&ixid=NHwxMjA3fDA%3D&ixlib=rb-4.1.0&q=60&w=3000",
+      "license": "unsplash",
+      "licenseUrl": "https://unsplash.com/license",
+      "verifiedAt": "2026-11-28"
+    },
+    {
+      "id": "glacier-night-sky",
+      "fileName": "glacier-night-sky",
+      "title": "Glacier under the Milky Way",
+      "alt": "The Milky Way above the Athabasca Glacier in Jasper National Park, Canada",
+      "tags": [
+        "glacier",
+        "night-sky",
+        "milky-way",
+        "canada",
+        "mountain",
+        "travel"
+      ],
+      "photographer": "Caleb White",
+      "provider": "unsplash",
+      "sourceUrl": "https://unsplash.com/photos/landscape-photography-of-mountain-PLfzwAmflos",
+      "downloadUrl": "https://images.unsplash.com/photo-1549228167-511375f69159?auto=format&fit=crop&fm=jpg&ixid=NHwxMjA3fDA%3D&ixlib=rb-4.1.0&q=60&w=3000",
+      "license": "unsplash",
+      "licenseUrl": "https://unsplash.com/license",
+      "verifiedAt": "2026-11-28"
+    },
+    {
+      "id": "forested-coastal-river",
+      "fileName": "forested-coastal-river",
+      "title": "Forested coastal river",
+      "alt": "A river mouth meeting ocean waves along a forested coastline",
+      "tags": [
+        "coast",
+        "river",
+        "forest",
+        "ocean",
+        "seascape",
+        "nature"
+      ],
+      "photographer": "Diwei Zhu",
+      "provider": "unsplash",
+      "sourceUrl": "https://unsplash.com/photos/river-mouth-meeting-ocean-waves-along-a-forested-coastline-alonvKRtKpk",
+      "downloadUrl": "https://images.unsplash.com/photo-1782141258878-77ff2b568073?auto=format&fit=crop&fm=jpg&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D&ixlib=rb-4.1.0&q=60&w=3000",
+      "license": "unsplash",
+      "licenseUrl": "https://unsplash.com/license",
+      "verifiedAt": "2026-11-28"
+    },
+    {
+      "id": "deep-blue-forest-lake",
+      "fileName": "deep-blue-forest-lake",
+      "title": "Deep blue forest lake",
+      "alt": "An evergreen forest meeting a rocky shoreline beside a deep blue lake",
+      "tags": [
+        "forest",
+        "lake",
+        "rock",
+        "autumn",
+        "water",
+        "nature"
+      ],
+      "photographer": "Jordan Moore",
+      "provider": "unsplash",
+      "sourceUrl": "https://unsplash.com/photos/forest-meets-rocky-shoreline-along-a-deep-blue-lake-bHSnqcJrBO4",
+      "downloadUrl": "https://images.unsplash.com/photo-1770440068645-782a969ae695?auto=format&fit=crop&fm=jpg&ixid=NHwxMjA3fDA%3D&ixlib=rb-4.1.0&q=60&w=3000",
+      "license": "unsplash",
+      "licenseUrl": "https://unsplash.com/license",
+      "verifiedAt": "2026-11-28"
+    },
+    {
+      "id": "yosemite-cloud-reflection",
+      "fileName": "yosemite-cloud-reflection",
+      "title": "Cloud reflection at Yosemite",
+      "alt": "Dramatic cloud reflections over a rocky mountain landscape in California",
+      "tags": [
+        "california",
+        "mountain",
+        "sunset",
+        "clouds",
+        "yosemite",
+        "landscape"
+      ],
+      "photographer": "Katie Mukhina",
+      "provider": "unsplash",
+      "sourceUrl": "https://unsplash.com/photos/dramatic-sunset-over-a-rocky-mountain-landscape-XwTdNWEzoR8",
+      "downloadUrl": "https://images.unsplash.com/photo-1755464903932-e6edc1a4f872?auto=format&fit=crop&fm=jpg&ixid=NHwxMjA3fDA%3D&ixlib=rb-4.1.0&q=60&w=3000",
+      "license": "unsplash",
+      "licenseUrl": "https://unsplash.com/license",
+      "verifiedAt": "2026-11-28"
+    },
+    {
+      "id": "clouded-open-landscape",
+      "fileName": "clouded-open-landscape",
+      "title": "Clouded open landscape",
+      "alt": "A broad natural landscape beneath layered clouds in warm earth tones",
+      "tags": [
+        "landscape",
+        "clouds",
+        "earth-tones",
+        "nature",
+        "travel"
+      ],
+      "photographer": "Adriel Kloppenburg",
+      "provider": "unsplash",
+      "sourceUrl": "https://unsplash.com/photos/landscape-photography-of-mountain-and-lake-EKIyHUrUHWU",
+      "downloadUrl": "https://images.unsplash.com/photo-1429081172764-c0ee67ab9afd?auto=format&fit=crop&fm=jpg&ixid=NHwxMjA3fDA%3D&ixlib=rb-4.1.0&q=60&w=3000",
+      "license": "unsplash",
+      "licenseUrl": "https://unsplash.com/license",
+      "verifiedAt": "2026-11-28"
+    }
+  ]
 }

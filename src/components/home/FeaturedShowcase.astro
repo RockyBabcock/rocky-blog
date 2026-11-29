@@ -163,7 +163,7 @@ const layoutMode = secondaryPosts.length === 0 ? 'single' : secondaryPosts.lengt
         {/* Secondary Featured Stack */}
         {secondaryPosts.length > 0 && (
           <div class="featured-sub-stack">
-            {secondaryPosts.map((post, idx) => {
+            {secondaryPosts.map((post) => {
               const meta = resolvePostMeta(post, idx + 2);
               const isSingleSecondary = secondaryPosts.length === 1;
               return (

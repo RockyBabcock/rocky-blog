@@ -1,5 +1,5 @@
 import galleryManifest from './cover-gallery.json';
-import { COVER_GALLERY_PLACEHOLDER, type CoverGalleryEntry, resolveCoverGallery, selectCoverPath } from './cover-gallery-core';
+import { COVER_GALLERY_PLACEHOLDER, type CoverGalleryEntry, resolveCoverGallery, selectCoverEntry } from './cover-gallery-core';
 
 const availableGalleryFiles = new Set(
   Object.keys(import.meta.glob('/public/img/gallery/*.{avif,jpg,jpeg,png,webp}')).map((path) => path.replace(/^\/public/, '')),
@@ -14,6 +14,10 @@ export const coverGalleryPaths = coverGallery.map((entry) => entry.file);
 /** Keep existing post-card APIs safe while the licensed photo catalogue is being populated. */
 export const defaultCoverList = coverGalleryPaths.length > 0 ? coverGalleryPaths : [COVER_GALLERY_PLACEHOLDER];
 
+export function getCoverEntryForKey(key: string): CoverGalleryEntry | undefined {
+  return selectCoverEntry(key, coverGallery);
+}
+
 export function getCoverForKey(key: string): string {
-  return selectCoverPath(key, coverGallery) ?? COVER_GALLERY_PLACEHOLDER;
+  return getCoverEntryForKey(key)?.file ?? COVER_GALLERY_PLACEHOLDER;
 }

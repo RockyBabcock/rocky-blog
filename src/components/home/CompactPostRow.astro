@@ -8,7 +8,6 @@
 import ResponsiveImage from '@components/common/ResponsiveImage.astro';
 import BookmarkToggleButton from '@components/post/BookmarkToggleButton.astro';
 import { Routes } from '@constants/router';
-import { defaultCoverList } from '@constants/site-config';
 import { buildCategoryPath, getCategoryArr, translateCategoryName } from '@lib/content';
 import { formatLocalizedDate } from '@lib/date';
 import { getLqipProps } from '@lib/lqip';
@@ -20,14 +19,14 @@ import type { PostCardData } from '@/types/blog';
 
 interface Props {
   data: PostCardData;
-  randomCover: string;
+  coverImage: string;
   locale: string;
   index?: number;
 }
 
-const { data, randomCover, locale, index } = Astro.props;
+const { data, coverImage, locale, index } = Astro.props;
 const folioNumber = typeof index === 'number' ? String(index).padStart(2, '0') : null;
-const cover = data.cover ?? randomCover ?? defaultCoverList[0];
+const cover = coverImage;
 const href = localizedPath(routeBuilder(Routes.Post, { slug: data.slug, link: data.link, title: data.title }), locale);
 const categoryArr = getCategoryArr(data.categories?.[0]);
 const categoryLink = localizedPath(buildCategoryPath(categoryArr), locale);
