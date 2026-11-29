@@ -12,8 +12,6 @@ export const MOTION_LEVELS: readonly MotionLevel[] = ['lively', 'subtle', 'reduc
 
 export const MOTION_DEFAULTS: ResolvedMotionConfig = {
   level: 'lively',
-  heroPetals: true,
-  clickBurst: true,
 };
 
 export function isMotionLevel(value: unknown): value is MotionLevel {
@@ -28,7 +26,5 @@ export function normalizeMotionConfig(raw?: Partial<MotionConfig> | null): Resol
   const source = (raw ?? {}) as Record<string, unknown>;
   return {
     level: isMotionLevel(source.level) ? source.level : MOTION_DEFAULTS.level,
-    heroPetals: typeof source.heroPetals === 'boolean' ? source.heroPetals : MOTION_DEFAULTS.heroPetals,
-    clickBurst: typeof source.clickBurst === 'boolean' ? source.clickBurst : MOTION_DEFAULTS.clickBurst,
   };
 }

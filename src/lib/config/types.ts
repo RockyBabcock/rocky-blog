@@ -143,10 +143,6 @@ export type MotionLevel = 'lively' | 'subtle' | 'reduced';
 export interface MotionConfig {
   /** Default level for visitors who have not picked one. */
   level?: MotionLevel;
-  /** Falling sakura petals over page covers; only runs at the `lively` level. */
-  heroPetals?: boolean;
-  /** Petal burst where interactive elements are clicked; only runs at the `lively` level. */
-  clickBurst?: boolean;
 }
 
 /** Motion config after defaults are applied — no optional fields. */
@@ -222,7 +218,7 @@ export interface SiteYamlConfig {
   featuredSeries?: FeaturedSeriesItem[] | FeaturedSeriesItem;
   social?: SocialConfig;
   content?: ContentConfig;
-  /** Motion intensity default and decorative sakura effects. */
+  /** Site-wide motion intensity. */
   motion?: MotionConfig;
   navigation?: RouterItem[];
   /** SEO configuration for robots.txt and meta tags */
