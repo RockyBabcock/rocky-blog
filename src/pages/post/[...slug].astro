@@ -18,6 +18,7 @@ import Layout from '@layouts/Layout.astro';
 import TwoColumnLayout from '@layouts/TwoColumnLayout.astro';
 import {
   buildCategoryPath,
+  buildTagPath,
   getCategoryArr,
   getPostAvailableLocales,
   getPostById,
@@ -188,10 +189,10 @@ const readStats = readingTime(post.body ?? '');
           {
             breadcrumbCategories.map((category, index) => (
               <>
-                <Icon name="ri:arrow-right-s-line" class="text-muted-foreground/60 h-4 w-4 shrink-0" />
+                <Icon name="ri:arrow-right-s-line" class="text-muted-foreground/55 h-4 w-4 shrink-0" />
                 <a
                   href={category.link}
-                  class={`hover:text-blue transition-colors duration-300 ${index === breadcrumbCategories.length - 1 ? 'text-primary bg-primary/10 hover:text-primary hover:bg-primary/20 rounded-full px-2.5 py-0.5 font-medium' : ''}`}
+                  class={`hover:text-blue transition-colors duration-200 ${index === breadcrumbCategories.length - 1 ? 'text-primary hover:text-primary/80 font-semibold' : ''}`}
                   aria-label={t(locale, 'breadcrumb.goToCategory', { name: category.name })}
                 >
                   {category.name}
@@ -219,14 +220,14 @@ const readStats = readingTime(post.body ?? '');
       </nav>
       <div class="mx-auto flex w-full max-w-[min(100%,var(--reader-measure,78ch))] flex-col gap-3">
         {isFallback && (
-          <div class="flex flex-wrap items-center justify-between gap-2 rounded-lg border border-amber-500/20 bg-amber-500/10 px-4 py-3 text-sm text-amber-700 dark:text-amber-400">
+          <div class="flex flex-wrap items-center justify-between gap-2 rounded-lg border border-amber-500/25 bg-amber-500/10 px-4 py-2.5 text-sm text-amber-700 dark:text-amber-400">
             <div class="flex items-center gap-2">
               <Icon name="ri:translate-2" class="h-4 w-4 shrink-0" />
               <span>{t(locale, 'post.fallbackNotice', { lang: getLocaleLabel(locale) })}</span>
             </div>
             <a
               href={originalPostUrl}
-              class="inline-flex items-center gap-1 rounded-full border border-amber-500/30 bg-amber-500/10 px-3 py-1 text-xs font-medium transition-colors hover:bg-amber-500/20"
+              class="inline-flex items-center gap-1 rounded-md border border-amber-500/30 bg-amber-500/10 px-2.5 py-1 text-xs font-medium whitespace-nowrap transition-colors hover:bg-amber-500/20"
             >
               <span>{t(locale, 'post.viewOriginal', { lang: getLocaleLabel(originalLocale) })}</span>
               <Icon name="ri:arrow-right-up-line" class="size-3.5" aria-hidden="true" />
@@ -273,6 +274,44 @@ const readStats = readingTime(post.body ?? '');
           )}
           <CustomContent Content={Content} />
         </article>
+        {(tags.length > 0 || breadcrumbCategories.length > 0) && (
+          <footer class="article-closing-meta border-border/70 mt-6 flex flex-wrap items-center justify-between gap-x-6 gap-y-2.5 border-t pt-4 text-xs">
+            {tags.length > 0 && (
+              <div class="flex min-w-0 flex-wrap items-center gap-x-3 gap-y-1.5" aria-label={t(locale, 'nav.tags')}>
+                <span class="text-muted-foreground font-mono text-[11px] font-medium tracking-wider uppercase">
+                  {t(locale, 'nav.tags')}
+                </span>
+                <div class="flex flex-wrap items-center gap-x-2.5 gap-y-1">
+                  {tags.map((tag) => (
+                    <a
+                      href={localizedPath(buildTagPath(tag), locale)}
+                      class="text-muted-foreground hover:text-primary inline-flex items-baseline gap-0.5 transition-colors"
+                    >
+                      <span class="text-primary/70 font-mono">#</span>
+                      <span>{tag}</span>
+                    </a>
+                  ))}
+                </div>
+              </div>
+            )}
+            {breadcrumbCategories.length > 0 && (
+              <div class="text-muted-foreground flex flex-wrap items-center gap-1.5" aria-label={t(locale, 'nav.categories')}>
+                <span class="font-mono text-[11px] font-medium tracking-wider uppercase">
+                  {t(locale, 'nav.categories')}
+                </span>
+                <span class="text-muted-foreground/45 select-none" aria-hidden="true">/</span>
+                {breadcrumbCategories.map((category, idx) => (
+                  <>
+                    {idx > 0 && <span class="text-muted-foreground/45 select-none" aria-hidden="true">/</span>}
+                    <a href={category.link} class="text-foreground/80 hover:text-primary font-medium transition-colors">
+                      {category.name}
+                    </a>
+                  </>
+                ))}
+              </div>
+            )}
+          </footer>
+        )}
         <div class="article-end-colophon" aria-hidden="true">
           <span class="article-end-colophon-mark">
             <BotanicalMarks variant="divider-sakura" />

@@ -131,10 +131,13 @@ const seriesCards = (
 
               <a
                 href={series.latestHref}
-                class="bg-background/65 border-border/75 hover:border-primary/40 flex items-center justify-between gap-2.5 rounded-lg border border-l-2 border-l-primary/70 px-3 py-2 text-xs transition-colors"
+                class="bg-background/70 border-border/80 hover:border-primary/40 flex items-center justify-between gap-2.5 rounded-lg border px-3.5 py-2.5 text-xs transition-colors"
               >
                 <div class="flex min-w-0 flex-col gap-0.5">
-                  <span class="text-primary font-mono text-[10px] font-semibold tracking-wider uppercase">{t(locale, 'series.latestIssue')}</span>
+                  <span class="text-primary inline-flex items-center gap-1.5 font-mono text-[10px] font-semibold tracking-wider uppercase">
+                    <span class="bg-primary/75 size-1.5 shrink-0 rounded-full" aria-hidden="true" />
+                    <span>{t(locale, 'series.latestIssue')}</span>
+                  </span>
                   <span class="text-foreground truncate font-medium">{series.latestPostTitle}</span>
                 </div>
                 <span class="editorial-date-stamp shrink-0">{series.latestPostDate}</span>

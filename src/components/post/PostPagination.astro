@@ -30,9 +30,7 @@ const href = (post: PostRef) => localizedPath(routeBuilder(Routes.Post, post), l
           <span class="post-pagination-title">{prevPost.title}</span>
         </a>
       ) : (
-        <div class="post-pagination-boundary md:hidden" data-dir="prev" aria-hidden="true">
-          <span>—</span>
-        </div>
+        <span aria-hidden="true" />
       )}
       {nextPost ? (
         <a href={href(nextPost)} class="post-pagination-card" data-dir="next" rel="next">
@@ -43,9 +41,7 @@ const href = (post: PostRef) => localizedPath(routeBuilder(Routes.Post, post), l
           <span class="post-pagination-title">{nextPost.title}</span>
         </a>
       ) : (
-        <div class="post-pagination-boundary md:hidden" data-dir="next" aria-hidden="true">
-          <span>—</span>
-        </div>
+        <span aria-hidden="true" />
       )}
     </nav>
   )

@@ -503,7 +503,8 @@
 
 .custom-content h2 {
   position: relative;
-  padding-bottom: 0.5rem;
+  margin-top: 2.35rem;
+  padding-bottom: 0.55rem;
   border-bottom: 1px solid hsl(var(--border));
 }
 
@@ -519,24 +520,31 @@
 
 .custom-content h3 {
   position: relative;
-  padding-left: 0.75rem;
+  padding-left: 0.9rem;
 }
 
 .custom-content h3::before {
   content: "";
   position: absolute;
   left: 0;
-  top: 0.26em;
-  bottom: 0.26em;
-  width: 2px;
+  top: 0.52em;
+  width: 5px;
+  height: 5px;
   border-radius: 1px;
-  background: hsl(var(--celestial) / 0.65);
+  transform: rotate(45deg);
+  background: hsl(var(--celestial) / 0.75);
 }
 
-/* Editorial prose blockquotes & horizontal rules */
+/* Editorial prose pull-quote blockquotes & horizontal rules */
 .custom-content blockquote {
-  border: 1px solid hsl(var(--primary) / 0.14);
-  border-inline-start: 2.5px solid hsl(var(--primary) / 0.58);
+  border-inline: 0;
+  border-block: 1px solid hsl(var(--primary) / 0.24);
+  border-radius: 0.25rem;
+  background: hsl(var(--primary) / 0.036);
+}
+
+.dark .custom-content blockquote {
+  background: hsl(var(--primary) / 0.06);
 }
 
 .custom-content hr {
@@ -561,8 +569,10 @@
   box-shadow: 0 0 0 4px hsl(var(--card));
 }
 
-/* Editorial prose tables — crisp stationery rules & tabular numbers */
+/* Editorial prose tables — full-width desktop layout with stationery rules & tabular numbers */
 .custom-content table {
+  display: table;
+  width: 100%;
   border-collapse: separate;
   border-spacing: 0;
   border: 1px solid hsl(var(--border));
@@ -574,6 +584,7 @@
 @media (max-width: 767px) {
   .custom-content table {
     display: block;
+    width: 100%;
     max-width: 100%;
     overflow-x: auto;
     -webkit-overflow-scrolling: touch;
@@ -586,7 +597,16 @@
   font-size: 0.8125rem;
   font-weight: 600;
   letter-spacing: 0.02em;
+  text-align: left;
   color: hsl(var(--foreground));
+}
+
+.custom-content table tbody td {
+  border-top: 1px solid hsl(var(--border) / 0.6);
+}
+
+.custom-content table tbody tr:first-child td {
+  border-top: 0;
 }
 
 .custom-content table tbody tr {
@@ -597,19 +617,17 @@
   background: hsl(var(--primary) / 0.04);
 }
 
-/* Code blocks — clean architectural framing */
-.custom-content .code-block-wrapper {
-  border: 1px solid hsl(var(--border));
-  box-shadow: 0 2px 8px -6px rgba(34, 29, 32, 0.08);
-  transition: border-color 180ms var(--ease-out-quart);
+/* Code, Mermaid & Infographic blocks — unified single border via --code-border (no double outer border) */
+.custom-content :is(.code-block-wrapper, .mermaid-wrapper, .infographic-wrapper) {
+  box-shadow: 0 2px 10px -6px rgba(34, 29, 32, 0.09);
 }
 
-.dark .custom-content .code-block-wrapper {
-  box-shadow: 0 4px 14px -10px rgba(0, 0, 0, 0.45);
+.dark .custom-content :is(.code-block-wrapper, .mermaid-wrapper, .infographic-wrapper) {
+  box-shadow: 0 4px 16px -10px rgba(0, 0, 0, 0.48);
 }
 
-.custom-content .code-block-wrapper:hover {
-  border-color: hsl(var(--primary) / 0.35);
+.custom-content :is(.code-block-wrapper, .mermaid-wrapper, .infographic-wrapper):hover {
+  --code-border: hsl(var(--primary) / 0.42);
 }
 
 /* Static card bookmark toggles synchronized by src/lib/bookmark-buttons.ts */

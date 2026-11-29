@@ -71,10 +71,10 @@ export default function FocusModeToggle({ locale }: FocusModeToggleProps) {
         title={isMounted ? label : undefined}
         data-focus-toggle
         className={cn(
-          'focus-visible:ring-primary/50 flex shrink-0 items-center gap-1 rounded-full border px-2.5 py-1 text-sm transition-[background-color,border-color,transform] duration-200 outline-none focus-visible:ring-2 active:scale-95',
+          'focus-visible:ring-primary/50 inline-flex shrink-0 cursor-pointer items-center gap-1.5 rounded-md border px-2.5 py-1 text-xs font-medium whitespace-nowrap transition-[background-color,border-color,color,transform] duration-200 outline-none focus-visible:ring-2 active:scale-[0.97]',
           isFocusMode
             ? 'bg-primary border-primary text-primary-foreground hover:bg-primary/90'
-            : 'bg-primary/10 border-primary/18 text-primary hover:border-primary/35 hover:bg-primary/18',
+            : 'bg-card/80 border-border text-foreground/80 hover:border-primary/40 hover:bg-primary/[0.06] hover:text-primary',
         )}
       >
         <Icon
@@ -92,14 +92,14 @@ export default function FocusModeToggle({ locale }: FocusModeToggleProps) {
             role="toolbar"
             aria-label={t('focus.active')}
             data-focus-bar
-            className="bg-background/90 border-border/80 shadow-sakura-md fixed top-4 right-4 z-40 flex items-center gap-1.5 rounded-full border px-2 py-1.5 backdrop-blur-md"
+            className="bg-background/92 border-border shadow-sakura-md fixed top-4 right-4 z-40 flex items-center gap-1.5 rounded-lg border px-2 py-1.5 backdrop-blur-md"
           >
             <button
               type="button"
               onClick={toggleSettings}
               aria-label={t('floating.settings')}
               title={t('floating.settings')}
-              className="text-muted-foreground hover:bg-primary/10 hover:text-primary flex size-8 items-center justify-center rounded-full transition-colors"
+              className="text-muted-foreground hover:bg-primary/10 hover:text-primary flex size-8 cursor-pointer items-center justify-center rounded-md transition-colors"
             >
               <Icon icon="ri:font-size-2" className="size-4" aria-hidden="true" />
             </button>
@@ -108,7 +108,7 @@ export default function FocusModeToggle({ locale }: FocusModeToggleProps) {
               onClick={exitFocusMode}
               title={t('focus.shortcutHint')}
               data-focus-exit
-              className="bg-primary/12 text-primary hover:bg-primary/20 flex items-center gap-1.5 rounded-full px-3 py-1.5 text-xs font-medium transition-colors"
+              className="bg-primary/12 text-primary hover:bg-primary/20 flex cursor-pointer items-center gap-1.5 rounded-md px-3 py-1.5 text-xs font-medium transition-colors"
             >
               <Icon icon="ri:fullscreen-exit-line" className="size-3.5" aria-hidden="true" />
               <span>{t('focus.exit')}</span>

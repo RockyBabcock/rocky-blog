@@ -22,9 +22,11 @@ interface Props {
   data: PostCardData;
   randomCover: string;
   locale: string;
+  index?: number;
 }
 
-const { data, randomCover, locale } = Astro.props;
+const { data, randomCover, locale, index } = Astro.props;
+const folioNumber = typeof index === 'number' ? String(index).padStart(2, '0') : null;
 const cover = data.cover ?? randomCover ?? defaultCoverList[0];
 const href = localizedPath(routeBuilder(Routes.Post, { slug: data.slug, link: data.link, title: data.title }), locale);
 const categoryArr = getCategoryArr(data.categories?.[0]);
@@ -36,6 +38,14 @@ const titleMorph = postTitleMorphName(data.slug);
 ---
 
 <article class="compact-post-row compact-editorial-row group">
+  {folioNumber && (
+    <span
+      class="text-muted-foreground/65 group-hover:text-primary w-6 shrink-0 font-mono text-xs font-medium tabular-nums transition-colors select-none md:hidden"
+      aria-hidden="true"
+    >
+      {folioNumber}
+    </span>
+  )}
   <a
     href={href}
     tabindex="-1"
@@ -62,7 +72,7 @@ const titleMorph = postTitleMorphName(data.slug);
         </a>
       )}
       {categoryLabel && (
-        <span class="text-border/90 select-none" aria-hidden="true">·</span>
+        <span class="text-muted-foreground/45 select-none" aria-hidden="true">·</span>
       )}
       <span class="text-muted-foreground font-mono text-[11px] tabular-nums">{formatLocalizedDate(data.date, locale)}</span>
       <span class="text-muted-foreground inline-flex items-center gap-1 tabular-nums md:hidden">

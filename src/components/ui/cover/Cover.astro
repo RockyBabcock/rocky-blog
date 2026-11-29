@@ -1,7 +1,7 @@
 ---
 import BotanicalMarks from '@components/common/BotanicalMarks.astro';
 import { siteConfig } from '@constants/site-config';
-import { translateSeriesField } from '@lib/content';
+import { getPostLastCategory, translateCategoryName, translateSeriesField } from '@lib/content';
 import { getPostSlug } from '@lib/content/locale';
 import { getPostReadingTime } from '@lib/content/posts';
 import { getEnabledSeries } from '@lib/content/series';
@@ -39,6 +39,9 @@ const titleMorph = data ? postTitleMorphName(getPostSlug(data)) : undefined;
 const copyLinkLabel = t(locale, 'cover.copyLink');
 const copiedLabel = t(locale, 'common.copied');
 const copyFailedLabel = t(locale, 'common.copyFailed');
+
+const postCategory = data ? getPostLastCategory(data) : null;
+const postCategoryLabel = postCategory?.name ? translateCategoryName(postCategory.name, locale) : '';
 
 const primarySeries = !title && !data ? getEnabledSeries()[0] : undefined;
 const primarySeriesLabel = primarySeries
@@ -97,16 +100,21 @@ const primarySeriesHref = primarySeries ? localizedPath(`/${primarySeries.slug}`
         </h1>
       ) : data ? (
         <>
+          {postCategoryLabel && (
+            <p class="motion-rise hero-eyebrow shadow-text mb-2.5">
+              {postCategoryLabel}
+            </p>
+          )}
           <h1
-            class={`motion-rise shadow-text word-break text-4.5xl text-center font-bold md:text-2xl ${MAX_WIDTH.content} flex flex-wrap items-center justify-center gap-3`}
+            class={`motion-rise shadow-text word-break text-4.5xl/[1.2] text-center font-bold text-balance md:text-2xl/[1.3] ${MAX_WIDTH.content} flex flex-wrap items-center justify-center gap-3`}
             transition:name={titleMorph}
             transition:animate="initial"
             data-morph={titleMorph}
           >
             {dataTitle ?? title}
             {isDraft && (
-              <span class="inline-flex items-center gap-1.5 rounded-full bg-yellow-500 px-3 py-1.5 text-base font-semibold text-white shadow-lg backdrop-blur-sm text-shadow-none hover:bg-yellow-500 md:px-2.5 md:py-1 md:text-sm">
-                <Icon name="fa6-solid:file-pen" class="h-4 w-4 md:h-3.5 md:w-3.5" />
+              <span class="inline-flex items-center gap-1.5 rounded-md border border-amber-300/40 bg-amber-500/90 px-2.5 py-1 text-sm font-semibold text-white shadow-sm backdrop-blur-sm text-shadow-none md:px-2 md:py-0.5 md:text-xs">
+                <Icon name="fa6-solid:file-pen" class="h-3.5 w-3.5" />
                 {t(locale, 'post.draft')}
               </span>
             )}

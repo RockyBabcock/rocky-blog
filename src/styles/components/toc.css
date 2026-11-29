@@ -103,8 +103,10 @@
   position: absolute;
   top: var(--toc-pad);
   right: calc(100% - var(--toc-x) - var(--toc-indent) + 0.3125rem);
-  color: hsl(var(--muted-foreground) / 0.8);
+  color: hsl(var(--muted-foreground) / 0.82);
+  font-family: var(--font-editorial-mono);
   font-size: 0.65625rem;
+  letter-spacing: 0.02em;
   line-height: var(--toc-line);
   font-variant-numeric: tabular-nums;
   white-space: nowrap;

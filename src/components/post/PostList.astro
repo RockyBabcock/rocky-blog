@@ -76,6 +76,7 @@ const { featuredCards, compactRows } =
               data={post}
               randomCover={covers[(idx + featuredCards.length) % covers.length]}
               locale={locale}
+              index={idx + featuredCards.length + 1}
             />
           ))}
         </div>

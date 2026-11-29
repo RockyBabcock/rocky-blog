@@ -91,8 +91,8 @@ export default function PostShareActions({ locale, title, description }: PostSha
             aria-label={t('share.title')}
             title={isMounted ? t('share.title') : undefined}
             className={cn(
-              'bg-primary/10 text-primary border-primary/18 hover:border-primary/35 hover:bg-primary/18 data-[state=open]:bg-primary/20',
-              'focus-visible:ring-primary/50 flex items-center gap-1 rounded-full border px-2.5 py-1 text-sm transition-[background-color,border-color,transform] duration-200 outline-none focus-visible:ring-2 active:scale-95',
+              'bg-card/80 text-foreground/80 border-border hover:border-primary/40 hover:bg-primary/[0.06] hover:text-primary data-[state=open]:border-primary/45 data-[state=open]:bg-primary/10 data-[state=open]:text-primary',
+              'focus-visible:ring-primary/50 inline-flex shrink-0 cursor-pointer items-center gap-1.5 rounded-md border px-2.5 py-1 text-xs font-medium whitespace-nowrap transition-[background-color,border-color,color,transform] duration-200 outline-none focus-visible:ring-2 active:scale-[0.97]',
             )}
           >
             <Icon

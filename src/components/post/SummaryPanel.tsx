@@ -31,7 +31,7 @@ const SummaryPanelContent = memo(
         style={{ gridTemplateRows: isExpanded ? '1fr' : '0fr' }}
       >
         <div className="overflow-hidden">
-          <div className="bg-foreground/5 text-muted-foreground rounded-b-lg px-4 py-4 text-sm leading-relaxed">
+          <div className="bg-primary/[0.03] text-foreground/80 px-4 py-3.5 text-sm leading-relaxed">
             {/* 屏幕阅读器专用 */}
             <span className="sr-only">{summary}</span>
 
@@ -148,7 +148,7 @@ function SummaryPanel({ summary, typingSpeed = 25, className, locale }: SummaryP
     <ErrorBoundary FallbackComponent={InlineErrorFallback}>
       <div
         className={cn(
-          'border-border bg-card hover:border-primary/40 overflow-hidden rounded-xl border transition-colors',
+          'border-border/80 bg-card/70 hover:border-primary/35 overflow-hidden rounded-lg border transition-colors',
           className,
         )}
       >
@@ -157,26 +157,22 @@ function SummaryPanel({ summary, typingSpeed = 25, className, locale }: SummaryP
           type="button"
           onClick={handleToggle}
           className={cn(
-            'flex w-full cursor-pointer items-center justify-between px-4 py-3 transition-colors duration-200',
-            'hover:bg-muted/60',
-            isExpanded && 'border-border border-b',
+            'flex w-full cursor-pointer items-center justify-between px-4 py-2.5 transition-colors duration-200',
+            'hover:bg-muted/45 focus-visible:ring-primary/50 outline-none focus-visible:ring-2 focus-visible:ring-inset',
+            isExpanded && 'border-border/75 border-b',
           )}
           aria-expanded={isExpanded}
           aria-controls="summary-panel-content"
         >
-          <div className="text-foreground/90 flex items-center gap-2 text-sm font-medium">
-            <Icon icon="ri:book-2-fill" className="text-primary size-4" />
+          <div className="text-foreground/85 flex items-center gap-2 text-xs font-semibold tracking-wider uppercase">
+            <Icon icon="ri:book-2-line" className="text-primary size-3.5" aria-hidden="true" />
             <span>{label}</span>
           </div>
-          <svg
-            xmlns="http://www.w3.org/2000/svg"
-            viewBox="0 0 24 24"
-            fill="currentColor"
+          <Icon
+            icon="ri:arrow-down-s-line"
             className={cn('text-muted-foreground size-4 transition-transform duration-300', isExpanded && 'rotate-180')}
             aria-hidden="true"
-          >
-            <path d="M12 16L6 10H18L12 16Z" />
-          </svg>
+          />
         </button>
         <SummaryPanelContent isExpanded={isExpanded} summary={summary} isTyping={isTyping} textRef={textRef} />
       </div>

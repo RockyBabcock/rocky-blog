@@ -98,11 +98,11 @@ export default function SaveArticleButton({
         data-save-article-btn
         data-saved={saved ? 'true' : 'false'}
         className={cn(
-          'focus-visible:ring-primary/50 flex items-center gap-1.5 rounded-full border px-2.5 py-1 text-sm transition-[background-color,border-color,color,transform] duration-200 outline-none focus-visible:ring-2 active:scale-95',
+          'focus-visible:ring-primary/50 inline-flex shrink-0 cursor-pointer items-center gap-1.5 rounded-md border px-2.5 py-1 text-xs font-medium whitespace-nowrap transition-[background-color,border-color,color,transform] duration-200 outline-none focus-visible:ring-2 active:scale-[0.97]',
           disabled && 'cursor-not-allowed opacity-50',
           saved
-            ? 'bg-primary text-primary-foreground border-primary/80 hover:bg-primary/90 font-medium'
-            : 'bg-primary/10 text-primary border-primary/18 hover:border-primary/35 hover:bg-primary/18',
+            ? 'bg-primary text-primary-foreground border-primary/85 hover:bg-primary/90'
+            : 'bg-card/80 text-foreground/80 border-border hover:border-primary/40 hover:bg-primary/[0.06] hover:text-primary',
         )}
       >
         <Icon icon={saved ? 'ri:bookmark-fill' : 'ri:bookmark-line'} aria-hidden="true" className="size-3.5 shrink-0" />
