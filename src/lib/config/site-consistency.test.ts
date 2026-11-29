@@ -16,12 +16,7 @@ import { normalizeContentConfig } from './content';
 import { normalizeFeaturedSeries } from './featured-series';
 import { normalizeMotionConfig } from './motion';
 import { RESERVED_ROUTES } from './reserved-routes';
-import {
-  normalizeI18nConfig,
-  normalizeIcpConfig,
-  normalizeNavigation,
-  normalizeSocialConfig,
-} from './site-sections';
+import { normalizeI18nConfig, normalizeIcpConfig, normalizeNavigation, normalizeSocialConfig } from './site-sections';
 import type { RouterItem, SiteYamlConfig } from './types';
 
 const siteYamlPath = path.resolve(process.cwd(), 'config/site.yaml');
