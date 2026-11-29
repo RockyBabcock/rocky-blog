@@ -17,7 +17,6 @@ import { normalizeFeaturedSeries } from './featured-series';
 import { normalizeMotionConfig } from './motion';
 import { RESERVED_ROUTES } from './reserved-routes';
 import {
-  normalizeDefaultCoverList,
   normalizeI18nConfig,
   normalizeIcpConfig,
   normalizeNavigation,
@@ -88,7 +87,6 @@ describe('config/site.yaml consistency', () => {
     const navPaths = collectNavPaths(navigation);
     assert.equal(new Set(navPaths).size, navPaths.length, `Duplicate navigation paths found: ${navPaths.join(', ')}`);
 
-    normalizeDefaultCoverList(rawYaml.defaultCoverList, warn);
     normalizeIcpConfig(rawYaml.site.icp);
 
     const series = normalizeFeaturedSeries(rawYaml.featuredSeries, {

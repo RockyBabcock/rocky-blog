@@ -10,7 +10,6 @@ import RoundedFonts from '@components/common/RoundedFonts.astro';
 import { siteConfig } from '@constants/site-config';
 import {
   defaultHeroImage,
-  defaultHeroSrcset,
   portraitHeroMedia,
   portraitHeroTransform,
   resolveResponsiveImage,
@@ -70,7 +69,7 @@ const portraitHero =
 <meta name="generator" content={Astro.generator} />
 {heroImages.length > 0 && <link rel="preload" as="image" type="image/avif" media={portraitHero ? wideHeroMedia : undefined} imagesrcset={heroImages.map(({ width, image }) => `${image.src} ${width}w`).join(', ')} imagesizes="100vw" fetchpriority="high" />}
 {portraitHero && <link rel="preload" as="image" type="image/avif" media={portraitHeroMedia} href={portraitHero.src} imagesrcset={portraitHero.srcSet.attribute} fetchpriority="high" />}
-{runtimeHero && <link rel="preload" as="image" type="image/webp" imagesrcset={defaultHeroSrcset} imagesizes="100vw" fetchpriority="high" />}
+{runtimeHero && <link rel="preload" as="image" href={defaultHeroImage} fetchpriority="high" />}
 <RoundedFonts locale={locale} />
 
 <!-- SEO 元数据由 astro-seo 管理 -->
