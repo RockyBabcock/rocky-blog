@@ -1,11 +1,11 @@
 ---
 import BotanicalMarks from '@components/common/BotanicalMarks.astro';
+import CoverPhotoCredit from '@components/common/CoverPhotoCredit.astro';
 import ResponsiveImage from '@components/common/ResponsiveImage.astro';
 import type { FeaturedSeriesItem } from '@lib/config/types';
 import { translateSeriesField } from '@lib/content';
 import { getLqipStyle } from '@lib/lqip';
 import { getCoverEntryForKey, getCoverForKey } from '@lib/media/cover-gallery';
-import CoverPhotoCredit from '@components/common/CoverPhotoCredit.astro';
 import { getSanitizeHtml } from '@lib/sanitize';
 import { Icon } from 'astro-icon/components';
 import { marked } from 'marked';

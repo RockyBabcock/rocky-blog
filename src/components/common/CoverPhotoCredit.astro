@@ -7,7 +7,8 @@ interface Props {
 }
 
 const { entry, compact = false } = Astro.props;
-const providerLabel = entry.provider === 'wikimedia' ? 'Wikimedia Commons' : entry.provider === 'unsplash' ? 'Unsplash' : 'Pexels';
+const providerLabel =
+  entry.provider === 'wikimedia' ? 'Wikimedia Commons' : entry.provider === 'unsplash' ? 'Unsplash' : 'Pexels';
 ---
 
 <a

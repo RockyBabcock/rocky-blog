@@ -1,10 +1,5 @@
 import galleryManifest from './cover-gallery.json';
-import {
-  COVER_GALLERY_PLACEHOLDER,
-  type CoverGalleryEntry,
-  resolveCoverGallery,
-  selectCoverEntry,
-} from './cover-gallery-core';
+import { COVER_GALLERY_PLACEHOLDER, type CoverGalleryEntry, resolveCoverGallery, selectCoverEntry } from './cover-gallery-core';
 
 const availableGalleryFiles = new Set(
   Object.keys(import.meta.glob('/public/img/gallery/*.{avif,jpg,jpeg,png,webp}')).map((path) => path.replace(/^\/public/, '')),

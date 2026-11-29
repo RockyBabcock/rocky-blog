@@ -1,5 +1,6 @@
 ---
 import BotanicalMarks from '@components/common/BotanicalMarks.astro';
+import CoverPhotoCredit from '@components/common/CoverPhotoCredit.astro';
 import { siteConfig } from '@constants/site-config';
 import { getPostLastCategory, translateCategoryName, translateSeriesField } from '@lib/content';
 import { getPostSlug } from '@lib/content/locale';
@@ -8,7 +9,6 @@ import { getEnabledSeries } from '@lib/content/series';
 import { formatLocalizedDateTime } from '@lib/date';
 import { getLqipStyle } from '@lib/lqip';
 import { getCoverEntryForKey, getCoverForKey } from '@lib/media/cover-gallery';
-import CoverPhotoCredit from '@components/common/CoverPhotoCredit.astro';
 import { postTitleMorphName } from '@lib/morph-transitions';
 import { Icon } from 'astro-icon/components';
 import type { BlogPost } from 'types/blog';

@@ -39,10 +39,7 @@ describe('cover gallery', () => {
 
   it('only exposes unique entries whose local asset exists', () => {
     const duplicate = { ...validUnsplashEntry, id: 'other-lake' };
-    const existing = resolveCoverGallery(
-      [validUnsplashEntry, duplicate],
-      new Set(['/img/gallery/misty-alpine-lake.webp']),
-    );
+    const existing = resolveCoverGallery([validUnsplashEntry, duplicate], new Set(['/img/gallery/misty-alpine-lake.webp']));
     const missing = resolveCoverGallery([validUnsplashEntry], new Set());
     assert.equal(existing.length, 1);
     assert.equal(missing.length, 0);
@@ -62,7 +59,10 @@ describe('cover gallery', () => {
     const entries = [lake, desert];
     assert.equal(selectCoverEntry('article-1', entries, ['DESERT'])?.id, 'desert-dunes');
     assert.equal(selectCoverPath('article-1', entries, ['desert']), '/img/gallery/desert-dunes.webp');
-    assert.equal(selectCoverEntry('article-1', entries, ['unmatched'])?.id, selectCoverEntry('article-1', entries, ['unmatched'])?.id);
+    assert.equal(
+      selectCoverEntry('article-1', entries, ['unmatched'])?.id,
+      selectCoverEntry('article-1', entries, ['unmatched'])?.id,
+    );
   });
 
   it('returns undefined for an empty gallery and retains the neutral fallback path', () => {
