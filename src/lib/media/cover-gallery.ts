@@ -1,15 +1,8 @@
-import galleryManifest from "./cover-gallery.json";
-import {
-  COVER_GALLERY_PLACEHOLDER,
-  resolveCoverGallery,
-  selectCoverPath,
-  type CoverGalleryEntry,
-} from "./cover-gallery-core";
+import galleryManifest from './cover-gallery.json';
+import { COVER_GALLERY_PLACEHOLDER, type CoverGalleryEntry, resolveCoverGallery, selectCoverPath } from './cover-gallery-core';
 
 const availableGalleryFiles = new Set(
-  Object.keys(import.meta.glob("/public/img/gallery/*.{avif,jpg,jpeg,png,webp}")).map((path) =>
-    path.replace(/^\/public/, ""),
-  ),
+  Object.keys(import.meta.glob('/public/img/gallery/*.{avif,jpg,jpeg,png,webp}')).map((path) => path.replace(/^\/public/, '')),
 );
 
 const manifestEntries = (galleryManifest as { version: number; entries: unknown[] }).entries;

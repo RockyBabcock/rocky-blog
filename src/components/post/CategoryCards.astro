@@ -1,4 +1,5 @@
 ---
+import ResponsiveImage from '@components/common/ResponsiveImage.astro';
 import { categoryMap } from '@constants/category';
 import { Routes } from '@constants/router';
 import { siteConfig } from '@constants/site-config';
@@ -12,8 +13,8 @@ import {
 } from '@lib/content';
 import { translateFeaturedCategoryField } from '@lib/content/categories';
 import { toPostRefs } from '@lib/content/transforms';
-import ResponsiveImage from '@components/common/ResponsiveImage.astro';
 import { getLqipStyle } from '@lib/lqip';
+import { getCoverForKey } from '@lib/media/cover-gallery';
 import { routeBuilder } from '@lib/route';
 import { Icon } from 'astro-icon/components';
 import { getLocaleFromUrl, localizedPath, t } from '@/i18n';
@@ -42,7 +43,7 @@ const categoryPosts: CategoryWithPosts[] = (
         link: category.link,
         label: category?.label,
         description: category?.description,
-        image: category.image,
+        image: category.image ?? getCoverForKey(category.link),
         category: categoryInfo,
         parentCategory: getParentCategory(categoryInfo, categories),
         posts: toPostRefs(posts),

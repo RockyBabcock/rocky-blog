@@ -1,54 +1,54 @@
-import assert from "node:assert/strict";
-import { describe, it } from "node:test";
+import assert from 'node:assert/strict';
+import { describe, it } from 'node:test';
 import {
   COVER_GALLERY_PLACEHOLDER,
   resolveCoverGallery,
   selectCoverPath,
   validateCoverGalleryEntry,
-} from "./cover-gallery-core";
+} from './cover-gallery-core';
 
 const validUnsplashEntry = {
-  id: "misty-alpine-lake",
-  fileName: "misty-alpine-lake",
-  title: "Misty alpine lake",
-  alt: "A quiet alpine lake beneath a clouded mountain ridge",
-  tags: ["mountain", "lake", "mist"],
-  photographer: "Example Photographer",
-  provider: "unsplash",
-  sourceUrl: "https://unsplash.com/photos/example-photo",
-  downloadUrl: "https://images.unsplash.com/photo-example",
-  license: "unsplash",
-  licenseUrl: "https://unsplash.com/license",
-  verifiedAt: "2026-11-28",
+  id: 'misty-alpine-lake',
+  fileName: 'misty-alpine-lake',
+  title: 'Misty alpine lake',
+  alt: 'A quiet alpine lake beneath a clouded mountain ridge',
+  tags: ['mountain', 'lake', 'mist'],
+  photographer: 'Example Photographer',
+  provider: 'unsplash',
+  sourceUrl: 'https://unsplash.com/photos/example-photo',
+  downloadUrl: 'https://images.unsplash.com/photo-example',
+  license: 'unsplash',
+  licenseUrl: 'https://unsplash.com/license',
+  verifiedAt: '2026-11-28',
 };
 
-describe("cover gallery", () => {
-  it("accepts a complete Unsplash record and normalizes its local file path", () => {
-    assert.equal(validateCoverGalleryEntry(validUnsplashEntry)?.file, "/img/gallery/misty-alpine-lake.webp");
+describe('cover gallery', () => {
+  it('accepts a complete Unsplash record and normalizes its local file path', () => {
+    assert.equal(validateCoverGalleryEntry(validUnsplashEntry)?.file, '/img/gallery/misty-alpine-lake.webp');
   });
 
-  it("rejects missing provenance, remote-only assets, and unsupported licenses", () => {
-    assert.equal(validateCoverGalleryEntry({ ...validUnsplashEntry, photographer: "" }), null);
-    assert.equal(validateCoverGalleryEntry({ ...validUnsplashEntry, provider: "random-site" }), null);
-    assert.equal(validateCoverGalleryEntry({ ...validUnsplashEntry, license: "cc-by-nc" }), null);
-    assert.equal(validateCoverGalleryEntry({ ...validUnsplashEntry, sourceUrl: "http://unsplash.com/photos/x" }), null);
-    assert.equal(validateCoverGalleryEntry({ ...validUnsplashEntry, downloadUrl: "https://example.com/photo.webp" }), null);
+  it('rejects missing provenance, remote-only assets, and unsupported licenses', () => {
+    assert.equal(validateCoverGalleryEntry({ ...validUnsplashEntry, photographer: '' }), null);
+    assert.equal(validateCoverGalleryEntry({ ...validUnsplashEntry, provider: 'random-site' }), null);
+    assert.equal(validateCoverGalleryEntry({ ...validUnsplashEntry, license: 'cc-by-nc' }), null);
+    assert.equal(validateCoverGalleryEntry({ ...validUnsplashEntry, sourceUrl: 'http://unsplash.com/photos/x' }), null);
+    assert.equal(validateCoverGalleryEntry({ ...validUnsplashEntry, downloadUrl: 'https://example.com/photo.webp' }), null);
   });
 
-  it("only exposes entries whose local asset exists", () => {
-    const existing = resolveCoverGallery([validUnsplashEntry], new Set(["/img/gallery/misty-alpine-lake.webp"]));
+  it('only exposes entries whose local asset exists', () => {
+    const existing = resolveCoverGallery([validUnsplashEntry], new Set(['/img/gallery/misty-alpine-lake.webp']));
     const missing = resolveCoverGallery([validUnsplashEntry], new Set());
     assert.equal(existing.length, 1);
     assert.equal(missing.length, 0);
   });
 
-  it("selects a stable cover for the same key and returns undefined for an empty gallery", () => {
+  it('selects a stable cover for the same key and returns undefined for an empty gallery', () => {
     const entries = resolveCoverGallery(
-      [validUnsplashEntry, { ...validUnsplashEntry, id: "coastal-cliffs", fileName: "coastal-cliffs" }],
-      new Set(["/img/gallery/misty-alpine-lake.webp", "/img/gallery/coastal-cliffs.webp"]),
+      [validUnsplashEntry, { ...validUnsplashEntry, id: 'coastal-cliffs', fileName: 'coastal-cliffs' }],
+      new Set(['/img/gallery/misty-alpine-lake.webp', '/img/gallery/coastal-cliffs.webp']),
     );
-    assert.equal(selectCoverPath("article:stable-slug", entries), selectCoverPath("article:stable-slug", entries));
-    assert.equal(selectCoverPath("anything", []), undefined);
-    assert.equal(COVER_GALLERY_PLACEHOLDER, "/img/gallery/_placeholder.svg");
+    assert.equal(selectCoverPath('article:stable-slug', entries), selectCoverPath('article:stable-slug', entries));
+    assert.equal(selectCoverPath('anything', []), undefined);
+    assert.equal(COVER_GALLERY_PLACEHOLDER, '/img/gallery/_placeholder.svg');
   });
 });

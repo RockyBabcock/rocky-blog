@@ -8,6 +8,7 @@
  */
 
 import yamlConfig from '../../../config/site.yaml';
+import { defaultCoverList } from '../media/cover-gallery';
 import { DEFAULT_TIMEZONE, isValidTimezone } from '../timezone';
 import { normalizeContentConfig } from './content';
 import { enabledFeaturedSeriesSlugs, normalizeFeaturedSeries } from './featured-series';
@@ -22,7 +23,6 @@ import {
   normalizeSocialConfig,
   type SeoSummaryConfig,
 } from './site-sections';
-import { defaultCoverList } from '../media/cover-gallery';
 import type {
   I18nConfig,
   ResolvedContentConfig,
@@ -99,7 +99,7 @@ export const icpConfig: IcpConfig | undefined = normalizeIcpConfig(yamlConfig.si
 
 export const seoConfig: SeoSummaryConfig = buildSeoConfig(siteConfig);
 
-export { defaultCoverList };
 export { coverGallery, getCoverForKey } from '../media/cover-gallery';
+export { defaultCoverList };
 
 export const routers: RouterItem[] = normalizeNavigation(yamlConfig.navigation);
