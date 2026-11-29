@@ -15,6 +15,7 @@ import { defaultCoverList } from '@constants/site-config';
 import { buildCategoryPath, buildTagPath, getCategoryArr, translateCategoryName } from '@lib/content';
 import { formatLocalizedDate } from '@lib/date';
 import { getLqipProps } from '@lib/lqip';
+import { getCoverEntryByPath, getCoverEntryForKey } from '@lib/media/cover-gallery';
 import { postTitleMorphName } from '@lib/morph-transitions';
 import { routeBuilder } from '@lib/route';
 import { cn } from '@lib/utils';
@@ -34,7 +35,9 @@ const { randomCover, data, leftClip = true, isUniformPosition = false } = Astro.
 const { cover, date, categories, title, draft, description, slug, link, tags, wordCount, readingTime, postLocale } = data ?? {};
 
 const locale = getLocaleFromUrl(Astro.url.pathname);
-const finalCover = cover ?? randomCover ?? defaultCoverList[0];
+const galleryEntry = cover ? undefined : getCoverEntryForKey(slug, tags ?? []);
+const finalCover = cover ?? galleryEntry?.file ?? randomCover ?? defaultCoverList[0];
+const coverCredit = getCoverEntryByPath(finalCover);
 const href = localizedPath(routeBuilder(Routes.Post, { slug, link, title }), locale);
 const isDraft = import.meta.env.DEV && draft === true;
 const isFallback = postLocale != null && locale !== defaultLocale && postLocale !== locale;
@@ -75,6 +78,7 @@ const imageOnLeft = isUniformPosition ? true : leftClip;
       alt=""
       class="h-full w-full cursor-pointer object-cover"
     />
+    {coverCredit && <span class="post-item-photo-credit" aria-hidden="true">{coverCredit.photographer} · {coverCredit.provider}</span>}
     <span class="pointer-events-none absolute inset-0 ring-1 ring-inset ring-black/6 dark:ring-white/8" aria-hidden="true" />
   </a>
 
@@ -224,6 +228,24 @@ const imageOnLeft = isUniformPosition ? true : leftClip;
 
   .post-item-cover img {
     transition: scale 520ms var(--ease-out-quart);
+  }
+
+  .post-item-photo-credit {
+    position: absolute;
+    right: 0.55rem;
+    bottom: 0.55rem;
+    z-index: 2;
+    max-width: calc(100% - 1.1rem);
+    overflow: hidden;
+    border: 1px solid rgb(255 255 255 / 0.26);
+    border-radius: 999px;
+    padding: 0.28rem 0.48rem;
+    background: rgb(12 18 20 / 0.48);
+    color: rgb(255 255 255 / 0.9);
+    font: 500 9px/1.1 var(--font-editorial-mono, ui-monospace, monospace);
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    backdrop-filter: blur(8px);
   }
 
   @media (hover: hover) {

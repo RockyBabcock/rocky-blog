@@ -1,0 +1,102 @@
+---
+import type { CoverGalleryEntry } from '@lib/media/cover-gallery-core';
+
+interface Props {
+  entry: Pick<CoverGalleryEntry, 'photographer' | 'provider' | 'sourceUrl'>;
+  compact?: boolean;
+}
+
+const { entry, compact = false } = Astro.props;
+const providerLabel =
+  entry.provider === 'wikimedia' ? 'Wikimedia Commons' : entry.provider === 'unsplash' ? 'Unsplash' : 'Pexels';
+---
+
+<a
+  class:list={['cover-photo-credit', compact && 'cover-photo-credit-compact']}
+  href={entry.sourceUrl}
+  target="_blank"
+  rel="noopener noreferrer"
+  aria-label={'Photo credit: ' + entry.photographer + ' via ' + providerLabel}
+  title={'Photo by ' + entry.photographer + ' via ' + providerLabel}
+>
+  <span class="cover-photo-credit-label" aria-hidden="true">PHOTO</span>
+  <span>{entry.photographer}</span>
+  <span class="cover-photo-credit-provider">· {providerLabel}</span>
+  <span class="cover-photo-credit-arrow" aria-hidden="true">↗</span>
+</a>
+
+<style>
+  .cover-photo-credit {
+    position: absolute;
+    right: clamp(0.75rem, 2vw, 1.75rem);
+    bottom: clamp(2.25rem, 4.5vh, 3.5rem);
+    z-index: 5;
+    display: inline-flex;
+    max-width: calc(100% - 1.5rem);
+    align-items: center;
+    gap: 0.42rem;
+    overflow: hidden;
+    border: 1px solid rgb(255 255 255 / 0.28);
+    border-radius: 999px;
+    padding: 0.4rem 0.65rem;
+    background: rgb(15 22 23 / 0.38);
+    color: rgb(255 255 255 / 0.92);
+    font-family: var(--font-editorial-mono, ui-monospace, monospace);
+    font-size: 0.625rem;
+    line-height: 1;
+    letter-spacing: 0.015em;
+    text-decoration: none;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    backdrop-filter: blur(12px) saturate(1.15);
+    transition: background-color 180ms ease, border-color 180ms ease, translate 180ms ease;
+  }
+
+  .cover-photo-credit-label {
+    border-right: 1px solid rgb(255 255 255 / 0.28);
+    padding-right: 0.42rem;
+    color: rgb(255 255 255 / 0.64);
+    font-size: 0.55rem;
+    letter-spacing: 0.12em;
+  }
+
+  .cover-photo-credit-provider {
+    color: rgb(255 255 255 / 0.68);
+  }
+
+  .cover-photo-credit-arrow {
+    color: rgb(255 255 255 / 0.72);
+  }
+
+  .cover-photo-credit:hover {
+    border-color: rgb(255 255 255 / 0.52);
+    background: rgb(15 22 23 / 0.58);
+    color: #fff;
+    translate: 0 -1px;
+  }
+
+  .cover-photo-credit:focus-visible {
+    outline: 2px solid #fff;
+    outline-offset: 3px;
+  }
+
+  .cover-photo-credit-compact {
+    bottom: 0.65rem;
+    right: 0.65rem;
+    font-size: 0.55rem;
+  }
+
+  @media (max-width: 640px) {
+    .cover-photo-credit {
+      right: 0.75rem;
+      bottom: 2rem;
+      font-size: 0.55rem;
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .cover-photo-credit {
+      transition: none;
+    }
+  }
+</style>

@@ -1,4 +1,117 @@
 {
   "version": 1,
-  "entries": []
+  "entries": [
+    {
+      "id": "alpine-lake-conifers",
+      "fileName": "alpine-lake-conifers",
+      "title": "Landscape with Mountain Lake and Conifer Trees",
+      "alt": "A clear mountain lake bordered by dark conifer trees with a broad mountain ridge beneath a blue sky",
+      "tags": ["mountain", "lake", "forest", "conifers", "landscape", "nature", "travel"],
+      "photographer": "SlimMars 13",
+      "provider": "pexels",
+      "sourceUrl": "https://www.pexels.com/photo/landscape-with-mountain-lake-and-conifer-trees-12705260/",
+      "downloadUrl": "https://images.pexels.com/photos/12705260/pexels-photo-12705260.jpeg?cs=srgb&dl=pexels-slimmars-13-197677686-12705260.jpg&fm=jpg",
+      "license": "pexels",
+      "licenseUrl": "https://www.pexels.com/license/",
+      "verifiedAt": "2026-11-28"
+    },
+    {
+      "id": "toluca-mountain-lake",
+      "fileName": "toluca-mountain-lake",
+      "title": "Lake and Majestic Mountains Landscape",
+      "alt": "A high-altitude lake set against a dramatic rugged mountain landscape",
+      "tags": ["mountain", "lake", "volcanic", "landscape", "nature", "travel"],
+      "photographer": "Miguel González",
+      "provider": "pexels",
+      "sourceUrl": "https://www.pexels.com/photo/lake-and-majestic-mountains-landscape-15890092/",
+      "downloadUrl": "https://images.pexels.com/photos/15890092/pexels-photo-15890092.jpeg?cs=srgb&dl=pexels-mikegles-15890092.jpg&fm=jpg",
+      "license": "pexels",
+      "licenseUrl": "https://www.pexels.com/license/",
+      "verifiedAt": "2026-11-28"
+    },
+    {
+      "id": "misty-conifer-forest",
+      "fileName": "misty-conifer-forest",
+      "title": "Forest Surrounded By Fog",
+      "alt": "Tall evergreen trees rising through layers of soft mist in a quiet forest",
+      "tags": ["forest", "fog", "mist", "trees", "nature", "atmosphere"],
+      "photographer": "Johannes Plenio",
+      "provider": "pexels",
+      "sourceUrl": "https://www.pexels.com/photo/forest-surrounded-by-fog-1776273/",
+      "downloadUrl": "https://images.pexels.com/photos/1776273/pexels-photo-1776273.jpeg?cs=srgb&dl=pexels-jplenio-1776273.jpg&fm=jpg",
+      "license": "pexels",
+      "licenseUrl": "https://www.pexels.com/license/",
+      "verifiedAt": "2026-11-28"
+    },
+    {
+      "id": "warm-desert-dunes",
+      "fileName": "warm-desert-dunes",
+      "title": "Sand Dunes in Desert Landscape",
+      "alt": "Long sculpted desert dunes in warm late-day light, with layered ridgelines and soft shadows",
+      "tags": ["desert", "sand", "dunes", "landscape", "warm", "travel"],
+      "photographer": "光曦 刘",
+      "provider": "pexels",
+      "sourceUrl": "https://www.pexels.com/photo/sand-dunes-in-desert-landscape-16908874/",
+      "downloadUrl": "https://images.pexels.com/photos/16908874/pexels-photo-16908874.jpeg?cs=srgb&dl=pexels-liuguangxi-16908874.jpg&fm=jpg",
+      "license": "pexels",
+      "licenseUrl": "https://www.pexels.com/license/",
+      "verifiedAt": "2026-11-28"
+    },
+    {
+      "id": "coastal-cliffs-turquoise-water",
+      "fileName": "coastal-cliffs-turquoise-water",
+      "title": "Aerial View of Cliffs and Beach on the Ocean Coast",
+      "alt": "An aerial view of rugged coastal cliffs and a turquoise sea meeting a pale sandy beach",
+      "tags": ["coast", "ocean", "cliffs", "beach", "water", "aerial", "travel"],
+      "photographer": "Mo Eid",
+      "provider": "pexels",
+      "sourceUrl": "https://www.pexels.com/photo/aerial-view-of-cliffs-and-beach-on-the-ocean-coast-18166239/",
+      "downloadUrl": "https://images.pexels.com/photos/18166239/pexels-photo-18166239.jpeg?cs=srgb&dl=pexels-mo-eid-1268975-18166239.jpg&fm=jpg",
+      "license": "pexels",
+      "licenseUrl": "https://www.pexels.com/license/",
+      "verifiedAt": "2026-11-28"
+    },
+    {
+      "id": "minimal-concrete-facade",
+      "fileName": "minimal-concrete-facade",
+      "title": "Concrete Modern Architecture",
+      "alt": "A minimalist concrete building facade with a strong geometric rhythm and large windows",
+      "tags": ["architecture", "concrete", "modernism", "geometry", "urban", "design"],
+      "photographer": "Nenyasha Manzvera",
+      "provider": "pexels",
+      "sourceUrl": "https://www.pexels.com/photo/concrete-modern-architecture-11312129/",
+      "downloadUrl": "https://images.pexels.com/photos/11312129/pexels-photo-11312129.jpeg?cs=srgb&dl=pexels-nenmanz-11312129.jpg&fm=jpg",
+      "license": "pexels",
+      "licenseUrl": "https://www.pexels.com/license/",
+      "verifiedAt": "2026-11-28"
+    },
+    {
+      "id": "earth-tone-stone-texture",
+      "fileName": "earth-tone-stone-texture",
+      "title": "Textured Stone Surface with Natural Patterns",
+      "alt": "A close view of a textured stone surface with layered natural patterns and earthy tones",
+      "tags": ["stone", "texture", "material", "earth", "natural", "detail"],
+      "photographer": "Timothy Huliselan",
+      "provider": "pexels",
+      "sourceUrl": "https://www.pexels.com/photo/textured-stone-surface-with-natural-patterns-20536223/",
+      "downloadUrl": "https://images.pexels.com/photos/20536223/pexels-photo-20536223.jpeg?cs=srgb&dl=pexels-timothy-huliselan-205951426-20536223.jpg&fm=jpg",
+      "license": "pexels",
+      "licenseUrl": "https://www.pexels.com/license/",
+      "verifiedAt": "2026-11-28"
+    },
+    {
+      "id": "aerial-coastline",
+      "fileName": "aerial-coastline",
+      "title": "Aerial Photography of Coastline",
+      "alt": "Aerial photograph of a pale coastline where turquoise water meets sand and rocky shore",
+      "tags": ["coast", "ocean", "water", "aerial", "beach", "landscape", "travel"],
+      "photographer": "Erik Mclean",
+      "provider": "pexels",
+      "sourceUrl": "https://www.pexels.com/photo/aerial-photography-of-coastline-9201905/",
+      "downloadUrl": "https://images.pexels.com/photos/9201905/pexels-photo-9201905.jpeg?cs=srgb&dl=pexels-introspectivedsgn-9201905.jpg&fm=jpg",
+      "license": "pexels",
+      "licenseUrl": "https://www.pexels.com/license/",
+      "verifiedAt": "2026-11-28"
+    }
+  ]
 }

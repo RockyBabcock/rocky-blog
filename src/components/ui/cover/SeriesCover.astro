@@ -1,10 +1,11 @@
 ---
 import BotanicalMarks from '@components/common/BotanicalMarks.astro';
+import CoverPhotoCredit from '@components/common/CoverPhotoCredit.astro';
 import ResponsiveImage from '@components/common/ResponsiveImage.astro';
 import type { FeaturedSeriesItem } from '@lib/config/types';
 import { translateSeriesField } from '@lib/content';
 import { getLqipStyle } from '@lib/lqip';
-import { getCoverForKey } from '@lib/media/cover-gallery';
+import { getCoverEntryForKey, getCoverForKey } from '@lib/media/cover-gallery';
 import { getSanitizeHtml } from '@lib/sanitize';
 import { Icon } from 'astro-icon/components';
 import { marked } from 'marked';
@@ -24,7 +25,8 @@ const locale = getLocaleFromUrl(Astro.url.pathname);
 const seriesLabel = translateSeriesField(series.slug, 'label', series.label, locale);
 const seriesFullName = translateSeriesField(series.slug, 'fullName', series.fullName, locale);
 const seriesTitle = seriesFullName || seriesLabel || series.categoryName;
-const coverImage = series.cover ?? getCoverForKey(series.slug);
+const galleryEntry = series.cover ? undefined : getCoverEntryForKey(series.slug, [series.categoryName]);
+const coverImage = series.cover ?? galleryEntry?.file ?? getCoverForKey(series.slug, [series.categoryName]);
 
 // Convert Markdown description to HTML and sanitize for XSS protection
 const rawHtml = series.description ? await marked.parse(series.description) : '';
@@ -71,4 +73,5 @@ const links = [
     )
   }
   <WaveSvg />
+  {galleryEntry && <CoverPhotoCredit entry={galleryEntry} compact />}
 </div>
