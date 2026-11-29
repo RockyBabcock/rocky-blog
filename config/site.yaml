@@ -87,25 +87,21 @@ categoryMap:
 # 字段说明：
 #   link: 分类链接路径，对应 categoryMap 中的英文 slug
 #   label: 卡片上显示的分类名称
-#   image: 封面图片路径（相对于 public 目录）
+#   image: 可选的自定义封面；未提供时从本地授权图库按分类稳定选取
 #   description: 分类描述文字，显示在卡片上
 # -----------------------------------------------------------------------------
 featuredCategories:
   - link: life # 对应 categoryMap 中 随笔: life
     label: 随笔
-    image: /img/cover/2.webp
     description: 生活记录、随想随笔
   - link: note # 对应 categoryMap 中 笔记: note
     label: 笔记
-    image: /img/cover/4.webp
     description: 技术笔记、学习笔记
   - link: note/front-end # 嵌套分类：笔记/前端
     label: 前端
-    image: /img/cover/1.webp
     description: 前端技术相关
   - link: tools # 对应 categoryMap 中 工具: tools
     label: 工具
-    image: /img/cover/11.webp
     description: 工具使用、效率提升
 
 # =============================================================================
@@ -134,7 +130,6 @@ featuredSeries:
       这是周刊/系列文章功能的示例配置。
       你可以用它来发布定期更新的系列内容，如技术周刊、读书笔记系列等。
       设置 enabled: false 可以关闭此功能。
-    cover: /img/weekly_header.webp # 系列页面头图
     enabled: true # 启用此系列
     icon: ri:newspaper-line # 导航图标
     links: # 相关链接（可选）
@@ -147,7 +142,6 @@ featuredSeries:
   #   label: 读书笔记
   #   fullName: 我的读书笔记
   #   description: 阅读记录与读后感
-  #   cover: /img/weekly_header.webp # 记得添加，我这里就是个示例
   #   enabled: true
   #   icon: ri:book-read-line
 
@@ -190,13 +184,9 @@ social:
 
 
 # =============================================================================
-# Default Cover List
-# 默认封面列表 - 文章没有指定封面时将随机从列表中选择一张作为封面
-# 不设置则使用内置的 21 张默认封面 (/img/cover/1~21.webp)
-# =============================================================================
-# defaultCoverList:
-#   - /img/cover/1.webp
-#   - https://example.com/custom-cover.webp
+# Cover images are managed in src/lib/media/cover-gallery.json and stored locally in
+# public/img/gallery/. Review the source page and license for every photo before adding it.
+# See docs/media/COVER-GALLERY.md. Runtime pages never hotlink third-party images.
 
 
 # =============================================================================
@@ -232,7 +222,7 @@ content:
 
 # =============================================================================
 # Motion
-# 动效配置 - 站点默认动效强度与樱花特效
+# 动效配置 - 站点默认动效强度与封面装饰效果
 # =============================================================================
 # 字段说明：
 #   level: 访客未手动选择时的默认动效强度，访客可在右下角「设置 → 通用 → 动效强度」中覆盖
@@ -245,7 +235,7 @@ content:
 # -----------------------------------------------------------------------------
 motion:
   level: lively
-  heroPetals: true
+  heroPetals: false
   clickBurst: false
 
 # =============================================================================

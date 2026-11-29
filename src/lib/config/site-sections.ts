@@ -23,8 +23,6 @@ export interface SeoSummaryConfig {
 
 export type ConfigWarn = (message: string) => void;
 
-export const BUILT_IN_COVERS: readonly string[] = Array.from({ length: 21 }, (_, i) => `/img/cover/${i + 1}.webp`);
-
 const DEFAULT_I18N_CONFIG: I18nConfig = {
   defaultLocale: 'zh',
   locales: [{ code: 'zh', label: '中文' }],
@@ -87,26 +85,6 @@ export function normalizeIcpConfig(raw: SiteBasicConfig['icp']): IcpConfig | und
   if (!text) return undefined;
   const link = readNonEmptyString(raw.link);
   return link ? { text, link } : { text };
-}
-
-export function normalizeDefaultCoverList(raw: unknown, warn: ConfigWarn = console.warn): string[] {
-  if (raw == null) return [...BUILT_IN_COVERS];
-  if (!Array.isArray(raw)) {
-    warn('[config] defaultCoverList: expected an array of image paths, falling back to built-in covers');
-    return [...BUILT_IN_COVERS];
-  }
-
-  const validCovers: string[] = [];
-  for (let i = 0; i < raw.length; i++) {
-    const cover = readNonEmptyString(raw[i]);
-    if (!cover) {
-      warn(`[config] defaultCoverList[${i}]: expected a non-empty string path, skipping`);
-      continue;
-    }
-    validCovers.push(cover);
-  }
-
-  return validCovers.length > 0 ? validCovers : [...BUILT_IN_COVERS];
 }
 
 /**

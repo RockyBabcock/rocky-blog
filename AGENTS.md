@@ -21,7 +21,7 @@ Do not treat an old tutorial, screenshot, changelog entry, or performance report
 - Pagefind static search, command palette, recent / continue reading, local reading history, local saved-article Reading Shelf, collection filters, and series reading progress.
 - Light / dark themes, built-in reader font presets, typography controls, reading progress, focus mode, and table of contents.
 - GFM, Shiki, KaTeX, Mermaid, Infographic, Shoka-style Markdown extensions, encrypted content, image lightbox / zoom, responsive images, and LQIP.
-- Existing page transitions, scroll reveals, Sakura effects, interaction feedback, and reduced-motion support.
+- Existing page transitions, scroll reveals, interaction feedback, and reduced-motion support. Keep optional Sakura mechanics dormant by default; do not make petals or anime-adjacent motifs the visual identity.
 - Chinese, English, Japanese, and French UI / routing support.
 - canonical, Open Graph, hreflang, sitemap, robots, and Pagefind.
 
@@ -55,18 +55,20 @@ See [docs/PROJECT-STATUS.md](./docs/PROJECT-STATUS.md) and [docs/PRODUCT-SCOPE.m
 
 ## 4. Visual direction
 
-Use **Premium Editorial × Contemporary Magazine × Sakura Botanical × Celestial Details**.
+Use **Cinematic Editorial × Landscape Photography × Contemporary Interface Craft × Tactile Materials**.
 
-- Prioritize hierarchy, legibility, whitespace, editorial typography, composition, and responsive rhythm.
-- Use petals, botanical lines, stars, constellations, orbit marks, fine rules, micro-labels, and subtle texture as controlled accents.
-- Keep the result mature, polished, expressive, and calm.
-- Avoid anime / manga / kawaii / chibi styling, childish illustration, random neon, excessive glassmorphism, and generic dashboard cards.
-- Reuse existing design tokens and theme variables; do not invent arbitrary local palettes.
-- Do not solve a sparse layout by deleting modules or indiscriminately shrinking information density.
-- The maintainer has explicitly identified sparse, visually under-expressive pages as an ongoing improvement target. Improve section-specific composition and intentional detail (eyebrows, numbering, fine rules, borders, editorial grids, timelines, botanical / celestial motifs, controlled texture and interaction feedback) while preserving legibility.
-- Never create whitespace by hiding sections, removing entries, reducing copy, or weakening existing modules. Do not fill space with arbitrary cards, shadows, gradients, particles, or decorative noise.
-- Check desktop / mobile, light / dark, keyboard focus, and reduced-motion before calling a visual task complete.
-- For every frontend / UI / visual-design task, read `docs/FRONTEND-DESIGN-PROMPT.md` before implementation and follow its audit → plan → implement → verify → report workflow and definition of done. Also read `docs/design/EDITORIAL-REFERENCE-AND-ADAPTATION.md` for the documented open-source / editorial benchmarks and the explicit translation into Rocky's own visual language; do not clone the reference brands.
+- Broaden visual research beyond blog themes to premium product interfaces, independent creative portfolios, experimental editorial websites, and open-source UI systems.
+- Use authentic, rights-cleared landscape / architecture / nature photography as a major visual asset. Keep all cover assets local; retain photographer, source page, provider, license, and verification date.
+- Use typography, asymmetric composition, tactile surfaces, material textures, editorial indexes, image sequencing, fine rules, crop marks, micro-labels, and purposeful interaction states to create richness.
+- Build from warm limestone, paper, sand, graphite, ink, moss, forest, ocean, slate, weathered copper, and restrained accents. Reuse theme tokens; do not create disconnected palettes per component.
+- Avoid anime, manga, 2D character illustration, chibi, kawaii, cartoon mascots, and anime-pastel landscape art entirely.
+- Avoid generic SaaS dashboard composition, repeated card grids, gratuitous glassmorphism, random neon, giant gradients, continuous particle fields, and motion without purpose.
+- Do not solve sparse layouts by removing modules, hiding content, reducing useful information, or indiscriminately shrinking typography.
+- Improve visual composition even when this means rethinking current layout or component grouping; preserve every approved module and interaction.
+- Read `docs/design/INTERFACE-DESIGN-REFERENCE-EXPANSION.md` for cross-industry visual references and `docs/design/EDITORIAL-REFERENCE-AND-ADAPTATION.md` for blog / publication reading patterns.
+- For cover imagery, read `docs/media/COVER-GALLERY.md`; never introduce unverified, unlicensed, anime, or runtime-hotlinked assets.
+- For every frontend task, read `docs/FRONTEND-DESIGN-PROMPT.md` and follow its audit → plan → implement → verify → report workflow.
+- Check desktop / mobile, light / dark, keyboard focus, touch, and reduced-motion before calling visual work complete.
 
 ## 5. Locale contract
 

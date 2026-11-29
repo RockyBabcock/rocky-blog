@@ -15,8 +15,10 @@ Read these files before editing:
 2. `docs/PRODUCT-SCOPE.md` — approved product scope, confirmed removals, pending decisions.
 3. `docs/PROJECT-STATUS.md` — current implementation baseline and known decisions.
 4. `docs/FRONTEND-DESIGN-PROMPT.md` — required visual direction, actual homepage modules, implementation workflow, responsive / accessibility requirements, and definition of done.
-5. `docs/design/EDITORIAL-REFERENCE-AND-ADAPTATION.md` — external reference study, design patterns worth borrowing, explicit exclusions, and the translation map into Rocky's design language.
-5. Relevant architecture chapters:
+5. `docs/design/EDITORIAL-REFERENCE-AND-ADAPTATION.md` — blog / publication reading patterns and editorial principles.
+6. `docs/design/INTERFACE-DESIGN-REFERENCE-EXPANSION.md` — broader product interface, portfolio, experimental editorial, photography, and open-source UI research.
+7. `docs/media/COVER-GALLERY.md` — local photo gallery structure, licensing, provenance, and import workflow.
+8. Relevant architecture chapters:
    - `docs/overview/05-ui-components.md`
    - `docs/overview/07-theme-system.md`
    - `docs/overview/08-animation-system.md`
@@ -26,11 +28,11 @@ Do not assume the environment has loaded these documents automatically.
 
 ## Required design direction
 
-**Premium Editorial × Contemporary Magazine × Sakura Botanical × Celestial Details**
+**Cinematic Editorial × Landscape Photography × Contemporary Interface Craft × Tactile Materials**
 
-The maintainer explicitly wants the interface to feel less sparse, more visually expressive, and richer in purposeful detail. Improve editorial rhythm, layout composition, typography, image framing, fine rules, folio numbers, micro labels, botanical marks, constellation details, surfaces, and interaction states. Use the research guide to understand what AstroPaper, Cactus, Erudite, Fuwari, The New Yorker, The Verge, Stripe Press, A List Apart, and USWDS each contribute; adapt the principle, never clone their visual identity.
+The maintainer explicitly wants the interface to feel more expressive, richly art-directed, and visually memorable. Expand research beyond blog themes: study premium product interfaces, creative portfolios, experimental publications, photographic storytelling, and open-source UI primitives. Improve editorial rhythm, image direction, asymmetric composition, typography, tactile surfaces, fine rules, folio numbers, coordinates, photo captions, material details, and precise interactions. Follow the expanded reference guide; adapt principles, never clone a brand.
 
-Do not turn the site into an anime / kawaii theme, generic SaaS dashboard, repeated card grid, noisy particle background, or excessive glassmorphism.
+Do not turn the site into anime / manga / 2D character art / kawaii / cartoon visuals, generic SaaS dashboards, repeated card grids, noisy particle backgrounds, or excessive glassmorphism. The old anime cover assets are being replaced by a rights-verified local photography gallery. Read `docs/media/COVER-GALLERY.md` and never add unverified or hotlinked images.
 
 ## Non-negotiable product constraints
 
@@ -53,7 +55,7 @@ Do not turn the site into an anime / kawaii theme, generic SaaS dashboard, repea
 
 ## Homepage modules to preserve
 
-- Cover / hero and its existing image, copy-link, Sakura, and celestial details.
+- Cover / hero and its existing image, copy-link, optional legacy sakura, and celestial details.
 - Featured Editorial Showcase.
 - Latest Writing with mixed-rhythm post rows and pagination.
 - Series & Weekly Showcase and its local reading-progress interaction.

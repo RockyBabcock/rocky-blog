@@ -2,7 +2,7 @@
 
 **言語：** [中文](../README.md) · [English](./README.en.md) · **日本語**
 
-Rocky Blog は、外部の MuseAI ワークフローが作成する記事を読むことと、コンテンツを発見することを中心にした静的な個人ブログです。**Astro 7、React 19、TypeScript、Tailwind CSS 4** を採用し、静的生成を基本として必要な箇所だけをインタラクティブにしています。デザイン方針は **Premium Editorial × Contemporary Magazine × Sakura Botanical × Celestial Details**。編集的なタイポグラフィと明確な情報階層を軸に、桜・植物・星空のモチーフを控えめに取り入れます。
+Rocky Blog は、外部の MuseAI ワークフローが作成する記事を読むことと、コンテンツを発見することを中心にした静的な個人ブログです。**Astro 7、React 19、TypeScript、Tailwind CSS 4** を採用し、静的生成を基本として必要な箇所だけをインタラクティブにしています。デザイン方針は **Cinematic Editorial × Landscape Photography × Contemporary Interface Craft × Tactile Materials**。写真を中心としたアートディレクション、力強い編集的タイポグラフィ、非対称レイアウト、素材感、精密なインタラクションで個性を作ります。
 
 このリポジトリは Rocky Blog として独立して保守されています。上流プロジェクトの説明ではなく、本リポジトリの実装と製品範囲を基準にしてください。
 
@@ -18,7 +18,7 @@ Rocky Blog は、外部の MuseAI ワークフローが作成する記事を読�
 - **保護コンテンツ：** 記事全体または一部をビルド時に AES-256-GCM で暗号化します。サーバー側のアクセス制御ではありません。詳細は[セキュリティ上の制約](./PRODUCT-SCOPE.md)を参照してください。
 - **対応言語：** 中国語（デフォルト）、英語、日本語、フランス語。UI は4言語に対応しますが、すべての記事に翻訳があるとは限りません。
 - **SEO と公開：** canonical、Open Graph、hreflang、sitemap、robots、静的ホスティング。
-- **ビジュアル：** レスポンシブなエディトリアルレイアウト、桜の花びら、ページ遷移、動きを抑える設定。
+- **ビジュアル：** レスポンシブなエディトリアルレイアウト、ローカルのライセンス確認済み写真ギャラリー、ページ遷移、動きを抑える設定。
 
 アカウント、読書履歴のクラウド同期、コメント、アクセス解析、CMS、サイト全体の音楽プレーヤー、RSS 購読は製品機能に含めません。詳細は[製品範囲](./PRODUCT-SCOPE.md)を確認してください。
 
@@ -78,7 +78,9 @@ Rocky Blog の記事は外部の MuseAI ワークフローで作成・翻訳し�
 
 - [製品範囲](./PRODUCT-SCOPE.md)
 - [フロントエンドデザイン実装 Prompt](./FRONTEND-DESIGN-PROMPT.md)
+- [業界横断のインターフェースデザイン研究](./design/INTERFACE-DESIGN-REFERENCE-EXPANSION.md)
 - [Editorial デザイン参考と Rocky のスタイルへの適用](./design/EDITORIAL-REFERENCE-AND-ADAPTATION.md)
+- [カバー写真ギャラリーとライセンス](./media/COVER-GALLERY.md)
 - [Muse コンテンツ規約](./muse/README.md)
 - [プロジェクト状況と Agent 引き継ぎ](./PROJECT-STATUS.md)
 - [クイックスタート](../GETTING-STARTED.md)

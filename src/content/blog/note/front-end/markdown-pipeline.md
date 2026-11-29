@@ -4,7 +4,6 @@ link: markdown-pipeline
 catalog: true
 date: 2026-05-11 20:05:00
 description: 从 frontmatter 校验到 remark、rehype 插件，再到 Shiki 高亮和加密，用几张 Mermaid 图说明 Rocky Blog 处理一篇文章的顺序。
-cover: /img/cover/18.webp
 tags:
   - Astro
   - Markdown

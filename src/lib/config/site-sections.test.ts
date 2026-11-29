@@ -3,9 +3,7 @@ import { describe, it } from 'node:test';
 import { filterNavItems, getValidExternalNavUrl } from '../utils';
 import { DEFAULT_ROUTERS } from './routes';
 import {
-  BUILT_IN_COVERS,
   buildSeoConfig,
-  normalizeDefaultCoverList,
   normalizeExternalNavUrl,
   normalizeI18nConfig,
   normalizeIcpConfig,
@@ -48,14 +46,6 @@ describe('site-sections normalizers', () => {
       text: '粤ICP备12345号',
       link: 'https://beian.miit.gov.cn/',
     });
-  });
-
-  it('validates defaultCoverList items and falls back to 21 built-in covers when empty', () => {
-    const { warnings, warn } = createWarnCollector();
-    assert.equal(normalizeDefaultCoverList(undefined, warn).length, 21);
-    assert.deepEqual(normalizeDefaultCoverList([], warn), [...BUILT_IN_COVERS]);
-    assert.deepEqual(normalizeDefaultCoverList(['/custom.webp', '', 123], warn), ['/custom.webp']);
-    assert.equal(warnings.length, 2);
   });
 
   it('validates navigation items recursively and skips entries lacking label or destination', () => {

@@ -4,6 +4,7 @@ import ResponsiveImage from '@components/common/ResponsiveImage.astro';
 import type { FeaturedSeriesItem } from '@lib/config/types';
 import { translateSeriesField } from '@lib/content';
 import { getLqipStyle } from '@lib/lqip';
+import { getCoverForKey } from '@lib/media/cover-gallery';
 import { getSanitizeHtml } from '@lib/sanitize';
 import { Icon } from 'astro-icon/components';
 import { marked } from 'marked';
@@ -23,6 +24,7 @@ const locale = getLocaleFromUrl(Astro.url.pathname);
 const seriesLabel = translateSeriesField(series.slug, 'label', series.label, locale);
 const seriesFullName = translateSeriesField(series.slug, 'fullName', series.fullName, locale);
 const seriesTitle = seriesFullName || seriesLabel || series.categoryName;
+const coverImage = series.cover ?? getCoverForKey(series.slug);
 
 // Convert Markdown description to HTML and sanitize for XSS protection
 const rawHtml = series.description ? await marked.parse(series.description) : '';
@@ -62,9 +64,9 @@ const links = [
     }
   </div>
   {
-    series.cover && (
-      <div class="series-cover-art absolute inset-0 -z-10" style={getLqipStyle(series.cover)}>
-        <ResponsiveImage src={series.cover} alt="" sizes="100vw" class="h-full w-full object-cover" loading="eager" fetchpriority="high" decoding="async" />
+    coverImage && (
+      <div class="series-cover-art absolute inset-0 -z-10" style={getLqipStyle(coverImage)}>
+        <ResponsiveImage src={coverImage} alt="" sizes="100vw" class="h-full w-full object-cover" loading="eager" fetchpriority="high" decoding="async" />
       </div>
     )
   }

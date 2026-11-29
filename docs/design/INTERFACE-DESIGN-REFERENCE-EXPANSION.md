@@ -1,0 +1,213 @@
+# Rocky Blog — Expanded Interface Design Research & Visual Direction
+
+> Research snapshot: 2026-11-28. This guide broadens the reference field beyond blog themes. It is the current visual-art-direction brief for the next Rocky Blog redesign. The earlier Editorial Reference & Adaptation Guide remains useful for publishing and reading ergonomics, but this guide supersedes its Sakura-first visual language.
+
+## 1. Updated visual identity
+
+**Cinematic Editorial × Landscape Photography × Contemporary Interface Craft × Tactile Materials**
+
+Rocky Blog should feel like a carefully art-directed digital publication with the visual confidence of a contemporary creative studio, the clarity of a premium software interface, and the emotional atmosphere of landscape photography.
+
+The design is no longer constrained to familiar blog-template conventions. Treat the site as a designed digital environment: part independent publication, part visual archive, part technical notebook, part personal studio.
+
+Core qualities:
+
+- Image-led art direction with authentic landscape, architecture, nature, travel, material, and documentary photography.
+- Strong editorial typography: expressive display faces, disciplined body type, variable scale, restrained mono metadata, and meaningful typographic contrast.
+- Rich spatial composition: asymmetric grids, layered canvases, editorial indexes, overlapping image fields, split screens, vertical rails, object-like cards, and carefully composed negative space.
+- Tactile visual surfaces: paper grain, linen, limestone, brushed metal, dark ink, translucent film, mineral textures, and subtle print registration details.
+- Contemporary interaction craft: smooth but purposeful transitions, refined hover/focus states, scroll-linked storytelling when useful, draggable or expandable indexes where accessible, and meaningful movement between content states.
+- A coherent, recognizable Rocky identity rather than a clone of any one benchmark.
+
+### Palette direction
+
+Move beyond the previous Sakura-pink / celestial-blue visual dependence. Begin from the existing theme tokens, but evaluate a more expansive material palette:
+
+- Chalk, warm limestone, parchment, sand, and bone for light surfaces.
+- Graphite, ink, charcoal, and blue-black for dark surfaces.
+- Moss, forest, deep teal, ocean blue, slate, and mineral green as environmental tones.
+- Weathered copper, oxidized bronze, muted rust, and restrained brass as occasional accents.
+- Existing rose tones may remain as a small signature accent, not the dominant identity.
+
+Use accessible contrast and a limited semantic palette. Do not introduce a different arbitrary palette in every component.
+
+### Explicit exclusions
+
+No anime, manga, chibi, kawaii, character illustration, anime eyes, pastel anime scenery, cartoon mascots, manga panel framing, game-character artwork, or other anime / 2D visual language.
+
+Do not replace anime art with generic AI-looking fantasy landscapes. Prefer real photographs with traceable authorship and licensing. Abstract vector textures may be used as temporary fallbacks, but they must be clearly understood as placeholders, not photographs.
+
+## 2. Broader design references — not limited to blogs
+
+### Readymag Websites of the Year 2026
+Source: https://readymag.com/websites-of-the-year/
+
+Study its shortlisted portfolios, editorial experiments, archives, and independent digital publications.
+
+Patterns worth adapting:
+
+- Asymmetric, image-forward project grids that create rhythm without becoming chaotic.
+- A homepage that works as a designed index rather than a stack of identical sections.
+- Archive metaphors such as a physical bookshelf, catalogue, exhibition wall, or visual collection.
+- Thin rules, numbered navigation, margin notes, and typographic structure that give a page personality without decorative clutter.
+- Different project / content groups can have distinct visual treatments while still sharing one system.
+- Scroll and hover interactions should reveal information or create spatial continuity, not merely add motion.
+
+Rocky adaptation: let Featured, Latest Writing, Series, Topics, and Timeline each have their own composition. Do not force them all into the same card grid.
+
+### Linear — product interface craft
+Sources:
+- https://linear.app/
+- https://linear.app/changelog/2026-03-12-ui-refresh
+- https://linear.app/now/behind-the-latest-design-refresh
+
+Study:
+
+- Consistent and predictable header, navigation, and control placement.
+- Clear scan hierarchy between primary work area and secondary navigation.
+- Subtle icon sizing, alignment, muted sidebars, and controlled contrast.
+- Dense information can remain calm when spacing, labels, control states, and grouping are consistent.
+- Pruning visual inconsistency is as important as adding detail.
+
+Rocky adaptation: apply precision to the reader toolbar, command/search UI, navigation, sidebars, article controls, and collection filters. Keep the editorial pages more expressive than a software dashboard.
+
+### Apple — photography-led product storytelling
+Source: https://www.apple.com/
+
+Study the discipline of image selection, large-scale photography, controlled text overlays, macro product details, section pacing, responsive art direction, and the movement from emotional headline to concrete explanation.
+
+Rocky adaptation: use photography as a narrative device, not wallpaper. A hero image should establish a mood and composition; article covers should connect to the subject; image crops and overlays should preserve the focal point and text contrast.
+
+Do not copy Apple's typography, layout, or product-page structure.
+
+### Stripe / Stripe Press — technical clarity and material publishing
+Sources:
+- https://stripe.com/
+- https://press.stripe.com/
+
+Study the balance between a technically credible interface and an editorial publishing surface: precise typography, visual hierarchy, diagram craft, restrained color, publication objects, and thoughtful use of illustrations / textures.
+
+Rocky adaptation: make technical articles feel designed and authoritative, while giving essays, reading notes, and personal writing an appropriately different image and layout treatment.
+
+### The New Yorker — editorial hierarchy
+Sources:
+- https://www.newyorker.com/
+- https://www.newyorker.com/culture/cover-story
+
+Study cover-story hierarchy, strong editorial leads, publication departments, image sequencing, and the relationship between a dominant story and a dependable chronological stream.
+
+Rocky adaptation: Featured and Latest Writing must be visually distinct but semantically connected. Give content sections distinct identities without fragmenting navigation.
+
+### Awwwards / CSS Design Awards — experimental web craft
+Sources:
+- https://www.awwwards.com/
+- https://www.cssdesignawards.com/
+
+Use these galleries to study high-quality creative development, typography, responsive art direction, scroll composition, transitions, and original visual metaphors.
+
+Treat them as inspiration indexes, not a mandate to reproduce every high-motion showcase. Verify accessibility, actual usability, browser support, performance, and licensing before borrowing a technique or asset.
+
+## 3. Open-source interface and interaction references
+
+These repositories are implementation references, not visual templates to copy wholesale.
+
+| Reference | Useful lessons | Rocky adoption |
+|---|---|---|
+| [shadcn/ui](https://github.com/shadcn-ui/ui) | Composable, accessible, inspectable component patterns; thoughtful defaults | Improve existing component consistency without replacing the current architecture |
+| [Radix Primitives](https://github.com/radix-ui/primitives) | Keyboard behavior, focus management, semantic interaction primitives | Audit dialogs, menus, popovers, tabs, and keyboard states |
+| [Motion Primitives](https://github.com/ibelick/motion-primitives) | Reusable motion patterns, in-view reveals, text and layout transitions | Borrow only small, purposeful interaction ideas that fit existing Motion usage |
+| [Magic UI](https://github.com/magicuidesign/magicui) | Visual experiments, section treatments, grids, and motion examples | Use as a visual idea catalogue; reject effects that are heavy, repetitive, or purely decorative |
+| [AstroPaper](https://github.com/satnaing/astro-paper) | Information architecture and reader ergonomics | Preserve strong archive, TOC, tag, and responsive patterns |
+| [Astro Cactus](https://github.com/chrismwilliams/astro-theme-cactus) | Text-first reading and restrained content presentation | Keep article reading fast, semantic, and readable |
+| [astro-erudite](https://github.com/jktrn/astro-erudite) | Fluid typography and native CSS discipline | Reuse the existing token and CSS architecture |
+
+Licensing is not blanket permission to copy a complete design. Before copying any source code, component, icon, font, photograph, or illustration, inspect its exact license and comply with notices. Prefer original Rocky implementations. Do not add a new library merely because a reference demonstrates an attractive effect.
+
+## 4. Translate principles into Rocky's own visual system
+
+### A. Replace the repeated-card mindset
+
+Not every section needs a card. Use different forms intentionally:
+
+- Featured: one visual lead story with supporting editorial entries.
+- Latest Writing: a clear and dependable stream, with varied but consistent row rhythm.
+- Series: a publication / issue shelf or a visual sequence.
+- Topics: a typographic index, image-backed topic groups, or a visual taxonomy.
+- Timeline: a chronological rail with distinct year markers.
+- Article page: a reading canvas with carefully controlled width and a separate metadata / navigation layer.
+- About: an editorial profile or personal studio page rather than a generic profile card.
+
+### B. Give images an art direction
+
+Use photographs that have:
+
+- A legible focal point and intentional negative space for titles when necessary.
+- Strong natural light, layered depth, atmospheric weather, interesting landforms, architectural rhythm, or tactile details.
+- Cohesive color and tonal range, not necessarily the same subject matter.
+- Crop flexibility across desktop, tablet, and mobile.
+- A real source page, creator, and license recorded in the gallery manifest.
+
+Mix panoramic landscapes, close-up natural textures, architecture, coastlines, forests, deserts, mountains, urban scenes, skies, and documentary details. Avoid repeating the same generic mountain photo across every card.
+
+### C. Make interface details intentional
+
+Explore:
+
+- Publication folios and edition markers.
+- Vertical section labels and edge navigation.
+- Fine rules, hairlines, cut corners, crop marks, and inset borders.
+- Caption systems and photo credits.
+- Hover states that expose image details or secondary metadata.
+- Split layouts and asymmetric content rails.
+- Scroll-linked transitions limited to important storytelling moments.
+- Tactile paper, stone, grain, and photographic tonal overlays.
+- Elegant search / command palette surfaces.
+- Section-specific navigation and progress markers.
+- Layered image masks, controlled clipping, and editorial numbering.
+
+Do not turn all these ideas on at once. Every detail must improve hierarchy, context, or interaction.
+
+### D. Preserve the reading contract
+
+A striking homepage must not make articles harder to read.
+
+- Keep a comfortable body measure and line-height.
+- Preserve title hierarchy, language-specific typography, and code readability.
+- Keep focus and selection states visible.
+- Use semantic headings and accessible controls.
+- Keep mobile navigation and article controls efficient.
+- Respect reduced-motion settings.
+- Maintain the static-first architecture and avoid shipping large client bundles for decorative effects.
+
+## 5. Photography and licensing rules
+
+The cover gallery is a local asset library, not an external image hotlink service.
+
+Official license references:
+
+- Unsplash License: https://unsplash.com/license
+- Pexels License: https://www.pexels.com/license/
+- Creative Commons CC0 1.0: https://creativecommons.org/publicdomain/zero/1.0/
+
+Each individual photo still needs a source-page check. The gallery must retain the photographer, source page, provider, exact license URL, download URL, and verification date. Do not treat a search result, a CDN URL, a Pinterest post, or an uncredited repost as proof of rights.
+
+Prefer Unsplash, Pexels, and Wikimedia Commons images explicitly released under CC0 1.0. Do not add NonCommercial, NoDerivatives, unclear, or unknown licenses. Avoid recognizable people, brands, trademarks, copyrighted artwork, or other third-party rights issues.
+
+See [Cover Gallery & Image Licensing](../media/COVER-GALLERY.md) for the import and validation workflow.
+
+## 6. Design review checklist
+
+Before calling a visual redesign complete:
+
+1. The interface looks unmistakably like Rocky Blog, not a copied template.
+2. The first viewport has a clear visual anchor and a confident editorial hierarchy.
+3. Each homepage section has an intentional composition, not an identical card treatment.
+4. Photographs are relevant, real, art-directed, and rights-verified.
+5. The article reader remains comfortable for long-form Chinese, English, Japanese, and French.
+6. Header, sidebar, mobile drawer, search, dialogs, and controls share one coherent system.
+7. Light and dark themes both have deliberate surface and image treatment.
+8. Keyboard, focus, reduced-motion, and touch behavior work.
+9. No anime, manga, kawaii, chibi, cartoon, or character-art direction remains.
+10. The design is responsive without horizontal overflow or text/image collisions.
+11. Performance stays within the current static-first architecture; no heavy dependency or hydration is added without evidence.
+12. Real source data is used. Do not invent activity, popularity, readership, testimonials, or article metadata.

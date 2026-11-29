@@ -5,7 +5,6 @@ catalog: true
 date: 2025-02-16 21:20:00
 updated: 2025-03-02 09:45:00
 description: v4.0 发布不久后把一个小项目从 v3 升到 v4 的记录：CSS 优先的配置、自动内容检测、几处工具类改名，以及升级工具没覆盖到的地方。
-cover: /img/cover/15.webp
 tags:
   - Tailwind
   - CSS

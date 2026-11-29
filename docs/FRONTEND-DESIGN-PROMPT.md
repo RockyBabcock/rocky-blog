@@ -36,9 +36,9 @@ Before changing a page, inspect its current Astro / React components, imported s
 
 The visual direction is:
 
-# Premium Editorial × Contemporary Magazine × Sakura Botanical × Celestial Details
+# Cinematic Editorial × Landscape Photography × Contemporary Interface Craft × Tactile Materials
 
-The result should feel like a carefully art-directed independent publication: confident typography, sophisticated layout, tactile editorial surfaces, deliberate negative space, meaningful visual rhythm, and a recognizable botanical / celestial identity.
+The result should feel like a carefully art-directed digital environment: part independent publication, part visual archive, part technical notebook, and part personal studio. Use real, rights-cleared photography, expressive typography, asymmetric composition, tactile material surfaces, and precise interaction craft.
 
 The current design must not feel empty, sparse, generic, unfinished, or functionally thin. The explicit goal is to **increase visual richness, detail, and visual expression without deleting content or reducing the information already present**.
 
@@ -46,7 +46,7 @@ The current design must not feel empty, sparse, generic, unfinished, or function
 
 - Strong editorial hierarchy: distinctive display headings, readable body typography, restrained mono labels, issue numbers, publication metadata, and clear secondary information.
 - Rich but controlled compositions: asymmetrical grids, varied card proportions, image-led features, staggered content groups, timeline structures, layered editorial surfaces, and section-specific layout personalities.
-- Fine-grained visual accents: hairline rules, folio numbers, corner labels, micro badges, small geometric marks, subtle dot grids, delicate borders, inset rules, paper-like texture, crop marks, botanical line art, petal motifs, star points, constellation links, orbital arcs, and small typographic annotations.
+- Fine-grained visual accents: hairline rules, folio numbers, corner labels, micro badges, small geometric marks, subtle dot grids, delicate borders, inset rules, paper-like texture, crop marks, topographic contours, geographic coordinates, architectural linework, photo captions, print registration details, fine grids, and small typographic annotations.
 - More deliberate image treatment: art-directed crops, consistent aspect ratios, clear focal points, image overlays with readable text, elegant image framing, and subtle hover states.
 - Intentional depth: use tonal surfaces, restrained shadows, fine strokes, and subtle background variation. Avoid turning every section into an identical rounded card.
 - Consistent interaction language: polished hover, focus, pressed, selected, loading, and disabled states.
@@ -54,7 +54,7 @@ The current design must not feel empty, sparse, generic, unfinished, or function
 
 ### What the design must not become
 
-- Anime, manga, kawaii, chibi, childish, or cartoon-like.
+- Anime, manga, 2D character illustration, kawaii, chibi, childish, cartoon mascots, or anime-style landscapes.
 - A generic SaaS dashboard, admin template, or component-library showcase.
 - A page made entirely of identical cards or pills.
 - Excessively glassy, neon, glossy, or gradient-heavy.
@@ -66,7 +66,7 @@ Whitespace is a design tool, not a substitute for content. Keep the page breatha
 
 ## 2.1 External design research — principles to adapt, never copy
 
-Before editing, read [`docs/design/EDITORIAL-REFERENCE-AND-ADAPTATION.md`](./design/EDITORIAL-REFERENCE-AND-ADAPTATION.md). It contains the reference study, source links, Rocky-specific translation map, and visual quality checklist.
+Before editing, read [`docs/design/EDITORIAL-REFERENCE-AND-ADAPTATION.md`](./design/EDITORIAL-REFERENCE-AND-ADAPTATION.md) and [`docs/design/INTERFACE-DESIGN-REFERENCE-EXPANSION.md`](./design/INTERFACE-DESIGN-REFERENCE-EXPANSION.md). The second guide expands the benchmark set beyond blog themes to premium product interfaces, creative portfolios, experimental editorial sites, photography-led storytelling, and open-source component systems. For photography, also read [`docs/media/COVER-GALLERY.md`](./media/COVER-GALLERY.md).
 
 The benchmark set is deliberate:
 
@@ -74,14 +74,48 @@ The benchmark set is deliberate:
 - **Astro Cactus:** semantic text-first post listing, readable technical content, and clean code presentation.
 - **astro-erudite:** fluid typography / spacing, native CSS design-system discipline, and reader-first long-form ergonomics.
 - **Fuwari:** profile / sidebar / category / post-card grouping only. Explicitly reject its anime illustration style, saturated pastel palette, and kawaii direction.
+- **Readymag Websites of the Year 2026:** experimental editorial indexes, asymmetrical portfolios, photographic archives, and independent visual storytelling.
+- **Linear:** consistent navigation, deliberate control placement, precise iconography, calmer sidebars, and visual scan hierarchy.
+- **Apple:** photography-led storytelling, large-scale image art direction, focal-point control, and deliberate page pacing.
+- **Stripe / Stripe Press:** technical clarity, tactile publishing surfaces, precise typography, and disciplined visual hierarchy.
+- **shadcn/ui + Radix:** composable accessible controls, keyboard behavior, focus management, and reusable interaction patterns.
+- **Motion Primitives + Magic UI:** small, purposeful motion patterns and visual experiments only; do not import another library or reproduce heavy demo effects.
 - **The New Yorker:** strong lead-story hierarchy, distinct editorial departments, image art direction, and a homepage that feels like a composed publication front page.
 - **The Verge:** separate high-attention story presentation from a dependable latest chronological stream; do not allow featured content to disrupt the Latest Writing order.
 - **Stripe Press:** tactile editorial surfaces, cover art as an object, disciplined typography, and precise metadata.
 - **A List Apart + USWDS:** concise introductions, semantic headings, readable body measure, and long-form line-height discipline.
 
-Translate the principles into Rocky's existing system: archival paper / nocturnal charcoal, botanical rose, celestial slate, editorial mono labels, numbered section kickers, fine rules, restrained crop frames, botanical marks, and constellation details. Do not copy source layouts, branded typography, proprietary imagery, theme colors, logos, assets, or source code.
+Translate the principles into Rocky's own system: warm limestone / paper / sand, graphite / ink, moss / forest, ocean / mineral slate, weathered copper, restrained brass, editorial mono labels, numbered section kickers, fine rules, photographic crop frames, geographic marks, and tactile material details. Do not copy source layouts, branded typography, proprietary imagery, theme colors, logos, assets, or source code.
 
 **The target is not "look like these sites." The target is "use their strongest editorial principles to make Rocky Blog more unmistakably Rocky."**
+
+## 2.2 Photography and expanded art direction
+
+The visual scope is intentionally broader than blog UI. You may rethink the page composition, section layout, navigation hierarchy, image treatment, component grouping, and interaction choreography. Preserve approved functions, but do not assume that the existing card / column arrangement is the only valid design.
+
+Use the expanded design guide as a research map, not as a template catalogue. Study the strongest ideas from premium product sites, studio portfolios, experimental digital publications, image archives, and accessible open-source UI primitives. Translate those ideas into a coherent Rocky identity.
+
+### Photo-first cover requirements
+
+The local photo gallery is the sole default cover source. It replaces the previous numbered anime illustration set.
+
+- Read `docs/media/COVER-GALLERY.md` and inspect `src/lib/media/cover-gallery.json`.
+- The repository now has gallery infrastructure and an abstract SVG fallback, but the initial manifest may still be empty. Do not describe the placeholder as a photograph.
+- Curate and add a first batch of approximately 12–18 genuinely licensed landscape / architecture / nature photographs, provided the environment can verify their individual source pages and download them.
+- Prefer Pexels, Unsplash, and Wikimedia Commons files explicitly marked CC0 1.0. Check each individual image page, creator, exact license, and source URL; record all provenance in the manifest.
+- Prefer wide, crop-friendly photos: coastlines, forests, mountains, deserts, lakes, rivers, clouds, architecture, city streets, textures, and documentary landscape details.
+- Avoid people, logos, trademarks, artwork, recognizable copyrighted objects, and anything with ambiguous rights.
+- Do not use Pinterest images, reposts, search-result thumbnails, unknown stock sites, hotlinked CDNs, or AI-generated anime / character art.
+- Run `pnpm gallery:sync` to store optimized local WebP assets, then `pnpm generate:lqips`.
+- The app must use local image files only at runtime. It must not fetch external image hosts to render covers.
+- Use the gallery for unassigned article covers, the hero, featured content, categories, and series. Preserve a deliberately configured, rights-cleared frontmatter cover when one exists.
+- Make the photo gallery useful as a curated library, not as a public stock-image download product.
+
+If the environment cannot verify or import actual photo assets, leave the gallery empty, preserve the neutral fallback, report the exact blocker, and never fabricate license metadata.
+
+### No anime / 2D visual direction
+
+Do not create or retain anime, manga, chibi, kawaii, 2D character illustration, cartoon mascot, game-character, anime-pastel landscape, or manga-panel imagery. The visual identity should be grounded in photography, typography, layout, geometry, material surfaces, and refined interaction details.
 
 ## 3. Non-negotiable preservation rules
 
@@ -100,7 +134,7 @@ The current homepage data and section structure in `src/pages/index.astro` inclu
 
 The surrounding shell also includes:
 
-- The cover / hero banner, title treatment, image, Sakura petals and celestial decoration.
+- The cover / hero banner, title treatment, gallery-selected landscape image, crop frames, tonal overlays, and restrained geometric / material details.
 - The left profile / navigation sidebar, with avatar, biography, real article / category / tag counts, social links, navigation and search / command actions.
 - The desktop right utility rail at the existing desktop breakpoint, with quick search, command launcher, Reading Shelf summary, continue-reading history, series progress, top categories and archive-year summaries.
 - A compact utility replacement at narrower widths, so essential discovery actions do not disappear when the right rail is hidden.
@@ -125,7 +159,7 @@ Inspect and reuse the existing implementation before creating new primitives.
 - `src/components/layout/HomeInfo.astro` and `HomeSider.astro` — profile, statistics, navigation, and sidebar behavior.
 - `src/layouts/TwoColumnLayout.astro` and `src/layouts/Layout.astro` — page composition and shared shell.
 - `src/components/layout/Header.astro` and `Navigator.astro` — global header and navigation.
-- `src/components/ui/cover/Cover.astro`, `HeroImage.astro`, and `SakuraPetals.astro` — hero / cover system.
+- `src/components/ui/cover/Cover.astro`, `HeroImage.astro`, `SeriesCover.astro`, and `src/lib/media/cover-gallery.ts` — hero / cover and local photo-gallery system.
 
 ### Styles and tokens
 
@@ -135,9 +169,9 @@ Inspect and reuse the existing implementation before creating new primitives.
 - `src/styles/theme/index.css` and `src/styles/theme/shadcn.css` — existing theme variables and semantic color tokens.
 - `src/styles/global/motion.css`, `src/styles/global/animate.css`, and motion-related component styles — existing animation and reduced-motion behavior.
 
-The current design system already contains warm archival-paper / nocturnal-charcoal surfaces, muted botanical-rose accents, dusty celestial-slate accents, fine rules, editorial section indexing, subtle ambient light, paper-like details, and Sakura / constellation artwork.
+The current design system contains archival-paper / charcoal surfaces, editorial rules, section indexing, responsive images, and legacy botanical / celestial accents. Treat these as existing implementation assets, not a fixed visual ceiling. Evolve the palette and visual grammar toward photography, landscape tones, tactile materials, and contemporary interface craft.
 
-**Extend and refine this system instead of creating a competing one.** Prefer existing CSS custom properties, semantic tokens, spacing conventions, typography, `BotanicalMarks`, `EditorialKicker`, `ResponsiveImage`, and current interaction primitives.
+**Extend and refine this system instead of creating a competing one.** Prefer existing CSS custom properties, semantic tokens, spacing conventions, typography, reusable editorial primitives, `ResponsiveImage`, the local cover gallery, and current interaction primitives. Botanical marks may remain as secondary details only when they do not pull the design back toward anime / Sakura-first styling.
 
 If a reusable design primitive is genuinely missing, add it once in the appropriate shared component or stylesheet layer and document its purpose.
 
@@ -151,7 +185,7 @@ Create a stronger first impression using the existing cover image and hero compo
 
 - Improve the relationship between the cover image, crop, scrim, title, and decorative marks.
 - Make the site identity and title legible and memorable.
-- Treat celestial arcs, botanical line art, and petals as deliberate margin details, not a full-screen visual obstruction.
+- Treat topographic contours, geographic marks, material grain, and photo captions as deliberate details, not a full-screen visual obstruction.
 - Improve the hero's visual transition into the page body with a purposeful edge, layered surface, fine line, or small editorial marker.
 - Preserve the existing hero image pipeline, responsive picture sources, LQIP, copy-link action, locale-aware metadata, and reduced-motion behavior.
 - Do not add a second competing hero system or duplicate existing petal effects.

@@ -37,7 +37,7 @@ export interface SiteBasicConfig {
 
 export interface FeaturedCategory {
   link: string;
-  image: string;
+  image?: string;
   label?: string;
   description?: string;
 }
@@ -221,7 +221,6 @@ export interface SiteYamlConfig {
   /** Featured series configuration - supports array (multiple series) or single object (legacy) */
   featuredSeries?: FeaturedSeriesItem[] | FeaturedSeriesItem;
   social?: SocialConfig;
-  defaultCoverList?: string[];
   content?: ContentConfig;
   /** Motion intensity default and decorative sakura effects. */
   motion?: MotionConfig;

@@ -16,13 +16,13 @@ import { RESERVED_ROUTES } from './reserved-routes';
 import {
   buildSeoConfig,
   type IcpConfig,
-  normalizeDefaultCoverList,
   normalizeI18nConfig,
   normalizeIcpConfig,
   normalizeNavigation,
   normalizeSocialConfig,
   type SeoSummaryConfig,
 } from './site-sections';
+import { defaultCoverList } from '../media/cover-gallery';
 import type {
   I18nConfig,
   ResolvedContentConfig,
@@ -99,6 +99,7 @@ export const icpConfig: IcpConfig | undefined = normalizeIcpConfig(yamlConfig.si
 
 export const seoConfig: SeoSummaryConfig = buildSeoConfig(siteConfig);
 
-export const defaultCoverList: string[] = normalizeDefaultCoverList(yamlConfig.defaultCoverList);
+export { defaultCoverList };
+export { coverGallery, getCoverForKey } from '../media/cover-gallery';
 
 export const routers: RouterItem[] = normalizeNavigation(yamlConfig.navigation);

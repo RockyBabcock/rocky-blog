@@ -2,7 +2,7 @@
 
 **Language:** [中文](../README.md) · **English** · [日本語](./README.ja.md)
 
-Rocky Blog is a static personal blog focused on reading and content discovery; article authoring and translation are handled by the external MuseAI workflow. It is built with **Astro 7, React 19, TypeScript, and Tailwind CSS 4**, using static generation with selectively hydrated interactions. Its visual direction is **Premium Editorial × Contemporary Magazine × Sakura Botanical × Celestial Details**: editorial typography and clear hierarchy first, with restrained sakura, botanical, and celestial accents.
+Rocky Blog is a static personal blog focused on reading and content discovery; article authoring and translation are handled by the external MuseAI workflow. It is built with **Astro 7, React 19, TypeScript, and Tailwind CSS 4**, using static generation with selectively hydrated interactions. Its visual direction is **Cinematic Editorial × Landscape Photography × Contemporary Interface Craft × Tactile Materials**: photography-led art direction, expressive editorial typography, asymmetric composition, material surfaces, and precise interaction design.
 
 This repository is maintained as Rocky Blog. Upstream code and design references do not override the product scope or implementation in this repository.
 
@@ -18,7 +18,7 @@ This repository is maintained as Rocky Blog. Upstream code and design references
 - **Protected content:** build-time AES-256-GCM encryption for full posts or selected blocks. This is not server-side access control; see [security boundaries](./PRODUCT-SCOPE.md).
 - **Locales:** Chinese (default), English, Japanese, and French. UI dictionaries cover all four; individual posts may not have every translation.
 - **SEO and delivery:** canonical URLs, Open Graph, hreflang, sitemap, robots, and static deployment.
-- **Visual details:** responsive editorial layouts, sakura petals, page transitions, and motion levels that respect reduced-motion preferences.
+- **Visual details:** responsive editorial layouts, a locally stored licensed-photography gallery, refined page transitions, and motion levels that respect reduced-motion preferences.
 
 The product does not include accounts, cloud-synced reading history, comments, analytics, a CMS, a site-wide music player, or RSS subscriptions. See [Product Scope](./PRODUCT-SCOPE.md) for the full list of retained features and non-goals.
 
@@ -78,7 +78,9 @@ Run `pnpm build` to generate `dist/` and deploy it to a static host. No applicat
 
 - [Product Scope](./PRODUCT-SCOPE.md)
 - [Frontend Design & Implementation Prompt](./FRONTEND-DESIGN-PROMPT.md)
+- [Expanded Interface Design Research](./design/INTERFACE-DESIGN-REFERENCE-EXPANSION.md)
 - [Editorial Design References & Rocky Adaptation](./design/EDITORIAL-REFERENCE-AND-ADAPTATION.md)
+- [Cover Gallery & Image Licensing](./media/COVER-GALLERY.md)
 - [Muse Content Workflow](./muse/README.md)
 - [Project Status and Agent Handoff](./PROJECT-STATUS.md)
 - [Getting Started](../GETTING-STARTED.md)

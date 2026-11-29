@@ -8,7 +8,7 @@ import { getEnabledSeries } from '@lib/content/series';
 import { formatLocalizedDateTime } from '@lib/date';
 import { getLqipStyle } from '@lib/lqip';
 import { postTitleMorphName } from '@lib/morph-transitions';
-import { defaultHeroImage, defaultHeroSrcset } from '@lib/responsive-image';
+import { getCoverForKey } from '@lib/media/cover-gallery';
 import { Icon } from 'astro-icon/components';
 import type { BlogPost } from 'types/blog';
 import { MAX_WIDTH } from '@/constants/layout';
@@ -31,8 +31,9 @@ const { date, updated, title: dataTitle, draft } = data?.data ?? {};
 const readState = data ? getPostReadingTime(data) : null;
 const isDraft = import.meta.env.DEV && draft === true;
 
-// 获取横幅图片的 LQIP 样式
-const bannerLqipStyle = compact ? undefined : getLqipStyle('/img/site_header_1920.webp');
+// Prefer an article's explicit cover; otherwise use the local, provenance-checked gallery.
+const bannerImage = data?.data.cover ?? getCoverForKey(data ? getPostSlug(data) : title ?? 'homepage');
+const bannerLqipStyle = compact ? undefined : getLqipStyle(bannerImage);
 
 const locale = getLocaleFromUrl(Astro.url.pathname);
 const titleMorph = data ? postTitleMorphName(getPostSlug(data)) : undefined;
@@ -183,13 +184,14 @@ const primarySeriesHref = primarySeries ? localizedPath(`/${primarySeries.slug}`
     style={bannerLqipStyle}
   >
     {Astro.isPrerendered ? <HeroImage
+      src={bannerImage}
       alt=""
       class="h-full w-full object-cover"
       sizes="100vw"
       loading="eager"
       fetchpriority="high"
       decoding="async"
-    /> : <img src={defaultHeroImage} srcset={defaultHeroSrcset} alt="" class="h-full w-full object-cover" width="1928" height="1080" sizes="100vw" loading="eager" fetchpriority="high" decoding="async" />}
+    /> : <img src={bannerImage} alt="" class="h-full w-full object-cover" width="1920" height="1080" sizes="100vw" loading="eager" fetchpriority="high" decoding="async" />}
   </div>
   <WaveSvg />
 </div>

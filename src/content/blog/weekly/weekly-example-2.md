@@ -4,7 +4,6 @@ link: weekly-example-2
 catalog: true
 date: 2025-03-14 20:30:00
 description: 第二期示例周刊：聊聊静态搜索、代码格式化和博客备份这些不起眼但天天在用的东西，顺便演示系列文章的上一期、下一期导航。
-cover: /img/cover/6.webp
 tags:
   - 周刊
   - 工具

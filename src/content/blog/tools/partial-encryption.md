@@ -4,7 +4,6 @@ link: partial-encryption
 catalog: true
 date: 2025-11-09 19:40:00
 description: 整篇加密太重，有时只想藏起一段资源链接或私人备注。这篇演示 :::encrypted 局部加密块，以及它和提醒块、标签、折叠块的搭配。
-cover: /img/cover/10.webp
 tags:
   - 加密
   - Markdown

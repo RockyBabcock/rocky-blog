@@ -4,7 +4,6 @@ link: year-in-review-2025
 catalog: true
 date: 2025-12-31 23:20:00
 description: 年底照例回头看一眼。今年博客更新不算勤快，但开了头的系列基本都收了尾，也终于把博客迁到了新主题。
-cover: /img/cover/20.webp
 tags:
   - 随笔
   - 年终总结

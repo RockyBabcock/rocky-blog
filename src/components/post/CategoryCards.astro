@@ -12,6 +12,7 @@ import {
 } from '@lib/content';
 import { translateFeaturedCategoryField } from '@lib/content/categories';
 import { toPostRefs } from '@lib/content/transforms';
+import ResponsiveImage from '@components/common/ResponsiveImage.astro';
 import { getLqipStyle } from '@lib/lqip';
 import { routeBuilder } from '@lib/route';
 import { Icon } from 'astro-icon/components';
@@ -69,10 +70,12 @@ const categoryPosts: CategoryWithPosts[] = (
       return (
         <FlippedCard className="motion-reveal h-52">
           <div slot="front" class="category-front-frame editorial-crop-frame border-border/80 group relative flex h-full flex-col justify-end overflow-hidden rounded-[0.875rem] border p-5 text-left shadow-[var(--ed-surface-shadow)]">
-            <img
-              style={getLqipStyle(category.image)}
+            <ResponsiveImage
               src={category.image}
               alt=""
+              maxWidth={720}
+              sizes="(max-width: 768px) 50vw, 360px"
+              style={getLqipStyle(category.image)}
               loading="lazy"
               decoding="async"
               class="absolute inset-0 -z-10 h-full w-full rounded-[0.875rem] object-cover"

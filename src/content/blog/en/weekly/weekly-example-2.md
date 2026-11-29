@@ -4,7 +4,6 @@ link: weekly-example-2
 catalog: true
 date: 2025-03-14 20:30:00
 description: The second example issue covers static search, formatting, and blog backups, the unglamorous tools used every day, and shows the previous and next issue navigation of a series.
-cover: /img/cover/6.webp
 tags:
   - 周刊
   - 工具

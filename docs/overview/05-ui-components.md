@@ -35,17 +35,17 @@
 - 分类和归档文章列表的集合内搜索 / 排序工具栏。
 - Reading History 与 Series Progress。
 - 目录定位、阅读进度和 Focus Mode。
-- 页面过渡、悬停反馈与受控的樱花装饰。
+- 页面过渡、悬停反馈与受控动效。樱花花瓣默认关闭；封面图像统一由本地授权摄影图库与明确的单篇自定义封面提供。
 
 以上是现有产品能力的说明，不代表每个模块都必须在所有视口同时显示。
 
 ## 视觉设计原则
 
-具体的视觉方向、首页模块验收标准、响应式 / 无障碍要求和实施流程见 [前端设计实施 Prompt](../FRONTEND-DESIGN-PROMPT.md)。任何视觉优化均不得删除现有页面模块或削弱已有交互。 外部优秀博客与出版物的参考研究、以及如何映射到 Rocky 自身风格，见 [Editorial Design Reference & Rocky Blog Adaptation Guide](../design/EDITORIAL-REFERENCE-AND-ADAPTATION.md)。
+具体视觉方向、首页模块验收标准、响应式 / 无障碍要求和实施流程见 [前端设计实施 Prompt](../FRONTEND-DESIGN-PROMPT.md)。跨行业的产品界面、创意作品集、实验性出版物、摄影叙事与开源 UI 参考见 [Expanded Interface Design Research](../design/INTERFACE-DESIGN-REFERENCE-EXPANSION.md)；博客和出版物阅读模式见 [Editorial Design Reference](../design/EDITORIAL-REFERENCE-AND-ADAPTATION.md)。图片来源、授权核验与本地导入规范见 [Cover Gallery & Image Licensing](../media/COVER-GALLERY.md)。任何视觉优化均不得删除现有页面模块或削弱已有交互。
 
 - 先建立主次关系，再添加装饰细节。
 - 使用标题、眉题、编号、时间、分类标签、细线、缩进、背景层次和留白塑造编辑式节奏。
-- 樱花、叶片与星象图形应成为细节层，不要遮挡正文或抢夺标题焦点。
+- 使用摄影、地形线、坐标、建筑线稿、图注和材质纹理建立图像识别度；不得使用动漫、漫画、二次元角色或萌系视觉。
 - 卡片不应成为所有内容的唯一呈现方式；列表、时间轴、分栏、横向轨道和版面错位都可使用。
 - 悬停、焦点和按下状态要有清楚反馈，并保持键盘可用。
 - 动效需控制距离、时长和频率，支持 reduced-motion。
