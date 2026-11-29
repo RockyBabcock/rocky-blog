@@ -12,7 +12,11 @@ The gallery is local-first: production pages render local assets and do not hotl
 
 The gallery structure, manifest validation, local discovery, fallback behavior, and import script are in place.
 
-The manifest currently starts with an empty `entries` array. This is intentional: no external photograph has been added until its individual source page and license have been checked and its optimized binary has been committed. The SVG fallback at `public/img/gallery/_placeholder.svg` is an original abstract topographic surface, **not a photograph** and not represented as licensed stock imagery.
+The manifest now contains eight individually reviewed Pexels photo records covering mountain lakes, misty forest, desert dunes, coastlines, modern architecture, and natural stone texture. Their individual Pexels pages currently identify the assets as Free under the Pexels License.
+
+**Asset sync status:** the metadata and import pipeline are committed, but the optimized local WebP binaries still need to be downloaded and checked in. The current execution environment could inspect the source pages but could not reach the Pexels image CDN. Until `pnpm gallery:sync` succeeds, the runtime correctly ignores those manifest entries because their local files are missing and continues to use the original topographic SVG fallback. No remote image is hotlinked in production.
+
+The SVG fallback at `public/img/gallery/_placeholder.svg` is an original abstract topographic surface, **not a photograph** and not represented as licensed stock imagery.
 
 ## Folder and files
 
@@ -79,6 +83,7 @@ After adding reviewed records to `src/lib/media/cover-gallery.json`:
 ```bash
 pnpm gallery:sync
 pnpm generate:lqips
+pnpm gallery:verify
 pnpm test:gallery
 pnpm build
 ```
@@ -98,13 +103,30 @@ The script does not prove that a record's license claim is correct. A human must
 ## Selection behavior
 
 - An article's explicit `cover` frontmatter remains supported. This is useful for one-off, rights-cleared images.
-- When frontmatter has no cover, the article slug deterministically selects a photo from the checked-in gallery.
+- When frontmatter has no cover, the article slug deterministically selects a photo from the checked-in gallery. Article tags are matched against photo tags first; deterministic selection is then applied among equally relevant images.
 - Category and series covers select from the same local gallery unless explicitly configured.
 - If the verified photo gallery is empty, the site uses the neutral topographic SVG fallback. It does not fall back to the removed anime assets.
 - The site hero uses a stable gallery key, so its image remains consistent across page builds.
 
+## Curated starter set
+
+The manifest currently records these Pexels photographs. Every source page was checked on 2026-11-28 and displayed the Pexels “Free” license marker:
+
+| Subject | Photographer | Source page |
+| --- | --- | --- |
+| Mountain lake and conifers | SlimMars 13 | https://www.pexels.com/photo/landscape-with-mountain-lake-and-conifer-trees-12705260/ |
+| High-altitude lake and mountains | Miguel González | https://www.pexels.com/photo/lake-and-majestic-mountains-landscape-15890092/ |
+| Misty forest | Johannes Plenio | https://www.pexels.com/photo/forest-surrounded-by-fog-1776273/ |
+| Desert dunes | 光曦 刘 | https://www.pexels.com/photo/sand-dunes-in-desert-landscape-16908874/ |
+| Coastal cliffs and beach | Mo Eid | https://www.pexels.com/photo/aerial-view-of-cliffs-and-beach-on-the-ocean-coast-18166239/ |
+| Concrete modern architecture | Nenyasha Manzvera | https://www.pexels.com/photo/concrete-modern-architecture-11312129/ |
+| Natural stone texture | Timothy Huliselan | https://www.pexels.com/photo/textured-stone-surface-with-natural-patterns-20536223/ |
+| Aerial coastline | Erik Mclean | https://www.pexels.com/photo/aerial-photography-of-coastline-9201905/ |
+
+Pexels states that its photos may be used free for personal and commercial projects without attribution, while credit is appreciated. Its license prohibits selling unaltered copies and redistributing images as a competing stock-photo or wallpaper service. Rocky Blog uses the files as editorial page imagery, not as a downloadable stock-photo catalogue. Avoid assets containing recognizable people, protected trademarks, logos, or third-party artwork unless separately cleared.
+
 ## Image credit and record keeping
 
-Unsplash and Pexels do not generally require contributor attribution under their standard free-use licenses, but retaining credits is encouraged. CC0 does not require attribution. Keep photographer and source information in the manifest regardless; it is the provenance record for future maintenance.
+The site displays a compact photographer/source credit on gallery-backed hero and series covers, with the credit linking to the original photo page. Credits are also shown on article-card image treatments. The manifest remains the authoritative provenance record even when visible credit is not required by the license. Keep photographer, source page, download URL, provider, exact license URL, and verification date after optimization.
 
 Never remove the manifest source and license details after optimizing a photo.

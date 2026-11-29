@@ -7,7 +7,8 @@ import { getPostReadingTime } from '@lib/content/posts';
 import { getEnabledSeries } from '@lib/content/series';
 import { formatLocalizedDateTime } from '@lib/date';
 import { getLqipStyle } from '@lib/lqip';
-import { getCoverForKey } from '@lib/media/cover-gallery';
+import { getCoverEntryForKey, getCoverForKey } from '@lib/media/cover-gallery';
+import CoverPhotoCredit from '@components/common/CoverPhotoCredit.astro';
 import { postTitleMorphName } from '@lib/morph-transitions';
 import { Icon } from 'astro-icon/components';
 import type { BlogPost } from 'types/blog';
@@ -31,8 +32,11 @@ const { date, updated, title: dataTitle, draft } = data?.data ?? {};
 const readState = data ? getPostReadingTime(data) : null;
 const isDraft = import.meta.env.DEV && draft === true;
 
-// Prefer an article's explicit cover; otherwise use the local, provenance-checked gallery.
-const bannerImage = data?.data.cover ?? getCoverForKey(data ? getPostSlug(data) : (title ?? 'homepage'));
+// Explicit article artwork wins; otherwise select a rights-checked local photo using the post's tags.
+const coverKey = data ? getPostSlug(data) : (title ?? 'homepage');
+const coverTags = data?.data.tags ?? [];
+const galleryEntry = data?.data.cover ? undefined : getCoverEntryForKey(coverKey, coverTags);
+const bannerImage = data?.data.cover ?? galleryEntry?.file ?? getCoverForKey(coverKey, coverTags);
 const bannerLqipStyle = compact ? undefined : getLqipStyle(bannerImage);
 
 const locale = getLocaleFromUrl(Astro.url.pathname);
@@ -194,6 +198,7 @@ const primarySeriesHref = primarySeries ? localizedPath(`/${primarySeries.slug}`
     /> : <img src={bannerImage} alt="" class="h-full w-full object-cover" width="1920" height="1080" sizes="100vw" loading="eager" fetchpriority="high" decoding="async" />}
   </div>
   <WaveSvg />
+  {galleryEntry && <CoverPhotoCredit entry={galleryEntry} />}
 </div>
 
 <script>

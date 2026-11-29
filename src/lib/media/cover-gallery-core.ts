@@ -36,7 +36,7 @@ function isHttpsUrl(value: unknown, host: string): value is string {
   if (typeof value !== 'string') return false;
   try {
     const parsed = new URL(value);
-    return parsed.protocol === 'https:' && (parsed.hostname === host || parsed.hostname.endsWith(`.${host}`));
+    return parsed.protocol === 'https:' && (parsed.hostname === host || parsed.hostname.endsWith('.' + host));
   } catch {
     return false;
   }
@@ -44,6 +44,12 @@ function isHttpsUrl(value: unknown, host: string): value is string {
 
 function isSlug(value: unknown): value is string {
   return typeof value === 'string' && /^[a-z0-9]+(?:-[a-z0-9]+)*$/.test(value);
+}
+
+function isCalendarDate(value: unknown): value is string {
+  if (typeof value !== 'string' || !/^\d{4}-\d{2}-\d{2}$/.test(value)) return false;
+  const parsed = new Date(value + 'T00:00:00.000Z');
+  return !Number.isNaN(parsed.valueOf()) && parsed.toISOString().slice(0, 10) === value;
 }
 
 /** Validate provenance before an image can become a site cover. */
@@ -67,18 +73,17 @@ export function validateCoverGalleryEntry(value: unknown): CoverGalleryEntry | n
     return null;
   if (!isHttpsUrl(value.sourceUrl, providerRule.source)) return null;
   if (!isHttpsUrl(value.downloadUrl, providerRule.download)) return null;
+
   const sourcePath = new URL(value.sourceUrl as string).pathname;
   const isPhotoPage =
     (provider === 'unsplash' && sourcePath.startsWith('/photos/')) ||
     (provider === 'pexels' && sourcePath.startsWith('/photo/')) ||
     (provider === 'wikimedia' && sourcePath.startsWith('/wiki/File:'));
-  if (!isPhotoPage) return null;
-  if (typeof value.verifiedAt !== 'string' || !/^\d{4}-\d{2}-\d{2}$/.test(value.verifiedAt)) return null;
-  if (Number.isNaN(Date.parse(`${value.verifiedAt}T00:00:00Z`))) return null;
+  if (!isPhotoPage || !isCalendarDate(value.verifiedAt)) return null;
 
   return {
     id: value.id,
-    file: `/img/gallery/${value.fileName}.webp`,
+    file: '/img/gallery/' + value.fileName + '.webp',
     title: value.title.trim(),
     alt: value.alt.trim(),
     tags: value.tags.map((tag) => tag.trim()),
@@ -92,23 +97,61 @@ export function validateCoverGalleryEntry(value: unknown): CoverGalleryEntry | n
   };
 }
 
-/** Drop malformed entries and entries whose checked-in local image is missing. */
+/** Drop malformed, duplicate, or missing local assets before runtime selection. */
 export function resolveCoverGallery(entries: readonly unknown[], availableFiles: ReadonlySet<string>): CoverGalleryEntry[] {
-  return entries.flatMap((entry) => {
-    const valid = validateCoverGalleryEntry(entry);
-    return valid && availableFiles.has(valid.file) ? [valid] : [];
-  });
+  const seenIds = new Set<string>();
+  const seenFiles = new Set<string>();
+  const resolved: CoverGalleryEntry[] = [];
+
+  for (const candidate of entries) {
+    const entry = validateCoverGalleryEntry(candidate);
+    if (!entry || !availableFiles.has(entry.file) || seenIds.has(entry.id) || seenFiles.has(entry.file)) continue;
+    seenIds.add(entry.id);
+    seenFiles.add(entry.file);
+    resolved.push(entry);
+  }
+
+  return resolved;
 }
 
-/** Stable cover selection keeps article imagery consistent across builds and locales. */
-export function selectCoverPath(key: string, entries: readonly CoverGalleryEntry[]): string | undefined {
-  if (entries.length === 0) return undefined;
+function hashKey(key: string): number {
   let hash = 2166136261;
   for (const character of key) {
     hash ^= character.charCodeAt(0);
     hash = Math.imul(hash, 16777619);
   }
-  return entries[(hash >>> 0) % entries.length].file;
+  return hash >>> 0;
+}
+
+/**
+ * Select a stable cover, preferring photos whose subject tags match the post.
+ * A stable hash among equally ranked candidates avoids reshuffling between builds/locales.
+ */
+export function selectCoverEntry(
+  key: string,
+  entries: readonly CoverGalleryEntry[],
+  preferredTags: readonly string[] = [],
+): CoverGalleryEntry | undefined {
+  if (entries.length === 0) return undefined;
+
+  const requestedTags = new Set(preferredTags.map((tag) => tag.trim().toLowerCase()).filter(Boolean));
+  const ranked = entries.map((entry) => ({
+    entry,
+    score: entry.tags.reduce((total, tag) => total + (requestedTags.has(tag.toLowerCase()) ? 1 : 0), 0),
+  }));
+  const bestScore = Math.max(...ranked.map((item) => item.score));
+  const candidates = bestScore > 0 ? ranked.filter((item) => item.score === bestScore).map((item) => item.entry) : [...entries];
+  const context = [...requestedTags].sort().join(',');
+  return candidates[hashKey(key + ':' + context) % candidates.length];
+}
+
+/** Stable path helper retained for callers that only need an image URL. */
+export function selectCoverPath(
+  key: string,
+  entries: readonly CoverGalleryEntry[],
+  preferredTags: readonly string[] = [],
+): string | undefined {
+  return selectCoverEntry(key, entries, preferredTags)?.file;
 }
 
 export const COVER_GALLERY_PLACEHOLDER = '/img/gallery/_placeholder.svg';

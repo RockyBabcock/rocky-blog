@@ -11,6 +11,7 @@
     "generate:lqips": "npx tsx src/scripts/generateLqips.ts",
     "generate:all": "npm run generate:lqips",
     "gallery:sync": "tsx src/scripts/syncCoverGallery.ts",
+    "gallery:verify": "tsx src/scripts/verifyCoverGallery.ts",
     "build": "astro build",
     "preview": "astro preview",
     "astro": "astro",

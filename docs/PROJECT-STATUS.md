@@ -123,7 +123,7 @@ Rocky Blog 是一个由外部 MuseAI 提供文章内容、以阅读和发现为�
 
 **此前验证代码基线：** `main`，commit `3a88077f923c4d28b1420ac139c3c07c7d0314ad`（2026-11-28）。
 
-**本次视觉 / 图库重构起始基线：** `main`，commit `9b10f2e9e0f17c775010699b5a34e5d17eab1483`（2026-11-28 Pacific）。本次改动在合并后必须重新检查 GitHub Actions 与 Vercel 状态，不能沿用此前 success 结论。
+**本次摄影图库代码重构起始基线：** `main`，commit `686c9e35ab66553b7cf9abf19c8b08428908f09b`（2026-11-28 Pacific）。本次改动在合并后必须重新检查 GitHub Actions 与 Vercel 状态，不能沿用此前 success 结论。
 
 - GitHub Actions CI：Run `46125825298`，结论为 **success**。
 - 通过步骤：依赖安装、Biome lint、Knip strict、Astro / TypeScript 检查、核心单元测试、生产构建和 Pagefind 索引生成。
@@ -142,7 +142,7 @@ Rocky Blog 是一个由外部 MuseAI 提供文章内容、以阅读和发现为�
 | --- | --- | --- |
 | 文档与 Agent 规则一致性 | **本次审查已完成**；后续随实现变更持续维护 | 产品范围、状态记录、Agent 入口、贡献指南、架构文档和专项 Skill 必须保持一致 |
 | 首页和主要页面的视觉丰富度 | 持续优化目标 | 以真实页面为对象逐模块改进；不得宣称已完成最终视觉验收 |
-| 跨行业视觉参考与本地图册 | 新增跨行业设计研究和图库 / 授权规范；图库导入与运行时选择结构已实现，真实摄影条目仍需逐张核验后导入 | 所有 Agent 读取 `docs/design/INTERFACE-DESIGN-REFERENCE-EXPANSION.md`、`docs/media/COVER-GALLERY.md`、`docs/FRONTEND-DESIGN-PROMPT.md`；参考产品界面、创意作品集、实验出版物和开源 UI，转译为 Rocky 风格，不克隆品牌 |
+| 跨行业视觉参考与本地图册 | 跨行业设计研究已扩展；图库已有 8 条逐张核验的 Pexels 来源记录、标签匹配与摄影师署名实现。优化后的本地 WebP 二进制仍待在可联网环境同步，完成前运行时继续使用原创 SVG fallback | 所有 Agent 读取 `docs/design/INTERFACE-DESIGN-REFERENCE-EXPANSION.md`、`docs/media/COVER-GALLERY.md`、`docs/FRONTEND-DESIGN-PROMPT.md`；参考产品界面、创意作品集、实验出版物和开源 UI，转译为 Rocky 风格，不克隆品牌 |
 | 四种语言的 UI 完整性 | 已有四套字典，持续回归 | 新增文案时同步四种语言；文章译文逐篇核实 |
 | 真实浏览器 / 移动端回归 | 需要按变更范围执行 | CI 绿色不等于浏览器专项测试通过 |
 | 规范 URL / 域名 | **需要维护者确认** | `config/site.yaml` 当前 `site.url` 为 `https://rockybabcock.github.io`，GitHub 仓库 Homepage 元数据为 `https://rocky-blog.vercel.app`。两者不同；canonical、sitemap、OG 绝对 URL 会受影响。不要推测哪一个才是最终主域名，也不要自行替换，需由维护者确认 |
