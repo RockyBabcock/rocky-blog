@@ -18,6 +18,27 @@
     );
 }
 
+/* Asymmetric editorial scrim for homepage masthead: preserves mountain/sky luminance on the right
+   while grounding left-aligned serif typography and top navigation in deep charcoal-pine tone. */
+.cover-scrim--homepage {
+  --scrim: 10 15 15;
+  background:
+    linear-gradient(
+      104deg,
+      rgb(var(--scrim) / 0.84) 0%,
+      rgb(var(--scrim) / 0.62) 38%,
+      rgb(var(--scrim) / 0.22) 68%,
+      rgb(var(--scrim) / 0.14) 100%
+    ),
+    linear-gradient(
+      to bottom,
+      rgb(var(--scrim) / 0.56) 0%,
+      rgb(var(--scrim) / 0.08) 26%,
+      rgb(var(--scrim) / 0.22) 66%,
+      rgb(var(--scrim) / 0.8) 100%
+    );
+}
+
 .dark .cover-scrim {
   --scrim: 9 12 15;
   background:
@@ -31,6 +52,25 @@
     );
 }
 
+.dark .cover-scrim--homepage {
+  --scrim: 8 11 13;
+  background:
+    linear-gradient(
+      104deg,
+      rgb(var(--scrim) / 0.88) 0%,
+      rgb(var(--scrim) / 0.66) 40%,
+      rgb(var(--scrim) / 0.26) 70%,
+      rgb(var(--scrim) / 0.18) 100%
+    ),
+    linear-gradient(
+      to bottom,
+      rgb(var(--scrim) / 0.62) 0%,
+      rgb(var(--scrim) / 0.14) 28%,
+      rgb(var(--scrim) / 0.28) 66%,
+      rgb(var(--scrim) / 0.86) 100%
+    );
+}
+
 .cover-copy {
   --rise-y: 1.5rem;
   --rise-blur: 8px;
@@ -41,8 +81,42 @@
 .cover-copy :is(h1, h2) {
   font-family: var(--font-editorial-display);
   text-shadow:
-    0 4px 22px rgb(10 14 16 / 0.58),
-    0 1px 3px rgb(10 14 16 / 0.45);
+    0 4px 24px rgb(8 12 14 / 0.58),
+    0 1px 3px rgb(8 12 14 / 0.48);
+}
+
+.hero-title-display {
+  font-size: clamp(2.625rem, 5.6vw, 4.875rem);
+  line-height: 1.05;
+}
+
+/* Crisp architectural horizon edge replacing chunky wave on homepage hero */
+.hero-horizon-seam {
+  position: absolute;
+  inset-inline: 0;
+  bottom: 0;
+  z-index: 4;
+  height: 3px;
+  background: linear-gradient(
+    90deg,
+    hsl(var(--primary) / 0.72) 0%,
+    hsl(var(--celestial) / 0.62) 32%,
+    hsl(var(--border) / 0.45) 75%,
+    transparent 100%
+  );
+  box-shadow: 0 -1px 0 rgb(255 255 255 / 0.12);
+  pointer-events: none;
+}
+
+.cover-hero--homepage::after {
+  content: "";
+  position: absolute;
+  inset-inline: 0;
+  bottom: 0;
+  z-index: 2;
+  height: 3.5rem;
+  background: linear-gradient(to bottom, transparent, hsl(var(--background) / 0.16));
+  pointer-events: none;
 }
 
 /* Architectural gallery photograph caption plate */
@@ -53,7 +127,7 @@
   border-radius: 0.25rem;
   border: 1px solid rgb(255 255 255 / 0.2);
   background: rgb(11 15 17 / 0.68);
-  padding: 0.24rem 0.65rem;
+  padding: 0.26rem 0.68rem;
   font-family: var(--font-editorial-mono);
   font-size: 0.65rem;
   letter-spacing: 0.06em;
@@ -82,47 +156,25 @@
   mix-blend-mode: overlay;
 }
 
-/* Subtle bottom-left real-data publication folio stamp on homepage hero */
-.hero-edition-plate {
+/* Right-aligned vertical scroll indicator inside homepage masthead */
+.hero-scroll-cue {
   display: inline-flex;
-  align-items: center;
-  gap: 0.5rem;
-  border-radius: 0.25rem;
-  border: 1px solid rgb(255 255 255 / 0.18);
-  background: rgb(11 15 17 / 0.58);
-  padding: 0.24rem 0.65rem;
-  font-family: var(--font-editorial-mono);
-  font-size: 0.65rem;
-  letter-spacing: 0.1em;
-  color: rgb(255 255 255 / 0.84);
-  backdrop-filter: blur(8px);
-  font-variant-numeric: tabular-nums;
-}
-
-/* Quiet architectural plumb line guiding the eye from hero photography into the editorial paper sheet */
-.hero-scroll-plumb {
-  position: absolute;
-  left: 50%;
-  bottom: 4.9rem;
-  z-index: 4;
-  display: flex;
   flex-direction: column;
   align-items: center;
-  gap: 0.3rem;
-  translate: -50% 0;
+  gap: 0.4rem;
   color: rgb(255 255 255 / 0.72);
   transition: color 180ms var(--ease-out-quart);
 }
 
-.hero-scroll-plumb:hover {
+.hero-scroll-cue:hover {
   color: #fff;
 }
 
 .hero-scroll-plumb-line {
   display: block;
   width: 1px;
-  height: 1.5rem;
-  background: linear-gradient(to bottom, rgb(255 255 255 / 0.7), rgb(255 255 255 / 0.12));
+  height: 2rem;
+  background: linear-gradient(to bottom, rgb(255 255 255 / 0.72), rgb(255 255 255 / 0.14));
 }
 
 .hero-scroll-plumb-diamond {
@@ -240,10 +292,15 @@
   outline-offset: 2px;
 }
 
-@media (768px >= width) {
-  .hero-edition-plate,
-  .hero-scroll-plumb {
+@media (992px >= width) {
+  .hero-scroll-cue {
     display: none;
+  }
+}
+
+@media (768px >= width) {
+  .hero-title-display {
+    font-size: clamp(2.125rem, 8.2vw, 2.75rem);
   }
 
   .cover-photo-credit {

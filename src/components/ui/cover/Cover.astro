@@ -76,124 +76,185 @@ if (isHomepageHero) {
 <div
   class:list={[
     'cover-hero relative z-0 flex overflow-hidden',
+    isHomepageHero && 'cover-hero--homepage',
     compact
       ? 'h-[40svh] min-h-72 max-h-116 tablet:h-[34svh] tablet:min-h-60'
-      : 'h-[64svh] min-h-[27rem] max-h-[50rem] md:h-[54svh] md:min-h-[22rem]',
+      : isHomepageHero
+        ? 'h-[72svh] min-h-[32rem] max-h-[50rem] tablet:h-[62svh] md:h-[58svh] md:min-h-[25rem]'
+        : 'h-[62svh] min-h-[26rem] max-h-[48rem] md:h-[52svh] md:min-h-[22rem]',
   ]}
 >
-  <div class="cover-scrim absolute inset-0 h-full"></div>
+  <div class:list={['cover-scrim absolute inset-0 h-full', isHomepageHero && 'cover-scrim--homepage']}></div>
   <div class="cover-grain-overlay" aria-hidden="true"></div>
   {!compact && <BotanicalMarks variant="hero-celestial" />}
   {!compact && <div class="hero-editorial-frame" aria-hidden="true" />}
-  <div
-    class:list={[
-      'cover-copy absolute inset-0 z-[3] flex flex-col items-center justify-center px-5 text-white',
-      compact ? 'bottom-[4svh]' : 'bottom-[7svh]',
-    ]}
-  >
-    {
-      title ? (
-        <h1
-          class:list={[
-            'motion-rise shadow-text word-break flex items-center gap-2 text-center font-bold text-balance',
-            MAX_WIDTH.content,
-            compact
-              ? 'text-4xl/[1.15] tracking-[0.08em] tablet:text-3xl/[1.15] tablet:tracking-[0.05em]'
-              : 'text-5xl/[1.2] tracking-widest',
-          ]}
-        >
-          {title}
-          <button
-            type="button"
-            class="cover-copy-link hover:text-primary inline-flex cursor-pointer items-center rounded-full p-1 transition-colors duration-300 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-white"
-            aria-label={copyLinkLabel}
-            title={copyLinkLabel}
-            data-copy-label={copyLinkLabel}
-            data-copied-label={copiedLabel}
-            data-copy-failed-label={copyFailedLabel}
-          >
-            <Icon name="ri:link" class={compact ? 'size-7 tablet:size-6' : undefined} aria-hidden="true" />
-            <span class="sr-only" aria-live="polite"></span>
-          </button>
-        </h1>
-      ) : data ? (
-        <>
-          {postCategoryLabel && (
-            <p class="motion-rise hero-eyebrow shadow-text mb-2.5">
-              {postCategoryLabel}
-            </p>
-          )}
-          <h1
-            class={`motion-rise editorial-display shadow-text word-break text-4.5xl/[1.18] text-center font-bold tracking-[-0.015em] text-balance md:text-2xl/[1.28] ${MAX_WIDTH.content} flex flex-wrap items-center justify-center gap-3`}
-            transition:name={titleMorph}
-            transition:animate="initial"
-            data-morph={titleMorph}
-          >
-            {dataTitle ?? title}
-            {isDraft && (
-              <span class="inline-flex items-center gap-1.5 rounded-md border border-amber-300/40 bg-amber-500/90 px-2.5 py-1 text-sm font-semibold text-white shadow-sm backdrop-blur-sm text-shadow-none md:px-2 md:py-0.5 md:text-xs">
-                <Icon name="fa6-solid:file-pen" class="h-3.5 w-3.5" />
-                {t(locale, 'post.draft')}
-              </span>
-            )}
-          </h1>
-          {data && (
-            <p class="motion-rise cover-meta-bar mt-3.5 text-sm md:text-xs" style="--i: 1">
-              <span class="cover-meta-item">
-                <Icon name="fa6-solid:calendar-days" aria-hidden="true" />
-                {t(locale, "post.publishedAt", { date: date ? formatLocalizedDateTime(date, locale) : '' })}
-              </span>
-              {updated && (
-                <span class="cover-meta-item">
-                  <Icon name="fa6-solid:calendar-days" aria-hidden="true" />
-                  {t(locale, "post.updatedAt", { date: formatLocalizedDateTime(updated, locale) })}
-                </span>
+
+  {
+    isHomepageHero ? (
+      <div class="cover-copy cover-copy--homepage absolute inset-0 z-[3] flex items-end pb-14 pt-24 text-white tablet:pb-12 md:pb-10 md:pt-20">
+        <div class={`hero-masthead-inner mx-auto flex w-full items-end justify-between gap-8 px-10 tablet:px-6 md:flex-col md:items-start md:gap-5 md:px-5 ${MAX_WIDTH.editorial}`}>
+          <div class="flex max-w-2xl flex-col items-start text-left">
+            <div class="motion-rise hero-masthead-meta flex flex-wrap items-center gap-2.5 font-mono text-[11px] tracking-[0.18em] text-white/82 uppercase tabular-nums">
+              {siteConfig?.alternate && (
+                <span class="font-semibold text-white">{siteConfig.alternate}</span>
               )}
-              <span class="cover-meta-item">
-                <Icon name="fa6-solid:pen-nib" aria-hidden="true" />
-                {t(locale, "post.wordCount", { count: readState?.words ?? 0 })}
-              </span>
-              <span class="cover-meta-item">
-                <Icon name="fa6-solid:clock" aria-hidden="true" />
-                {readState?.text}
-              </span>
-            </p>
-          )}
-        </>
-      ) : (
-        <>
-          {siteConfig?.alternate && (
-            <p class="motion-rise hero-eyebrow shadow-text">
-              {siteConfig.alternate}
-            </p>
-          )}
-          <h1 class="motion-rise editorial-display shadow-text mt-3 text-6xl/[1.08] font-bold tracking-[-0.015em] md:text-4xl/[1.14]" style="--i: 1">
-            {siteConfig?.title}
-          </h1>
-          <p class="motion-rise shadow-text mt-4 max-w-xl text-center text-[0.9375rem] leading-relaxed tracking-[0.06em] text-white/90 md:mt-2.5 md:text-xs md:tracking-[0.04em]" style="--i: 2">
-            {siteConfig?.subtitle}
-          </p>
-          <div class="motion-rise hero-quick-actions" style="--i: 3">
-            <a href="#home-content" class="hero-action-btn" data-primary="true">
-              <Icon name="ri:compass-3-line" class="size-4" aria-hidden="true" />
-              <span>{t(locale, 'home.heroExplore')}</span>
+              {siteConfig?.alternate && archiveSpanLabel && (
+                <span class="inline-block h-px w-6 bg-white/40" aria-hidden="true" />
+              )}
+              {archiveSpanLabel && (
+                <span>ARCHIVE {archiveSpanLabel}</span>
+              )}
+              {archiveTotalPosts > 0 && (
+                <span class="text-white/62">· NO. {String(archiveTotalPosts).padStart(2, '0')}</span>
+              )}
+            </div>
+
+            <h1
+              class="motion-rise editorial-display hero-title-display shadow-text mt-4 font-bold tracking-[-0.024em] text-white"
+              style="--i: 1"
+            >
+              {siteConfig?.title}
+            </h1>
+
+            {siteConfig?.subtitle && (
+              <p
+                class="motion-rise shadow-text mt-4 max-w-xl text-base leading-relaxed tracking-[0.025em] text-white/88 md:mt-2.5 md:text-sm"
+                style="--i: 2"
+              >
+                {siteConfig.subtitle}
+              </p>
+            )}
+
+            <div class="motion-rise hero-quick-actions hero-quick-actions--left" style="--i: 3">
+              <a href="#home-content" class="hero-action-btn" data-primary="true">
+                <Icon name="ri:compass-3-line" class="size-4" aria-hidden="true" />
+                <span>{t(locale, 'home.heroExplore')}</span>
+              </a>
+              {primarySeries && (
+                <a href={primarySeriesHref} class="hero-action-btn">
+                  <Icon name={primarySeries.icon || 'ri:newspaper-line'} class="size-4" aria-hidden="true" />
+                  <span>{primarySeriesLabel}</span>
+                </a>
+              )}
+              <button type="button" class="hero-action-btn" data-hero-search-trigger>
+                <Icon name="ri:search-line" class="size-4" aria-hidden="true" />
+                <span>{t(locale, 'home.heroSearch')}</span>
+                <kbd class="ml-0.5 md:hidden">/</kbd>
+              </button>
+            </div>
+          </div>
+
+          {/* Right editorial folio & photographic plate metadata */}
+          <div class="motion-rise flex shrink-0 flex-col items-end gap-4 md:w-full md:flex-row md:items-center md:justify-between" style="--i: 3">
+            <a
+              href="#home-content"
+              class="hero-scroll-cue tablet:hidden"
+              aria-label={t(locale, 'home.heroExplore')}
+            >
+              <span class="font-mono text-[10px] tracking-[0.2em] text-white/65 uppercase">SCROLL</span>
+              <span class="hero-scroll-plumb-line" aria-hidden="true" />
+              <span class="hero-scroll-plumb-diamond" aria-hidden="true" />
             </a>
-            {primarySeries && (
-              <a href={primarySeriesHref} class="hero-action-btn">
-                <Icon name={primarySeries.icon || 'ri:newspaper-line'} class="size-4" aria-hidden="true" />
-                <span>{primarySeriesLabel}</span>
+
+            {bannerEntry && (
+              <a
+                href={bannerEntry.sourceUrl}
+                target="_blank"
+                rel="noopener noreferrer"
+                aria-label={`Photo by ${bannerEntry.photographer} on ${bannerEntry.provider}`}
+                class="cover-photo-credit max-w-full focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white"
+              >
+                <span class="font-semibold tracking-[0.16em] text-white/55 uppercase">PLATE</span>
+                <span class="h-2.5 w-px bg-white/25" aria-hidden="true" />
+                <span class="truncate">{bannerEntry.photographer}</span>
+                <span class="text-white/50">· {bannerEntry.provider.toUpperCase()}</span>
               </a>
             )}
-            <button type="button" class="hero-action-btn" data-hero-search-trigger>
-              <Icon name="ri:search-line" class="size-4" aria-hidden="true" />
-              <span>{t(locale, 'home.heroSearch')}</span>
-              <kbd class="ml-0.5 rounded bg-white/15 px-1.5 py-0.5 font-mono text-[10px] leading-none md:hidden">/</kbd>
-            </button>
           </div>
-        </>
-      )
-    }
-  </div>
+        </div>
+      </div>
+    ) : (
+      <div
+        class:list={[
+          'cover-copy absolute inset-0 z-[3] flex flex-col items-center justify-center px-5 text-white',
+          compact ? 'bottom-[4svh]' : 'bottom-[7svh]',
+        ]}
+      >
+        {
+          title ? (
+            <h1
+              class:list={[
+                'motion-rise shadow-text word-break flex items-center gap-2 text-center font-bold text-balance',
+                MAX_WIDTH.content,
+                compact
+                  ? 'text-4xl/[1.15] tracking-[0.08em] tablet:text-3xl/[1.15] tablet:tracking-[0.05em]'
+                  : 'text-5xl/[1.2] tracking-widest',
+              ]}
+            >
+              {title}
+              <button
+                type="button"
+                class="cover-copy-link hover:text-primary inline-flex cursor-pointer items-center rounded-full p-1 transition-colors duration-300 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-white"
+                aria-label={copyLinkLabel}
+                title={copyLinkLabel}
+                data-copy-label={copyLinkLabel}
+                data-copied-label={copiedLabel}
+                data-copy-failed-label={copyFailedLabel}
+              >
+                <Icon name="ri:link" class={compact ? 'size-7 tablet:size-6' : undefined} aria-hidden="true" />
+                <span class="sr-only" aria-live="polite"></span>
+              </button>
+            </h1>
+          ) : data ? (
+            <>
+              {postCategoryLabel && (
+                <p class="motion-rise hero-eyebrow shadow-text mb-2.5">
+                  {postCategoryLabel}
+                </p>
+              )}
+              <h1
+                class={`motion-rise editorial-display shadow-text word-break text-4.5xl/[1.18] text-center font-bold tracking-[-0.015em] text-balance md:text-2xl/[1.28] ${MAX_WIDTH.content} flex flex-wrap items-center justify-center gap-3`}
+                transition:name={titleMorph}
+                transition:animate="initial"
+                data-morph={titleMorph}
+              >
+                {dataTitle ?? title}
+                {isDraft && (
+                  <span class="inline-flex items-center gap-1.5 rounded-md border border-amber-300/40 bg-amber-500/90 px-2.5 py-1 text-sm font-semibold text-white shadow-sm backdrop-blur-sm text-shadow-none md:px-2 md:py-0.5 md:text-xs">
+                    <Icon name="fa6-solid:file-pen" class="h-3.5 w-3.5" />
+                    {t(locale, 'post.draft')}
+                  </span>
+                )}
+              </h1>
+              {data && (
+                <p class="motion-rise cover-meta-bar mt-3.5 text-sm md:text-xs" style="--i: 1">
+                  <span class="cover-meta-item">
+                    <Icon name="fa6-solid:calendar-days" aria-hidden="true" />
+                    {t(locale, "post.publishedAt", { date: date ? formatLocalizedDateTime(date, locale) : '' })}
+                  </span>
+                  {updated && (
+                    <span class="cover-meta-item">
+                      <Icon name="fa6-solid:calendar-days" aria-hidden="true" />
+                      {t(locale, "post.updatedAt", { date: formatLocalizedDateTime(updated, locale) })}
+                    </span>
+                  )}
+                  <span class="cover-meta-item">
+                    <Icon name="fa6-solid:pen-nib" aria-hidden="true" />
+                    {t(locale, "post.wordCount", { count: readState?.words ?? 0 })}
+                  </span>
+                  <span class="cover-meta-item">
+                    <Icon name="fa6-solid:clock" aria-hidden="true" />
+                    {readState?.text}
+                  </span>
+                </p>
+              )}
+            </>
+          ) : null
+        }
+      </div>
+    )
+  }
+
   <div
     class:list={['relative -z-10 h-full min-h-60 w-full', compact && 'bg-card']}
     transition:persist={Astro.isPrerendered ? 'page-cover-banner' : 'page-cover-banner-runtime'}
@@ -210,33 +271,9 @@ if (isHomepageHero) {
       decoding="async"
     /> : <img src={bannerImage} alt="" class="h-full w-full object-cover" width="1920" height="1080" sizes="100vw" loading="eager" fetchpriority="high" decoding="async" />}
   </div>
+
   {
-    isHomepageHero && archiveSpanLabel && (
-      <div
-        class="hero-edition-plate pointer-events-none absolute bottom-[6.25rem] left-6 z-[4] md:hidden"
-        aria-hidden="true"
-      >
-        <span class="font-semibold tracking-[0.16em] text-white/55 uppercase">ARCHIVE</span>
-        <span class="h-2.5 w-px bg-white/25" />
-        <span>{archiveSpanLabel}</span>
-        <span class="text-white/50">· NO. {String(archiveTotalPosts).padStart(2, '0')}</span>
-      </div>
-    )
-  }
-  {
-    isHomepageHero && (
-      <a
-        href="#home-content"
-        class="hero-scroll-plumb md:hidden"
-        aria-label={t(locale, 'home.heroExplore')}
-      >
-        <span class="hero-scroll-plumb-line" aria-hidden="true" />
-        <span class="hero-scroll-plumb-diamond" aria-hidden="true" />
-      </a>
-    )
-  }
-  {
-    bannerEntry && (
+    !isHomepageHero && bannerEntry && (
       <a
         href={bannerEntry.sourceUrl}
         target="_blank"
@@ -251,7 +288,8 @@ if (isHomepageHero) {
       </a>
     )
   }
-  <WaveSvg />
+
+  {isHomepageHero ? <div class="hero-horizon-seam" aria-hidden="true" /> : <WaveSvg />}
 </div>
 
 <script>

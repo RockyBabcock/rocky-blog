@@ -57,7 +57,7 @@ const categoryPosts: CategoryWithPosts[] = (
 ).filter((item) => item.posts.length > 0);
 ---
 
-<div class="grid w-full grid-cols-2 gap-4 md:grid-cols-1">
+<div class="category-bento-mosaic w-full">
   {
     categoryPosts.map((category, idx) => {
       const parentCategory = category?.parentCategory;
@@ -72,21 +72,22 @@ const categoryPosts: CategoryWithPosts[] = (
       const displayName = translateFeaturedCategoryField(category.link, 'label', fallbackLabel, locale) || fallbackLabel;
       const displayDesc = translateFeaturedCategoryField(category.link, 'description', category.description, locale);
       const indexLabel = String(idx + 1).padStart(2, '0');
+      const isWideSlot = idx % 4 === 0 || idx % 4 === 3;
       return (
-        <FlippedCard className="motion-reveal h-54">
+        <FlippedCard className={isWideSlot ? 'category-bento-wide h-60 md:h-54' : 'category-bento-narrow h-60 md:h-54'}>
           <div slot="front" class="category-front-frame editorial-crop-frame border-border/80 group relative flex h-full flex-col justify-end overflow-hidden rounded-xl border p-5 text-left shadow-[var(--ed-surface-shadow)]">
             <ResponsiveImage
               src={category.image}
               alt=""
-              maxWidth={720}
-              sizes="(max-width: 768px) 50vw, 360px"
+              maxWidth={840}
+              sizes={isWideSlot ? '(max-width: 768px) calc(100vw - 32px), 520px' : '(max-width: 768px) calc(100vw - 32px), 380px'}
               style={getLqipStyle(category.image)}
-              loading="lazy"
+              loading="eager"
               decoding="async"
               class="absolute inset-0 -z-10 h-full w-full rounded-xl object-cover"
             />
-            <div class="absolute inset-0 -z-10 rounded-xl bg-linear-to-t from-[#0b100f]/90 via-[#0d1211]/46 to-[#0d1211]/12" />
-            <span class="absolute top-3.5 left-3.5 z-10 inline-flex items-center gap-1.5 rounded-xs border border-white/16 bg-black/48 px-1.5 py-0.5 font-mono text-[11px] font-semibold tracking-[0.12em] text-white/92 backdrop-blur-xs tabular-nums" aria-hidden="true">
+            <div class="absolute inset-0 -z-10 rounded-xl bg-linear-to-t from-[#090e0d]/92 via-[#0d1312]/48 to-[#0d1312]/16" />
+            <span class="absolute top-3.5 left-3.5 z-10 inline-flex items-center gap-1.5 rounded-xs border border-white/18 bg-black/55 px-1.5 py-0.5 font-mono text-[11px] font-semibold tracking-[0.12em] text-white/95 backdrop-blur-xs tabular-nums" aria-hidden="true">
               <span>{indexLabel}</span>
             </span>
             {category.photoCredit && (
@@ -94,24 +95,24 @@ const categoryPosts: CategoryWithPosts[] = (
                 photographer={category.photoCredit.photographer}
                 provider={category.photoCredit.provider}
                 compact
-                className="absolute top-3.5 left-14 z-10 max-w-[calc(100%-11rem)]"
+                className={parentCategory?.name ? 'absolute top-3.5 left-[3.25rem] z-10 max-w-[calc(100%-10.5rem)]' : 'absolute top-3.5 left-[3.25rem] z-10 max-w-[calc(100%-4.5rem)]'}
               />
             )}
             {parentCategory?.name ? (
-              <span class="absolute top-3 right-3 z-10 rounded border border-white/22 bg-black/48 px-2 py-0.5 text-[11px] font-medium text-white/92 backdrop-blur-xs">
+              <span class="absolute top-3 right-3 z-10 rounded-xs border border-white/22 bg-black/52 px-2 py-0.5 text-[11px] font-medium text-white/92 backdrop-blur-xs">
                 {translateCategoryName(parentCategory.name, locale)}
               </span>
             ) : null}
             <div class="relative z-10 flex flex-col gap-1">
-              <h3 class="editorial-display text-[1.375rem] leading-tight font-bold tracking-[-0.01em] text-white">{displayName}</h3>
-              {displayDesc && <p class="line-clamp-1 text-xs text-white/82">{displayDesc}</p>}
+              <h3 class="editorial-display text-[1.5rem] leading-tight font-bold tracking-[-0.014em] text-white md:text-xl">{displayName}</h3>
+              {displayDesc && <p class="line-clamp-1 text-xs text-white/84">{displayDesc}</p>}
               <div class="mt-2 flex items-center justify-between gap-2 border-t border-white/18 pt-2">
-                <p class="flex items-center gap-1.5 font-mono text-[11px] font-medium text-white/90 tabular-nums">
+                <p class="flex items-center gap-1.5 font-mono text-[11px] font-medium text-white/92 tabular-nums">
                   <Icon name="ri:article-line" class="size-3.5" aria-hidden="true" />
                   <span>{t(locale, 'category.postCount', { count: category.posts.length })}</span>
                 </p>
                 <span
-                  class="inline-flex items-center gap-1 font-mono text-[10px] tracking-[0.14em] text-white/78 uppercase"
+                  class="inline-flex items-center gap-1 font-mono text-[10px] tracking-[0.14em] text-white/80 uppercase"
                   aria-hidden="true"
                 >
                   <Icon name="ri:corner-down-right-line" class="size-3.5 transition-transform duration-200 group-hover:translate-x-0.5" />

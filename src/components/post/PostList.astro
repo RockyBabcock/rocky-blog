@@ -3,7 +3,7 @@ import CompactPostRow from '@components/home/CompactPostRow.astro';
 import EmptySvg from '@components/svg/EmptySvg';
 import { contentConfig } from '@constants/site-config';
 import { splitLatestPosts } from '@lib/editorial';
-import { getCoverForKey } from '@lib/media/cover-gallery';
+import { getCoverForKey, getCoverSelectionForKey } from '@lib/media/cover-gallery';
 import type { Page } from 'astro';
 import type { BlogPost, PostCardData } from 'types/blog';
 import { getLocaleFromUrl, t } from '@/i18n';
@@ -16,7 +16,7 @@ interface Props {
   showPaginator?: boolean;
   baseUrl?: string; // 分页基础路径
   isHomePage?: boolean; // 是否是首页
-  /** When enabled (homepage), renders first 3 posts as visual cards and remaining as compact editorial rows. */
+  /** When enabled (homepage), renders #01 as a lead split feature, #02–#03 as a twin magazine grid, and #04+ as compact rows. */
   mixedRhythm?: boolean;
 }
 
@@ -43,6 +43,11 @@ function getLeftClip(index: number): boolean {
 
 const { featuredCards, compactRows } =
   mixedRhythm && posts?.length ? splitLatestPosts(posts, 3) : { featuredCards: posts ?? [], compactRows: [] as PostCardData[] };
+
+const useEditorialHierarchy = isHomePage && mixedRhythm && featuredCards.length >= 2;
+const leadPost = useEditorialHierarchy ? featuredCards[0] : null;
+const twinPosts = useEditorialHierarchy ? featuredCards.slice(1) : [];
+const leadCoverSelection = leadPost ? getCoverSelectionForKey(leadPost.slug) : null;
 ---
 
 {
@@ -56,20 +61,51 @@ const { featuredCards, compactRows } =
 {
   posts && posts?.length > 0 && (
     <>
-      <div class="flex flex-col gap-4">
-        {featuredCards.map((post, index) => (
+      {useEditorialHierarchy && leadPost && leadCoverSelection ? (
+        <div class="flex flex-col gap-4">
           <PostItemCard
-            key={post.slug}
-            data={post}
-            leftClip={getLeftClip(index)}
-            coverImage={getCoverForKey(post.slug)}
-            isUniformPosition={isUniformPosition}
-            folioIndex={isHomePage && mixedRhythm ? index + 1 : undefined}
+            data={leadPost}
+            variant="lead"
+            coverImage={leadCoverSelection.file}
+            photoCredit={leadCoverSelection.entry}
+            folioIndex={1}
           />
-        ))}
-      </div>
+          {twinPosts.length > 0 && (
+            <div class="writing-twin-grid">
+              {twinPosts.map((post, idx) => {
+                const selection = getCoverSelectionForKey(post.slug);
+                return (
+                  <PostItemCard
+                    data={post}
+                    variant="grid"
+                    coverImage={selection.file}
+                    photoCredit={selection.entry}
+                    folioIndex={idx + 2}
+                  />
+                );
+              })}
+            </div>
+          )}
+        </div>
+      ) : (
+        <div class="flex flex-col gap-4">
+          {featuredCards.map((post, index) => {
+            const selection = getCoverSelectionForKey(post.slug);
+            return (
+              <PostItemCard
+                data={post}
+                leftClip={getLeftClip(index)}
+                coverImage={selection.file}
+                photoCredit={selection.entry}
+                isUniformPosition={isUniformPosition}
+                folioIndex={isHomePage && mixedRhythm ? index + 1 : undefined}
+              />
+            );
+          })}
+        </div>
+      )}
       {compactRows.length > 0 && (
-        <div class="compact-post-list motion-reveal mt-1">
+        <div class="compact-post-list mt-1">
           {compactRows.map((post, idx) => (
             <CompactPostRow
               data={post}

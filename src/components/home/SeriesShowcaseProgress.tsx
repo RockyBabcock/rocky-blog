@@ -15,9 +15,15 @@ export interface SeriesShowcaseProgressProps {
   locale: string;
   items: SeriesRouteItem[];
   seriesHref: string;
+  variant?: 'default' | 'dark-plate';
 }
 
-export default function SeriesShowcaseProgress({ locale, items, seriesHref }: SeriesShowcaseProgressProps) {
+export default function SeriesShowcaseProgress({
+  locale,
+  items,
+  seriesHref,
+  variant = 'default',
+}: SeriesShowcaseProgressProps) {
   const { t } = useTranslation(locale);
   const isMounted = useIsMounted();
   const history = useStore($readingHistory);
@@ -30,32 +36,66 @@ export default function SeriesShowcaseProgress({ locale, items, seriesHref }: Se
 
   const ctaHref = summary.recommendedItem?.href ?? seriesHref;
   const ctaLabel = summary.hasStarted ? t('series.continueReading') : t('series.startReading');
+  const isDarkPlate = variant === 'dark-plate';
 
   return (
-    <div className="border-border/55 mt-auto flex flex-col gap-2.5 border-t pt-3">
+    <div
+      className={
+        isDarkPlate
+          ? 'mt-auto flex flex-col gap-3 border-t border-white/14 pt-3.5'
+          : 'border-border/55 mt-auto flex flex-col gap-2.5 border-t pt-3'
+      }
+    >
       <div className="flex items-center justify-between gap-2 text-xs">
-        <span className="text-muted-foreground tabular-nums">
+        <span className={isDarkPlate ? 'text-white/74 tabular-nums' : 'text-muted-foreground tabular-nums'}>
           {t('series.completedCount', { read: summary.completedCount, total: summary.total })}
         </span>
-        <span className="text-primary font-mono text-[11px] font-semibold tabular-nums">{summary.percent}%</span>
+        <span
+          className={
+            isDarkPlate
+              ? 'font-mono text-[11px] font-semibold text-emerald-300 tabular-nums'
+              : 'text-primary font-mono text-[11px] font-semibold tabular-nums'
+          }
+        >
+          {summary.percent}%
+        </span>
       </div>
-      <div className="bg-muted h-1 w-full overflow-hidden rounded-full" aria-hidden="true">
+      <div
+        className={
+          isDarkPlate
+            ? 'h-1 w-full overflow-hidden rounded-full bg-white/14'
+            : 'bg-muted h-1 w-full overflow-hidden rounded-full'
+        }
+        aria-hidden="true"
+      >
         <div
-          className="bg-primary h-full rounded-full transition-[width] duration-300"
+          className={
+            isDarkPlate
+              ? 'h-full rounded-full bg-emerald-300 transition-[width] duration-300'
+              : 'bg-primary h-full rounded-full transition-[width] duration-300'
+          }
           style={{ width: `${summary.percent}%` }}
         />
       </div>
       <div className="mt-0.5 flex flex-wrap items-center justify-between gap-2">
         <a
           href={ctaHref}
-          className="border-primary/25 bg-primary/10 text-primary hover:border-primary/45 hover:bg-primary/16 inline-flex items-center gap-1.5 rounded-lg border px-3 py-1.5 text-xs font-semibold transition-colors"
+          className={
+            isDarkPlate
+              ? 'inline-flex items-center gap-1.5 rounded-md border border-emerald-300/35 bg-emerald-400/16 px-3.5 py-1.5 text-xs font-semibold text-emerald-100 transition-colors hover:border-emerald-300/60 hover:bg-emerald-400/24'
+              : 'border-primary/25 bg-primary/10 text-primary hover:border-primary/45 hover:bg-primary/16 inline-flex items-center gap-1.5 rounded-lg border px-3 py-1.5 text-xs font-semibold transition-colors'
+          }
         >
           <Icon icon="ri:play-circle-line" className="size-3.5" aria-hidden="true" />
           <span>{ctaLabel}</span>
         </a>
         <a
           href={seriesHref}
-          className="text-muted-foreground hover:text-primary inline-flex items-center gap-0.5 text-xs font-medium transition-colors"
+          className={
+            isDarkPlate
+              ? 'inline-flex items-center gap-0.5 text-xs font-medium text-white/78 transition-colors hover:text-white'
+              : 'text-muted-foreground hover:text-primary inline-flex items-center gap-0.5 text-xs font-medium transition-colors'
+          }
         >
           <span>{t('series.viewAll')}</span>
           <Icon icon="ri:arrow-right-s-line" className="size-3.5" aria-hidden="true" />

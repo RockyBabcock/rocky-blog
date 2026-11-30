@@ -76,12 +76,12 @@ const layoutMode = secondaryPosts.length === 0 ? 'single' : secondaryPosts.lengt
 
       <div class="featured-bento" data-count={layoutMode}>
         {/* Primary Editorial Feature Card */}
-        <article class="featured-lead-card editorial-crop-frame motion-reveal group">
+        <article class="featured-lead-card editorial-crop-frame group">
           <a href={leadMeta.href} tabindex="-1" aria-hidden="true" style={leadMeta.lqip.style} class={`absolute inset-0 ${leadMeta.lqip.class}`}>
             <ResponsiveImage
               src={leadMeta.cover}
-              maxWidth={1000}
-              sizes="(max-width: 768px) calc(100vw - 32px), (max-width: 1280px) 60vw, 560px"
+              maxWidth={1120}
+              sizes="(max-width: 768px) calc(100vw - 32px), (max-width: 1280px) 62vw, 620px"
               loading="eager"
               decoding="async"
               alt=""
@@ -89,18 +89,18 @@ const layoutMode = secondaryPosts.length === 0 ? 'single' : secondaryPosts.lengt
             />
           </a>
           <div class="featured-lead-scrim" />
-          <div class="pointer-events-none absolute top-3.5 left-3.5 z-10 flex items-center gap-2 rounded-xs border border-white/18 bg-black/55 px-2 py-0.5 font-mono text-[11px] font-semibold tracking-[0.14em] text-white/92 backdrop-blur-xs tabular-nums">
+          <div class="pointer-events-none absolute top-4 left-4 z-10 flex items-center gap-2 rounded-xs border border-white/18 bg-black/58 px-2 py-0.5 font-mono text-[11px] font-semibold tracking-[0.14em] text-white/95 backdrop-blur-xs tabular-nums">
             <span>01</span>
             {leadMeta.entry && (
               <>
                 <span class="h-2.5 w-px bg-white/30" aria-hidden="true" />
-                <span class="max-w-44 truncate text-[10px] font-normal tracking-[0.06em] text-white/80">
+                <span class="max-w-44 truncate text-[10px] font-normal tracking-[0.06em] text-white/82">
                   {leadMeta.entry.photographer}
                 </span>
               </>
             )}
           </div>
-          <div class="absolute top-3.5 right-3.5 z-20">
+          <div class="absolute top-4 right-4 z-20">
             <BookmarkToggleButton
               variant="overlay"
               slug={leadPost.slug}
@@ -115,8 +115,8 @@ const layoutMode = secondaryPosts.length === 0 ? 'single' : secondaryPosts.lengt
             />
           </div>
 
-          <div class="relative z-10 flex flex-col gap-2.5 p-6 text-white md:p-4">
-            <div class="flex flex-wrap items-center gap-x-2 gap-y-1 font-mono text-[11px] tracking-[0.12em] text-white/90 uppercase">
+          <div class="relative z-10 flex flex-col gap-3 p-7 text-white md:p-5">
+            <div class="flex flex-wrap items-center gap-x-2 gap-y-1 font-mono text-[11px] tracking-[0.14em] text-white/90 uppercase">
               <span class="inline-flex items-center gap-1 font-semibold text-emerald-200">
                 <Icon name="ri:pushpin-2-fill" class="size-3" aria-hidden="true" />
                 {t(locale, 'post.pinned')}
@@ -145,7 +145,7 @@ const layoutMode = secondaryPosts.length === 0 ? 'single' : secondaryPosts.lengt
 
             <a href={leadMeta.href} class="outline-none">
               <h3
-                class="editorial-display line-clamp-2 text-[1.625rem] leading-[1.22] font-bold tracking-[-0.015em] text-white transition-colors group-hover:text-white/90 md:text-xl"
+                class="editorial-display line-clamp-2 text-[1.875rem] leading-[1.18] font-bold tracking-[-0.02em] text-white transition-colors group-hover:text-white/92 md:text-xl"
                 transition:name={leadMeta.titleMorph}
                 transition:animate="initial"
                 data-morph={leadMeta.titleMorph}
@@ -155,10 +155,10 @@ const layoutMode = secondaryPosts.length === 0 ? 'single' : secondaryPosts.lengt
             </a>
 
             {leadPost.description && (
-              <p class="line-clamp-2 text-sm leading-relaxed text-white/84 md:text-xs">{leadPost.description}</p>
+              <p class="line-clamp-2 max-w-xl text-sm leading-relaxed text-white/85 md:text-xs">{leadPost.description}</p>
             )}
 
-            <div class="mt-1 flex flex-wrap items-center justify-between gap-3 border-t border-white/18 pt-3 text-xs text-white/85">
+            <div class="mt-1 flex flex-wrap items-center justify-between gap-3 border-t border-white/18 pt-3.5 text-xs text-white/85">
               <div class="flex flex-wrap items-center gap-2.5 tabular-nums">
                 <span class="editorial-date-stamp editorial-date-stamp-light">
                   <Icon name="fa6-solid:calendar-days" class="size-3" aria-hidden="true" />
@@ -171,7 +171,7 @@ const layoutMode = secondaryPosts.length === 0 ? 'single' : secondaryPosts.lengt
               </div>
               <a
                 href={leadMeta.href}
-                class="inline-flex items-center gap-1 font-medium text-white transition-transform group-hover:translate-x-0.5"
+                class="inline-flex items-center gap-1 font-semibold text-white transition-transform group-hover:translate-x-0.5"
               >
                 <span>{t(locale, 'post.readMore')}</span>
                 <Icon name="ri:arrow-right-line" class="size-3.5" aria-hidden="true" />
@@ -189,7 +189,7 @@ const layoutMode = secondaryPosts.length === 0 ? 'single' : secondaryPosts.lengt
               const folioNum = String(secondaryIdx + 2).padStart(2, '0');
               return (
                 <article
-                  class="featured-sub-card motion-reveal group"
+                  class="featured-sub-card group"
                   data-layout={isSingleSecondary ? 'vertical' : 'horizontal'}
                 >
                   <a
@@ -199,14 +199,14 @@ const layoutMode = secondaryPosts.length === 0 ? 'single' : secondaryPosts.lengt
                     style={meta.lqip.style}
                     class={
                       isSingleSecondary
-                        ? `relative h-44 w-full shrink-0 overflow-hidden rounded-lg ring-1 ring-inset ring-black/8 dark:ring-white/10 md:h-40 ${meta.lqip.class}`
-                        : `relative w-28 shrink-0 overflow-hidden rounded-md ring-1 ring-inset ring-black/8 dark:ring-white/10 md:w-24 ${meta.lqip.class}`
+                        ? `relative h-48 w-full shrink-0 overflow-hidden rounded-lg ring-1 ring-inset ring-black/8 dark:ring-white/10 md:h-40 ${meta.lqip.class}`
+                        : `relative w-32 shrink-0 overflow-hidden rounded-md ring-1 ring-inset ring-black/8 dark:ring-white/10 md:w-24 ${meta.lqip.class}`
                     }
                   >
                     <ResponsiveImage
                       src={meta.cover}
                       maxWidth={isSingleSecondary ? 640 : 400}
-                      sizes={isSingleSecondary ? '(max-width: 768px) calc(100vw - 32px), 340px' : '140px'}
+                      sizes={isSingleSecondary ? '(max-width: 768px) calc(100vw - 32px), 340px' : '150px'}
                       loading="eager"
                       decoding="async"
                       alt=""

@@ -1,6 +1,5 @@
 ---
 import BotanicalMarks from '@components/common/BotanicalMarks.astro';
-import { MAX_WIDTH } from '@constants/layout';
 import { icpConfig, siteConfig } from '@constants/site-config';
 import { getSiteStats } from '@lib/stats';
 import { cn } from '@lib/utils';
@@ -22,132 +21,129 @@ const shelfHref = localizedPath('/shelf', locale);
 const aboutHref = localizedPath('/about', locale);
 ---
 
-<footer class={cn('footer-colophon mt-auto pt-7 pb-8', className)}>
-  <div class={cn('relative z-10 mx-auto flex flex-col items-center gap-4 px-6 md:px-3 md:pb-10', MAX_WIDTH.content)}>
-    <!-- Editorial Colophon Rule -->
-    <div class="editorial-rule max-w-md" aria-hidden="true">
+<footer class={cn('footer-colophon mt-auto pt-4 pb-8 md:pb-12', className)}>
+  <div class="footer-colophon-shell relative z-10 mx-auto w-full px-6 pt-6 pb-2 md:px-4">
+    <!-- Architectural Double Rule & Emblem -->
+    <div class="editorial-rule mb-6" aria-hidden="true">
       <span class="editorial-rule-line" />
       <BotanicalMarks variant="footer-emblem" />
       <span class="editorial-rule-line" />
     </div>
 
-    <!-- Brand Signature Lockup -->
-    {siteConfig?.title && (
-      <div class="flex flex-col items-center gap-1 text-center">
-        <a
-          href={localizedPath('/', locale)}
-          class="editorial-display text-foreground/92 hover:text-primary text-base font-bold tracking-[0.04em] transition-colors"
-        >
-          {siteConfig.title}
-        </a>
-        {siteConfig?.subtitle && (
-          <p class="text-muted-foreground max-w-md text-xs tracking-wide">{siteConfig.subtitle}</p>
-        )}
-      </div>
-    )}
-
-    <!-- Site Stats (semantic non-interactive readouts backed by real build stats) -->
-    <div class="text-muted-foreground flex flex-wrap items-center justify-center gap-x-5 gap-y-2 text-sm md:gap-x-3.5">
-      <span class="footer-stat-chip" title={t(locale, 'footer.totalWordsTitle')}>
-        <Icon name="ri:file-text-line" class="text-primary/75 h-4 w-4" aria-hidden="true" />
-        <span class="font-medium">{stats.formattedWords}</span>
-        <span class="text-xs">{t(locale, 'footer.wordUnit')}</span>
-      </span>
-
-      <span class="bg-border/75 h-3.5 w-px" aria-hidden="true"></span>
-
-      <span class="footer-stat-chip" title={t(locale, 'footer.readingTimeTitle')}>
-        <Icon name="ri:time-line" class="text-primary/75 h-4 w-4" aria-hidden="true" />
-        <span class="font-medium">{stats.formattedTime}</span>
-      </span>
-
-      <span class="bg-border/75 h-3.5 w-px" aria-hidden="true"></span>
-
-      <span class="footer-stat-chip" title={t(locale, 'footer.postCountTitle')}>
-        <Icon name="ri:article-line" class="text-primary/75 h-4 w-4" aria-hidden="true" />
-        <span class="font-medium">{stats.postCount}</span>
-        <span class="text-xs">{t(locale, 'footer.postUnit')}</span>
-      </span>
-    </div>
-
-    <!-- Quick Utility Links (real routes & working back-to-top) -->
-    <div class="flex flex-wrap items-center justify-center gap-1.5">
-      <a href={shelfHref} class="footer-quick-link">
-        <Icon name="ri:bookmark-3-line" class="size-3.5" aria-hidden="true" />
-        <span>{t(locale, 'nav.shelf')}</span>
-      </a>
-      <span class="text-border/80 text-xs" aria-hidden="true">·</span>
-      <a href={archivesHref} class="footer-quick-link">
-        <Icon name="ri:archive-2-line" class="size-3.5" aria-hidden="true" />
-        <span>{t(locale, 'nav.archives')}</span>
-      </a>
-      <span class="text-border/80 text-xs" aria-hidden="true">·</span>
-      <a href={aboutHref} class="footer-quick-link">
-        <Icon name="ri:user-smile-line" class="size-3.5" aria-hidden="true" />
-        <span>{t(locale, 'nav.about')}</span>
-      </a>
-      <span class="text-border/80 text-xs" aria-hidden="true">·</span>
-      <button type="button" class="footer-quick-link cursor-pointer" data-footer-back-top>
-        <Icon name="ri:arrow-up-line" class="size-3.5" aria-hidden="true" />
-        <span>{t(locale, 'common.backToTop')}</span>
-      </button>
-    </div>
-
-    <!-- Copyright -->
-    <div class="text-muted-foreground flex items-center gap-1.5 text-xs">
-      <span>©</span>
-      <span class="font-medium tabular-nums">{startYear}</span>
-      {
-        startYear !== currentYear && (
-          <>
-            <span class="opacity-50">–</span>
-            <span class="font-medium tabular-nums" itemprop="copyrightYear">
-              {currentYear}
-            </span>
-          </>
-        )
-      }
-      <span class="opacity-45" aria-hidden="true">·</span>
-      <span class="author font-medium" itemprop="copyrightHolder">
-        {siteConfig.name}
-        {siteConfig?.alternate ? ` (@${siteConfig.alternate})` : ''}
-      </span>
-    </div>
-
-    <!-- ICP Filing -->
-    {icpConfig && (
-      <div class="text-muted-foreground/80 text-xs">
-        {icpConfig.link ? (
-          <a href={icpConfig.link} target="_blank" rel="noopener noreferrer" class="footer-link font-medium">
-            {icpConfig.text}
+    <!-- 3-Column Publication Colophon Grid -->
+    <div class="footer-colophon-grid">
+      <!-- Column 1: Publication Identity & Copyright -->
+      <div class="flex min-w-0 flex-col gap-2">
+        <span class="text-muted-foreground font-mono text-[10px] font-semibold tracking-[0.18em] uppercase">
+          COLOPHON
+        </span>
+        {siteConfig?.title && (
+          <a
+            href={localizedPath('/', locale)}
+            class="editorial-display text-foreground hover:text-primary w-fit text-xl font-bold tracking-[-0.015em] transition-colors"
+          >
+            {siteConfig.title}
           </a>
-        ) : (
-          <span class="opacity-75">{icpConfig.text}</span>
+        )}
+        {siteConfig?.subtitle && (
+          <p class="text-muted-foreground max-w-sm text-xs leading-relaxed">{siteConfig.subtitle}</p>
+        )}
+        <div class="text-muted-foreground mt-1 flex flex-wrap items-center gap-1.5 font-mono text-[11px] tabular-nums">
+          <span>© {startYear}{startYear !== currentYear ? `–${currentYear}` : ''}</span>
+          <span class="opacity-45" aria-hidden="true">·</span>
+          <span class="text-foreground/80 font-sans font-medium" itemprop="copyrightHolder">
+            {siteConfig.name}
+            {siteConfig?.alternate ? ` (@${siteConfig.alternate})` : ''}
+          </span>
+        </div>
+        {icpConfig && (
+          <div class="text-muted-foreground/80 text-xs">
+            {icpConfig.link ? (
+              <a href={icpConfig.link} target="_blank" rel="noopener noreferrer" class="footer-link font-medium">
+                {icpConfig.text}
+              </a>
+            ) : (
+              <span class="opacity-75">{icpConfig.text}</span>
+            )}
+          </div>
         )}
       </div>
-    )}
 
-    <!-- Powered By -->
-    <div class="text-muted-foreground/80 flex flex-wrap items-center justify-center gap-2 text-xs">
-      <span class="opacity-75">Powered by theme</span>
-      <a
-        href="https://github.com/cosZone/astro-koharu"
-        target="_blank"
-        rel="noopener noreferrer"
-        class="footer-link font-medium transition-all duration-300"
-      >
-        astro-koharu
-      </a>
-      <span class="opacity-50">·</span>
-      <span class="opacity-75">Inspired by</span>
-      <a
-        href="https://github.com/amehime/hexo-theme-shoka"
-        target="_blank"
-        rel="noopener noreferrer"
-        class="footer-link font-medium transition-all duration-300"
-      >
-        Shoka
-      </a>
+      <!-- Column 2: Real Archive Stats Ledger -->
+      <div class="flex flex-col gap-2.5">
+        <span class="text-muted-foreground font-mono text-[10px] font-semibold tracking-[0.18em] uppercase">
+          INDEX LEDGER
+        </span>
+        <div class="footer-ledger-grid">
+          <div class="footer-ledger-cell" title={t(locale, 'footer.postCountTitle')}>
+            <span class="footer-ledger-value">{stats.postCount}</span>
+            <span class="footer-ledger-label">{t(locale, 'footer.postUnit')}</span>
+          </div>
+          <div class="footer-ledger-cell" title={t(locale, 'footer.totalWordsTitle')}>
+            <span class="footer-ledger-value">{stats.formattedWords}</span>
+            <span class="footer-ledger-label">{t(locale, 'footer.wordUnit')}</span>
+          </div>
+          <div class="footer-ledger-cell" title={t(locale, 'footer.readingTimeTitle')}>
+            <span class="footer-ledger-value">{stats.formattedTime}</span>
+            <span class="footer-ledger-label">
+              <Icon name="ri:time-line" class="inline-block size-3 opacity-75" aria-hidden="true" />
+            </span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Column 3: Navigation & Return -->
+      <div class="flex flex-col items-end gap-2.5 md:items-start">
+        <span class="text-muted-foreground font-mono text-[10px] font-semibold tracking-[0.18em] uppercase">
+          DIRECTORY
+        </span>
+        <div class="flex flex-wrap items-center justify-end gap-1.5 md:justify-start">
+          <a href={shelfHref} class="footer-quick-link">
+            <Icon name="ri:bookmark-3-line" class="size-3.5" aria-hidden="true" />
+            <span>{t(locale, 'nav.shelf')}</span>
+          </a>
+          <a href={archivesHref} class="footer-quick-link">
+            <Icon name="ri:archive-2-line" class="size-3.5" aria-hidden="true" />
+            <span>{t(locale, 'nav.archives')}</span>
+          </a>
+          <a href={aboutHref} class="footer-quick-link">
+            <Icon name="ri:user-smile-line" class="size-3.5" aria-hidden="true" />
+            <span>{t(locale, 'nav.about')}</span>
+          </a>
+        </div>
+        <button type="button" class="footer-top-btn cursor-pointer" data-footer-back-top>
+          <Icon name="ri:arrow-up-line" class="size-3.5" aria-hidden="true" />
+          <span>{t(locale, 'common.backToTop')}</span>
+        </button>
+      </div>
+    </div>
+
+    <!-- Bottom Theme Attribution Hairline -->
+    <div class="border-border/70 text-muted-foreground/78 mt-6 flex flex-wrap items-center justify-between gap-2 border-t pt-4 text-xs md:justify-center">
+      <div class="flex flex-wrap items-center gap-2">
+        <span class="opacity-75">Powered by theme</span>
+        <a
+          href="https://github.com/cosZone/astro-koharu"
+          target="_blank"
+          rel="noopener noreferrer"
+          class="footer-link font-medium transition-all duration-300"
+        >
+          astro-koharu
+        </a>
+        <span class="opacity-50">·</span>
+        <span class="opacity-75">Inspired by</span>
+        <a
+          href="https://github.com/amehime/hexo-theme-shoka"
+          target="_blank"
+          rel="noopener noreferrer"
+          class="footer-link font-medium transition-all duration-300"
+        >
+          Shoka
+        </a>
+      </div>
+      <span class="font-mono text-[10px] tracking-[0.14em] uppercase opacity-65" aria-hidden="true">
+        STATIC PUBLICATION EDITION
+      </span>
     </div>
   </div>
 </footer>
@@ -169,39 +165,103 @@ const aboutHref = localizedPath('/about', locale);
 </script>
 
 <style>
-  .footer-stat-chip {
-    display: inline-flex;
+  .footer-colophon-grid {
+    display: grid;
+    grid-template-columns: minmax(0, 1.3fr) minmax(0, 1.05fr) auto;
+    align-items: start;
+    gap: 1.75rem 2rem;
+  }
+
+  .footer-ledger-grid {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    border: 1px solid hsl(var(--border) / 0.85);
+    border-radius: 0.625rem;
+    background: hsl(var(--card) / 0.72);
+    overflow: hidden;
+  }
+
+  .footer-ledger-cell {
+    display: flex;
+    flex-direction: column;
     align-items: center;
-    gap: 0.375rem;
+    justify-content: center;
+    gap: 0.15rem;
+    padding: 0.625rem 0.5rem;
+    text-align: center;
     font-variant-numeric: tabular-nums;
+  }
+
+  .footer-ledger-cell + .footer-ledger-cell {
+    border-left: 1px solid hsl(var(--border) / 0.72);
+  }
+
+  .footer-ledger-value {
+    color: hsl(var(--foreground));
+    font-family: var(--font-editorial-mono);
+    font-size: 0.875rem;
+    font-weight: 600;
+    line-height: 1.25;
+  }
+
+  .footer-ledger-label {
+    color: hsl(var(--muted-foreground));
+    font-size: 0.6875rem;
+    line-height: 1.2;
   }
 
   .footer-quick-link {
     display: inline-flex;
     align-items: center;
     gap: 0.3125rem;
-    padding: 0.25rem 0.625rem;
+    padding: 0.3rem 0.625rem;
+    border: 1px solid hsl(var(--border) / 0.75);
     border-radius: 0.375rem;
+    background: hsl(var(--card) / 0.65);
     font-size: 0.75rem;
     font-weight: 500;
     color: hsl(var(--muted-foreground));
     transition:
       color 160ms var(--ease-out-quart),
+      border-color 160ms var(--ease-out-quart),
       background-color 160ms var(--ease-out-quart);
   }
 
   .footer-quick-link:hover {
     color: hsl(var(--primary));
-    background-color: hsl(var(--muted) / 0.7);
+    border-color: hsl(var(--primary) / 0.42);
+    background-color: hsl(var(--primary) / 0.06);
+  }
+
+  .footer-top-btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.375rem;
+    padding: 0.3125rem 0.75rem;
+    border-radius: 0.375rem;
+    border: 1px solid hsl(var(--primary) / 0.28);
+    background: hsl(var(--primary) / 0.08);
+    color: hsl(var(--primary));
+    font-size: 0.75rem;
+    font-weight: 600;
+    transition:
+      background-color 160ms var(--ease-out-quart),
+      border-color 160ms var(--ease-out-quart);
+  }
+
+  .footer-top-btn:hover {
+    border-color: hsl(var(--primary) / 0.55);
+    background: hsl(var(--primary) / 0.14);
   }
 
   .footer-link {
-    opacity: 0.75;
+    opacity: 0.8;
     position: relative;
   }
 
   .footer-link:hover {
     opacity: 1;
+    color: hsl(var(--primary));
   }
 
   .footer-link::after {
@@ -217,5 +277,12 @@ const aboutHref = localizedPath('/about', locale);
 
   .footer-link:hover::after {
     width: 100%;
+  }
+
+  @media (max-width: 900px) {
+    .footer-colophon-grid {
+      grid-template-columns: 1fr;
+      gap: 1.25rem;
+    }
   }
 </style>

@@ -1,11 +1,14 @@
 ---
 /**
- * PostItemCard — Contemporary Editorial horizontal article card.
+ * PostItemCard — Contemporary Editorial article card with three deliberate magazine layouts:
+ * - `lead`: Wide split lead story plate (52% photography + generous editorial typography)
+ * - `grid`: Vertical magazine twin-column card (16:10 photographic header + balanced body)
+ * - `horizontal`: Classic split horizontal card for paginated archive streams
  *
- * Replaces dated diagonal clip-paths and overhanging English "more..." corners with a
- * clean 42%/58% framed composition, crisp typographic metadata, 2-line titles, subdued
- * tag links, and localized inline read-more footer.
+ * Intentionally avoids `content-visibility: auto` and `motion-reveal` opacity-hiding so cards
+ * never render as blank rectangles on scroll or full-page captures.
  */
+import PhotoCredit from '@components/common/PhotoCredit.astro';
 import ResponsiveImage from '@components/common/ResponsiveImage.astro';
 import BookmarkToggleButton from '@components/post/BookmarkToggleButton.astro';
 import { Badge } from '@components/ui/badge';
@@ -14,6 +17,7 @@ import { Routes } from '@constants/router';
 import { buildCategoryPath, buildTagPath, getCategoryArr, translateCategoryName } from '@lib/content';
 import { formatLocalizedDate } from '@lib/date';
 import { getLqipProps } from '@lib/lqip';
+import type { CoverSelection } from '@lib/media/cover-gallery';
 import { postTitleMorphName } from '@lib/morph-transitions';
 import { routeBuilder } from '@lib/route';
 import { cn } from '@lib/utils';
@@ -25,12 +29,25 @@ export interface PostItemCardProps {
   data: PostCardData;
   leftClip?: boolean;
   coverImage: string;
+  photoCredit?: CoverSelection['entry'];
   isUniformPosition?: boolean;
   folioIndex?: number;
+  variant?: 'horizontal' | 'lead' | 'grid';
 }
 
-const { coverImage, data, leftClip = true, isUniformPosition = false, folioIndex } = Astro.props as PostItemCardProps;
+const {
+  coverImage,
+  photoCredit,
+  data,
+  leftClip = true,
+  isUniformPosition = false,
+  folioIndex,
+  variant = 'horizontal',
+} = Astro.props as PostItemCardProps;
+
 const folioNum = typeof folioIndex === 'number' ? String(folioIndex).padStart(2, '0') : null;
+const isLead = variant === 'lead';
+const isGrid = variant === 'grid';
 
 const { date, categories, title, draft, description, slug, link, tags, wordCount, readingTime, postLocale } = data ?? {};
 
@@ -47,13 +64,16 @@ const categoryStr = categoryArr?.length ? translateCategoryName(categoryArr[cate
 const postDescription = description ?? '';
 const lqipProps = getLqipProps(finalCover);
 const titleMorph = postTitleMorphName(slug);
-const imageOnLeft = isUniformPosition ? true : leftClip;
+const imageOnLeft = isLead ? true : isUniformPosition ? true : leftClip;
 ---
 
 <article
   class={cn(
-    'post-item-card motion-reveal group text-card-foreground border-border hover:border-primary/45 relative flex overflow-hidden rounded-xl border bg-card md:flex-col',
+    'post-item-card group text-card-foreground border-border hover:border-primary/45 relative flex overflow-hidden rounded-xl border bg-card',
+    isGrid ? 'flex-col' : 'md:flex-col',
+    isLead && 'post-item-card--lead editorial-crop-frame',
   )}
+  data-card-variant={variant}
 >
   <a
     href={href}
@@ -61,37 +81,65 @@ const imageOnLeft = isUniformPosition ? true : leftClip;
     aria-hidden="true"
     style={lqipProps.style}
     class={cn(
-      'post-item-cover relative min-h-52 w-[44%] shrink-0 overflow-hidden md:h-48 md:min-h-0 md:w-full',
-      imageOnLeft ? 'order-1 border-r border-border/60 md:border-r-0 md:border-b' : 'order-2 border-l border-border/60 md:border-l-0 md:border-b',
-      'md:order-0',
+      'post-item-cover relative shrink-0 overflow-hidden',
+      isGrid
+        ? 'border-border/60 aspect-[16/10] w-full border-b'
+        : isLead
+          ? 'border-border/60 min-h-[16.5rem] w-[52%] border-r md:aspect-[16/10] md:min-h-0 md:w-full md:border-r-0 md:border-b'
+          : 'min-h-52 w-[44%] md:h-48 md:min-h-0 md:w-full',
+      !isGrid &&
+        !isLead &&
+        (imageOnLeft
+          ? 'order-1 border-r border-border/60 md:border-r-0 md:border-b'
+          : 'order-2 border-l border-border/60 md:border-l-0 md:border-b'),
+      !isGrid && 'md:order-0',
       lqipProps.class,
     )}
   >
     <ResponsiveImage
       src={finalCover}
-      maxWidth={800}
-      sizes="(max-width: 767px) calc(100vw - 32px), (max-width: 992px) 42vw, 360px"
-      loading="lazy"
+      maxWidth={isLead ? 960 : 800}
+      sizes={
+        isLead
+          ? '(max-width: 767px) calc(100vw - 32px), (max-width: 1280px) 52vw, 480px'
+          : isGrid
+            ? '(max-width: 767px) calc(100vw - 32px), (max-width: 1280px) 46vw, 420px'
+            : '(max-width: 767px) calc(100vw - 32px), (max-width: 992px) 42vw, 360px'
+      }
+      loading={isLead || isGrid ? 'eager' : 'lazy'}
       decoding="async"
       alt=""
       class="h-full w-full cursor-pointer object-cover"
     />
+    <div
+      class="pointer-events-none absolute inset-0 bg-linear-to-t from-black/35 via-transparent to-black/15 opacity-75"
+      aria-hidden="true"
+    />
     {folioNum && (
       <span
-        class="pointer-events-none absolute top-3 left-3 z-10 rounded-xs border border-white/18 bg-black/52 px-1.5 py-0.5 font-mono text-[10px] font-semibold tracking-[0.12em] text-white/92 backdrop-blur-xs tabular-nums"
+        class="pointer-events-none absolute top-3 left-3 z-10 rounded-xs border border-white/20 bg-black/58 px-1.5 py-0.5 font-mono text-[10px] font-semibold tracking-[0.14em] text-white/95 backdrop-blur-xs tabular-nums"
         aria-hidden="true"
       >
         {folioNum}
       </span>
+    )}
+    {photoCredit && (
+      <PhotoCredit
+        photographer={photoCredit.photographer}
+        provider={photoCredit.provider}
+        compact
+        className="absolute right-2.5 bottom-2.5 z-10 max-w-[calc(100%-1.25rem)]"
+      />
     )}
     <span class="pointer-events-none absolute inset-0 ring-1 ring-inset ring-black/6 dark:ring-white/8" aria-hidden="true" />
   </a>
 
   <div
     class={cn(
-      'flex min-w-0 flex-1 flex-col justify-between gap-2.5 p-5 md:p-4',
-      imageOnLeft ? 'order-2' : 'order-1',
-      'md:order-0',
+      'flex min-w-0 flex-1 flex-col justify-between',
+      isLead ? 'gap-3 p-6 md:p-4' : isGrid ? 'gap-2.5 p-4.5 md:p-4' : 'gap-2.5 p-5 md:p-4',
+      !isGrid && (imageOnLeft ? 'order-2' : 'order-1'),
+      !isGrid && 'md:order-0',
     )}
   >
     <div class="flex flex-col gap-2">
@@ -101,7 +149,7 @@ const imageOnLeft = isUniformPosition ? true : leftClip;
           {categoryStr && (
             <a
               href={categoryLink}
-              class="text-primary hover:text-blue shrink-0 font-medium whitespace-nowrap transition-colors"
+              class="text-primary hover:text-blue shrink-0 font-semibold whitespace-nowrap transition-colors"
             >
               {categoryStr}
             </a>
@@ -114,10 +162,14 @@ const imageOnLeft = isUniformPosition ? true : leftClip;
               {formatLocalizedDate(date, locale)}
             </time>
           )}
-          <span class="text-muted-foreground/45 select-none md:hidden" aria-hidden="true">·</span>
-          <span class="whitespace-nowrap tabular-nums md:hidden">
-            {t(locale, 'post.wordCount', { count: wordCount })}
-          </span>
+          {!isGrid && (
+            <>
+              <span class="text-muted-foreground/45 select-none md:hidden" aria-hidden="true">·</span>
+              <span class="whitespace-nowrap tabular-nums md:hidden">
+                {t(locale, 'post.wordCount', { count: wordCount })}
+              </span>
+            </>
+          )}
           <span class="text-muted-foreground/45 select-none md:hidden" aria-hidden="true">·</span>
           <span
             class="inline-flex items-center gap-1 whitespace-nowrap tabular-nums md:hidden"
@@ -147,7 +199,14 @@ const imageOnLeft = isUniformPosition ? true : leftClip;
       <div class="flex flex-wrap items-center gap-2">
         <a href={href} class="min-w-0 flex-1 outline-none">
           <h2
-            class="editorial-display text-foreground group-hover:text-primary line-clamp-2 text-[1.1875rem] leading-snug font-bold tracking-[-0.012em] transition-colors duration-200 md:text-base"
+            class={cn(
+              'editorial-display text-foreground group-hover:text-primary line-clamp-2 font-bold tracking-[-0.014em] transition-colors duration-200',
+              isLead
+                ? 'text-[1.4375rem] leading-[1.24] md:text-lg'
+                : isGrid
+                  ? 'text-[1.125rem] leading-[1.3] md:text-base'
+                  : 'text-[1.1875rem] leading-snug md:text-base',
+            )}
             transition:name={titleMorph}
             transition:animate="initial"
             data-morph={titleMorph}
@@ -171,7 +230,12 @@ const imageOnLeft = isUniformPosition ? true : leftClip;
 
       {/* Excerpt */}
       {postDescription && (
-        <p class="text-muted-foreground line-clamp-2 text-sm leading-relaxed md:text-xs">
+        <p
+          class={cn(
+            'text-muted-foreground leading-relaxed',
+            isLead ? 'line-clamp-3 text-sm md:text-xs' : 'line-clamp-2 text-[0.84375rem] md:text-xs',
+          )}
+        >
           {postDescription}
         </p>
       )}
@@ -182,7 +246,7 @@ const imageOnLeft = isUniformPosition ? true : leftClip;
       <div class="min-w-0 flex-1">
         {tags?.length ? (
           <ScrollableRow client:visible className="w-full" innerClassName="gap-2.5 items-center" fadeWidth={14}>
-            {tags.slice(0, 4).map((tag: string) => (
+            {tags.slice(0, isGrid ? 3 : 4).map((tag: string) => (
               <a
                 href={localizedPath(buildTagPath(tag), locale)}
                 class="text-muted-foreground hover:text-primary shrink-0 text-xs whitespace-nowrap transition-colors"
@@ -217,8 +281,6 @@ const imageOnLeft = isUniformPosition ? true : leftClip;
 
 <style>
   .post-item-card {
-    content-visibility: auto;
-    contain-intrinsic-size: auto 216px;
     box-shadow: var(--ed-surface-shadow);
     transition:
       transform 220ms var(--ease-out-quart),

@@ -250,7 +250,7 @@ html:is([data-motion="reduced"], .motion-off) .home-greeting {
   position: relative;
   margin-top: 0.75rem;
   border: 1px solid hsl(var(--border));
-  border-radius: 0.875rem;
+  border-radius: 0.75rem;
   background: hsl(var(--card));
   padding: 0 0.875rem 0.9375rem;
   box-shadow: var(--ed-surface-shadow);
@@ -260,10 +260,16 @@ html:is([data-motion="reduced"], .motion-off) .home-greeting {
   content: "";
   position: absolute;
   top: 0;
-  inset-inline: 1.25rem;
+  inset-inline: 1rem;
   height: 2px;
   border-radius: 0 0 2px 2px;
-  background: linear-gradient(90deg, transparent, hsl(var(--primary) / 0.62) 30%, hsl(var(--celestial) / 0.5) 70%, transparent);
+  background: linear-gradient(
+    90deg,
+    transparent,
+    hsl(var(--primary) / 0.65) 28%,
+    hsl(var(--celestial) / 0.52) 72%,
+    transparent
+  );
   pointer-events: none;
 }
 
@@ -275,7 +281,7 @@ html:is([data-motion="reduced"], .motion-off) .home-greeting {
 .home-info[data-variant="sider"] .home-identity {
   flex-direction: column;
   gap: 0;
-  padding-top: 1.375rem;
+  padding-top: 1.25rem;
   text-align: center;
 }
 
@@ -284,25 +290,34 @@ html:is([data-motion="reduced"], .motion-off) .home-greeting {
 }
 
 .home-info[data-variant="sider"] .home-avatar {
-  width: 6.5rem;
-  height: 6.5rem;
-  margin-bottom: 0.9375rem;
+  width: 5.5rem;
+  height: 5.5rem;
+  margin-bottom: 0.875rem;
+  border-radius: 0.75rem;
+  box-shadow:
+    0 0 0 3px hsl(var(--card)),
+    0 0 0 4px hsl(var(--border)),
+    0 10px 22px -12px rgba(24, 30, 27, 0.24);
 }
 
-/* Subtle celestial orbital ring around desktop profile medallion */
+.home-info[data-variant="sider"] .home-avatar img {
+  border-radius: 0.75rem;
+}
+
+/* Subtle architectural registration frame around desktop portrait plate */
 .home-info[data-variant="sider"] .home-avatar::before {
   content: "";
   position: absolute;
-  inset: -7px;
-  border-radius: 9999px;
-  border: 1px dashed hsl(var(--celestial) / 0.34);
+  inset: -6px;
+  border-radius: 0.95rem;
+  border: 1px solid hsl(var(--celestial) / 0.28);
   pointer-events: none;
   transition: border-color 220ms var(--ease-out-quart);
 }
 
 @media (hover: hover) {
   .home-info[data-variant="sider"] .home-avatar:hover::before {
-    border-color: hsl(var(--primary) / 0.52);
+    border-color: hsl(var(--primary) / 0.55);
   }
 }
 
@@ -483,10 +498,11 @@ html:is([data-motion="reduced"], .motion-off) .home-greeting {
 }
 
 .home-nav-row[aria-current="page"] {
-  background: hsl(var(--primary) / 0.1);
+  border-radius: 0.5rem;
+  background: hsl(var(--primary) / 0.085);
   color: hsl(var(--primary));
   font-weight: 600;
-  box-shadow: inset 0 0 0 1px hsl(var(--primary) / 0.24);
+  box-shadow: inset 2.5px 0 0 hsl(var(--primary));
 }
 
 .home-nav-row[aria-current="page"] .home-nav-icon {

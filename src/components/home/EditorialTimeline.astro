@@ -1,12 +1,11 @@
 ---
 /**
- * EditorialTimeline — Compact chronological highlights grouped by year on the homepage.
+ * EditorialTimeline — Open 2-column architectural archive spine grouped by year on the homepage.
  *
  * Reuses `groupPostsByYear` (same source of truth as `/archives`) and `buildTimelinePreview`
  * so zero duplicate data structures are created.
  */
 
-import BotanicalMarks from '@components/common/BotanicalMarks.astro';
 import EditorialKicker from '@components/common/EditorialKicker.astro';
 import { Routes } from '@constants/router';
 import { siteTimezone } from '@lib/config/site';
@@ -50,21 +49,17 @@ const archivesHref = localizedPath('/archives', locale);
         </a>
       </div>
 
-      <div class="editorial-watermark-host editorial-grid-surface border-border bg-card relative flex flex-col rounded-xl border p-5 shadow-[var(--ed-surface-shadow)] md:p-4">
-        <BotanicalMarks variant="watermark-branch" />
-        <div class="relative z-10 flex flex-col gap-5">
-          {timelinePreview.map((group) => (
-          <div class="flex flex-col gap-2.5">
-            <div class="flex items-center gap-3">
+      <div class="editorial-timeline-band editorial-grid-surface">
+        {timelinePreview.map((group) => (
+          <div class="editorial-timeline-year-group">
+            <div class="editorial-timeline-year-rail">
               <a
                 href={`${archivesHref}#year-${group.year}`}
-                class="editorial-display text-foreground hover:text-primary inline-flex shrink-0 items-center gap-2 text-xl font-bold tracking-tight transition-colors tabular-nums"
+                class="editorial-display text-foreground hover:text-primary text-3xl leading-none font-bold tracking-[-0.03em] transition-colors tabular-nums md:text-2xl"
               >
-                <span class="timeline-editorial-node" aria-hidden="true" />
-                <span>{group.year}</span>
+                {group.year}
               </a>
-              <span class="bg-border/75 h-px flex-1" aria-hidden="true" />
-              <span class="text-muted-foreground shrink-0 font-mono text-[11px] tabular-nums">
+              <span class="text-muted-foreground font-mono text-[11px] tracking-[0.06em] tabular-nums">
                 {t(locale, 'post.yearPosts', { count: group.totalInYear })}
               </span>
             </div>
@@ -81,27 +76,28 @@ const archivesHref = localizedPath('/archives', locale);
 
                 return (
                   <a href={href} class="editorial-timeline-entry group">
-                    <div class="flex min-w-0 items-baseline gap-3">
+                    <div class="flex min-w-0 items-baseline gap-3.5">
                       <time
                         datetime={post.data.date.toISOString()}
                         class="text-muted-foreground w-14 shrink-0 font-mono text-xs tabular-nums"
                       >
                         {formatLocalizedMonthDay(post.data.date, locale)}
                       </time>
-                      <span class="text-foreground group-hover:text-primary truncate text-sm font-medium transition-colors">
+                      <span class="text-foreground group-hover:text-primary truncate text-[0.9375rem] font-medium transition-colors md:text-sm">
                         {post.data.title}
                       </span>
                     </div>
                     {catLabel && (
-                      <span class="text-muted-foreground/85 shrink-0 text-xs md:hidden">{catLabel}</span>
+                      <span class="text-muted-foreground/85 shrink-0 font-mono text-[11px] tracking-[0.02em] md:hidden">
+                        {catLabel}
+                      </span>
                     )}
                   </a>
                 );
               })}
             </div>
           </div>
-          ))}
-        </div>
+        ))}
       </div>
     </section>
   )
