@@ -45,10 +45,10 @@ const hasFeaturedCategories = Boolean(siteConfig?.featuredCategories?.length);
       {hasFeaturedCategories && <CategoryCards />}
 
       {weightedTags.length > 0 && (
-        <div class="editorial-grid-surface border-border bg-card flex flex-col gap-3.5 rounded-[0.875rem] border p-5 shadow-[var(--ed-surface-shadow)] md:p-4">
-          <div class="border-border/70 flex items-center justify-between gap-2 border-b pb-2.5">
-            <h3 class="text-foreground flex items-center gap-1.5 text-sm font-semibold tracking-wide">
-              <Icon name="ri:hashtag" class="text-primary size-4" aria-hidden="true" />
+        <div class="editorial-tag-band editorial-grid-surface">
+          <div class="flex items-center justify-between gap-2">
+            <h3 class="text-foreground flex items-center gap-1.5 font-mono text-xs font-semibold tracking-[0.12em] uppercase">
+              <Icon name="ri:hashtag" class="text-primary size-3.5" aria-hidden="true" />
               <span>{t(locale, 'home.popularTags')}</span>
             </h3>
             <a href={localizedPath('/tags', locale)} class="editorial-section-link text-xs">
@@ -65,9 +65,9 @@ const hasFeaturedCategories = Boolean(siteConfig?.featuredCategories?.length);
                 class="editorial-tag-item"
                 aria-label={t(locale, 'tag.viewTagPosts', { tag: tag.name, count: tag.count })}
               >
-                <span class="text-primary/70">#</span>
+                <span class="text-primary/70 font-mono text-[0.85em]">#</span>
                 <span>{tag.name}</span>
-                <sup class="text-muted-foreground ml-0.5 text-[10px] font-normal tabular-nums">{tag.count}</sup>
+                <sup class="text-muted-foreground ml-0.5 font-mono text-[10px] font-normal tabular-nums">{tag.count}</sup>
               </a>
             ))}
           </div>

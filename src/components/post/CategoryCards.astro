@@ -1,6 +1,6 @@
 ---
-import ResponsiveImage from '@components/common/ResponsiveImage.astro';
 import PhotoCredit from '@components/common/PhotoCredit.astro';
+import ResponsiveImage from '@components/common/ResponsiveImage.astro';
 import { categoryMap } from '@constants/category';
 import { Routes } from '@constants/router';
 import { siteConfig } from '@constants/site-config';
@@ -15,7 +15,7 @@ import {
 import { translateFeaturedCategoryField } from '@lib/content/categories';
 import { toPostRefs } from '@lib/content/transforms';
 import { getLqipStyle } from '@lib/lqip';
-import { getCoverSelectionForKey } from '@lib/media/cover-gallery';
+import { type CoverSelection, getCoverSelectionForKey } from '@lib/media/cover-gallery';
 import { routeBuilder } from '@lib/route';
 import { Icon } from 'astro-icon/components';
 import { getLocaleFromUrl, localizedPath, t } from '@/i18n';
@@ -27,6 +27,7 @@ interface CategoryWithPosts {
   label?: string;
   description?: string;
   image: string;
+  photoCredit?: CoverSelection['entry'];
   posts: PostRef[];
   category: Category | null;
   parentCategory: Category | null;
@@ -103,11 +104,19 @@ const categoryPosts: CategoryWithPosts[] = (
             ) : null}
             <div class="relative z-10 flex flex-col gap-1">
               <h3 class="editorial-display text-[1.375rem] leading-tight font-bold tracking-[-0.01em] text-white">{displayName}</h3>
-              {displayDesc && <p class="line-clamp-1 text-xs text-white/84">{displayDesc}</p>}
-              <p class="mt-1 flex items-center gap-1.5 font-mono text-[11px] font-medium text-white/88 tabular-nums">
-                <Icon name="ri:article-line" class="size-3.5" aria-hidden="true" />
-                <span>{t(locale, 'category.postCount', { count: category.posts.length })}</span>
-              </p>
+              {displayDesc && <p class="line-clamp-1 text-xs text-white/82">{displayDesc}</p>}
+              <div class="mt-2 flex items-center justify-between gap-2 border-t border-white/18 pt-2">
+                <p class="flex items-center gap-1.5 font-mono text-[11px] font-medium text-white/90 tabular-nums">
+                  <Icon name="ri:article-line" class="size-3.5" aria-hidden="true" />
+                  <span>{t(locale, 'category.postCount', { count: category.posts.length })}</span>
+                </p>
+                <span
+                  class="inline-flex items-center gap-1 font-mono text-[10px] tracking-[0.14em] text-white/78 uppercase"
+                  aria-hidden="true"
+                >
+                  <Icon name="ri:corner-down-right-line" class="size-3.5 transition-transform duration-200 group-hover:translate-x-0.5" />
+                </span>
+              </div>
             </div>
           </div>
           <div slot="back" class="bg-card border-border relative flex h-full flex-col justify-between rounded-xl border px-5 pt-12 pb-3.5 text-left shadow-[var(--ed-surface-shadow)]">

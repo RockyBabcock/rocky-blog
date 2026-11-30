@@ -116,24 +116,30 @@ const layoutMode = secondaryPosts.length === 0 ? 'single' : secondaryPosts.lengt
           </div>
 
           <div class="relative z-10 flex flex-col gap-2.5 p-6 text-white md:p-4">
-            <div class="flex flex-wrap items-center gap-2 text-xs text-white/90">
-              <span class="inline-flex items-center gap-1.5 rounded bg-primary/92 px-2 py-0.5 font-mono text-[11px] font-semibold tracking-wider text-primary-foreground uppercase">
+            <div class="flex flex-wrap items-center gap-x-2 gap-y-1 font-mono text-[11px] tracking-[0.12em] text-white/90 uppercase">
+              <span class="inline-flex items-center gap-1 font-semibold text-emerald-200">
                 <Icon name="ri:pushpin-2-fill" class="size-3" aria-hidden="true" />
                 {t(locale, 'post.pinned')}
               </span>
               {leadMeta.categoryLabel && (
-                <a
-                  href={leadMeta.categoryLink}
-                  class="inline-flex items-center gap-1 rounded border border-white/24 bg-black/32 px-2 py-0.5 font-medium text-white/92 backdrop-blur-xs transition-colors hover:border-white/48 hover:bg-black/50"
-                >
-                  {leadMeta.categoryLabel}
-                </a>
+                <>
+                  <span class="text-white/40 select-none" aria-hidden="true">/</span>
+                  <a
+                    href={leadMeta.categoryLink}
+                    class="font-sans text-xs font-medium tracking-normal text-white/95 normal-case underline-offset-4 transition-colors hover:text-white hover:underline"
+                  >
+                    {leadMeta.categoryLabel}
+                  </a>
+                </>
               )}
               {leadMeta.isFallback && (
-                <span class="inline-flex items-center gap-1 rounded border border-amber-300/30 bg-amber-500/25 px-2 py-0.5 text-amber-100">
-                  <Icon name="ri:translate-2" class="size-3" aria-hidden="true" />
-                  {getLocaleLabel(leadPost.postLocale ?? defaultLocale)}
-                </span>
+                <>
+                  <span class="text-white/40 select-none" aria-hidden="true">·</span>
+                  <span class="inline-flex items-center gap-1 font-sans text-xs tracking-normal text-amber-200 normal-case">
+                    <Icon name="ri:translate-2" class="size-3" aria-hidden="true" />
+                    {getLocaleLabel(leadPost.postLocale ?? defaultLocale)}
+                  </span>
+                </>
               )}
             </div>
 
@@ -193,7 +199,7 @@ const layoutMode = secondaryPosts.length === 0 ? 'single' : secondaryPosts.lengt
                     style={meta.lqip.style}
                     class={
                       isSingleSecondary
-                        ? `relative h-44 w-full shrink-0 overflow-hidden border-b border-border/60 md:h-40 ${meta.lqip.class}`
+                        ? `relative h-44 w-full shrink-0 overflow-hidden rounded-lg ring-1 ring-inset ring-black/8 dark:ring-white/10 md:h-40 ${meta.lqip.class}`
                         : `relative w-28 shrink-0 overflow-hidden rounded-md ring-1 ring-inset ring-black/8 dark:ring-white/10 md:w-24 ${meta.lqip.class}`
                     }
                   >
@@ -207,7 +213,7 @@ const layoutMode = secondaryPosts.length === 0 ? 'single' : secondaryPosts.lengt
                       class="h-full w-full object-cover transition-transform duration-500 group-hover:scale-[1.03]"
                     />
                     <span
-                      class="pointer-events-none absolute top-2 left-2 rounded-xs bg-black/52 px-1.5 py-0.5 font-mono text-[10px] font-semibold tracking-wider text-white/90 backdrop-blur-xs tabular-nums"
+                      class="pointer-events-none absolute top-2 left-2 rounded-xs bg-black/55 px-1.5 py-0.5 font-mono text-[10px] font-semibold tracking-wider text-white/92 backdrop-blur-xs tabular-nums"
                       aria-hidden="true"
                     >
                       {folioNum}
@@ -224,7 +230,7 @@ const layoutMode = secondaryPosts.length === 0 ? 'single' : secondaryPosts.lengt
                   <div
                     class={
                       isSingleSecondary
-                        ? 'flex min-w-0 flex-1 flex-col justify-between gap-2.5 p-4'
+                        ? 'flex min-w-0 flex-1 flex-col justify-between gap-2.5 pt-3.5'
                         : 'flex min-w-0 flex-1 flex-col justify-between gap-1.5 py-0.5'
                     }
                   >

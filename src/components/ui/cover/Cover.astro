@@ -1,7 +1,7 @@
 ---
 import BotanicalMarks from '@components/common/BotanicalMarks.astro';
 import { siteConfig } from '@constants/site-config';
-import { getPostLastCategory, translateCategoryName, translateSeriesField } from '@lib/content';
+import { getPostLastCategory, getSortedPosts, translateCategoryName, translateSeriesField } from '@lib/content';
 import { getPostSlug } from '@lib/content/locale';
 import { getPostReadingTime } from '@lib/content/posts';
 import { getEnabledSeries } from '@lib/content/series';
@@ -46,7 +46,8 @@ const copyFailedLabel = t(locale, 'common.copyFailed');
 const postCategory = data ? getPostLastCategory(data) : null;
 const postCategoryLabel = postCategory?.name ? translateCategoryName(postCategory.name, locale) : '';
 
-const primarySeries = !title && !data ? getEnabledSeries()[0] : undefined;
+const isHomepageHero = !title && !data;
+const primarySeries = isHomepageHero ? getEnabledSeries()[0] : undefined;
 const primarySeriesLabel = primarySeries
   ? translateSeriesField(
       primarySeries.slug,
@@ -56,6 +57,20 @@ const primarySeriesLabel = primarySeries
     )
   : '';
 const primarySeriesHref = primarySeries ? localizedPath(`/${primarySeries.slug}`, locale) : '';
+
+// Real archive span derived strictly from actual posts (zero invented metadata)
+let archiveSpanLabel = '';
+let archiveTotalPosts = 0;
+if (isHomepageHero) {
+  const allPosts = await getSortedPosts(locale);
+  archiveTotalPosts = allPosts.length;
+  if (allPosts.length > 0) {
+    const years = allPosts.map((p) => p.data.date.getFullYear());
+    const minYear = Math.min(...years);
+    const maxYear = Math.max(...years);
+    archiveSpanLabel = minYear === maxYear ? `${maxYear}` : `${minYear}—${maxYear}`;
+  }
+}
 ---
 
 <div
@@ -67,6 +82,7 @@ const primarySeriesHref = primarySeries ? localizedPath(`/${primarySeries.slug}`
   ]}
 >
   <div class="cover-scrim absolute inset-0 h-full"></div>
+  <div class="cover-grain-overlay" aria-hidden="true"></div>
   {!compact && <BotanicalMarks variant="hero-celestial" />}
   {!compact && <div class="hero-editorial-frame" aria-hidden="true" />}
   <div
@@ -108,7 +124,7 @@ const primarySeriesHref = primarySeries ? localizedPath(`/${primarySeries.slug}`
             </p>
           )}
           <h1
-            class={`motion-rise shadow-text word-break text-4.5xl/[1.2] text-center font-bold text-balance md:text-2xl/[1.3] ${MAX_WIDTH.content} flex flex-wrap items-center justify-center gap-3`}
+            class={`motion-rise editorial-display shadow-text word-break text-4.5xl/[1.18] text-center font-bold tracking-[-0.015em] text-balance md:text-2xl/[1.28] ${MAX_WIDTH.content} flex flex-wrap items-center justify-center gap-3`}
             transition:name={titleMorph}
             transition:animate="initial"
             data-morph={titleMorph}
@@ -194,6 +210,31 @@ const primarySeriesHref = primarySeries ? localizedPath(`/${primarySeries.slug}`
       decoding="async"
     /> : <img src={bannerImage} alt="" class="h-full w-full object-cover" width="1920" height="1080" sizes="100vw" loading="eager" fetchpriority="high" decoding="async" />}
   </div>
+  {
+    isHomepageHero && archiveSpanLabel && (
+      <div
+        class="hero-edition-plate pointer-events-none absolute bottom-[6.25rem] left-6 z-[4] md:hidden"
+        aria-hidden="true"
+      >
+        <span class="font-semibold tracking-[0.16em] text-white/55 uppercase">ARCHIVE</span>
+        <span class="h-2.5 w-px bg-white/25" />
+        <span>{archiveSpanLabel}</span>
+        <span class="text-white/50">· NO. {String(archiveTotalPosts).padStart(2, '0')}</span>
+      </div>
+    )
+  }
+  {
+    isHomepageHero && (
+      <a
+        href="#home-content"
+        class="hero-scroll-plumb md:hidden"
+        aria-label={t(locale, 'home.heroExplore')}
+      >
+        <span class="hero-scroll-plumb-line" aria-hidden="true" />
+        <span class="hero-scroll-plumb-diamond" aria-hidden="true" />
+      </a>
+    )
+  }
   {
     bannerEntry && (
       <a

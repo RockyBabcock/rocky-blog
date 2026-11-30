@@ -66,11 +66,11 @@ Rocky Blog 的默认封面使用本地摄影图库。图库是维护者管理的
 
 ## 当前图库状态
 
-manifest 目前包含 7 条 Unsplash 记录。对应的原始作品页已逐条打开，核对摄影师、具体作品和页面上的 **Free to use under the Unsplash License** 标识。这验证的是来源页面信息和所声明的 Unsplash 许可，并不等于对照片画面内所有潜在第三方权利完成了独立审查。
+manifest 目前包含 26 条 Unsplash 记录，覆盖山岳湖泊、海岸地貌、森林雾气与当代建筑光影。每条记录均已完成原始作品页核验（摄影师、具体作品与 **Free to use under the Unsplash License** 标识），并通过 `pnpm gallery:sync` 与 `pnpm generate:lqips` 将全部 26 张优化后的本地 WebP 资产同步至 `public/img/gallery/`（连同 `src/assets/lqips.json` 占位数据）。
 
-当前仓库的 `public/img/gallery/` 只有 `_placeholder.svg`，7 张照片的优化 WebP 二进制尚未导入。因此这 7 条记录暂时不会参与运行时选择，实际页面仍使用中性占位图。下载后的每张图还应目视检查，排除可识别人物、商标、标志、艺术作品和其他需要额外授权的内容。
+运行时图库现已由这 26 张同源本地 WebP 驱动，无远程图片 CDN 热链；`_placeholder.svg` 继续保留作为资产缺失时的中性回退。
 
-每张照片的来源页及维护要求见 [`docs/media/COVER-GALLERY.md`](../media/COVER-GALLERY.md)。不要把 manifest 记录数当作已入库的图片数。
+每张照片的完整来源页、摄影师署名、核验日期及维护要求见 [`docs/media/COVER-GALLERY.md`](../media/COVER-GALLERY.md)。新增照片时仍必须先落盘本地 WebP 再纳入运行时选择，不要把 manifest 记录数当作已入库的图片数。
 
 ## 导入与验证
 

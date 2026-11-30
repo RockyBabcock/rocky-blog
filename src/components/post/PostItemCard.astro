@@ -26,9 +26,11 @@ export interface PostItemCardProps {
   leftClip?: boolean;
   coverImage: string;
   isUniformPosition?: boolean;
+  folioIndex?: number;
 }
 
-const { coverImage, data, leftClip = true, isUniformPosition = false } = Astro.props as PostItemCardProps;
+const { coverImage, data, leftClip = true, isUniformPosition = false, folioIndex } = Astro.props as PostItemCardProps;
+const folioNum = typeof folioIndex === 'number' ? String(folioIndex).padStart(2, '0') : null;
 
 const { date, categories, title, draft, description, slug, link, tags, wordCount, readingTime, postLocale } = data ?? {};
 
@@ -74,6 +76,14 @@ const imageOnLeft = isUniformPosition ? true : leftClip;
       alt=""
       class="h-full w-full cursor-pointer object-cover"
     />
+    {folioNum && (
+      <span
+        class="pointer-events-none absolute top-3 left-3 z-10 rounded-xs border border-white/18 bg-black/52 px-1.5 py-0.5 font-mono text-[10px] font-semibold tracking-[0.12em] text-white/92 backdrop-blur-xs tabular-nums"
+        aria-hidden="true"
+      >
+        {folioNum}
+      </span>
+    )}
     <span class="pointer-events-none absolute inset-0 ring-1 ring-inset ring-black/6 dark:ring-white/8" aria-hidden="true" />
   </a>
 

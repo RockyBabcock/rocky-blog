@@ -60,7 +60,12 @@ describe('cover gallery', () => {
     assert.equal(selectCoverEntry('article:stable-slug', entries)?.file, selectCoverPath('article:stable-slug', entries));
     const stableSelection = selectCoverEntry('article:stable-slug', entries);
     assert.equal(stableSelection?.id, selectCoverEntry('article:stable-slug', entries)?.id);
-    assert.notEqual(stableSelection?.id, selectCoverEntry('article:another-slug', entries)?.id);
+    const distributedIds = new Set(
+      ['article:stable-slug', 'article:another-slug', 'article:third-slug', 'article:fourth-slug'].map(
+        (key) => selectCoverEntry(key, entries)?.id,
+      ),
+    );
+    assert.equal(distributedIds.size, entries.length);
     assert.equal(selectCoverPath('anything', []), undefined);
     assert.equal(COVER_GALLERY_PLACEHOLDER, '/img/gallery/_placeholder.svg');
   });

@@ -71,6 +71,68 @@
   color: #fff;
 }
 
+/* Tactile archival film-grain overlay across photographic hero covers (zero external requests) */
+.cover-grain-overlay {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  pointer-events: none;
+  opacity: 0.032;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.82' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+  mix-blend-mode: overlay;
+}
+
+/* Subtle bottom-left real-data publication folio stamp on homepage hero */
+.hero-edition-plate {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  border-radius: 0.25rem;
+  border: 1px solid rgb(255 255 255 / 0.18);
+  background: rgb(11 15 17 / 0.58);
+  padding: 0.24rem 0.65rem;
+  font-family: var(--font-editorial-mono);
+  font-size: 0.65rem;
+  letter-spacing: 0.1em;
+  color: rgb(255 255 255 / 0.84);
+  backdrop-filter: blur(8px);
+  font-variant-numeric: tabular-nums;
+}
+
+/* Quiet architectural plumb line guiding the eye from hero photography into the editorial paper sheet */
+.hero-scroll-plumb {
+  position: absolute;
+  left: 50%;
+  bottom: 4.9rem;
+  z-index: 4;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.3rem;
+  translate: -50% 0;
+  color: rgb(255 255 255 / 0.72);
+  transition: color 180ms var(--ease-out-quart);
+}
+
+.hero-scroll-plumb:hover {
+  color: #fff;
+}
+
+.hero-scroll-plumb-line {
+  display: block;
+  width: 1px;
+  height: 1.5rem;
+  background: linear-gradient(to bottom, rgb(255 255 255 / 0.7), rgb(255 255 255 / 0.12));
+}
+
+.hero-scroll-plumb-diamond {
+  display: block;
+  width: 5px;
+  height: 5px;
+  border: 1px solid currentColor;
+  transform: rotate(45deg);
+}
+
 @media screen and (prefers-reduced-motion: no-preference) {
   html:is([data-motion="lively"], [data-motion="subtle"]) .cover-copy .motion-rise {
     animation-name: motion-rise-focus;
@@ -179,6 +241,16 @@
 }
 
 @media (768px >= width) {
+  .hero-edition-plate,
+  .hero-scroll-plumb {
+    display: none;
+  }
+
+  .cover-photo-credit {
+    padding: 0.2rem 0.5rem;
+    font-size: 0.6rem;
+  }
+
   .series-cover-link {
     padding: 0.375rem 0.75rem;
     font-size: 0.75rem;

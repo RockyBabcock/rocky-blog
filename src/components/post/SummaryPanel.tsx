@@ -148,7 +148,7 @@ function SummaryPanel({ summary, typingSpeed = 25, className, locale }: SummaryP
     <ErrorBoundary FallbackComponent={InlineErrorFallback}>
       <div
         className={cn(
-          'border-border/80 bg-card/70 hover:border-primary/35 overflow-hidden rounded-lg border transition-colors',
+          'border-border/80 bg-muted/22 hover:border-primary/40 overflow-hidden border-y transition-colors',
           className,
         )}
       >
@@ -157,14 +157,14 @@ function SummaryPanel({ summary, typingSpeed = 25, className, locale }: SummaryP
           type="button"
           onClick={handleToggle}
           className={cn(
-            'flex w-full cursor-pointer items-center justify-between px-4 py-2.5 transition-colors duration-200',
-            'hover:bg-muted/45 focus-visible:ring-primary/50 outline-none focus-visible:ring-2 focus-visible:ring-inset',
+            'flex w-full cursor-pointer items-center justify-between px-3.5 py-2.5 transition-colors duration-200',
+            'hover:bg-primary/[0.035] focus-visible:ring-primary/50 outline-none focus-visible:ring-2 focus-visible:ring-inset',
             isExpanded && 'border-border/75 border-b',
           )}
           aria-expanded={isExpanded}
           aria-controls="summary-panel-content"
         >
-          <div className="text-foreground/85 flex items-center gap-2 text-xs font-semibold tracking-wider uppercase">
+          <div className="text-foreground/85 flex items-center gap-2 font-mono text-[11px] font-semibold tracking-[0.14em] uppercase">
             <Icon icon="ri:book-2-line" className="text-primary size-3.5" aria-hidden="true" />
             <span>{label}</span>
           </div>

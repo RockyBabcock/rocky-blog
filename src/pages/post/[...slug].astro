@@ -39,6 +39,7 @@ import {
 import { getAdjacentSeriesPosts, getEnabledSeries, getSeriesPosts } from '@lib/content/series';
 import { toPostRef } from '@lib/content/transforms';
 import { formatForSeo, formatLocalizedDate } from '@lib/date';
+import { getCoverForKey } from '@lib/media/cover-gallery';
 import { encodeSlug } from '@lib/route';
 import { getOgImageUrl } from '@lib/seo/og-image';
 import { Icon } from 'astro-icon/components';
@@ -91,7 +92,8 @@ const seriesBannerHref = matchedFeaturedSeries
 
 const hasMath = hasMathSyntax(defaultContentConfig.enableMath, postMath, post.body);
 const finalDescription = getPostDescription(post, locale);
-const ogImage = getOgImageUrl(post?.data.cover, Astro.site);
+const resolvedPostCover = getCoverForKey(postSlug);
+const ogImage = getOgImageUrl(resolvedPostCover, Astro.site);
 
 const keywords = buildPostKeywords({
   postKeywords,
@@ -165,7 +167,7 @@ const readStats = readingTime(post.body ?? '');
       data-post-locale={locale}
       data-post-category={primaryCategoryLabel}
       data-post-description={finalDescription}
-      data-post-cover={post.data.cover}
+      data-post-cover={resolvedPostCover}
       data-post-date={publishedDateLabel}
       data-post-reading-time={readStats.text}
       data-post-encrypted={isEncryptedPost ? 'true' : 'false'}
@@ -210,7 +212,7 @@ const readStats = readingTime(post.body ?? '');
             locale={locale}
             category={primaryCategoryLabel || undefined}
             description={finalDescription}
-            cover={post.data.cover}
+            cover={resolvedPostCover}
             publishedAt={publishedDateLabel}
             readingTime={readStats.text}
           />

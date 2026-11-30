@@ -149,16 +149,15 @@ const seriesCards = (
 
               <a
                 href={series.latestHref}
-                class="bg-background/70 border-border/80 hover:border-primary/40 flex items-center justify-between gap-2.5 rounded-lg border px-3.5 py-2.5 text-xs transition-colors"
+                class="border-border/75 hover:border-primary/45 hover:bg-primary/[0.03] flex items-center justify-between gap-3 border-y py-2.5 text-xs transition-colors"
               >
                 <div class="flex min-w-0 flex-col gap-0.5">
-                  <span class="text-primary inline-flex items-center gap-1.5 font-mono text-[10px] font-semibold tracking-wider uppercase">
-                    <span class="bg-primary/75 size-1.5 shrink-0 rounded-full" aria-hidden="true" />
-                    <span>{t(locale, 'series.latestIssue')}</span>
+                  <span class="text-primary font-mono text-[10px] font-semibold tracking-[0.14em] uppercase">
+                    {t(locale, 'series.latestIssue')}
                   </span>
                   <span class="text-foreground truncate font-medium">{series.latestPostTitle}</span>
                 </div>
-                <span class="editorial-date-stamp shrink-0">{series.latestPostDate}</span>
+                <span class="text-muted-foreground shrink-0 font-mono text-[11px] tabular-nums">{series.latestPostDate}</span>
               </a>
 
               <SeriesShowcaseProgress

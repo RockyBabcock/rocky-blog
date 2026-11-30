@@ -64,6 +64,7 @@ const { featuredCards, compactRows } =
             leftClip={getLeftClip(index)}
             coverImage={getCoverForKey(post.slug)}
             isUniformPosition={isUniformPosition}
+            folioIndex={isHomePage && mixedRhythm ? index + 1 : undefined}
           />
         ))}
       </div>

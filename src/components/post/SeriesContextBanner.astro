@@ -25,17 +25,17 @@ const postHref = (post: PostRef) => localizedPath(routeBuilder(Routes.Post, post
 ---
 
 <aside
-  class="border-border/80 bg-muted/35 mt-1 mb-1 flex flex-wrap items-center justify-between gap-x-4 gap-y-2.5 rounded-lg border px-4 py-2.5 text-sm"
+  class="border-border/80 bg-muted/22 mt-1 mb-1 flex flex-wrap items-center justify-between gap-x-4 gap-y-2.5 border-y px-3.5 py-2.5 text-sm"
   aria-label={t(locale, 'series.partOfSeries')}
   data-series-context
 >
   <div class="flex min-w-0 items-center gap-2.5">
-    <span class="border-primary/25 bg-primary/[0.08] text-primary flex size-7 shrink-0 items-center justify-center rounded-md border">
+    <span class="border-primary/25 bg-primary/[0.06] text-primary flex size-7 shrink-0 items-center justify-center rounded-xs border">
       <Icon name="ri:book-2-line" class="size-3.5" aria-hidden="true" />
     </span>
     <div class="flex min-w-0 flex-wrap items-center gap-x-2 gap-y-0.5">
-      <span class="text-muted-foreground font-mono text-[11px] tracking-wider uppercase">{t(locale, 'series.partOfSeries')}</span>
-      <span class="text-muted-foreground/45 select-none" aria-hidden="true">·</span>
+      <span class="text-muted-foreground font-mono text-[11px] tracking-[0.12em] uppercase">{t(locale, 'series.partOfSeries')}</span>
+      <span class="text-muted-foreground/45 select-none" aria-hidden="true">/</span>
       <a href={seriesHref} class="text-foreground hover:text-primary truncate font-semibold transition-colors">
         {seriesName}
       </a>
@@ -50,7 +50,7 @@ const postHref = (post: PostRef) => localizedPath(routeBuilder(Routes.Post, post
     {prevPost && (
       <a
         href={postHref(prevPost)}
-        class="border-border bg-card/85 text-muted-foreground hover:border-primary/40 hover:text-primary inline-flex items-center gap-1 rounded-md border px-2.5 py-1 font-medium whitespace-nowrap transition-colors"
+        class="border-border bg-card/85 text-muted-foreground hover:border-primary/40 hover:text-primary inline-flex items-center gap-1 rounded-xs border px-2.5 py-1 font-medium whitespace-nowrap transition-colors"
         title={prevPost.title}
       >
         <Icon name="ri:arrow-left-s-line" class="size-3.5" aria-hidden="true" />
@@ -60,7 +60,7 @@ const postHref = (post: PostRef) => localizedPath(routeBuilder(Routes.Post, post
     {nextPost && (
       <a
         href={postHref(nextPost)}
-        class="border-border bg-card/85 text-muted-foreground hover:border-primary/40 hover:text-primary inline-flex items-center gap-1 rounded-md border px-2.5 py-1 font-medium whitespace-nowrap transition-colors"
+        class="border-border bg-card/85 text-muted-foreground hover:border-primary/40 hover:text-primary inline-flex items-center gap-1 rounded-xs border px-2.5 py-1 font-medium whitespace-nowrap transition-colors"
         title={nextPost.title}
       >
         <span>{t(locale, 'post.seriesNext')}</span>
@@ -69,7 +69,7 @@ const postHref = (post: PostRef) => localizedPath(routeBuilder(Routes.Post, post
     )}
     <a
       href={seriesHref}
-      class="text-primary hover:bg-primary/[0.08] inline-flex items-center gap-1 rounded-md px-2 py-1 font-medium whitespace-nowrap transition-colors"
+      class="text-primary hover:bg-primary/[0.08] inline-flex items-center gap-1 rounded-xs px-2 py-1 font-medium whitespace-nowrap transition-colors"
     >
       <span>{t(locale, 'series.backToSeries')}</span>
       <Icon name="ri:arrow-right-up-line" class="size-3.5" aria-hidden="true" />
