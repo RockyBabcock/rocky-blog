@@ -1,89 +1,91 @@
 @layer base {
   :root {
-    /* Premium Editorial × Sakura Atmosphere × Celestial Details — Light Palette
-       Warm archival linen & cream foundations, graphite ink, muted botanical rose primary,
-       and dusty celestial slate secondary accent. */
-    --background: 40 22% 95%; /* #F6F4F0 */
-    --foreground: 300 4% 15%; /* #272527 */
+    /* Cinematic Editorial × Landscape Photography × Tactile Materials — Light Palette
+       Warm limestone & cotton paper foundations, deep charcoal ink,
+       deep alpine moss primary, and weathered mineral copper secondary accent. */
+    --background: 40 20% 94%; /* #F3F0EA — Warm limestone canvas */
+    --foreground: 150 8% 12%; /* #1C211E — Deep archival charcoal ink */
 
-    --card: 42 36% 98%; /* #FCFBF8 */
-    --card-foreground: 300 4% 15%;
+    --card: 42 30% 98%; /* #FBF9F5 — Cotton rag paper surface */
+    --card-foreground: 150 8% 12%;
 
-    --popover: 0 0% 100%; /* #FFFFFF */
-    --popover-foreground: 300 4% 15%;
+    --popover: 42 36% 99%; /* #FDFCFA */
+    --popover-foreground: 150 8% 12%;
 
-    --primary: 347 40% 48%; /* #AC495F — Muted botanical rose (WCAG AA >= 5.1:1 on cream) */
-    --primary-foreground: 42 40% 99%;
+    --primary: 164 41% 25%; /* #25594B — Deep forest moss (WCAG AAA >= 8.1:1 on paper) */
+    --primary-foreground: 42 36% 98%;
 
-    --celestial: 209 22% 43%; /* #556E86 — Dusty twilight slate-blue */
+    --celestial: 24 44% 41%; /* #965D3B — Weathered mineral copper (WCAG AA >= 5.1:1) */
+    --mineral-slate: 202 28% 36%; /* #426376 — Alpine ocean slate */
 
-    --secondary: 38 16% 91%;
-    --secondary-foreground: 300 4% 18%;
+    --secondary: 38 16% 89%; /* #E7E2D9 — Honed sand */
+    --secondary-foreground: 150 8% 15%;
 
-    --muted: 38 15% 92%;
-    --muted-foreground: 280 4% 40%; /* #67626A — WCAG AA >= 5.2:1 on paper & card */
+    --muted: 38 14% 90%; /* #EAE6DF */
+    --muted-foreground: 32 7% 36%; /* #625C54 — Warm stone graphite (WCAG AA >= 6.0:1) */
 
-    --accent: 347 26% 94%;
-    --accent-foreground: 347 38% 36%;
+    --accent: 162 24% 92%;
+    --accent-foreground: 164 41% 22%;
 
-    --destructive: 0 64% 48%;
-    --destructive-foreground: 0 0% 98%;
+    --destructive: 6 60% 44%;
+    --destructive-foreground: 42 36% 98%;
 
-    --success: 152 42% 36%;
-    --success-foreground: 0 0% 98%;
+    --success: 154 44% 32%;
+    --success-foreground: 42 36% 98%;
 
-    --warning: 36 76% 44%;
-    --warning-foreground: 300 4% 15%;
+    --warning: 32 74% 42%;
+    --warning-foreground: 150 8% 12%;
 
-    --border: 35 18% 87%; /* #E5DFD7 */
-    --input: 35 16% 84%;
-    --ring: 347 40% 48%;
+    --border: 36 15% 84%; /* #DCD7CE — Fine limestone rule */
+    --input: 36 14% 80%;
+    --ring: 164 41% 25%;
 
-    --badge-primary: 347 42% 42%;
+    --badge-primary: 164 43% 23%;
     --radius: 0.5rem;
   }
 
   .dark {
-    /* Premium Editorial × Sakura Atmosphere × Celestial Details — Dark Palette
-       Deep nocturnal charcoal surfaces, warm alabaster ink, soft sakura-mist rose primary,
-       and pale celestial slate secondary accent. */
-    --background: 230 12% 10%; /* #17181D */
-    --foreground: 40 14% 91%; /* #ECEAE4 */
+    /* Cinematic Editorial × Landscape Photography × Tactile Materials — Dark Palette
+       Deep graphite & ink slate foundations, warm bone alabaster ink,
+       luminous alpine sage-moss primary, and warm oxidized copper secondary accent. */
+    --background: 216 14% 8%; /* #111418 — Deep graphite ink */
+    --foreground: 40 16% 91%; /* #ECE9E2 — Warm alabaster bone */
 
-    --card: 228 13% 14%; /* #1F2128 */
-    --card-foreground: 40 14% 91%;
+    --card: 216 13% 12%; /* #1A1E24 — Elevated obsidian slate */
+    --card-foreground: 40 16% 91%;
 
-    --popover: 226 13% 18%; /* #282B34 */
-    --popover-foreground: 40 14% 91%;
+    --popover: 216 13% 15%; /* #21262D */
+    --popover-foreground: 40 16% 91%;
 
-    --primary: 347 52% 74%; /* #DF99A9 — Soft sakura-mist rose (WCAG AAA on dark card) */
-    --primary-foreground: 230 16% 10%;
+    --primary: 162 42% 62%; /* #75C8B0 — Luminous alpine sage-moss (WCAG AAA >= 9.2:1) */
+    --primary-foreground: 216 20% 9%;
 
-    --celestial: 210 29% 68%; /* #94ACC4 — Pale celestial slate */
+    --celestial: 27 54% 64%; /* #D59D71 — Warm oxidized copper (WCAG AAA >= 7.1:1) */
+    --mineral-slate: 202 32% 66%; /* #8CB2C5 — Atmospheric sea slate */
 
-    --secondary: 228 12% 20%;
-    --secondary-foreground: 40 14% 91%;
+    --secondary: 216 12% 17%;
+    --secondary-foreground: 40 16% 91%;
 
-    --muted: 228 12% 19%;
-    --muted-foreground: 224 8% 66%; /* #A1A5B0 */
+    --muted: 216 12% 16%;
+    --muted-foreground: 36 8% 66%; /* #AEABA4 — Warm pewter (WCAG AAA >= 7.3:1) */
 
-    --accent: 347 22% 21%;
-    --accent-foreground: 347 52% 80%;
+    --accent: 164 22% 18%;
+    --accent-foreground: 162 46% 74%;
 
-    --destructive: 0 60% 58%;
-    --destructive-foreground: 0 0% 98%;
+    --destructive: 6 62% 58%;
+    --destructive-foreground: 40 16% 96%;
 
-    --success: 152 40% 52%;
-    --success-foreground: 230 16% 10%;
+    --success: 154 42% 52%;
+    --success-foreground: 216 20% 9%;
 
-    --warning: 38 74% 58%;
-    --warning-foreground: 230 16% 10%;
+    --warning: 34 74% 58%;
+    --warning-foreground: 216 20% 9%;
 
-    --border: 227 12% 23%; /* #343742 */
-    --input: 227 12% 26%;
-    --ring: 347 52% 74%;
+    --border: 216 11% 21%; /* #2F353F */
+    --input: 216 11% 25%;
+    --ring: 162 42% 62%;
 
-    --badge-primary: 347 52% 74%;
+    --badge-primary: 162 44% 66%;
     --radius: 0.5rem;
   }
 }

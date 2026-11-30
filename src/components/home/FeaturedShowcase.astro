@@ -14,7 +14,7 @@ import { Routes } from '@constants/router';
 import { buildCategoryPath, getCategoryArr, translateCategoryName } from '@lib/content';
 import { formatLocalizedDate } from '@lib/date';
 import { getLqipProps } from '@lib/lqip';
-import { getCoverForKey } from '@lib/media/cover-gallery';
+import { getCoverSelectionForKey } from '@lib/media/cover-gallery';
 import { postTitleMorphName } from '@lib/morph-transitions';
 import { routeBuilder } from '@lib/route';
 import { Icon } from 'astro-icon/components';
@@ -32,7 +32,8 @@ const leadPost = posts[0];
 const secondaryPosts = posts.slice(1, 4);
 
 function resolvePostMeta(post: PostCardData) {
-  const cover = getCoverForKey(post.slug);
+  const selection = getCoverSelectionForKey(post.slug);
+  const cover = selection.file;
   const href = localizedPath(routeBuilder(Routes.Post, { slug: post.slug, link: post.link, title: post.title }), locale);
   const categoryArr = getCategoryArr(post.categories?.[0]);
   const categoryLink = localizedPath(buildCategoryPath(categoryArr), locale);
@@ -40,6 +41,7 @@ function resolvePostMeta(post: PostCardData) {
   const isFallback = post.postLocale != null && locale !== defaultLocale && post.postLocale !== locale;
   return {
     cover,
+    entry: selection.entry,
     href,
     categoryLink,
     categoryLabel,
@@ -86,6 +88,17 @@ const layoutMode = secondaryPosts.length === 0 ? 'single' : secondaryPosts.lengt
             />
           </a>
           <div class="featured-lead-scrim" />
+          <div class="pointer-events-none absolute top-3.5 left-3.5 z-10 flex items-center gap-2 rounded-xs border border-white/18 bg-black/55 px-2 py-0.5 font-mono text-[11px] font-semibold tracking-[0.14em] text-white/92 backdrop-blur-xs tabular-nums">
+            <span>01</span>
+            {leadMeta.entry && (
+              <>
+                <span class="h-2.5 w-px bg-white/30 md:hidden" aria-hidden="true" />
+                <span class="max-w-44 truncate text-[10px] font-normal tracking-[0.06em] text-white/80 md:hidden">
+                  {leadMeta.entry.photographer}
+                </span>
+              </>
+            )}
+          </div>
           <div class="absolute top-3.5 right-3.5 z-20">
             <BookmarkToggleButton
               variant="overlay"
@@ -103,14 +116,14 @@ const layoutMode = secondaryPosts.length === 0 ? 'single' : secondaryPosts.lengt
 
           <div class="relative z-10 flex flex-col gap-2.5 p-6 text-white md:p-4">
             <div class="flex flex-wrap items-center gap-2 text-xs text-white/90">
-              <span class="inline-flex items-center gap-1.5 rounded bg-primary/90 px-2 py-0.5 font-mono text-[11px] font-semibold tracking-wider text-primary-foreground uppercase">
+              <span class="inline-flex items-center gap-1.5 rounded bg-primary/92 px-2 py-0.5 font-mono text-[11px] font-semibold tracking-wider text-primary-foreground uppercase">
                 <Icon name="ri:pushpin-2-fill" class="size-3" aria-hidden="true" />
                 {t(locale, 'post.pinned')}
               </span>
               {leadMeta.categoryLabel && (
                 <a
                   href={leadMeta.categoryLink}
-                  class="inline-flex items-center gap-1 rounded border border-white/22 bg-black/30 px-2 py-0.5 font-medium text-white/92 backdrop-blur-xs transition-colors hover:border-white/45 hover:bg-black/45"
+                  class="inline-flex items-center gap-1 rounded border border-white/24 bg-black/32 px-2 py-0.5 font-medium text-white/92 backdrop-blur-xs transition-colors hover:border-white/48 hover:bg-black/50"
                 >
                   {leadMeta.categoryLabel}
                 </a>
@@ -125,7 +138,7 @@ const layoutMode = secondaryPosts.length === 0 ? 'single' : secondaryPosts.lengt
 
             <a href={leadMeta.href} class="outline-none">
               <h3
-                class="line-clamp-2 text-2xl leading-snug font-bold tracking-tight text-white transition-colors group-hover:text-white/90 md:text-xl"
+                class="editorial-display line-clamp-2 text-[1.625rem] leading-[1.22] font-bold tracking-[-0.015em] text-white transition-colors group-hover:text-white/90 md:text-xl"
                 transition:name={leadMeta.titleMorph}
                 transition:animate="initial"
                 data-morph={leadMeta.titleMorph}
@@ -135,7 +148,7 @@ const layoutMode = secondaryPosts.length === 0 ? 'single' : secondaryPosts.lengt
             </a>
 
             {leadPost.description && (
-              <p class="line-clamp-2 text-sm leading-relaxed text-white/82 md:text-xs">{leadPost.description}</p>
+              <p class="line-clamp-2 text-sm leading-relaxed text-white/84 md:text-xs">{leadPost.description}</p>
             )}
 
             <div class="mt-1 flex flex-wrap items-center justify-between gap-3 border-t border-white/18 pt-3 text-xs text-white/85">
@@ -163,9 +176,10 @@ const layoutMode = secondaryPosts.length === 0 ? 'single' : secondaryPosts.lengt
         {/* Secondary Featured Stack */}
         {secondaryPosts.length > 0 && (
           <div class="featured-sub-stack">
-            {secondaryPosts.map((post) => {
+            {secondaryPosts.map((post, secondaryIdx) => {
               const meta = resolvePostMeta(post);
               const isSingleSecondary = secondaryPosts.length === 1;
+              const folioNum = String(secondaryIdx + 2).padStart(2, '0');
               return (
                 <article
                   class="featured-sub-card motion-reveal group"
@@ -179,7 +193,7 @@ const layoutMode = secondaryPosts.length === 0 ? 'single' : secondaryPosts.lengt
                     class={
                       isSingleSecondary
                         ? `relative h-44 w-full shrink-0 overflow-hidden border-b border-border/60 md:h-40 ${meta.lqip.class}`
-                        : `relative w-28 shrink-0 overflow-hidden rounded-lg ring-1 ring-inset ring-black/8 dark:ring-white/10 md:w-24 ${meta.lqip.class}`
+                        : `relative w-28 shrink-0 overflow-hidden rounded-md ring-1 ring-inset ring-black/8 dark:ring-white/10 md:w-24 ${meta.lqip.class}`
                     }
                   >
                     <ResponsiveImage
@@ -191,6 +205,12 @@ const layoutMode = secondaryPosts.length === 0 ? 'single' : secondaryPosts.lengt
                       alt=""
                       class="h-full w-full object-cover transition-transform duration-500 group-hover:scale-[1.03]"
                     />
+                    <span
+                      class="pointer-events-none absolute top-2 left-2 rounded-xs bg-black/52 px-1.5 py-0.5 font-mono text-[10px] font-semibold tracking-wider text-white/90 backdrop-blur-xs tabular-nums"
+                      aria-hidden="true"
+                    >
+                      {folioNum}
+                    </span>
                   </a>
                   <div
                     class={
@@ -230,8 +250,8 @@ const layoutMode = secondaryPosts.length === 0 ? 'single' : secondaryPosts.lengt
                         <h3
                           class={
                             isSingleSecondary
-                              ? 'text-foreground group-hover:text-primary line-clamp-2 text-lg leading-snug font-bold transition-colors md:text-base'
-                              : 'text-foreground group-hover:text-primary line-clamp-2 text-base leading-snug font-semibold transition-colors md:text-sm'
+                              ? 'editorial-display text-foreground group-hover:text-primary line-clamp-2 text-[1.125rem] leading-snug font-bold tracking-[-0.01em] transition-colors md:text-base'
+                              : 'editorial-display text-foreground group-hover:text-primary line-clamp-2 text-base leading-snug font-semibold tracking-[-0.01em] transition-colors md:text-sm'
                           }
                           transition:name={meta.titleMorph}
                           transition:animate="initial"

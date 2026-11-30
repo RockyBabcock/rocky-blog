@@ -62,8 +62,8 @@ const primarySeriesHref = primarySeries ? localizedPath(`/${primarySeries.slug}`
   class:list={[
     'cover-hero relative z-0 flex overflow-hidden',
     compact
-      ? 'h-[42svh] min-h-72 max-h-120 tablet:h-[36svh] tablet:min-h-64'
-      : 'h-[58svh] min-h-96 max-h-192 md:h-[52svh] md:min-h-84',
+      ? 'h-[40svh] min-h-72 max-h-116 tablet:h-[34svh] tablet:min-h-60'
+      : 'h-[64svh] min-h-[27rem] max-h-[50rem] md:h-[54svh] md:min-h-[22rem]',
   ]}
 >
   <div class="cover-scrim absolute inset-0 h-full"></div>
@@ -151,10 +151,10 @@ const primarySeriesHref = primarySeries ? localizedPath(`/${primarySeries.slug}`
               {siteConfig.alternate}
             </p>
           )}
-          <h1 class="motion-rise shadow-text mt-2.5 text-5.5xl/[1.12] font-bold tracking-[0.05em] md:text-3xl/[1.18]" style="--i: 1">
+          <h1 class="motion-rise editorial-display shadow-text mt-3 text-6xl/[1.08] font-bold tracking-[-0.015em] md:text-4xl/[1.14]" style="--i: 1">
             {siteConfig?.title}
           </h1>
-          <p class="motion-rise shadow-text mt-3.5 max-w-xl text-center text-sm tracking-[0.09em] text-white/92 md:mt-2.5 md:text-xs md:tracking-[0.05em]" style="--i: 2">
+          <p class="motion-rise shadow-text mt-4 max-w-xl text-center text-[0.9375rem] leading-relaxed tracking-[0.06em] text-white/90 md:mt-2.5 md:text-xs md:tracking-[0.04em]" style="--i: 2">
             {siteConfig?.subtitle}
           </p>
           <div class="motion-rise hero-quick-actions" style="--i: 3">
@@ -201,11 +201,12 @@ const primarySeriesHref = primarySeries ? localizedPath(`/${primarySeries.slug}`
         target="_blank"
         rel="noopener noreferrer"
         aria-label={`Photo by ${bannerEntry.photographer} on ${bannerEntry.provider}`}
-        class="cover-photo-credit absolute right-5 bottom-8 z-[4] inline-flex max-w-[calc(100%-2.5rem)] items-center gap-2 rounded-full border border-white/20 bg-black/20 px-3 py-1.5 text-[9px] tracking-[0.12em] text-white/80 backdrop-blur-md transition-colors hover:border-white/45 hover:text-white focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white md:right-4 md:bottom-7"
+        class="cover-photo-credit absolute right-6 bottom-[6.25rem] z-[4] max-w-[calc(100%-3rem)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white md:right-4 md:bottom-[4.75rem]"
       >
-        <span class="font-semibold tracking-[0.18em] text-white/55">IMAGE</span>
+        <span class="font-semibold tracking-[0.16em] text-white/55 uppercase">PLATE</span>
+        <span class="h-2.5 w-px bg-white/25" aria-hidden="true" />
         <span class="truncate">{bannerEntry.photographer}</span>
-        <span class="text-white/55">/ {bannerEntry.provider.toUpperCase()}</span>
+        <span class="text-white/50">· {bannerEntry.provider.toUpperCase()}</span>
       </a>
     )
   }

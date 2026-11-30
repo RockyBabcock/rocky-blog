@@ -10,11 +10,9 @@ The gallery is local-first: production pages render local assets and do not hotl
 
 ## Current state
 
-The manifest contains seven Unsplash photo records. Each original photo page was opened to check the photographer, the individual work, and the page's **Free to use under the Unsplash License** label. This verifies source-page metadata and the stated Unsplash license; it does **not** independently clear every possible third-party right depicted inside the image.
+The manifest contains **26 verified photographs**: 7 records under the **Unsplash License** and 19 records under **Wikimedia Commons CC0 1.0**, spanning mountains, alpine wilderness, woodlands, coastlines, rivers/waterfalls/gorges, minimalist architecture, desert dunes, skies/weather, and documentary travel.
 
-The seven optimized WebP binaries are **not yet present** in the current repository snapshot. `public/img/gallery/` currently contains only `_placeholder.svg`, an original abstract topographic surface that is **not a photograph**. The runtime therefore filters out all seven manifest records until their local files exist and displays the neutral placeholder.
-
-Before committing an image binary, visually inspect the actual image for recognizable people, logos, trademarks, artwork, private-property restrictions, or other third-party-rights issues. Then run `pnpm gallery:sync` and `pnpm generate:lqips`. Keep manifest provenance even after the local binary has been generated.
+All 26 optimized local WebP binaries are synced under `public/img/gallery/` (`pnpm gallery:sync`) alongside `src/assets/lqips.json` (`pnpm generate:lqips`), and each photograph was visually inspected via a contact sheet for photographic quality, landscape orientation, and absence of watermarks, logos, anime aesthetics, or recognizable people. `public/img/gallery/_placeholder.svg` remains as the neutral topographic fallback if local binaries are absent.
 
 The gallery is the single source of truth for default article, home hero, featured, category, and series covers. Legacy per-article `cover` values and optional YAML image overrides do not bypass the curated gallery.
 
@@ -110,16 +108,35 @@ The unified runtime selector is described in [the Cover Gallery Architecture cha
 
 ## Curated photographs
 
-| Curated label | Photographer | Original photo page |
-|---|---|---|
-| Misty alpine ridge | Chris Herath | https://unsplash.com/photos/landscape-photography-of-mountain-uTEl14s8t9Q |
-| Winter alpine light | Paul Pastourmatzis | https://unsplash.com/photos/landscape-photography-of-mountains-UWebmzDCWjI |
-| Glacier night sky | Caleb White | https://unsplash.com/photos/landscape-photography-of-mountain-PLfzwAmflos |
-| Forested coastal river | Diwei Zhu | https://unsplash.com/photos/river-mouth-meeting-ocean-waves-along-a-forested-coastline-alonvKRtKpk |
-| Deep blue forest lake | Jordan Moore | https://unsplash.com/photos/forest-meets-rocky-shoreline-along-a-deep-blue-lake-bHSnqcJrBO4 |
-| Yosemite cloud reflection | Katie Mukhina | https://unsplash.com/photos/dramatic-sunset-over-a-rocky-mountain-landscape-XwTdNWEzoR8 |
-| Clouded open landscape | Adriel Kloppenburg | https://unsplash.com/photos/landscape-photography-of-mountain-and-lake-EKIyHUrUHWU |
+| Curated label | Photographer | License | Original photo page |
+|---|---|---|---|
+| Misty alpine ridge | Chris Herath | Unsplash | https://unsplash.com/photos/landscape-photography-of-mountain-uTEl14s8t9Q |
+| Winter alpine light | Paul Pastourmatzis | Unsplash | https://unsplash.com/photos/landscape-photography-of-mountains-UWebmzDCWjI |
+| Glacier under the Milky Way | Caleb White | Unsplash | https://unsplash.com/photos/landscape-photography-of-mountain-PLfzwAmflos |
+| Forested coastal river | Diwei Zhu | Unsplash | https://unsplash.com/photos/river-mouth-meeting-ocean-waves-along-a-forested-coastline-alonvKRtKpk |
+| Deep blue forest lake | Jordan Moore | Unsplash | https://unsplash.com/photos/forest-meets-rocky-shoreline-along-a-deep-blue-lake-bHSnqcJrBO4 |
+| Cloud reflection at Yosemite | Katie Mukhina | Unsplash | https://unsplash.com/photos/dramatic-sunset-over-a-rocky-mountain-landscape-XwTdNWEzoR8 |
+| Clouded open landscape | Adriel Kloppenburg | Unsplash | https://unsplash.com/photos/landscape-photography-of-mountain-and-lake-EKIyHUrUHWU |
+| Aurora over Lofoten fjord | Johannes Groll | CC0 1.0 | https://commons.wikimedia.org/wiki/File:Lofoten,_Norway_(Unsplash).jpg |
+| Unspoilt alpine wilderness | David Marcu | CC0 1.0 | https://commons.wikimedia.org/wiki/File:Alone_in_the_unspoilt_wilderness_(Unsplash).jpg |
+| Misty woodland canopy | Artem Kavalerov | CC0 1.0 | https://commons.wikimedia.org/wiki/File:Misty_Forest_(227339925).jpeg |
+| Autumn forest after rain | Martin Vorel | CC0 1.0 | https://commons.wikimedia.org/wiki/File:Autumn_Forest_Wet_Bark.jpg |
+| Cliff view of an ocean bay | Caleb Jones | CC0 1.0 | https://commons.wikimedia.org/wiki/File:Cliff_view_of_an_ocean_bay_(Unsplash).jpg |
+| Cliffs along the ocean bay | Emilce Giardino | CC0 1.0 | https://commons.wikimedia.org/wiki/File:Cliffs_by_the_ocean_bay_(Unsplash).jpg |
+| Chania lighthouse at dusk | Jebulon | CC0 1.0 | https://commons.wikimedia.org/wiki/File:Lighthouse_Chania_evening_sun.jpg |
+| Peaceful woodland waterfall | Jeffrey Workman | CC0 1.0 | https://commons.wikimedia.org/wiki/File:Peaceful_waterfall_(Unsplash).jpg |
+| Taroko marble gorge | Balon Greyjoy | CC0 1.0 | https://commons.wikimedia.org/wiki/File:20190417_Taroko_Gorge-13.jpg |
+| Concrete architectural geometry | Lance Anderson | CC0 1.0 | https://commons.wikimedia.org/wiki/File:Concrete_architecture_(Unsplash).jpg |
+| Modern facade in Geneva | Samuel Zeller | CC0 1.0 | https://commons.wikimedia.org/wiki/File:Facade_in_Geneva_(Unsplash).jpg |
+| Dark glass architectural facade | Mike Wilson | CC0 1.0 | https://commons.wikimedia.org/wiki/File:Dark_glass_facade_(Unsplash).jpg |
+| Coastal modernist pavilion | ColonelLight | CC0 1.0 | https://commons.wikimedia.org/wiki/File:PearlBeachHouse_WilkinsonAward2021.jpg |
+| Great Sand Dunes ridges | Lionello DelPiccolo | CC0 1.0 | https://commons.wikimedia.org/wiki/File:Great_Sand_Dunes_National_Park_and_Preserve,_United_States_(Unsplash).jpg |
+| Sea of desert dunes | Chiara Ferroni | CC0 1.0 | https://commons.wikimedia.org/wiki/File:Sea_of_dunes_(Unsplash).jpg |
+| Matterhorn sunset clouds | Sam Ferrara | CC0 1.0 | https://commons.wikimedia.org/wiki/File:Matterhorn_sunset_2016_(Unsplash).jpg |
+| Mountain road in Iceland | Jonatan Pie | CC0 1.0 | https://commons.wikimedia.org/wiki/File:Mountain_Road_in_Iceland.jpg |
+| Fog over a bridge | Liane Metzler | CC0 1.0 | https://commons.wikimedia.org/wiki/File:Fog_over_a_bridge_(Unsplash).jpg |
+| Still water wooden pier | Christian Holzinger | CC0 1.0 | https://commons.wikimedia.org/wiki/File:Wooden_pier_(Unsplash).jpg |
 
-Unsplash's standard license permits free personal and commercial use without mandatory attribution; displaying photographer credit is encouraged. Keep photographer and source information in the manifest regardless; it is the provenance record for future maintenance. Always re-check the individual photo page and the license before adding or replacing an image.
+Keep photographer and source information in the manifest regardless of whether attribution is legally required; it is the provenance record for future maintenance. Always re-check the individual photo page and license before adding or replacing an image.
 
 Never remove the manifest source and license details after optimizing a photo.

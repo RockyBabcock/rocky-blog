@@ -50,7 +50,7 @@ const titleMorph = postTitleMorphName(data.slug);
     tabindex="-1"
     aria-hidden="true"
     style={lqip.style}
-    class={`relative h-16 w-24 shrink-0 overflow-hidden rounded-lg ring-1 ring-inset ring-black/8 dark:ring-white/10 md:h-14 md:w-20 ${lqip.class}`}
+    class={`relative h-16 w-24 shrink-0 overflow-hidden rounded-md ring-1 ring-inset ring-black/8 dark:ring-white/10 md:h-14 md:w-20 ${lqip.class}`}
   >
     <ResponsiveImage
       src={cover}
@@ -88,7 +88,7 @@ const titleMorph = postTitleMorphName(data.slug);
 
     <a href={href} class="outline-none">
       <h3
-        class="text-foreground group-hover:text-primary line-clamp-1 text-base font-semibold transition-colors md:text-sm"
+        class="editorial-display text-foreground group-hover:text-primary line-clamp-1 text-[1.03125rem] font-semibold tracking-[-0.01em] transition-colors md:text-sm"
         transition:name={titleMorph}
         transition:animate="initial"
         data-morph={titleMorph}

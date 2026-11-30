@@ -6,13 +6,16 @@
 
   html {
     --font-editorial-sans:
-      -apple-system, BlinkMacSystemFont, "Inter", "SF Pro Text", "PingFang SC", "Hiragino Sans GB", "Noto Sans SC",
-      "Microsoft YaHei", "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      "SF Pro Text", -apple-system, BlinkMacSystemFont, "PingFang SC", "Hiragino Sans GB", "Noto Sans SC", "Microsoft YaHei",
+      "Segoe UI", Helvetica, Arial, sans-serif;
+    --font-editorial-serif:
+      "Iowan Old Style", "Palatino Linotype", "Book Antiqua", Georgia, "Songti SC", "Noto Serif CJK SC", "Source Han Serif SC",
+      "Hiragino Mincho ProN", serif;
     --font-editorial-display:
-      -apple-system, BlinkMacSystemFont, "Inter", "SF Pro Display", "PingFang SC", "Hiragino Sans GB", "Noto Sans SC",
-      "Microsoft YaHei", "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      "Iowan Old Style", "Palatino Linotype", Georgia, "Songti SC", "Noto Serif CJK SC", "Source Han Serif SC", "PingFang SC",
+      serif;
     --font-editorial-mono:
-      "JetBrains Mono", "SFMono-Regular", ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", monospace;
+      "SF Mono", "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", monospace;
     font-family: var(--font-editorial-sans);
     scroll-behavior: smooth;
     -webkit-font-smoothing: antialiased;
@@ -20,12 +23,12 @@
     text-rendering: optimizeLegibility;
   }
 
-  /* Japanese locale: use Gen Jyuu Gothic P for clean kanji/kana proportion */
+  /* Japanese locale: use Gen Jyuu Gothic P for sans and refined Mincho for display headings */
   html:lang(ja) {
     --font-editorial-sans:
       "Gen Jyuu Gothic P", -apple-system, BlinkMacSystemFont, "Hiragino Kaku Gothic ProN", "Noto Sans JP", sans-serif;
-    --font-editorial-display:
-      "Gen Jyuu Gothic P", -apple-system, BlinkMacSystemFont, "Hiragino Kaku Gothic ProN", "Noto Sans JP", sans-serif;
+    --font-editorial-serif: "Hiragino Mincho ProN", "Yu Mincho", "Noto Serif JP", "Iowan Old Style", Georgia, serif;
+    --font-editorial-display: "Hiragino Mincho ProN", "Yu Mincho", "Noto Serif JP", "Gen Jyuu Gothic P", serif;
     font-family: var(--font-editorial-sans);
   }
 
@@ -40,7 +43,7 @@
   h5,
   h6 {
     font-family: var(--font-editorial-display);
-    letter-spacing: -0.015em;
+    letter-spacing: -0.018em;
   }
 
   h1 {
@@ -80,16 +83,28 @@
 /* Custom utility classes */
 @layer utilities {
   .clip-path-post-img-left {
-    clip-path: polygon(0 0, 94% 0%, 100% 100%, 0% 100%);
+    clip-path: polygon(0 0, 95% 0%, 100% 100%, 0% 100%);
   }
 
   .clip-path-post-img-right {
-    clip-path: polygon(0 0%, 100% 0%, 100% 100%, 6% 100%);
+    clip-path: polygon(0 0%, 100% 0%, 100% 100%, 5% 100%);
+  }
+
+  .font-editorial-serif {
+    font-family: var(--font-editorial-serif);
+  }
+
+  .font-editorial-display {
+    font-family: var(--font-editorial-display);
+  }
+
+  .font-editorial-mono {
+    font-family: var(--font-editorial-mono);
   }
 
   .logo-text {
     font-family: var(--font-editorial-display);
-    font-size: 1rem;
+    font-size: 1.0625rem;
     font-weight: 700;
     letter-spacing: 0.14em;
     text-transform: uppercase;
@@ -171,7 +186,7 @@
   width: 100%;
 }
 
-/* Shoka button style — refined slate action surface */
+/* Editorial primary button — tactile moss ink surface */
 .btn-shoka {
   background: var(--gradient-shoka-button);
   color: hsl(var(--primary-foreground));
@@ -183,18 +198,18 @@
 
 .btn-shoka:hover {
   transform: translateY(-1px);
-  box-shadow: 0 8px 20px -10px rgba(24, 27, 32, 0.35);
+  box-shadow: 0 10px 22px -12px rgba(24, 38, 34, 0.42);
 }
 
-/* Glass morphism utility */
+/* Tactile translucent stone surface */
 .glass {
-  background: hsl(var(--card) / 0.88);
-  backdrop-filter: blur(10px);
-  -webkit-backdrop-filter: blur(10px);
+  background: hsl(var(--card) / 0.9);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
 }
 
 .dark .glass {
-  background: hsl(var(--card) / 0.88);
+  background: hsl(var(--card) / 0.9);
 }
 
 /* Card hover effect */
@@ -208,6 +223,6 @@
 .card-hover:hover {
   transform: translateY(-2px);
   box-shadow:
-    0 2px 4px rgba(24, 27, 32, 0.05),
-    0 14px 28px -18px rgba(24, 27, 32, 0.16);
+    0 2px 4px rgba(20, 26, 24, 0.05),
+    0 16px 30px -18px rgba(20, 26, 24, 0.16);
 }

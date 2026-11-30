@@ -98,9 +98,10 @@
   display: -webkit-box;
   overflow: hidden;
   color: hsl(var(--foreground));
-  font-size: 0.9375rem;
+  font-family: var(--font-editorial-display);
+  font-size: 1rem;
   font-weight: 600;
-  line-height: 1.5;
+  line-height: 1.45;
   -webkit-box-orient: vertical;
   -webkit-line-clamp: 2;
   transition: color 220ms var(--ease-out-quart);

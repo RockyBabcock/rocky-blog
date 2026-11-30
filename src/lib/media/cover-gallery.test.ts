@@ -45,11 +45,7 @@ describe('cover gallery', () => {
 
   it('drops duplicate ids and local filenames instead of rendering duplicate gallery entries', () => {
     const entries = resolveCoverGallery(
-      [
-        validUnsplashEntry,
-        { ...validUnsplashEntry, fileName: 'duplicate-id' },
-        { ...validUnsplashEntry, id: 'second-id' },
-      ],
+      [validUnsplashEntry, { ...validUnsplashEntry, fileName: 'duplicate-id' }, { ...validUnsplashEntry, id: 'second-id' }],
       new Set(['/img/gallery/misty-alpine-lake.webp', '/img/gallery/duplicate-id.webp']),
     );
     assert.equal(entries.length, 1);

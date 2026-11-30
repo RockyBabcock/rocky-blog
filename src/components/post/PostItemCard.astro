@@ -50,7 +50,7 @@ const imageOnLeft = isUniformPosition ? true : leftClip;
 
 <article
   class={cn(
-    'post-item-card motion-reveal group text-card-foreground border-border hover:border-primary/45 relative flex overflow-hidden rounded-[0.875rem] border bg-card md:flex-col',
+    'post-item-card motion-reveal group text-card-foreground border-border hover:border-primary/45 relative flex overflow-hidden rounded-xl border bg-card md:flex-col',
   )}
 >
   <a
@@ -59,7 +59,7 @@ const imageOnLeft = isUniformPosition ? true : leftClip;
     aria-hidden="true"
     style={lqipProps.style}
     class={cn(
-      'post-item-cover relative min-h-48 w-[42%] shrink-0 overflow-hidden md:h-46 md:min-h-0 md:w-full',
+      'post-item-cover relative min-h-52 w-[44%] shrink-0 overflow-hidden md:h-48 md:min-h-0 md:w-full',
       imageOnLeft ? 'order-1 border-r border-border/60 md:border-r-0 md:border-b' : 'order-2 border-l border-border/60 md:border-l-0 md:border-b',
       'md:order-0',
       lqipProps.class,
@@ -137,7 +137,7 @@ const imageOnLeft = isUniformPosition ? true : leftClip;
       <div class="flex flex-wrap items-center gap-2">
         <a href={href} class="min-w-0 flex-1 outline-none">
           <h2
-            class="text-foreground group-hover:text-primary line-clamp-2 text-lg leading-snug font-bold tracking-tight transition-colors duration-200 md:text-base"
+            class="editorial-display text-foreground group-hover:text-primary line-clamp-2 text-[1.1875rem] leading-snug font-bold tracking-[-0.012em] transition-colors duration-200 md:text-base"
             transition:name={titleMorph}
             transition:animate="initial"
             data-morph={titleMorph}

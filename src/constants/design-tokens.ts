@@ -42,11 +42,11 @@ export const colors = {
     foreground: 'hsl(var(--warning-foreground))',
   },
 
-  // Editorial sakura-rose accent tokens (muted botanical rose)
+  // Editorial alpine moss accent tokens
   shoka: {
-    DEFAULT: '#AC495F',
-    light: '#DF99A9',
-    dark: '#8F3B4F',
+    DEFAULT: '#25594B',
+    light: '#75C8B0',
+    dark: '#1D463B',
   },
 
   // Theme toggle colors
@@ -419,8 +419,8 @@ export const zIndex = {
  * Multi-color arrays for gradients and backgrounds.
  */
 export const gridBackground = {
-  light: ['#ac495f', '#556e86', '#dfbcc4', '#f6f4f0', '#e5dfd7', '#c9d4df'],
-  dark: ['#1f2128', '#282b34', '#ac495f', '#eceae4', '#17181d', '#556e86'],
+  light: ['#25594b', '#965d3b', '#cbd9d3', '#f3f0ea', '#e5e0d6', '#d8cec4'],
+  dark: ['#1a1e24', '#242a32', '#75c8b0', '#ece9e2', '#111418', '#d59d71'],
 } as const;
 
 /**

@@ -10,10 +10,10 @@ import EditorialKicker from '@components/common/EditorialKicker.astro';
 import ResponsiveImage from '@components/common/ResponsiveImage.astro';
 import SeriesShowcaseProgress, { type SeriesShowcaseProgressProps } from '@components/home/SeriesShowcaseProgress';
 import { Routes } from '@constants/router';
-import { defaultCoverList } from '@constants/site-config';
 import { getEnabledSeries, getPostSlug, getPostsBySeriesSlug, translateSeriesField } from '@lib/content';
 import { formatLocalizedDate } from '@lib/date';
 import { getLqipProps } from '@lib/lqip';
+import { getCoverSelectionForKey } from '@lib/media/cover-gallery';
 import { routeBuilder } from '@lib/route';
 import { Icon } from 'astro-icon/components';
 import { localizedPath, t } from '@/i18n';
@@ -40,7 +40,8 @@ const seriesCards = (
           locale,
         ),
       }));
-      const cover = series.cover ?? latestPost.data.cover ?? defaultCoverList[idx % defaultCoverList.length];
+      const coverSelection = getCoverSelectionForKey(series.slug);
+      const cover = coverSelection.file;
       const title =
         translateSeriesField(series.slug, 'fullName', series.fullName, locale) ||
         translateSeriesField(series.slug, 'label', series.label, locale) ||
@@ -58,6 +59,7 @@ const seriesCards = (
 
       return {
         slug: series.slug,
+        editionIndex: String(idx + 1).padStart(2, '0'),
         icon: series.icon || 'ri:newspaper-line',
         title,
         description: plainDesc,
@@ -91,7 +93,7 @@ const seriesCards = (
 
       <div class={seriesCards.length === 1 ? 'grid grid-cols-1 gap-4' : 'grid grid-cols-2 gap-4 md:grid-cols-1'}>
         {seriesCards.map((series) => (
-          <article class="editorial-crop-frame editorial-watermark-host border-border bg-card hover:border-primary/45 group relative flex overflow-hidden rounded-[0.875rem] border shadow-[var(--ed-surface-shadow)] transition-[border-color,box-shadow] duration-200 hover:shadow-[var(--ed-surface-shadow-hover)] md:flex-col">
+          <article class="editorial-crop-frame editorial-watermark-host border-border bg-card hover:border-primary/45 group relative flex overflow-hidden rounded-xl border shadow-[var(--ed-surface-shadow)] transition-[border-color,box-shadow] duration-200 hover:shadow-[var(--ed-surface-shadow-hover)] md:flex-col">
             <a
               href={series.seriesHref}
               tabindex="-1"
@@ -108,7 +110,13 @@ const seriesCards = (
                 alt=""
                 class="h-full w-full object-cover transition-transform duration-500 group-hover:scale-[1.03]"
               />
-              <div class="absolute inset-0 bg-linear-to-t from-black/62 via-black/18 to-transparent" />
+              <div class="absolute inset-0 bg-linear-to-t from-[#0b100f]/75 via-[#0d1211]/20 to-transparent" />
+              <span
+                class="pointer-events-none absolute top-3 left-3 rounded-xs border border-white/18 bg-black/55 px-2 py-0.5 font-mono text-[10px] font-semibold tracking-[0.14em] text-white/92 uppercase backdrop-blur-xs tabular-nums"
+                aria-hidden="true"
+              >
+                VOL. {series.editionIndex}
+              </span>
               <div class="absolute bottom-3 left-3 flex items-center gap-1.5 rounded border border-white/22 bg-black/52 px-2.5 py-1 font-mono text-[11px] font-medium text-white backdrop-blur-xs tabular-nums">
                 <Icon name={series.icon} class="size-3.5" aria-hidden="true" />
                 <span>{t(locale, 'series.postCount', { count: series.issueCount })}</span>
@@ -120,7 +128,7 @@ const seriesCards = (
             <div class="relative z-10 flex min-w-0 flex-1 flex-col gap-3 p-5 md:p-4">
               <div class="flex flex-col gap-1">
                 <a href={series.seriesHref} class="outline-none">
-                  <h3 class="text-foreground group-hover:text-primary line-clamp-1 text-lg font-bold tracking-tight transition-colors">
+                  <h3 class="editorial-display text-foreground group-hover:text-primary line-clamp-1 text-xl font-bold tracking-[-0.012em] transition-colors">
                     {series.title}
                   </h3>
                 </a>

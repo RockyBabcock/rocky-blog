@@ -1,12 +1,52 @@
-import { mkdir, readFile } from 'node:fs/promises';
+import { access, mkdir, readFile } from 'node:fs/promises';
 import path from 'node:path';
 import sharp from 'sharp';
-import { validateCoverGalleryEntry, type CoverGalleryEntry } from '../lib/media/cover-gallery-core';
+import { type CoverGalleryEntry, validateCoverGalleryEntry } from '../lib/media/cover-gallery-core';
 
 const root = process.cwd();
 const manifestPath = path.join(root, 'src/lib/media/cover-gallery.json');
 const outputDirectory = path.join(root, 'public/img/gallery');
 const maxDownloadBytes = 18 * 1024 * 1024;
+const forceSync = process.argv.includes('--force');
+
+const sleep = (ms: number) => new Promise((resolve) => setTimeout(resolve, ms));
+
+async function fileExists(targetPath: string): Promise<boolean> {
+  try {
+    await access(targetPath);
+    return true;
+  } catch {
+    return false;
+  }
+}
+
+async function fetchWithRetry(entry: CoverGalleryEntry): Promise<Response> {
+  const headers = {
+    'User-Agent': 'RockyBlog-CoverGallery/1.0 (https://github.com/RockyBabcock/rocky-blog)',
+  };
+
+  for (let attempt = 1; attempt <= 4; attempt += 1) {
+    const response = await fetch(entry.downloadUrl, {
+      headers,
+      signal: AbortSignal.timeout(30_000),
+    });
+
+    if (response.status === 429 || response.status === 503) {
+      const retryAfterSec = Number(response.headers.get('retry-after') ?? 0);
+      const waitMs = Math.max(retryAfterSec * 1000, attempt * 2500);
+      if (attempt < 4) {
+        process.stdout.write(`… rate-limited (${response.status}) on ${entry.id}, retrying in ${waitMs}ms\n`);
+        await sleep(waitMs);
+        continue;
+      }
+    }
+
+    if (!response.ok) throw new Error(`Image download failed (${response.status}): ${entry.id}`);
+    return response;
+  }
+
+  throw new Error(`Image download failed after retries: ${entry.id}`);
+}
 
 interface Manifest {
   version: number;
@@ -45,13 +85,19 @@ async function main() {
   }
 
   let synced = 0;
+  let skipped = 0;
   for (const entry of entries) {
+    const outputPath = path.join(outputDirectory, path.basename(entry.file));
+    if (!forceSync && (await fileExists(outputPath))) {
+      skipped += 1;
+      continue;
+    }
 
-    const response = await fetch(entry.downloadUrl, {
-      headers: { 'User-Agent': 'RockyBlog-CoverGallery/1.0' },
-      signal: AbortSignal.timeout(30_000),
-    });
-    if (!response.ok) throw new Error(`Image download failed (${response.status}): ${entry.id}`);
+    if (entry.provider === 'wikimedia' && synced > 0) {
+      await sleep(1200);
+    }
+
+    const response = await fetchWithRetry(entry);
     const finalHost = new URL(response.url).hostname;
     const expectedHost =
       entry.provider === 'unsplash'
@@ -78,7 +124,6 @@ async function main() {
       throw new Error(`Image resolution is too small for a landscape cover: ${entry.id}`);
     }
 
-    const outputPath = path.join(outputDirectory, path.basename(entry.file));
     await sharp(input)
       .rotate()
       .resize({ width: 2200, height: 1400, fit: 'inside', withoutEnlargement: true })
@@ -89,7 +134,9 @@ async function main() {
     process.stdout.write(`✓ ${entry.id} → ${path.relative(root, outputPath)}\n`);
   }
 
-  process.stdout.write(`Synced ${synced} licensed cover image(s). Run pnpm generate:lqips before building.\n`);
+  process.stdout.write(
+    `Synced ${synced} licensed cover image(s) (${skipped} already present). Run pnpm generate:lqips before building.\n`,
+  );
 }
 
 main().catch((error: unknown) => {

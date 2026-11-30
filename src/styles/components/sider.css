@@ -150,10 +150,11 @@ html:is([data-motion="reduced"], .motion-off) .home-greeting {
 
 .home-name {
   color: hsl(var(--foreground));
-  font-size: 1.0625rem;
+  font-family: var(--font-editorial-display);
+  font-size: 1.125rem;
   font-weight: 700;
-  line-height: 1.35;
-  letter-spacing: 0.02em;
+  line-height: 1.3;
+  letter-spacing: -0.01em;
 }
 
 .home-handle {

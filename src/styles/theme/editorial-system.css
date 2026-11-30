@@ -1,35 +1,35 @@
 /*
- * Premium Editorial × Sakura Atmosphere × Celestial Details (Pass 02)
+ * Cinematic Editorial × Landscape Photography × Tactile Materials
  *
  * Single consolidated design-system layer uniting:
- *   1. Warm archival paper & deep nocturnal charcoal foundations with subtle grain & ambient warmth
- *   2. Muted botanical rose primary + dusty celestial slate secondary accent harmony
- *   3. Editorial section indexing, restrained botanical watermarks, and fine celestial geometry
+ *   1. Warm limestone & cotton-paper light mode / deep graphite & obsidian dark mode
+ *   2. Deep alpine forest moss primary + weathered mineral copper secondary accent harmony
+ *   3. Editorial section indexing, architectural viewfinder crop marks, and topographic contours
  *   4. Publication-grade reading surfaces & calm micro-interactions (160–240ms)
  */
 
 :root {
   --ed-rule: hsl(var(--border));
-  --ed-rule-strong: hsl(var(--foreground) / 0.14);
-  --ed-accent-rule: hsl(var(--primary) / 0.36);
-  --ed-celestial-rule: hsl(var(--celestial) / 0.34);
-  --ed-crop-stroke: hsl(var(--foreground) / 0.18);
-  --ed-crop-stroke-hover: hsl(var(--primary) / 0.58);
+  --ed-rule-strong: hsl(var(--foreground) / 0.16);
+  --ed-accent-rule: hsl(var(--primary) / 0.38);
+  --ed-celestial-rule: hsl(var(--celestial) / 0.36);
+  --ed-crop-stroke: hsl(var(--foreground) / 0.2);
+  --ed-crop-stroke-hover: hsl(var(--primary) / 0.62);
   --ed-dot-color: hsl(var(--foreground) / 0.055);
-  --ed-surface-shadow: 0 1px 2px rgba(34, 29, 32, 0.04), 0 10px 26px -18px rgba(34, 29, 32, 0.13);
-  --ed-surface-shadow-hover: 0 2px 5px rgba(34, 29, 32, 0.05), 0 16px 32px -18px rgba(132, 58, 76, 0.18);
+  --ed-surface-shadow: 0 1px 2px rgba(24, 30, 27, 0.04), 0 12px 28px -18px rgba(24, 30, 27, 0.12);
+  --ed-surface-shadow-hover: 0 2px 6px rgba(24, 30, 27, 0.06), 0 18px 34px -18px rgba(37, 89, 75, 0.16);
 }
 
 .dark {
   --ed-rule: hsl(var(--border));
-  --ed-rule-strong: hsl(var(--foreground) / 0.16);
-  --ed-accent-rule: hsl(var(--primary) / 0.42);
-  --ed-celestial-rule: hsl(var(--celestial) / 0.38);
-  --ed-crop-stroke: hsl(var(--foreground) / 0.22);
-  --ed-crop-stroke-hover: hsl(var(--primary) / 0.62);
+  --ed-rule-strong: hsl(var(--foreground) / 0.18);
+  --ed-accent-rule: hsl(var(--primary) / 0.44);
+  --ed-celestial-rule: hsl(var(--celestial) / 0.4);
+  --ed-crop-stroke: hsl(var(--foreground) / 0.24);
+  --ed-crop-stroke-hover: hsl(var(--primary) / 0.68);
   --ed-dot-color: hsl(var(--foreground) / 0.06);
-  --ed-surface-shadow: 0 1px 2px rgba(0, 0, 0, 0.28), 0 12px 28px -18px rgba(0, 0, 0, 0.52);
-  --ed-surface-shadow-hover: 0 2px 6px rgba(0, 0, 0, 0.34), 0 16px 34px -18px rgba(0, 0, 0, 0.64);
+  --ed-surface-shadow: 0 1px 2px rgba(0, 0, 0, 0.3), 0 14px 30px -18px rgba(0, 0, 0, 0.55);
+  --ed-surface-shadow-hover: 0 2px 8px rgba(0, 0, 0, 0.38), 0 18px 36px -18px rgba(0, 0, 0, 0.68);
 }
 
 /* ── 1. Atmospheric Paper & Charcoal Canvas ────────────────────────────────────── */
@@ -40,7 +40,7 @@
 }
 
 /*
- * Whisper-quiet dual-corner ambient warmth (botanical rose + celestial slate).
+ * Whisper-quiet dual-corner mineral warmth (alpine moss + weathered copper).
  * Positioned fixed at z-index: 0 so fixed children (#site-header z-30, mobile menu z-52)
  * are never affected and scrolling stays zero-cost.
  */
@@ -51,31 +51,31 @@
   z-index: 0;
   pointer-events: none;
   background-image:
-    radial-gradient(ellipse 52% 40% at 8% 12%, hsl(var(--primary) / 0.055), transparent 72%),
-    radial-gradient(ellipse 46% 38% at 92% 18%, hsl(var(--celestial) / 0.055), transparent 70%),
-    radial-gradient(ellipse 44% 34% at 86% 88%, hsl(var(--primary) / 0.038), transparent 72%);
+    radial-gradient(ellipse 50% 38% at 6% 10%, hsl(var(--primary) / 0.045), transparent 72%),
+    radial-gradient(ellipse 46% 36% at 94% 16%, hsl(var(--celestial) / 0.048), transparent 70%),
+    radial-gradient(ellipse 44% 34% at 86% 90%, hsl(var(--primary) / 0.032), transparent 72%);
 }
 
 .dark .page-ambient-canvas::before {
   background-image:
-    radial-gradient(ellipse 52% 40% at 10% 10%, hsl(var(--primary) / 0.065), transparent 72%),
-    radial-gradient(ellipse 48% 40% at 90% 16%, hsl(var(--celestial) / 0.072), transparent 72%),
-    radial-gradient(ellipse 42% 34% at 84% 90%, hsl(var(--primary) / 0.042), transparent 72%);
+    radial-gradient(ellipse 52% 40% at 8% 10%, hsl(var(--primary) / 0.058), transparent 72%),
+    radial-gradient(ellipse 48% 40% at 92% 16%, hsl(var(--celestial) / 0.052), transparent 72%),
+    radial-gradient(ellipse 42% 34% at 84% 90%, hsl(var(--primary) / 0.038), transparent 72%);
 }
 
 /*
  * Layered Editorial Paper Sheet (Level 1 between canvas and cards).
- * Frames homepage, article, and reading-shelf main columns on desktop with a warm
- * stationery surface, hairline border, and top botanical-to-celestial hairline accent.
+ * Frames homepage, article, and reading-shelf main columns on desktop with a tactile
+ * cotton-paper / graphite surface, hairline rule, and top moss-to-copper accent.
  */
 .editorial-paper-surface {
   position: relative;
-  border: 1px solid hsl(var(--border) / 0.88);
-  border-radius: 1rem;
-  background-color: color-mix(in oklab, hsl(var(--card)) 74%, hsl(var(--background)));
+  border: 1px solid hsl(var(--border) / 0.9);
+  border-radius: 0.875rem;
+  background-color: color-mix(in oklab, hsl(var(--card)) 78%, hsl(var(--background)));
   box-shadow:
-    0 1px 2px rgba(34, 29, 32, 0.035),
-    0 14px 34px -24px rgba(34, 29, 32, 0.14);
+    0 1px 2px rgba(24, 30, 27, 0.035),
+    0 16px 38px -26px rgba(24, 30, 27, 0.14);
 }
 
 .editorial-paper-surface::before {
@@ -85,16 +85,22 @@
   inset-inline: 1.5rem;
   height: 1.5px;
   border-radius: 1px;
-  background: linear-gradient(90deg, transparent, hsl(var(--primary) / 0.5) 22%, hsl(var(--celestial) / 0.42) 78%, transparent);
+  background: linear-gradient(
+    90deg,
+    transparent,
+    hsl(var(--primary) / 0.55) 22%,
+    hsl(var(--celestial) / 0.45) 78%,
+    transparent
+  );
   pointer-events: none;
 }
 
 .dark .editorial-paper-surface {
-  border-color: hsl(var(--border) / 0.85);
-  background-color: color-mix(in oklab, hsl(var(--card)) 58%, hsl(var(--background)));
+  border-color: hsl(var(--border) / 0.88);
+  background-color: color-mix(in oklab, hsl(var(--card)) 62%, hsl(var(--background)));
   box-shadow:
-    0 1px 2px rgba(0, 0, 0, 0.24),
-    0 18px 38px -24px rgba(0, 0, 0, 0.52);
+    0 1px 2px rgba(0, 0, 0, 0.28),
+    0 18px 40px -24px rgba(0, 0, 0, 0.58);
 }
 
 @media (max-width: 992px) {
@@ -114,6 +120,11 @@
 .editorial-grid-surface {
   background-image: radial-gradient(circle, var(--ed-dot-color) 1px, transparent 1px);
   background-size: 20px 20px;
+}
+
+/* Editorial serif display voice for masthead, section heads, and lead headlines */
+.editorial-display {
+  font-family: var(--font-editorial-display);
 }
 
 /* ── 2. Hero Celestial Margin Frame & Editorial Eyebrow ────────────────────────── */
@@ -503,8 +514,10 @@
 
 .custom-content h2 {
   position: relative;
-  margin-top: 2.35rem;
-  padding-bottom: 0.55rem;
+  margin-top: 2.5rem;
+  padding-bottom: 0.6rem;
+  font-family: var(--font-editorial-display);
+  letter-spacing: -0.012em;
   border-bottom: 1px solid hsl(var(--border));
 }
 
@@ -513,9 +526,9 @@
   position: absolute;
   left: 0;
   bottom: -1px;
-  width: 2.5rem;
+  width: 2.75rem;
   height: 1.5px;
-  background: linear-gradient(90deg, hsl(var(--primary)), hsl(var(--celestial) / 0.55));
+  background: linear-gradient(90deg, hsl(var(--primary)), hsl(var(--celestial) / 0.58));
 }
 
 .custom-content h3 {
@@ -527,24 +540,26 @@
   content: "";
   position: absolute;
   left: 0;
-  top: 0.52em;
+  top: 0.54em;
   width: 5px;
   height: 5px;
   border-radius: 1px;
   transform: rotate(45deg);
-  background: hsl(var(--celestial) / 0.75);
+  background: hsl(var(--celestial) / 0.8);
 }
 
 /* Editorial prose pull-quote blockquotes & horizontal rules */
 .custom-content blockquote {
-  border-inline: 0;
-  border-block: 1px solid hsl(var(--primary) / 0.24);
-  border-radius: 0.25rem;
-  background: hsl(var(--primary) / 0.036);
+  border-block: 0;
+  border-right: 0;
+  border-left: 2.5px solid hsl(var(--primary) / 0.65);
+  border-radius: 0 0.375rem 0.375rem 0;
+  background: hsl(var(--muted) / 0.58);
 }
 
 .dark .custom-content blockquote {
-  background: hsl(var(--primary) / 0.06);
+  border-left-color: hsl(var(--primary) / 0.72);
+  background: hsl(var(--muted) / 0.45);
 }
 
 .custom-content hr {
@@ -647,8 +662,8 @@
 
 .bookmark-card-btn[data-bookmark-variant="overlay"][data-saved="true"] {
   border-color: rgb(255 255 255 / 0.45);
-  background: hsl(347 44% 44% / 0.92);
-  color: #fff;
+  background: hsl(var(--primary) / 0.94);
+  color: hsl(var(--primary-foreground));
 }
 
 .bookmark-card-btn:disabled {

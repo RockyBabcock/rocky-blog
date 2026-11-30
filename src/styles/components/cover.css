@@ -6,28 +6,28 @@
   behind the title and under the navigation keeps white text legible.
 */
 .cover-scrim {
-  --scrim: 16 19 24;
+  --scrim: 12 16 18;
   background:
-    radial-gradient(ellipse 58% 48% at 50% 46%, rgb(var(--scrim) / 0.56), rgb(var(--scrim) / 0.16) 58%, transparent 80%),
+    radial-gradient(ellipse 62% 52% at 50% 48%, rgb(var(--scrim) / 0.54), rgb(var(--scrim) / 0.14) 58%, transparent 82%),
     linear-gradient(
       to bottom,
-      rgb(var(--scrim) / 0.48) 0%,
-      rgb(var(--scrim) / 0.1) 30%,
-      rgb(var(--scrim) / 0.16) 72%,
-      rgb(var(--scrim) / 0.34) 100%
+      rgb(var(--scrim) / 0.54) 0%,
+      rgb(var(--scrim) / 0.12) 28%,
+      rgb(var(--scrim) / 0.18) 68%,
+      rgb(var(--scrim) / 0.52) 100%
     );
 }
 
 .dark .cover-scrim {
-  --scrim: 12 15 20;
+  --scrim: 9 12 15;
   background:
-    radial-gradient(ellipse 60% 50% at 50% 46%, rgb(var(--scrim) / 0.62), rgb(var(--scrim) / 0.22) 58%, transparent 82%),
+    radial-gradient(ellipse 64% 54% at 50% 48%, rgb(var(--scrim) / 0.62), rgb(var(--scrim) / 0.2) 58%, transparent 84%),
     linear-gradient(
       to bottom,
-      rgb(var(--scrim) / 0.56) 0%,
-      rgb(var(--scrim) / 0.18) 30%,
-      rgb(var(--scrim) / 0.24) 72%,
-      rgb(var(--scrim) / 0.46) 100%
+      rgb(var(--scrim) / 0.6) 0%,
+      rgb(var(--scrim) / 0.2) 28%,
+      rgb(var(--scrim) / 0.26) 68%,
+      rgb(var(--scrim) / 0.62) 100%
     );
 }
 
@@ -39,9 +39,36 @@
 }
 
 .cover-copy :is(h1, h2) {
+  font-family: var(--font-editorial-display);
   text-shadow:
-    0 3px 18px rgb(12 15 20 / 0.55),
-    0 1px 3px rgb(12 15 20 / 0.45);
+    0 4px 22px rgb(10 14 16 / 0.58),
+    0 1px 3px rgb(10 14 16 / 0.45);
+}
+
+/* Architectural gallery photograph caption plate */
+.cover-photo-credit {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  border-radius: 0.25rem;
+  border: 1px solid rgb(255 255 255 / 0.2);
+  background: rgb(11 15 17 / 0.68);
+  padding: 0.24rem 0.65rem;
+  font-family: var(--font-editorial-mono);
+  font-size: 0.65rem;
+  letter-spacing: 0.06em;
+  color: rgb(255 255 255 / 0.88);
+  backdrop-filter: blur(8px);
+  transition:
+    color 180ms var(--ease-out-quart),
+    background-color 180ms var(--ease-out-quart),
+    border-color 180ms var(--ease-out-quart);
+}
+
+.cover-photo-credit:hover {
+  border-color: rgb(255 255 255 / 0.42);
+  background: rgb(11 15 17 / 0.84);
+  color: #fff;
 }
 
 @media screen and (prefers-reduced-motion: no-preference) {
@@ -96,8 +123,8 @@
   line-height: 1.8;
   letter-spacing: 0.02em;
   text-shadow:
-    0 1px 2px rgb(20 8 20 / 0.55),
-    0 0 1.25rem rgb(20 8 20 / 0.35);
+    0 1px 2px rgb(12 16 18 / 0.58),
+    0 0 1.25rem rgb(12 16 18 / 0.38);
   text-wrap: pretty;
 }
 

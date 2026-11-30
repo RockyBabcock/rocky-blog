@@ -42,7 +42,7 @@ const links = [
   <div class="cover-scrim absolute inset-0 h-full"></div>
   <BotanicalMarks variant="hero-celestial" />
   <div class={`cover-copy relative z-10 mx-auto flex w-full flex-col items-center justify-center px-6 pt-20 pb-[max(4.5rem,9svh)] text-white ${MAX_WIDTH.content}`}>
-    <h1 class="motion-rise shadow-text text-center text-4xl/[1.2] font-bold tracking-[0.08em] text-balance tablet:text-3xl/[1.2]">
+    <h1 class="motion-rise editorial-display shadow-text text-center text-4.5xl/[1.16] font-bold tracking-[-0.012em] text-balance tablet:text-3xl/[1.2]">
       {seriesTitle}
     </h1>
     {
@@ -77,11 +77,12 @@ const links = [
         target="_blank"
         rel="noopener noreferrer"
         aria-label={`Photo by ${coverEntry.photographer} on ${coverEntry.provider}`}
-        class="cover-photo-credit absolute right-5 bottom-8 z-[4] inline-flex max-w-[calc(100%-2.5rem)] items-center gap-2 rounded-full border border-white/20 bg-black/20 px-3 py-1.5 text-[9px] tracking-[0.12em] text-white/80 backdrop-blur-md transition-colors hover:border-white/45 hover:text-white focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white md:right-4 md:bottom-7"
+        class="cover-photo-credit absolute right-6 bottom-[6.25rem] z-[4] max-w-[calc(100%-3rem)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white md:right-4 md:bottom-[4.75rem]"
       >
-        <span class="font-semibold tracking-[0.18em] text-white/55">IMAGE</span>
+        <span class="font-semibold tracking-[0.16em] text-white/55 uppercase">PLATE</span>
+        <span class="h-2.5 w-px bg-white/25" aria-hidden="true" />
         <span class="truncate">{coverEntry.photographer}</span>
-        <span class="text-white/55">/ {coverEntry.provider.toUpperCase()}</span>
+        <span class="text-white/50">· {coverEntry.provider.toUpperCase()}</span>
       </a>
     )
   }

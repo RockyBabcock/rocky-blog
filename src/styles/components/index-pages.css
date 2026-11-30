@@ -1,5 +1,5 @@
 /* Shared vocabulary of the index pages (archives, categories, tags): a quiet summary line,
-   text crumbs and tabs, sakura year rules (the home page divider, left-aligned) and dense post rows. */
+   text crumbs and tabs, architectural year rules (the home page divider, left-aligned) and dense post rows. */
 .index-surface {
   /* Small accent text needs more contrast than the decorative primary color. */
   --index-ink: hsl(var(--badge-primary));
@@ -231,10 +231,11 @@
   align-items: center;
   gap: 0.625rem;
   margin: 1.75rem 0 0.5rem;
-  font-size: 1.125rem;
+  font-family: var(--font-editorial-display);
+  font-size: 1.25rem;
   font-weight: 700;
   font-variant-numeric: tabular-nums;
-  letter-spacing: 0.04em;
+  letter-spacing: 0.02em;
   color: hsl(var(--foreground));
 }
 .post-years > section:first-child .year-rule {
