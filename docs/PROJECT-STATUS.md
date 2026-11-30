@@ -1,8 +1,8 @@
 # Rocky Blog — 项目需求、状态与 Agent 交接
 
-> **最后核对日期：** 2026-11-28（Pacific）  
-> **代码验证基线：** `main`，`1e847a6b7d3956fbe4e2dec9a747ae1e0902bede`  
-> **文档同步基线：** `main`，`176c8e2963e324960ab030da6c9ef6474826efde`  
+> **最后核对日期：** 2026-11-29（Pacific）  
+> **代码验证基线：** `main`，`6bea667034c5afc08b27e355a5d70ef9afd66a4c`  
+> **设计与 Agent 文档基线：** `main`，`3185ecff7eb47a54ee714cd60712ebb0a28bfcc9`  
 > 本文记录可从当前仓库、CI 和部署状态核实的事实，以及维护者已经明确的产品要求。它不是虚构的进度百分比，也不代替代码验证。后续提交可能改变状态；每次交付都应重新核对。
 
 ## 1. 项目是什么
@@ -122,18 +122,21 @@ Rocky Blog 是一个由外部 MuseAI 提供文章内容、以阅读和发现为�
 
 ## 4. 已确认的验证状态
 
-**代码验证基线：** `main`，commit `1e847a6b7d3956fbe4e2dec9a747ae1e0902bede`（2026-11-28 Pacific）。
+**代码验证基线：** `main`，commit `6bea667034c5afc08b27e355a5d70ef9afd66a4c`（2026-11-29 Pacific）。
 
-- **代码修复部署：** [`dpl_2J7Uc1e4obdfGR1fuHUgiY29oqxX`](https://vercel.com/rockybabcocks-projects/rocky-blog/2J7Uc1e4obdfGR1fuHUgiY29oqxX) — **READY**，production。
-- **文档同步部署：** [`dpl_HVU8Ai9tiVUfNtxD11dnQos1voMT`](https://vercel.com/rockybabcocks-projects/rocky-blog/HVU8Ai9tiVUfNtxD11dnQos1voMT) — **READY**，production，提交 `176c8e2963e324960ab030da6c9ef6474826efde`。此提交相对代码验证基线只更新文档、Agent 指引和配置注释，没有改变应用运行时代码。
-- **Vercel commit status：** 两个提交对应的 Vercel 状态均为 **success**。
-- **构建修复证据：** 上一版 `de66c16` 的 `/en` 预渲染曾因 `FeaturedShowcase.astro` 引用未定义的 `idx` 而失败；`1e847a6` 将精选卡片接入稳定图库选择器并移除该错误，后续生产构建完成。
-- **GitHub Actions：** 本次未取得 push 触发的 Actions 运行结果；不要把 Vercel build success 等同于 lint、unit tests 或 Knip 全部通过。
-- **其他未验证项：** 本次未在本地容器执行完整 `pnpm check`、`pnpm lint`、`pnpm test`，也未运行桌面 / 移动端 Playwright 视觉回归。
+- **Vercel 生产部署：** [`dpl_Dz57WwNHzctMPdd4LNXxkgPK6MrB`](https://vercel.com/rockybabcocks-projects/rocky-blog/Dz57WwNHzctMPdd4LNXxkgPK6MrB) — **READY**；部署提交与上述代码基线一致。
+- **Vercel commit status：** **success**。
+- **构建问题修复：** `638c96d` 的 `pnpm-lock.yaml` 比 `package.json` 多出 `@radix-ui/react-dropdown-menu` importer 记录，导致 `pnpm install --frozen-lockfile` 报 `ERR_PNPM_OUTDATED_LOCKFILE`。`6bea667` 移除了这段未使用的 lockfile 记录，Vercel 随后完成依赖安装和 Astro 静态构建。
+- **Sakura 动画清理：** 删除未被页面引用的 `SakuraPetals.astro`、`petal-physics.ts` 及其测试；`Cover.astro` 从未挂载该 canvas。主站不再保留这套花瓣循环动画代码。
+- **旧封面资源：** 当前仓库没有 `public/img/cover/` 目录或旧二次元封面图片文件。文章内容目录中的动漫主题文章属于内容，不是封面资源，不因主题词被删除。
+- **设计 / Agent 文档：** `3185ecff7eb47a54ee714cd60712ebb0a28bfcc9` 扩展了跨行业设计参考、开源 UI / motion 仓库参考，并同步更新前端 Prompt 与 Agent 规则。该提交只改文档和 Agent 指引，不改变应用运行时代码；对应 Vercel 部署在本次状态核对时仍为 **BUILDING / Pending**，需以部署页最终结果为准。
+- **未运行的验证：** 本轮没有在本地执行完整 `pnpm check`、`pnpm lint`、`pnpm test` 或 Playwright 浏览器视觉回归。Vercel READY 只证明生产安装与 Astro 构建通过，不等于以上专项测试都通过。
 
-**图库二进制状态：** manifest 有 7 条已检查来源页及许可标识的 Unsplash 记录，但 `public/img/gallery/` 当前只有原创 `_placeholder.svg`；7 张 WebP 尚未同步进仓库，因此当前站点构建仍会使用占位图。这一状态不得描述为“7 张照片已在网站展示”。
+**图库二进制状态：** `cover-gallery.json` 有 7 条逐一核对过 Unsplash 原始作品页、摄影师及许可标识的记录；但 `public/img/gallery/` 目前只有 `README.md` 和原创 `_placeholder.svg`，7 张 WebP 尚未导入。当前线上页面仍会使用占位图，不能将这 7 条 manifest 记录描述成已上线摄影资源。同步命令见 [COVER-GALLERY.md](./media/COVER-GALLERY.md)。
 
-**状态更新规则：** 每次后续代码提交必须重新查看该提交的 GitHub Actions / Vercel 状态。文档-only 提交也应记录与已验证代码 commit 的关系；若尚未重新构建，明确标记为 Docs-only / Runtime not rebuilt。
+**图库权利边界：** 核对 Unsplash 页面和许可标识不代表已独立清查照片画面中的所有第三方权利。图片二进制入库前仍需目视检查人物、商标、标识、艺术品及其他受保护对象。
+
+**状态更新规则：** 每次后续代码提交必须重新查看该提交的 GitHub Actions / Vercel 状态。文档-only 提交可引用最近一次已验证的代码基线，但应明确标记其自身部署检查状态。
 
 ## 5. 当前需要持续关注的事项
 
@@ -141,7 +144,7 @@ Rocky Blog 是一个由外部 MuseAI 提供文章内容、以阅读和发现为�
 | --- | --- | --- |
 | 文档与 Agent 规则一致性 | **本次审查已完成**；后续随实现变更持续维护 | 产品范围、状态记录、Agent 入口、贡献指南、架构文档和专项 Skill 必须保持一致 |
 | 首页和主要页面的视觉丰富度 | 持续优化目标 | 以真实页面为对象逐模块改进；不得宣称已完成最终视觉验收 |
-| 跨行业视觉参考与本地图册 | 跨行业设计研究、图库架构和授权文档已建立；7 条 Unsplash 记录的摄影师 / 原始作品页 / 许可标识已核对，但 7 张 WebP 尚未导入仓库，实际界面仍使用占位图 | 所有 Agent 读取 `docs/design/INTERFACE-DESIGN-REFERENCE-EXPANSION.md`、`docs/overview/13-cover-gallery.md`、`docs/media/COVER-GALLERY.md`、`docs/FRONTEND-DESIGN-PROMPT.md`；参考产品界面、创意作品集、实验出版物和开源 UI，转译为 Rocky 风格，不克隆品牌 |
+| 跨行业视觉参考与本地图册 | 已扩展至 2026 Webby / CSS Design Awards / Awwwards、创意工作室作品集、摄影档案和 React Bits / Motion Primitives / Magic UI 等开源参考；7 条 Unsplash 来源记录已核对，但 7 张 WebP 尚未入库 | 先目视核查并同步真实照片；AI Studio 按 `docs/FRONTEND-DESIGN-PROMPT.md` 和 `docs/design/INTERFACE-DESIGN-REFERENCE-EXPANSION.md` 重新设计，不复制单一品牌、不加动漫和花瓣特效 |
 | 四种语言的 UI 完整性 | 已有四套字典，持续回归 | 新增文案时同步四种语言；文章译文逐篇核实 |
 | 真实浏览器 / 移动端回归 | 需要按变更范围执行 | CI 绿色不等于浏览器专项测试通过 |
 | 规范 URL / 域名 | **需要维护者确认** | `config/site.yaml` 当前 `site.url` 为 `https://rockybabcock.github.io`，GitHub 仓库 Homepage 元数据为 `https://rocky-blog.vercel.app`。两者不同；canonical、sitemap、OG 绝对 URL 会受影响。不要推测哪一个才是最终主域名，也不要自行替换，需由维护者确认 |
