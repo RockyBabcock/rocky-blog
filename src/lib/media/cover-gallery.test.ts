@@ -62,7 +62,9 @@ describe('cover gallery', () => {
       new Set(['/img/gallery/misty-alpine-lake.webp', '/img/gallery/coastal-cliffs.webp']),
     );
     assert.equal(selectCoverEntry('article:stable-slug', entries)?.file, selectCoverPath('article:stable-slug', entries));
-    assert.equal(selectCoverEntry('article:stable-slug', entries)?.id, selectCoverEntry('article:stable-slug', entries)?.id);
+    const stableSelection = selectCoverEntry('article:stable-slug', entries);
+    assert.equal(stableSelection?.id, selectCoverEntry('article:stable-slug', entries)?.id);
+    assert.notEqual(stableSelection?.id, selectCoverEntry('article:another-slug', entries)?.id);
     assert.equal(selectCoverPath('anything', []), undefined);
     assert.equal(COVER_GALLERY_PLACEHOLDER, '/img/gallery/_placeholder.svg');
   });

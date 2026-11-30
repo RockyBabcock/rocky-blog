@@ -58,7 +58,7 @@ export const enabledLocaleCodes = i18nConfig.locales.flatMap((locale) => (locale
 /** Content processing flags with field-level defaults applied. */
 export const contentConfig: ResolvedContentConfig = normalizeContentConfig(yamlConfig.content);
 
-/** Default motion level and sakura effect switches with field-level defaults applied. */
+/** Default motion level and animation preference with field-level defaults applied. */
 export const motionConfig: ResolvedMotionConfig = normalizeMotionConfig(yamlConfig.motion);
 
 /**
