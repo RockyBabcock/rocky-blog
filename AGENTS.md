@@ -61,7 +61,7 @@ Use **Cinematic Editorial × Landscape Photography × Contemporary Interface Cra
 - Use authentic, rights-cleared landscape / architecture / nature photography as a major visual asset. Keep all cover assets local; retain photographer, source page, provider, license, and verification date.
 - Use typography, asymmetric composition, tactile surfaces, material textures, editorial indexes, image sequencing, fine rules, crop marks, micro-labels, and purposeful interaction states to create richness.
 - Build from warm limestone, paper, sand, graphite, ink, moss, forest, ocean, slate, weathered copper, and restrained accents. Reuse theme tokens; do not create disconnected palettes per component.
-- Avoid anime, manga, 2D character illustration, chibi, kawaii, cartoon mascots, and anime-pastel landscape art entirely.
+- Avoid anime, manga, 2D character illustration, chibi, kawaii, cartoon mascots, and anime-pastel landscape art entirely. Do not add sakura-petal animation, Sakura-first hero decoration, or seasonal particle loops.
 - Avoid generic SaaS dashboard composition, repeated card grids, gratuitous glassmorphism, random neon, giant gradients, continuous particle fields, and motion without purpose.
 - Do not solve sparse layouts by removing modules, hiding content, reducing useful information, or indiscriminately shrinking typography.
 - Improve visual composition even when this means rethinking current layout or component grouping; preserve every approved module and interaction.

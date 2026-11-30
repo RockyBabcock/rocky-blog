@@ -84,10 +84,21 @@ The benchmark set is deliberate:
 - **The Verge:** separate high-attention story presentation from a dependable latest chronological stream; do not allow featured content to disrupt the Latest Writing order.
 - **Stripe Press:** tactile editorial surfaces, cover art as an object, disciplined typography, and precise metadata.
 - **A List Apart + USWDS:** concise introductions, semantic headings, readable body measure, and long-form line-height discipline.
+- **2026 Webby / CSS Design Awards / Awwwards:** use award indexes to discover high-craft visual design and functional experiences; inspect actual live examples rather than copying screenshots.
+- **Unseen Studio / Bruno Simon / Rive:** study studio-level art direction, spatial interaction, and stateful motion as advanced references; reject unnecessary WebGL or heavy canvas on a reading site.
+- **React Bits / Motion Primitives / Magic UI / Aceternity UI:** inspect open-source micro-interactions, section compositions, and motion ideas; translate useful patterns into the existing stack without adding these libraries by default.
 
 Translate the principles into Rocky's own system: warm limestone / paper / sand, graphite / ink, moss / forest, ocean / mineral slate, weathered copper, restrained brass, editorial mono labels, numbered section kickers, fine rules, photographic crop frames, geographic marks, and tactile material details. Do not copy source layouts, branded typography, proprietary imagery, theme colors, logos, assets, or source code.
 
 **The target is not "look like these sites." The target is "use their strongest editorial principles to make Rocky Blog more unmistakably Rocky."**
+
+### Cross-industry reference protocol
+
+Do not limit research to blog themes. Before designing a module, inspect at least one suitable reference from a different category: premium product interface, creative studio portfolio, award-winning interactive website, editorial publication, photographic archive, or open-source interaction library. Read [the Expanded Interface Design Research](./design/INTERFACE-DESIGN-REFERENCE-EXPANSION.md) for the expanded reference matrix.
+
+For each borrowed idea, identify the user problem it solves, the existing Rocky component that should own it, the design token it should reuse, and how it will be verified across desktop / mobile, light / dark, keyboard, reduced-motion, and performance. A reference is an idea source, not permission to clone its site, import its entire component library, or turn the page into an effects showcase.
+
+Never add a new UI / animation dependency just to reproduce a reference demo. Prefer the existing Astro, React, Tailwind CSS 4, and Motion architecture. Keep the default page static-first and reserve hydration for real interaction.
 
 ## 2.2 Photography and expanded art direction
 
@@ -171,7 +182,7 @@ Inspect and reuse the existing implementation before creating new primitives.
 
 The current design system contains archival-paper / charcoal surfaces, editorial rules, section indexing, responsive images, and legacy botanical / celestial accents. Treat these as existing implementation assets, not a fixed visual ceiling. Evolve the palette and visual grammar toward photography, landscape tones, tactile materials, and contemporary interface craft.
 
-**Extend and refine this system instead of creating a competing one.** Prefer existing CSS custom properties, semantic tokens, spacing conventions, typography, reusable editorial primitives, `ResponsiveImage`, the local cover gallery, and current interaction primitives. Existing geometric / botanical line marks may remain only as restrained secondary details; do not reintroduce sakura petals or Sakura-first styling.
+**Extend and refine this system instead of creating a competing one.** Prefer existing CSS custom properties, semantic tokens, spacing conventions, typography, reusable editorial primitives, `ResponsiveImage`, the local cover gallery, and current interaction primitives. Prefer topographic, cartographic, architectural, mineral, or geometric marks. Do not use Sakura-first styling, sakura-petal animation, or anime-adjacent ornament.
 
 If a reusable design primitive is genuinely missing, add it once in the appropriate shared component or stylesheet layer and document its purpose.
 
@@ -188,7 +199,7 @@ Create a stronger first impression using the existing cover image and hero compo
 - Treat topographic contours, geographic marks, material grain, and photo captions as deliberate details, not a full-screen visual obstruction.
 - Improve the hero's visual transition into the page body with a purposeful edge, layered surface, fine line, or small editorial marker.
 - Preserve the existing hero image pipeline, responsive picture sources, LQIP, copy-link action, locale-aware metadata, and reduced-motion behavior.
-- Do not add a second competing hero system or duplicate existing petal effects.
+- Do not add sakura petals, petal particles, character art, or any always-on decorative particle system. Use photography, material texture, crop geometry, cartographic lines, or restrained typographic marks.
 
 ### B. Featured Editorial Showcase
 

@@ -211,3 +211,50 @@ Before calling a visual redesign complete:
 10. The design is responsive without horizontal overflow or text/image collisions.
 11. Performance stays within the current static-first architecture; no heavy dependency or hydration is added without evidence.
 12. Real source data is used. Do not invent activity, popularity, readership, testimonials, or article metadata.
+
+## 7. Expanded references beyond blog templates (2026-11-29)
+
+The reference field should stay broad. Use award galleries as discovery indexes for original visual systems, then inspect the actual live sites and implementation details. The point is to study hierarchy, composition, motion, image direction, and interaction—not to imitate a winner's finished page.
+
+### Award-winning and experimental digital experiences
+
+| Reference index / example | What to study | Rocky translation |
+|---|---|---|
+| [The Webby Awards — Best Visual Design & Function, 2026](https://www.webbyawards.com/winners/2026/websites-and-mobile-sites/features-design/best-visual-design-function/) | Visual design working together with function, not decorative spectacle. The 2026 category recognizes work including FOLLOW.ART and the Affinity Studio Website. | Make every visual flourish reinforce discovery, reading, or navigation. Study image-led browsing, typography, and interaction feedback. |
+| [CSS Design Awards](https://www.cssdesignawards.com/) and [2025 WOTY coverage](https://www.cssdesignawards.com/website-of-the-year/) | Original art direction, visual craft, animation restraint, and coherent brand expression. The 2025 awards coverage discusses Dropbox Brand, The Symphony of Vines by Unseen Studio, and Bruno Simon's portfolio. | Explore editorial storytelling, art-directed transitions, spatial navigation, and distinctive section compositions without turning the blog into a WebGL experiment. |
+| [Awwwards](https://www.awwwards.com/) | High-craft interaction, typography, creative direction, responsive layouts, and experimental navigation. | Borrow one or two high-value interaction patterns per page; test performance and accessibility before adopting them. |
+| [Readymag Websites of the Year](https://readymag.com/websites-of-the-year/) | Independent publication design, image archives, portfolio indexes, expressive grids, and typographic experimentation. | Treat the homepage as an editorial index with distinct module compositions rather than a stack of identical cards. |
+| [Framer Showcase](https://www.framer.com/marketplace/) | Modern portfolio and studio-site compositions, responsive art direction, motion transitions, and polished landing-page systems. | Study layout pacing and image composition; rebuild the ideas in existing Astro components and CSS tokens. Do not migrate to Framer. |
+
+### Creative studios and portfolio craft
+
+- [Unseen Studio](https://unseen.co/) — study restrained but confident art direction, typography, visual pacing, and transitions that make the work itself legible.
+- [Bruno Simon](https://bruno-simon.com/) — study spatial metaphors and playful navigation as an extreme reference only. Extract the idea of a memorable interaction; do not reproduce a 3D driving portfolio or ship heavy WebGL as a blog default.
+- [Rive](https://rive.app/) — study stateful, responsive motion graphics and the relationship between input and visual state. Prefer CSS / existing Motion where the effect can be achieved without adding a runtime dependency.
+- [The New Yorker](https://www.newyorker.com/) and [Stripe Press](https://press.stripe.com/) remain editorial counterpoints: use strong story hierarchy, publication rhythm, and tactile print-inspired detail to balance experimental references.
+
+### Open-source UI and motion repositories
+
+These are code-pattern references, not mandates to install dependencies:
+
+| Repository | Useful patterns | Constraints for Rocky |
+|---|---|---|
+| [shadcn/ui](https://github.com/shadcn-ui/ui) | Inspectable composable components and design-token integration. | Reuse current primitives; don't replace the component system wholesale. |
+| [Radix Primitives](https://github.com/radix-ui/primitives) | Keyboard interactions, focus management, menus, dialogs, and accessibility contracts. | Audit current controls before adding a new primitive or dependency. |
+| [React Bits](https://github.com/DavidHDev/react-bits) | Visual effects, animated text, backgrounds, and component-level interaction experiments. | Treat as an idea catalogue; reject particle overload, gratuitous motion, and client hydration for decoration. |
+| [Motion Primitives](https://github.com/ibelick/motion-primitives) | Small reusable motion patterns and layout transitions. | Translate only into existing Motion / CSS. Keep reduced-motion behavior and route cleanup. |
+| [Magic UI](https://github.com/magicuidesign/magicui) | Landing-page treatments, visual accents, and polished interaction demos. | Avoid identical effect-driven sections or a new package for one small detail. |
+| [Aceternity UI](https://github.com/aceternity/ui) | Layered visual treatments, image-led sections, and interaction ideas. | Simplify heavily; avoid over-glossy gradients, animated backgrounds, and copy-paste components. |
+
+Do not introduce another UI or animation library solely because a reference demonstrates an attractive effect. Inspect license, bundle size, hydration, accessibility, and maintenance cost before any dependency change. Prefer an original implementation using the current Astro / React / Tailwind / Motion stack.
+
+### Reference-to-implementation method
+
+For each chosen reference, document four things before coding:
+
+1. The concrete pattern being borrowed (for example: asymmetric archive index, tactile image frame, or contextual hover reveal).
+2. The user problem it solves on Rocky (discovery, reading orientation, hierarchy, or page identity).
+3. The existing component and design token that should own it.
+4. The desktop, mobile, light / dark, keyboard, reduced-motion, and performance checks needed to accept it.
+
+Use no more than two strong reference ideas in a single homepage module at once. The resulting page should feel richly art-directed, not like a gallery of unrelated demos.

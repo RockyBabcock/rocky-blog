@@ -9,11 +9,17 @@ Rocky Blog should feel like a **personal editorial journal with the craft of a s
 
 The established visual direction remains:
 
-**Premium Editorial × Contemporary Magazine × Sakura Botanical × Celestial Details**
+**Cinematic Editorial × Landscape Photography × Contemporary Interface Craft × Tactile Materials**
 
-External references are evidence of useful design patterns, not a new art direction. Keep Rocky's warm archival-paper / nocturnal-charcoal foundation, muted sakura-rose primary accent, dusty celestial-slate secondary accent, editorial typography, fine rules, botanical marks, and restrained constellation geometry.
+External references are evidence of useful design patterns, not templates to copy. Use warm limestone, archival paper, sand, graphite, ink, moss, forest, ocean slate, oxidized copper, and restrained brass through the existing design tokens. Keep typography, fine rules, geographic / topographic linework, image crop marks, and precise editorial annotations as the recurring visual language. Sakura-pink is not the dominant palette, and animated petals or Sakura-first decoration are not part of the direction.
 
 Do not turn the site into AstroPaper, Cactus, Fuwari, The New Yorker, The Verge, or Stripe Press. Do not turn it into an anime / manga / kawaii blog, generic news portal, SaaS dashboard, or bookstore storefront. Borrow **composition, hierarchy, editorial pacing, reading ergonomics, and interaction clarity**, then translate those principles into existing Rocky components and tokens.
+
+## Non-negotiable visual exclusions
+
+- No anime, manga, chibi, kawaii, character illustrations, game-character art, or anime-style scenery.
+- No sakura-petal canvas, particle loop, or Sakura-first hero styling. Botanical marks are not required; prefer cartographic, topographic, architectural, mineral, and geometric detail.
+- The gallery must contain real, locally stored photographs with traceable creators and licenses. A manifest record without its checked-in image file is not a usable cover asset.
 
 ## 2. Reference study: what to learn and what not to copy
 
@@ -154,7 +160,7 @@ Rocky adaptation:
 - Give Featured and Series cover images a more tactile, collected-publication feeling.
 - Use fine framing, subtle paper / ink contrast, folio-like metadata, and carefully balanced title scale.
 - Treat a reading page like an editorial spread: typography and content first, decoration at the margins.
-- Use Rocky's existing paper / charcoal and rose / slate palette; do not copy Stripe's exact colors or fonts.
+- Use Rocky's material palette: paper / limestone / sand, graphite / ink, forest / moss, ocean / slate, and restrained copper / brass; do not copy Stripe's exact colors or fonts.
 
 Do not redesign the blog as a shop, product catalog, or book purchasing experience.
 
@@ -213,8 +219,8 @@ Requirements:
 ### 3.3 Color and material
 
 - Foundation: warm archival paper in light mode, nocturnal charcoal in dark mode.
-- Primary accent: muted sakura / botanical rose.
-- Secondary accent: dusty celestial slate.
+- Primary accent: a restrained mineral / forest tone selected from the existing semantic tokens.
+- Secondary accents: muted copper, ocean slate, or warm stone, used sparingly.
 - Supporting colors: existing semantic tokens for muted, border, card, success, warning, and danger.
 - Use a surface hierarchy of canvas → editorial paper sheet → selected inset / card → floating control.
 - Keep gradients, shadows, grain, blur, and translucent surfaces subtle and intentional.
@@ -228,7 +234,7 @@ Choose a small, repeatable set of details:
 - Hairline divider and inset rule.
 - Crop marks and image frame.
 - Tiny diamond / star point / constellation link.
-- Botanical line art or a single Sakura petal accent.
+- Topographic contours, cartographic marks, architectural linework, or restrained geometric symbols.
 - Date stamp and tabular number.
 - Small watermark on one focal region.
 
@@ -257,7 +263,7 @@ This map is grounded in the current source structure. It is a visual brief, not 
 
 | Rocky area | Current entry points | Design target |
 |---|---|---|
-| Site cover / hero | **src/components/ui/cover/Cover.astro**, **HeroImage.astro**, **SakuraPetals.astro** | A recognizable publication cover with title, controlled celestial / botanical framing, strong image crop, and a refined transition into the page |
+| Site cover / hero | **src/components/ui/cover/Cover.astro**, **HeroImage.astro**, **SeriesCover.astro**, and the local cover-gallery selector | A recognizable publication cover with title, photographic art direction, topographic / architectural framing, strong image crop, and a refined transition into the page |
 | Featured | **src/components/home/FeaturedShowcase.astro** | One lead feature plus a quiet, clearly subordinate stack; magazine-cover hierarchy and distinct one / two / many item states |
 | Latest Writing | **src/components/post/PostList.astro**, **src/components/home/CompactPostRow.astro** | Dependable chronological stream with varied row density, strong titles, legible metadata, clean separators, and preserved pagination |
 | Series / Weekly | **src/components/home/SeriesShowcase.astro**, **SeriesShowcaseProgress.tsx** | Collectible issue / dossier presentation using real series metadata, latest post, post count, and local progress |
@@ -270,10 +276,10 @@ This map is grounded in the current source structure. It is a visual brief, not 
 ### 4.1 Homepage-specific refinement targets
 
 **Cover / hero**
-- Strengthen the relationship between the title, subtitle, background image, overlay, frame, and celestial / botanical marks.
+- Strengthen the relationship between the title, subtitle, background image, overlay, frame, and restrained geometric / cartographic details.
 - Make the hero transition into the first content section intentional: one clear transition line, folio marker, or subtle surface edge.
 - Keep hero actions visually clear and genuinely actionable.
-- Avoid adding another petal loop, large overlay text, or an oversized second hero.
+- Do not add animated petals, sakura particles, large overlay text, or an oversized second hero.
 
 **Featured Showcase**
 - Use a lead card as the visual anchor and secondary content as a quieter editorial index.
