@@ -8,6 +8,7 @@
  */
 
 import EditorialKicker from '@components/common/EditorialKicker.astro';
+import PhotoCredit from '@components/common/PhotoCredit.astro';
 import ResponsiveImage from '@components/common/ResponsiveImage.astro';
 import BookmarkToggleButton from '@components/post/BookmarkToggleButton.astro';
 import { Routes } from '@constants/router';
@@ -92,8 +93,8 @@ const layoutMode = secondaryPosts.length === 0 ? 'single' : secondaryPosts.lengt
             <span>01</span>
             {leadMeta.entry && (
               <>
-                <span class="h-2.5 w-px bg-white/30 md:hidden" aria-hidden="true" />
-                <span class="max-w-44 truncate text-[10px] font-normal tracking-[0.06em] text-white/80 md:hidden">
+                <span class="h-2.5 w-px bg-white/30" aria-hidden="true" />
+                <span class="max-w-44 truncate text-[10px] font-normal tracking-[0.06em] text-white/80">
                   {leadMeta.entry.photographer}
                 </span>
               </>
@@ -211,6 +212,14 @@ const layoutMode = secondaryPosts.length === 0 ? 'single' : secondaryPosts.lengt
                     >
                       {folioNum}
                     </span>
+                    {meta.entry && (
+                      <PhotoCredit
+                        photographer={meta.entry.photographer}
+                        provider={meta.entry.provider}
+                        compact
+                        className="absolute right-2 bottom-2 z-10 max-w-[calc(100%-1rem)]"
+                      />
+                    )}
                   </a>
                   <div
                     class={

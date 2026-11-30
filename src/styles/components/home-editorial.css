@@ -173,6 +173,20 @@
   }
 }
 
+@media (hover: hover) {
+  .editorial-section-head .editorial-section-title svg {
+    transform-origin: center;
+    transition:
+      transform 220ms var(--ease-out-quart),
+      color 220ms var(--ease-out-quart);
+  }
+
+  .editorial-section-head:hover .editorial-section-title svg {
+    transform: translateY(-1px) rotate(-5deg);
+    color: hsl(var(--primary));
+  }
+}
+
 /* ── Featured Editorial Bento Grid ─────────────────────────────────────── */
 .featured-bento {
   display: grid;

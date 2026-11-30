@@ -1,5 +1,6 @@
 ---
 import ResponsiveImage from '@components/common/ResponsiveImage.astro';
+import PhotoCredit from '@components/common/PhotoCredit.astro';
 import { categoryMap } from '@constants/category';
 import { Routes } from '@constants/router';
 import { siteConfig } from '@constants/site-config';
@@ -14,7 +15,7 @@ import {
 import { translateFeaturedCategoryField } from '@lib/content/categories';
 import { toPostRefs } from '@lib/content/transforms';
 import { getLqipStyle } from '@lib/lqip';
-import { getCoverForKey } from '@lib/media/cover-gallery';
+import { getCoverSelectionForKey } from '@lib/media/cover-gallery';
 import { routeBuilder } from '@lib/route';
 import { Icon } from 'astro-icon/components';
 import { getLocaleFromUrl, localizedPath, t } from '@/i18n';
@@ -39,11 +40,13 @@ const categoryPosts: CategoryWithPosts[] = (
     siteConfig.featuredCategories?.map(async (category) => {
       const categoryInfo = getCategoryByLink(categories, category?.link);
       const posts = await getPostsByCategory(categoryInfo?.name ?? '', locale);
+      const coverSelection = getCoverSelectionForKey(category.link);
       return {
         link: category.link,
         label: category?.label,
         description: category?.description,
-        image: getCoverForKey(category.link),
+        image: coverSelection.file,
+        photoCredit: coverSelection.entry,
         category: categoryInfo,
         parentCategory: getParentCategory(categoryInfo, categories),
         posts: toPostRefs(posts),
@@ -85,6 +88,14 @@ const categoryPosts: CategoryWithPosts[] = (
             <span class="absolute top-3.5 left-3.5 z-10 inline-flex items-center gap-1.5 rounded-xs border border-white/16 bg-black/48 px-1.5 py-0.5 font-mono text-[11px] font-semibold tracking-[0.12em] text-white/92 backdrop-blur-xs tabular-nums" aria-hidden="true">
               <span>{indexLabel}</span>
             </span>
+            {category.photoCredit && (
+              <PhotoCredit
+                photographer={category.photoCredit.photographer}
+                provider={category.photoCredit.provider}
+                compact
+                className="absolute top-3.5 left-14 z-10 max-w-[calc(100%-11rem)]"
+              />
+            )}
             {parentCategory?.name ? (
               <span class="absolute top-3 right-3 z-10 rounded border border-white/22 bg-black/48 px-2 py-0.5 text-[11px] font-medium text-white/92 backdrop-blur-xs">
                 {translateCategoryName(parentCategory.name, locale)}

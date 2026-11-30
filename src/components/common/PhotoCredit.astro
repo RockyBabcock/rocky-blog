@@ -1,0 +1,22 @@
+---
+interface Props {
+  photographer: string;
+  provider: string;
+  compact?: boolean;
+  className?: string;
+}
+
+const { photographer, provider, compact = false, className = '' } = Astro.props;
+const creditLabel = `Photo by ${photographer}, sourced from ${provider}`;
+---
+
+<span
+  class:list={['photo-credit-chip', compact && 'photo-credit-chip--compact', className]}
+  title={creditLabel}
+  aria-label={creditLabel}
+  role="note"
+>
+  <span class="photo-credit-chip__label">PLATE</span>
+  <span class="photo-credit-chip__divider" aria-hidden="true"></span>
+  <span class="photo-credit-chip__name">{photographer}</span>
+</span>

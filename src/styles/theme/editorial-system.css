@@ -73,6 +73,8 @@
   border: 1px solid hsl(var(--border) / 0.9);
   border-radius: 0.875rem;
   background-color: color-mix(in oklab, hsl(var(--card)) 78%, hsl(var(--background)));
+  background-image: radial-gradient(circle, hsl(var(--foreground) / 0.022) 0.55px, transparent 0.8px);
+  background-size: 9px 9px;
   box-shadow:
     0 1px 2px rgba(24, 30, 27, 0.035),
     0 16px 38px -26px rgba(24, 30, 27, 0.14);
@@ -98,6 +100,8 @@
 .dark .editorial-paper-surface {
   border-color: hsl(var(--border) / 0.88);
   background-color: color-mix(in oklab, hsl(var(--card)) 62%, hsl(var(--background)));
+  background-image: radial-gradient(circle, hsl(var(--foreground) / 0.03) 0.55px, transparent 0.8px);
+  background-size: 10px 10px;
   box-shadow:
     0 1px 2px rgba(0, 0, 0, 0.28),
     0 18px 40px -24px rgba(0, 0, 0, 0.58);
@@ -480,6 +484,56 @@
   background: rgb(255 255 255 / 0.12);
   border-color: rgb(255 255 255 / 0.22);
   backdrop-filter: blur(4px);
+}
+
+/* Small photographic plate credits: provenance stays visible without competing with titles. */
+.photo-credit-chip {
+  display: inline-flex;
+  min-width: 0;
+  max-width: 100%;
+  align-items: center;
+  gap: 0.35rem;
+  overflow: hidden;
+  border: 1px solid rgb(255 255 255 / 0.2);
+  border-radius: 3px;
+  background: rgb(10 15 13 / 0.62);
+  padding: 0.2rem 0.42rem;
+  color: rgb(255 255 255 / 0.9);
+  font-family: var(--font-editorial-mono);
+  font-size: 0.58rem;
+  line-height: 1.25;
+  letter-spacing: 0.035em;
+  backdrop-filter: blur(6px);
+  pointer-events: none;
+  user-select: none;
+}
+
+.photo-credit-chip--compact {
+  gap: 0.25rem;
+  padding: 0.16rem 0.3rem;
+  font-size: 0.5rem;
+}
+
+.photo-credit-chip__label {
+  flex: 0 0 auto;
+  color: rgb(255 255 255 / 0.62);
+  font-size: 0.9em;
+  font-weight: 700;
+  letter-spacing: 0.13em;
+}
+
+.photo-credit-chip__divider {
+  width: 1px;
+  height: 0.6rem;
+  flex: 0 0 auto;
+  background: rgb(255 255 255 / 0.28);
+}
+
+.photo-credit-chip__name {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
 }
 
 /* Compact editorial row left accent hairline on hover */

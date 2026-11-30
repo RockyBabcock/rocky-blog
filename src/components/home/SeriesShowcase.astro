@@ -7,6 +7,7 @@
 
 import BotanicalMarks from '@components/common/BotanicalMarks.astro';
 import EditorialKicker from '@components/common/EditorialKicker.astro';
+import PhotoCredit from '@components/common/PhotoCredit.astro';
 import ResponsiveImage from '@components/common/ResponsiveImage.astro';
 import SeriesShowcaseProgress, { type SeriesShowcaseProgressProps } from '@components/home/SeriesShowcaseProgress';
 import { Routes } from '@constants/router';
@@ -64,6 +65,7 @@ const seriesCards = (
         title,
         description: plainDesc,
         cover,
+        photoCredit: coverSelection.entry,
         lqip: getLqipProps(cover),
         seriesHref: localizedPath(`/${series.slug}`, locale),
         issueCount: posts.length,
@@ -121,6 +123,14 @@ const seriesCards = (
                 <Icon name={series.icon} class="size-3.5" aria-hidden="true" />
                 <span>{t(locale, 'series.postCount', { count: series.issueCount })}</span>
               </div>
+              {series.photoCredit && (
+                <PhotoCredit
+                  photographer={series.photoCredit.photographer}
+                  provider={series.photoCredit.provider}
+                  compact
+                  className="absolute right-3 bottom-3 z-20 max-w-[calc(100%-1.5rem)]"
+                />
+              )}
             </a>
 
             <BotanicalMarks variant="watermark-branch" />
