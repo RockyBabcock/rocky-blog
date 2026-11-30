@@ -3,6 +3,7 @@
 > **最后核对日期：** 2026-11-29（Pacific）  
 > **代码验证基线：** `main`，`6bea667034c5afc08b27e355a5d70ef9afd66a4c`  
 > **设计与 Agent 文档基线：** `main`，`3185ecff7eb47a54ee714cd60712ebb0a28bfcc9`  
+> **状态交接核验：** `main`，`6ea039030549ef59ba530898ed821f2b01f35a9f`  
 > 本文记录可从当前仓库、CI 和部署状态核实的事实，以及维护者已经明确的产品要求。它不是虚构的进度百分比，也不代替代码验证。后续提交可能改变状态；每次交付都应重新核对。
 
 ## 1. 项目是什么
@@ -125,11 +126,11 @@ Rocky Blog 是一个由外部 MuseAI 提供文章内容、以阅读和发现为�
 **代码验证基线：** `main`，commit `6bea667034c5afc08b27e355a5d70ef9afd66a4c`（2026-11-29 Pacific）。
 
 - **Vercel 生产部署：** [`dpl_Dz57WwNHzctMPdd4LNXxkgPK6MrB`](https://vercel.com/rockybabcocks-projects/rocky-blog/Dz57WwNHzctMPdd4LNXxkgPK6MrB) — **READY**；部署提交与上述代码基线一致。
-- **Vercel commit status：** **success**。
+- **Vercel commit status：** 代码修复与设计文档提交均为 **success**；状态文档本身的上一版刷新提交 [`dpl_E1jKERK7w9wUCfJjErP5S9oEUDya`](https://vercel.com/rockybabcocks-projects/rocky-blog/E1jKERK7w9wUCfJjErP5S9oEUDya) 也为 **READY**。
 - **构建问题修复：** `638c96d` 的 `pnpm-lock.yaml` 比 `package.json` 多出 `@radix-ui/react-dropdown-menu` importer 记录，导致 `pnpm install --frozen-lockfile` 报 `ERR_PNPM_OUTDATED_LOCKFILE`。`6bea667` 移除了这段未使用的 lockfile 记录，Vercel 随后完成依赖安装和 Astro 静态构建。
 - **Sakura 动画清理：** 删除未被页面引用的 `SakuraPetals.astro`、`petal-physics.ts` 及其测试；`Cover.astro` 从未挂载该 canvas。主站不再保留这套花瓣循环动画代码。
 - **旧封面资源：** 当前仓库没有 `public/img/cover/` 目录或旧二次元封面图片文件。文章内容目录中的动漫主题文章属于内容，不是封面资源，不因主题词被删除。
-- **设计 / Agent 文档：** `3185ecff7eb47a54ee714cd60712ebb0a28bfcc9` 扩展了跨行业设计参考、开源 UI / motion 仓库参考，并同步更新前端 Prompt 与 Agent 规则。该提交只改文档和 Agent 指引，不改变应用运行时代码；对应 Vercel 部署在本次状态核对时仍为 **BUILDING / Pending**，需以部署页最终结果为准。
+- **设计 / Agent 文档：** `3185ecff7eb47a54ee714cd60712ebb0a28bfcc9` 扩展了跨行业设计参考、开源 UI / motion 仓库参考，并同步更新前端 Prompt 与 Agent 规则。该提交只改文档和 Agent 指引，不改变应用运行时代码；对应 Vercel 生产部署 [`dpl_59fErm4LQnQVGzTHZCfJYSiHJzp8`](https://vercel.com/rockybabcocks-projects/rocky-blog/59fErm4LQnQVGzTHZCfJYSiHJzp8) — **READY / success**，297 个静态页面已生成。
 - **未运行的验证：** 本轮没有在本地执行完整 `pnpm check`、`pnpm lint`、`pnpm test` 或 Playwright 浏览器视觉回归。Vercel READY 只证明生产安装与 Astro 构建通过，不等于以上专项测试都通过。
 
 **图库二进制状态：** `cover-gallery.json` 有 7 条逐一核对过 Unsplash 原始作品页、摄影师及许可标识的记录；但 `public/img/gallery/` 目前只有 `README.md` 和原创 `_placeholder.svg`，7 张 WebP 尚未导入。当前线上页面仍会使用占位图，不能将这 7 条 manifest 记录描述成已上线摄影资源。同步命令见 [COVER-GALLERY.md](./media/COVER-GALLERY.md)。
