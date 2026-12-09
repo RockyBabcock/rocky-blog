@@ -35,6 +35,7 @@ const blogCollection = defineCollection({
     link: z.string().optional(),
     date: dateInSiteTimezone,
     updated: dateInSiteTimezone.optional(),
+    // Legacy frontmatter compatibility only; rendered covers resolve from the curated local photo gallery.
     cover: z.string().optional(),
     tags: z.array(z.string()).optional(),
     // Preserve compatibility with posts migrated from Hexo.

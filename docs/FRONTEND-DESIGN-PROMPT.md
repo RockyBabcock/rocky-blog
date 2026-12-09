@@ -68,6 +68,8 @@ Whitespace is a design tool, not a substitute for content. Keep the page breatha
 
 Before editing, read [`docs/design/EDITORIAL-REFERENCE-AND-ADAPTATION.md`](./design/EDITORIAL-REFERENCE-AND-ADAPTATION.md) and [`docs/design/INTERFACE-DESIGN-REFERENCE-EXPANSION.md`](./design/INTERFACE-DESIGN-REFERENCE-EXPANSION.md). The second guide expands the benchmark set beyond blog themes to premium product interfaces, creative portfolios, experimental editorial sites, photography-led storytelling, and open-source component systems. For photography, also read [`docs/media/COVER-GALLERY.md`](./media/COVER-GALLERY.md) and [`docs/overview/13-cover-gallery.md`](./overview/13-cover-gallery.md).
 
+The benchmark set is deliberate. Refresh the shortlist from current live work rather than treating any dated list as permanent: Awwwards / FWA / CSS Design Awards daily winners, Website Design Awards' current editorial / experimental / portfolio selections, and Sqrap's real-site catalogue are useful discovery entry points. Recent 2026 award coverage highlights guided sequences, film texture, kinetic typography, and restraint; use these as hypotheses to test, not as a checklist to apply everywhere. Prioritize patterns that make browsing, reading, and visual storytelling clearer.
+
 The benchmark set is deliberate:
 
 - **AstroPaper:** accessible blog information architecture, archives, tags, pagination, breadcrumbs, TOC, and responsive reader controls.
@@ -84,7 +86,8 @@ The benchmark set is deliberate:
 - **The Verge:** separate high-attention story presentation from a dependable latest chronological stream; do not allow featured content to disrupt the Latest Writing order.
 - **Stripe Press:** tactile editorial surfaces, cover art as an object, disciplined typography, and precise metadata.
 - **A List Apart + USWDS:** concise introductions, semantic headings, readable body measure, and long-form line-height discipline.
-- **2026 Webby / CSS Design Awards / Awwwards:** use award indexes to discover high-craft visual design and functional experiences; inspect actual live examples rather than copying screenshots.
+- **2026 Webby / CSS Design Awards / Awwwards / Website Design Awards:** use current award indexes to discover high-craft visual design, material-driven sites, storytelling, original navigation, and functional experiences; inspect actual live examples rather than copying screenshots.
+- **Sqrap (`jaequery/sqrap`):** use its live-site screenshot and section-pattern catalogue to compare real websites by industry, style, page pattern, and visual structure. Treat it as a research index only, not a production dependency or permission to copy another site's assets.
 - **Unseen Studio / Bruno Simon / Rive:** study studio-level art direction, spatial interaction, and stateful motion as advanced references; reject unnecessary WebGL or heavy canvas on a reading site.
 - **React Bits / Motion Primitives / Magic UI / Aceternity UI:** inspect open-source micro-interactions, section compositions, and motion ideas; translate useful patterns into the existing stack without adding these libraries by default.
 
@@ -111,7 +114,7 @@ Use the expanded design guide as a research map, not as a template catalogue. St
 The local photo gallery is the sole default cover source. It replaces the previous numbered anime illustration set.
 
 - Read `docs/media/COVER-GALLERY.md` and inspect `src/lib/media/cover-gallery.json`.
-- The manifest currently contains seven source-page records checked against their Unsplash photo pages and license labels. Their optimized WebP binaries have not yet been checked into `public/img/gallery/`; until synchronization succeeds, the UI must continue to use the neutral SVG fallback. Never describe that placeholder as a photograph.
+- The current manifest contains **26 provenance records**: 7 Unsplash photographs under the Unsplash License and 19 Wikimedia Commons photographs marked CC0 1.0. All 26 optimized WebP files are already checked into `public/img/gallery/`. Verify the actual directory and manifest before editing; do not repeat the obsolete claim that the gallery contains only seven metadata records or that its binaries are missing.
 - Expand the library gradually toward 24–36 diverse landscape / architecture / nature photographs after individually verifying each source page and importing its local binary. Prioritize variety over hitting a quota.
 - Prefer Pexels, Unsplash, and Wikimedia Commons files explicitly marked CC0 1.0. Check each individual image page, creator, exact license, and source URL; record all provenance in the manifest.
 - Prefer wide, crop-friendly photos: coastlines, forests, mountains, deserts, lakes, rivers, clouds, architecture, city streets, textures, and documentary landscape details.

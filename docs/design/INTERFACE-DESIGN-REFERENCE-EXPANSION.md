@@ -258,3 +258,32 @@ For each chosen reference, document four things before coding:
 4. The desktop, mobile, light / dark, keyboard, reduced-motion, and performance checks needed to accept it.
 
 Use no more than two strong reference ideas in a single homepage module at once. The resulting page should feel richly art-directed, not like a gallery of unrelated demos.
+
+
+## 8. Research refresh — 2026-12-08
+
+The reference field should be refreshed from current live work before each major design pass. Award indexes are discovery tools, not objective proof that every awarded technique belongs on an editorial reading site.
+
+### Current award and discovery indexes
+
+| Reference | What to inspect | Rocky adaptation |
+|---|---|---|
+| [Awwwards / FWA / CSS Design Awards trend archive — EXHIBITA](https://awards.exhibita.design/) | Recent winners, guided narrative sequences, cinematic image direction, tactile film texture, kinetic typography, restraint, and navigation patterns. The index is updated 8 December 2026 and tracks hundreds of award-winning sites. | Choose one meaningful visual/storytelling gesture for a module; avoid copying a full motion showcase or adding decorative animation to every section. |
+| [Website Design Awards — December 2026](https://websitedesignawards.com/archive/2026/12) | Current winners across product, editorial, portfolio, cultural, developer, and experimental categories. Compare Design, Innovation, Usability, and Accessibility rather than studying appearance alone. | Find ideas for editorial discovery, reading navigation, archive interfaces, and accessible responsive compositions. |
+| [CSS Design Awards](https://cssdesignawards.com/) | Daily award pages and jury commentary, including visual material, UI, UX, and innovation evaluations. | Study the real implementation and content hierarchy behind a strong first impression, not just screenshot aesthetics. |
+| [Sqrap — open design inspiration catalogue](https://github.com/jaequery/sqrap) · [live catalogue](https://www.sqrap.com/) | Real websites, captured desktop/mobile screens, page patterns, industry, style, color, and section-level examples. Its public `/designs.md` catalogue is useful for agents. | Use it to compare real patterns for magazine fronts, photography archives, navigation, profiles, topic indexes, and article layouts. Do not install Sqrap or copy its screenshots/assets into Rocky. |
+| [Memorables — Best Websites of 2026](https://memorables.com/) | Strong websites whose concept is organized around a clear interaction or storytelling sequence. | Look for one strong concept per page and make sure it improves content discovery rather than distracting from articles. |
+
+### How to use 2026 references without making Rocky a trend collage
+
+The latest design indexes surface several useful hypotheses: guided sequences can give long pages a clearer narrative; film texture and kinetic typography can add identity; restrained palettes and one unfamiliar interaction can make a page memorable. These techniques are not automatically suitable for Rocky. Evaluate each one against reading comfort, content density, accessibility, mobile behavior, and build/runtime cost.
+
+For each candidate pattern, record:
+
+1. The original live-site URL and the exact page / section inspected.
+2. Its design principle (composition, hierarchy, transitions, image treatment, interaction, or surface).
+3. The specific Rocky page or component where it solves a real problem.
+4. The smallest implementation that achieves the benefit using existing Astro / React / CSS / Motion primitives.
+5. The verification method across desktop, mobile, light/dark, keyboard, and reduced-motion states.
+
+Never turn the homepage into a collage of award-showcase effects. Prefer a coherent visual narrative that combines editorial authority, photography, precise product-interface craft, and tactile detail. No anime, manga, kawaii, character art, anime-style scenery, or continuous particle decoration.

@@ -107,9 +107,9 @@ Before creating an abstraction, search for an existing equivalent. Search all im
 
 - All default covers must use the single local gallery in `src/lib/media/`; read [`docs/overview/13-cover-gallery.md`](./docs/overview/13-cover-gallery.md) and [`docs/media/COVER-GALLERY.md`](./docs/media/COVER-GALLERY.md) before changing image or cover behavior.
 - Keep responsibilities separated: `cover-gallery.json` stores provenance, `cover-gallery-core.ts` owns pure validation / stable selection, `cover-gallery.ts` discovers local files and exposes selection APIs, and `syncCoverGallery.ts` imports optimized binaries.
-- Components must call `getCoverSelectionForKey()` when both the local file path and attribution are needed, or `getCoverForKey()` when only the path is needed. Never duplicate hashing, shuffle cover arrays, or construct remote image URLs in components.
+- Components must call `getCoverSelectionForKey()` when both the local file path and attribution are needed, or `getCoverForKey()` when only the path is needed. Photographer plates must link to the original `sourceUrl` so provenance is inspectable. Never duplicate hashing, shuffle cover arrays, or construct remote image URLs in components.
 - Every selection key must be stable across builds and locales (article slug, category slug, series slug, or a documented site key). A manifest entry is unavailable until its local image file is committed.
-- No frontmatter or YAML cover override may bypass the curated gallery. Do not hotlink Unsplash / Pexels / Wikimedia image CDNs at runtime.
+- No frontmatter or YAML cover override may bypass the curated gallery. The legacy `cover` field may remain in the content schema for import compatibility, but rendered cover surfaces must ignore it. Do not hotlink Unsplash / Pexels / Wikimedia image CDNs at runtime.
 
 ### Client navigation lifecycle
 

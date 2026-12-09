@@ -66,7 +66,7 @@ Rocky Blog 的默认封面使用本地摄影图库。图库是维护者管理的
 
 ## 当前图库状态
 
-manifest 目前包含 26 条 Unsplash 记录，覆盖山岳湖泊、海岸地貌、森林雾气与当代建筑光影。每条记录均已完成原始作品页核验（摄影师、具体作品与 **Free to use under the Unsplash License** 标识），并通过 `pnpm gallery:sync` 与 `pnpm generate:lqips` 将全部 26 张优化后的本地 WebP 资产同步至 `public/img/gallery/`（连同 `src/assets/lqips.json` 占位数据）。
+manifest 目前包含 **26 条摄影记录**：7 条来自 Unsplash（Unsplash License），19 条来自 Wikimedia Commons（CC0 1.0），覆盖山岳湖泊、海岸地貌、森林雾气、沙丘、瀑布、峡谷与当代建筑光影。26 张优化后的本地 WebP 均已提交至 `public/img/gallery/`，并通过 `pnpm gallery:sync` 与 `pnpm generate:lqips` 生成对应的本地图片与 LQIP 数据。每条记录保留摄影师、原始作品页、下载来源、许可链接和核验日期；来源页核验不替代对画面中人物、商标、建筑作品和其他第三方权利的检查。
 
 运行时图库现已由这 26 张同源本地 WebP 驱动，无远程图片 CDN 热链；`_placeholder.svg` 继续保留作为资产缺失时的中性回退。
 

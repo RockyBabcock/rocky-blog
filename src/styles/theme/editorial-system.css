@@ -504,8 +504,13 @@
   line-height: 1.25;
   letter-spacing: 0.035em;
   backdrop-filter: blur(6px);
-  pointer-events: none;
+  cursor: pointer;
   user-select: none;
+}
+
+.photo-credit-chip:focus-visible {
+  outline: 2px solid rgb(255 255 255 / 0.9);
+  outline-offset: 3px;
 }
 
 .photo-credit-chip--compact {

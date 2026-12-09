@@ -2,21 +2,24 @@
 interface Props {
   photographer: string;
   provider: string;
+  sourceUrl: string;
   compact?: boolean;
   className?: string;
 }
 
-const { photographer, provider, compact = false, className = '' } = Astro.props;
-const creditLabel = `Photo by ${photographer}, sourced from ${provider}`;
+const { photographer, provider, sourceUrl, compact = false, className = '' } = Astro.props;
+const creditLabel = `Photo by ${photographer} on ${provider}; open the original photo page`;
 ---
 
-<span
+<a
+  href={sourceUrl}
+  target="_blank"
+  rel="noopener noreferrer"
   class:list={['photo-credit-chip', compact && 'photo-credit-chip--compact', className]}
   title={creditLabel}
   aria-label={creditLabel}
-  role="note"
 >
   <span class="photo-credit-chip__label">PLATE</span>
   <span class="photo-credit-chip__divider" aria-hidden="true"></span>
   <span class="photo-credit-chip__name">{photographer}</span>
-</span>
+</a>

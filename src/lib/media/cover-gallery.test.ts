@@ -1,4 +1,6 @@
 import assert from 'node:assert/strict';
+import { readdir, readFile } from 'node:fs/promises';
+import { resolve } from 'node:path';
 import { describe, it } from 'node:test';
 import {
   COVER_GALLERY_PLACEHOLDER,
@@ -68,5 +70,26 @@ describe('cover gallery', () => {
     assert.equal(distributedIds.size, entries.length);
     assert.equal(selectCoverPath('anything', []), undefined);
     assert.equal(COVER_GALLERY_PLACEHOLDER, '/img/gallery/_placeholder.svg');
+  });
+
+  it('keeps every approved manifest record backed by a checked-in local WebP asset', async () => {
+    const root = process.cwd();
+    const manifest = JSON.parse(
+      await readFile(resolve(root, 'src/lib/media/cover-gallery.json'), 'utf8'),
+    ) as { version: number; entries: unknown[] };
+    const galleryFiles = await readdir(resolve(root, 'public/img/gallery'));
+    const localWebpFiles = new Set(
+      galleryFiles
+        .filter((file) => file.toLowerCase().endsWith('.webp'))
+        .map((file) => `/img/gallery/${file}`),
+    );
+
+    assert.equal(manifest.version, 1);
+    assert.equal(manifest.entries.length, 26);
+    const resolved = resolveCoverGallery(manifest.entries, localWebpFiles);
+    assert.equal(resolved.length, manifest.entries.length);
+    assert.equal(localWebpFiles.size, resolved.length);
+    assert.equal(new Set(resolved.map((entry) => entry.id)).size, resolved.length);
+    assert.ok(resolved.every((entry) => entry.file.endsWith('.webp')));
   });
 });
