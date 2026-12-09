@@ -74,14 +74,13 @@ describe('cover gallery', () => {
 
   it('keeps every approved manifest record backed by a checked-in local WebP asset', async () => {
     const root = process.cwd();
-    const manifest = JSON.parse(
-      await readFile(resolve(root, 'src/lib/media/cover-gallery.json'), 'utf8'),
-    ) as { version: number; entries: unknown[] };
+    const manifest = JSON.parse(await readFile(resolve(root, 'src/lib/media/cover-gallery.json'), 'utf8')) as {
+      version: number;
+      entries: unknown[];
+    };
     const galleryFiles = await readdir(resolve(root, 'public/img/gallery'));
     const localWebpFiles = new Set(
-      galleryFiles
-        .filter((file) => file.toLowerCase().endsWith('.webp'))
-        .map((file) => `/img/gallery/${file}`),
+      galleryFiles.filter((file) => file.toLowerCase().endsWith('.webp')).map((file) => `/img/gallery/${file}`),
     );
 
     assert.equal(manifest.version, 1);
