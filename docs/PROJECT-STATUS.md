@@ -1,9 +1,9 @@
 # Rocky Blog — 项目需求、状态与 Agent 交接
 
-> **最后核对日期：** 2026-11-29（Pacific）  
-> **代码验证基线：** `main`，`6bea667034c5afc08b27e355a5d70ef9afd66a4c`  
-> **设计与 Agent 文档基线：** `main`，`3185ecff7eb47a54ee714cd60712ebb0a28bfcc9`  
-> **状态交接核验：** `main`，`6ea039030549ef59ba530898ed821f2b01f35a9f`  
+> **最后核对日期：** 2026-12-08（Pacific）  
+> **代码与图库验证基线：** `main`，`10354db4ada67c5f5c3aeb05d44420ee8f8980bc`  
+> **设计参考与 Agent 规范基线：** `main`，`10354db4ada67c5f5c3aeb05d44420ee8f8980bc`  
+> **已验证生产部署：** [`dpl_GBJq3yWvXPitgtgUX912PKs5kVBL`](https://vercel.com/rockybabcocks-projects/rocky-blog/GBJq3yWvXPitgtgUX912PKs5kVBL) — READY  
 > 本文记录可从当前仓库、CI 和部署状态核实的事实，以及维护者已经明确的产品要求。它不是虚构的进度百分比，也不代替代码验证。后续提交可能改变状态；每次交付都应重新核对。
 
 ## 1. 项目是什么
@@ -123,19 +123,17 @@ Rocky Blog 是一个由外部 MuseAI 提供文章内容、以阅读和发现为�
 
 ## 4. 已确认的验证状态
 
-**代码验证基线：** `main`，commit `6bea667034c5afc08b27e355a5d70ef9afd66a4c`（2026-11-29 Pacific）。
+**代码验证基线：** `main`，commit `10354db4ada67c5f5c3aeb05d44420ee8f8980bc`（2026-12-08 Pacific）。
 
-- **Vercel 生产部署：** [`dpl_Dz57WwNHzctMPdd4LNXxkgPK6MrB`](https://vercel.com/rockybabcocks-projects/rocky-blog/Dz57WwNHzctMPdd4LNXxkgPK6MrB) — **READY**；部署提交与上述代码基线一致。
-- **Vercel commit status：** 代码修复与设计文档提交均为 **success**；状态文档本身的上一版刷新提交 [`dpl_E1jKERK7w9wUCfJjErP5S9oEUDya`](https://vercel.com/rockybabcocks-projects/rocky-blog/E1jKERK7w9wUCfJjErP5S9oEUDya) 也为 **READY**。
-- **构建问题修复：** `638c96d` 的 `pnpm-lock.yaml` 比 `package.json` 多出 `@radix-ui/react-dropdown-menu` importer 记录，导致 `pnpm install --frozen-lockfile` 报 `ERR_PNPM_OUTDATED_LOCKFILE`。`6bea667` 移除了这段未使用的 lockfile 记录，Vercel 随后完成依赖安装和 Astro 静态构建。
-- **Sakura 动画清理：** 删除未被页面引用的 `SakuraPetals.astro`、`petal-physics.ts` 及其测试；`Cover.astro` 从未挂载该 canvas。主站不再保留这套花瓣循环动画代码。
-- **旧封面资源：** 当前仓库没有 `public/img/cover/` 目录或旧二次元封面图片文件。文章内容目录中的动漫主题文章属于内容，不是封面资源，不因主题词被删除。
-- **设计 / Agent 文档：** `3185ecff7eb47a54ee714cd60712ebb0a28bfcc9` 扩展了跨行业设计参考、开源 UI / motion 仓库参考，并同步更新前端 Prompt 与 Agent 规则。该提交只改文档和 Agent 指引，不改变应用运行时代码；对应 Vercel 生产部署 [`dpl_59fErm4LQnQVGzTHZCfJYSiHJzp8`](https://vercel.com/rockybabcocks-projects/rocky-blog/59fErm4LQnQVGzTHZCfJYSiHJzp8) — **READY / success**，297 个静态页面已生成。
-- **未运行的验证：** 本轮没有在本地执行完整 `pnpm check`、`pnpm lint`、`pnpm test` 或 Playwright 浏览器视觉回归。Vercel READY 只证明生产安装与 Astro 构建通过，不等于以上专项测试都通过。
+- **Vercel 生产部署：** [`dpl_GBJq3yWvXPitgtgUX912PKs5kVBL`](https://vercel.com/rockybabcocks-projects/rocky-blog/GBJq3yWvXPitgtgUX912PKs5kVBL) — **READY / success**；正式别名 `https://rocky-blog.vercel.app` 已指向该部署。
+- **构建恢复：** AI Studio 在 `25959f6` / `fdaa6fc` 的锁文件更新中重新加入 `@radix-ui/react-dropdown-menu` 根 importer，但 `package.json` 并未声明该依赖。Vercel 的 `pnpm install --frozen-lockfile` 因 `ERR_PNPM_OUTDATED_LOCKFILE` 失败。提交 `10354db` 移除了这一段多余 importer；随后依赖安装成功，Astro 完成 **297 个静态页面**，Pagefind 索引 **297 个页面**，414 个响应式图片输出完成或复用缓存。
+- **摄影图库：** `public/img/gallery/` 现在有 **26 张本地 WebP**，由 7 张 Unsplash License 照片与 19 张 Wikimedia Commons CC0 1.0 照片构成。每条来源记录保存在 `src/lib/media/cover-gallery.json`；旧的 `public/img/cover/` 目录与旧二次元封面文件不存在。图片在运行时从本地图库选择，不热链第三方图片 CDN。
+- **封面来源标注：** Featured、Series 和 Category 卡片的摄影署名现在链接回原始作品页；文章 frontmatter 的旧 `cover` 字段保留在 schema 中仅用于兼容，不参与渲染选择。
+- **反二次元边界：** 动漫、漫画、角色插画、樱花花瓣代码和旧封面资源不再作为视觉素材。保留 `src/content/blog/life/anime/` 这类真实文章分类与文章，不把编辑内容误删为封面资产。
+- **跨行业设计研究：** 更新了 AI Studio 前端 Prompt、Agent 规则与设计参考资料；增加当前 Awwwards / FWA / CSS Design Awards、Website Design Awards 与 Sqrap 实际网站图库作为研究入口。目标是吸收版式、材质、摄影叙事和交互原则，不复制某一模板或增加不必要依赖。
+- **验证边界：** Vercel 的生产 Astro 构建已通过，但本次没有在本地执行 `pnpm check`、`pnpm lint`、`pnpm test` 或 Playwright 浏览器视觉回归。新增的图库一致性测试已写入 `src/lib/media/cover-gallery.test.ts`，仍需在具备完整依赖的开发环境运行；不能把部署 READY 等同于专项测试全绿。
 
-**图库二进制状态：** `cover-gallery.json` 有 7 条逐一核对过 Unsplash 原始作品页、摄影师及许可标识的记录；但 `public/img/gallery/` 目前只有 `README.md` 和原创 `_placeholder.svg`，7 张 WebP 尚未导入。当前线上页面仍会使用占位图，不能将这 7 条 manifest 记录描述成已上线摄影资源。同步命令见 [COVER-GALLERY.md](./media/COVER-GALLERY.md)。
-
-**图库权利边界：** 核对 Unsplash 页面和许可标识不代表已独立清查照片画面中的所有第三方权利。图片二进制入库前仍需目视检查人物、商标、标识、艺术品及其他受保护对象。
+**图库权利边界：** Unsplash 或 Wikimedia 的图片许可解决的是作品本身在相应许可证下的使用问题，不自动清除照片画面中的人物肖像、商标、建筑作品、艺术品或其他第三方权利。对新增或替换图片，仍须逐张检查原始作品页、准确许可及画面中可能受保护的对象。来源署名链接用于追溯，并不替代权利审查。
 
 **状态更新规则：** 每次后续代码提交必须重新查看该提交的 GitHub Actions / Vercel 状态。文档-only 提交可引用最近一次已验证的代码基线，但应明确标记其自身部署检查状态。
 
@@ -145,7 +143,7 @@ Rocky Blog 是一个由外部 MuseAI 提供文章内容、以阅读和发现为�
 | --- | --- | --- |
 | 文档与 Agent 规则一致性 | **本次审查已完成**；后续随实现变更持续维护 | 产品范围、状态记录、Agent 入口、贡献指南、架构文档和专项 Skill 必须保持一致 |
 | 首页和主要页面的视觉丰富度 | 持续优化目标 | 以真实页面为对象逐模块改进；不得宣称已完成最终视觉验收 |
-| 跨行业视觉参考与本地图册 | 已扩展至 2026 Webby / CSS Design Awards / Awwwards、创意工作室作品集、摄影档案和 React Bits / Motion Primitives / Magic UI 等开源参考；7 条 Unsplash 来源记录已核对，但 7 张 WebP 尚未入库 | 先目视核查并同步真实照片；AI Studio 按 `docs/FRONTEND-DESIGN-PROMPT.md` 和 `docs/design/INTERFACE-DESIGN-REFERENCE-EXPANSION.md` 重新设计，不复制单一品牌、不加动漫和花瓣特效 |
+| 跨行业视觉参考与本地图册 | 已扩展至当前设计奖项、创意工作室、真实网站截图目录及 React Bits / Motion Primitives / Magic UI 等开源参考；26 张本地 WebP 已入库（7 Unsplash + 19 Wikimedia CC0） | AI Studio 按 `docs/FRONTEND-DESIGN-PROMPT.md` 和 `docs/design/INTERFACE-DESIGN-REFERENCE-EXPANSION.md` 进行跨行业研究与视觉改造；新增图片逐张核验来源、许可证和画面中的第三方权利 |
 | 四种语言的 UI 完整性 | 已有四套字典，持续回归 | 新增文案时同步四种语言；文章译文逐篇核实 |
 | 真实浏览器 / 移动端回归 | 需要按变更范围执行 | CI 绿色不等于浏览器专项测试通过 |
 | 规范 URL / 域名 | **需要维护者确认** | `config/site.yaml` 当前 `site.url` 为 `https://rockybabcock.github.io`，GitHub 仓库 Homepage 元数据为 `https://rocky-blog.vercel.app`。两者不同；canonical、sitemap、OG 绝对 URL 会受影响。不要推测哪一个才是最终主域名，也不要自行替换，需由维护者确认 |

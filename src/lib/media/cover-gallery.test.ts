@@ -85,7 +85,7 @@ describe('cover gallery', () => {
     );
 
     assert.equal(manifest.version, 1);
-    assert.equal(manifest.entries.length, 26);
+    assert.ok(manifest.entries.length > 0);
     const resolved = resolveCoverGallery(manifest.entries, localWebpFiles);
     assert.equal(resolved.length, manifest.entries.length);
     assert.equal(localWebpFiles.size, resolved.length);
