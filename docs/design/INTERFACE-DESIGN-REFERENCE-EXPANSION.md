@@ -287,3 +287,33 @@ For each candidate pattern, record:
 5. The verification method across desktop, mobile, light/dark, keyboard, and reduced-motion states.
 
 Never turn the homepage into a collage of award-showcase effects. Prefer a coherent visual narrative that combines editorial authority, photography, precise product-interface craft, and tactile detail. No anime, manga, kawaii, character art, anime-style scenery, or continuous particle decoration.
+ 
+
+### Specific cross-industry studies for Rocky's next redesign
+
+The December 8, 2026 Website Design Awards index reported 804 winners, including 170 Editorial-category sites and 159 entries tagged with an editorial visual style. Use category filters to find publishing, reading, archive, photography, and typography patterns rather than taking inspiration from the newest campaign site alone.
+
+| Live reference | What is worth studying | What Rocky should adapt |
+|---|---|---|
+| [Gabriel Daniels Lifestyle — Editorial winner](https://websitedesignawards.com/site/gabriel-daniels-lifestyle) | Dark moss / olive atmosphere, expressive serif paired with precise uppercase coordinates, restrained ambient controls, careful editorial pacing. The jury also noted that some secondary captions approach low contrast. | A more memorable article / archive mood, forest-toned surfaces and data-like micro labels; preserve readable contrast and don't introduce ambient sound as a feature. |
+| [The Hour Atlas — Experimental winner](https://websitedesignawards.com/site/page6-maikl-agency) | A time-of-day dial, changing background luminance, serif + utility labels, a lightweight data model, and explicit reduced-motion handling. | Small purposeful timeline / archive navigation, color-aware overlays, and information graphics that remain fast and accessible; don't copy the solar calculator. |
+| [NOTREAL — Agency winner](https://websitedesignawards.com/site/notreal) | Oversized Swiss-style typography, high-contrast hierarchy, confident copy tone, and restraint instead of generic gradients. | Stronger typographic scale, section titles, and negative-space tension; don't imitate the intentionally image-free hero when Rocky needs photography to carry its identity. |
+| [The New Yorker](https://www.newyorker.com/) / [Stripe Press](https://press.stripe.com/) | Distinct editorial departments, strong lead-story hierarchy, photographic sequencing, archive authority, and print-like tactility. | Give Featured, Latest, Series, Topics, and Timeline their own visual roles while preserving a unified visual system. |
+| [Sqrap public design catalogue](https://www.sqrap.com/designs.md) | Public Markdown catalogue with real-site descriptions, desktop/mobile captures, palettes, and page sections in order. | Ask an agent to inspect several relevant *real pages* (magazine front, editorial archive, photography collection, portfolio, product UI), then document the exact pattern and source URL before coding. The public catalogue is a research tool, not a production dependency. |
+
+### Open-source component and interaction references — licence-aware
+
+Use these repositories to inspect implementation patterns, not as a reason to replace Rocky's component architecture:
+
+| Repository / library | Patterns to inspect | Adoption rule |
+|---|---|---|
+| [shadcn/ui](https://github.com/shadcn-ui/ui) + [Radix Primitives](https://github.com/radix-ui/primitives) | Composable primitives, keyboard support, focus behavior, semantic interaction contracts. | Keep existing primitives where they work; don't migrate the UI wholesale. |
+| [React Bits](https://github.com/DavidHDev/react-bits) | Distinctive text treatments, cursor responses, image reveals, background experiments, modular animations. | Check its current MIT + Commons Clause terms and each component's dependencies; avoid OGL / Three.js effects unless essential. |
+| [Motion Primitives](https://github.com/ibelick/motion-primitives) | Small motion patterns, list transitions, reveal choreography, layout changes. | The repository is MIT; translate only patterns that fit the existing Motion / CSS stack and reduced-motion behavior. |
+| [Magic UI](https://github.com/magicuidesign/magicui) | Hero treatments, editorial motion accents, display details, progress and text patterns. | The free component library is MIT according to its current upstream listing; confirm license and dependencies for the exact component before reuse. |
+| [Animate UI](https://github.com/imskyleen/animate-ui) | Animated interface primitives over Radix / Base UI / React Aria, touch and stateful controls. | The current comparison lists MIT with Commons Clause; verify upstream LICENSE and include only if it solves a real interaction problem. |
+| [21st.dev](https://21st.dev/) / [Uiverse](https://uiverse.io/) | Component discovery, alternative visual treatments, micro-interactions, interaction states. | Discovery only. Verify each individual author's license, accessibility, responsive behavior, and dependencies; do not paste unreviewed snippets into production. |
+
+A current third-party comparison of animated component libraries records materially different licences and motion implementations across React Bits, Motion Primitives, Magic UI, and Animate UI. This is a warning against treating “open source” as one blanket permission. Before importing any component, check its exact upstream license, transitive packages, bundle cost, client hydration, keyboard support, touch behavior, and `prefers-reduced-motion` handling. Prefer to re-implement a tiny pattern using Rocky's existing Astro / React / Tailwind / Motion code.
+
+**Reference study deliverable:** Before a substantial visual redesign, AI Studio should provide a compact reference matrix containing at least 8 references across award-winning sites, editorial publications, creative studios, product interfaces, photographic archives, and open-source component repositories. For each reference, record the actual page inspected, screenshot/section, one principle to borrow, the corresponding Rocky component, and what must explicitly *not* be copied. Then implement a coherent system rather than a collage of effects.

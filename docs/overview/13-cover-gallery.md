@@ -61,8 +61,9 @@ Rocky Blog 的默认封面使用本地摄影图库。图库是维护者管理的
 - `PostList.astro`：负责为文章卡片和紧凑行解析 `coverImage` prop。
 - `PostItemCard.astro` 与 `CompactPostRow.astro`：只展示传入的 `coverImage`，不自行决定图片。
 - `CategoryCards.astro`：按分类 link 稳定选择。
+- `PhotoCredit.astro`：提供摄影师署名。默认渲染为非交互标记；仅当不处于另一个链接内部时才传入 `link` 与 `sourceUrl`，生成指向原始作品页的链接。
 
-文章 frontmatter 的历史 `cover` 字段仍可能存在于兼容 schema 或旧内容中，但默认封面渲染不再读取它。`featuredCategories.image` 与 `featuredSeries.cover` 也不能绕过图库。
+文章 frontmatter 的历史 `cover` 字段仍可能存在于兼容 schema 或旧内容中，但默认封面渲染不再读取它。摄影署名必须避免嵌套交互元素：文章卡片自身已链接到文章，因此卡片内的 `PhotoCredit` 只显示静态摄影师标记；独立 Hero 和未嵌套在链接中的分类卡可将署名链接到 `sourceUrl`。`src/components/common/PhotoCredit.astro` 的 `link` prop 默认为 `false`，不要为了点击署名而在文章卡片链接内再生成 `<a>`。`featuredCategories.image` 与 `featuredSeries.cover` 也不能绕过图库。
 
 ## 当前图库状态
 
