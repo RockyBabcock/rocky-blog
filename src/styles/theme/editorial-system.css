@@ -504,8 +504,13 @@
   line-height: 1.25;
   letter-spacing: 0.035em;
   backdrop-filter: blur(6px);
-  cursor: pointer;
+  pointer-events: none;
   user-select: none;
+}
+
+.photo-credit-chip--link {
+  pointer-events: auto;
+  cursor: pointer;
 }
 
 .photo-credit-chip:focus-visible {
