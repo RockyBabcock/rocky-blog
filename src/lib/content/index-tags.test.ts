@@ -42,10 +42,9 @@ test('equal counts share a tier, name breaks ties, empty and uniform clouds are 
 
 
 test('tag counts include each tag at most once per post, ignoring case', () => {
-  const posts = [
-    { data: { tags: ['Astro', 'astro', 'CSS'] } },
-    { data: { tags: ['ASTRO', 'css'] } },
-  ] as unknown as Parameters<typeof getAllTags>[0];
+  const posts = [{ data: { tags: ['Astro', 'astro', 'CSS'] } }, { data: { tags: ['ASTRO', 'css'] } }] as unknown as Parameters<
+    typeof getAllTags
+  >[0];
 
   assert.deepEqual(getAllTags(posts), { astro: 2, css: 2 });
 });
