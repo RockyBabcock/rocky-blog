@@ -1,6 +1,18 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
-import { tagTier, tierTags } from './index-tags';
+import { getTagsWithArchives, tagTier, tierTags } from './index-tags';
+
+test('only tags used by multiple posts receive archive routes', () => {
+  assert.deepEqual(
+    getTagsWithArchives({ '我推的孩子': 1, 观后感: 1, Astro: 2, CSS: 3 }),
+    ['Astro', 'CSS'],
+  );
+});
+
+test('archive threshold can be raised without hiding tags from the tag index', () => {
+  assert.deepEqual(getTagsWithArchives({ single: 1, twice: 2, often: 4 }, 3), ['often']);
+  assert.deepEqual(getTagsWithArchives({}), []);
+});
 
 test('log tiers keep a few staple tags prominent and the long tail calm', () => {
   assert.deepEqual(

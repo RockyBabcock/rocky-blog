@@ -7,9 +7,19 @@ interface Props {
   count: number;
   tier: number;
   locale: string;
+  /** Single-use tags stay visible but do not link to an ungenerated archive. */
+  link?: boolean;
 }
-const { tag, count, tier, locale } = Astro.props;
+const { tag, count, tier, locale, link = true } = Astro.props;
+const dataTag = tag.toLowerCase();
+const label = t(locale, 'tag.viewTagPosts', { tag, count });
 ---
-<a class="index-tag" data-tag={tag.toLowerCase()} data-tier={tier} href={localizedPath(buildTagPath(tag), locale)} aria-label={t(locale, 'tag.viewTagPosts', { tag, count })}>
-  {tag}<sup aria-hidden="true">{count}</sup>
-</a>
+{link ? (
+  <a class="index-tag" data-tag={dataTag} data-tier={tier} href={localizedPath(buildTagPath(tag), locale)} aria-label={label}>
+    {tag}<sup aria-hidden="true">{count}</sup>
+  </a>
+) : (
+  <span class="index-tag" data-tag={dataTag} data-tier={tier} title={label}>
+    {tag}<sup aria-hidden="true">{count}</sup>
+  </span>
+)}

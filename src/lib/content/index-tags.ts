@@ -1,4 +1,25 @@
 /**
+ * Tag-index presentation and archive policy.
+ *
+ * The tag index can show every tag, while detail archives are generated only
+ * when a tag is used by at least two posts. This avoids thin one-post pages.
+ */
+
+/** Tags below this post count remain visible in the index but have no archive route. */
+export const MIN_POSTS_FOR_TAG_ARCHIVE = 2;
+
+/**
+ * Return tags that deserve their own archive page.
+ * Counts represent the number of distinct posts using each normalized tag.
+ */
+export function getTagsWithArchives(tags: Readonly<Record<string, number>>, minPostCount = MIN_POSTS_FOR_TAG_ARCHIVE): string[] {
+  return Object.entries(tags)
+    .filter(([, count]) => Number.isFinite(count) && count >= minPostCount)
+    .map(([tag]) => tag)
+    .sort((a, b) => a.localeCompare(b));
+}
+
+/**
  * Tiers come from a log scale against the most used tag: a handful of staple tags stand out,
  * the long tail stays calm, and singleton tags (tier 0) are left for the collapsed list.
  */

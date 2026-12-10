@@ -2,7 +2,7 @@
  * Single declaration site for every localized dynamic route's parameter space.
  *
  * Each route is declared once here and consumed twice: the root page exports
- * `<route>.root` and its `[lang]/` mirror exports `<route>.mirror`.
+ * `<route>.root` and its [lang]/ mirror exports `<route>.mirror`.
  */
 
 import { PAGINATION } from '@constants/layout';
@@ -16,6 +16,8 @@ import {
   getSortedPosts,
   normalizeTag,
 } from '@lib/content';
+import { getTagsWithArchives } from '@lib/content/index-tags';
+import { getAllTags } from '@lib/content/tags';
 import { categoryAtPath } from '@lib/content/index-categories';
 import { localePaths } from './utils';
 
@@ -29,8 +31,8 @@ export const postRoute = localePaths(async ({ locale }) => {
 
 export const tagRoute = localePaths(async ({ locale }) => {
   const posts = await getSortedPosts(locale);
-  const tags = new Set(posts.flatMap((post) => (post.data.tags ?? []).map(normalizeTag)));
-  return [...tags].map((tag) => ({ params: { tag: toTagParam(tag) }, props: { tag } }));
+  const tags = getTagsWithArchives(getAllTags(posts));
+  return tags.map((tag) => ({ params: { tag: toTagParam(tag) }, props: { tag } }));
 });
 
 export const categoryRoute = localePaths(async ({ locale }) => {

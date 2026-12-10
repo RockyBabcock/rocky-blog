@@ -36,7 +36,7 @@ const stats = [
       <div class="tag-cloud-list">{mainTags.map((tag) => <TagItem {...tag} locale={locale} />)}</div>
       {singleTags.length > 0 && <details class="tag-singletons">
         <summary>{t(locale, 'tag.singleTags', { count: singleTags.length })}</summary>
-        <div class="tag-cloud-list">{singleTags.map((tag) => <TagItem {...tag} locale={locale} />)}</div>
+        <div class="tag-cloud-list">{singleTags.map((tag) => <TagItem {...tag} locale={locale} link={false} />)}</div>
       </details>}
       <p class="tag-empty text-muted-foreground" data-tag-empty role="status" aria-live="polite" hidden={tags.length > 0}>{t(locale, 'tag.noMatches')}</p>
     </div>

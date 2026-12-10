@@ -11,36 +11,31 @@ import { encodeSlug } from '../url';
 export const normalizeTag = (tag: string) => tag.toLowerCase();
 
 /**
- * Convert tag to URL-safe slug
- * Replaces `/` with `-` for filesystem compatibility
+ * Convert a tag to a URL-safe slug.
+ * Replaces `/` with `-` for filesystem compatibility.
  */
 export const tagToSlug = (tag: string) => encodeSlug(normalizeTag(tag).replace(/\//g, '-'));
 
 /**
- * Build tag URL path, eg. C# -> /tags/c%23
- * @param tag Tag name
- * @returns URL path like "/tags/c%23"
+ * Build a tag URL path, e.g. C# -> /tags/c%23.
  */
 export const buildTagPath = (tag: string) => `/tags/${tagToSlug(tag)}`;
 
-/** WeakMap cache: reuse tag counts when the same posts array reference is passed */
+/** WeakMap cache: reuse tag counts when the same posts array reference is passed. */
 const tagsCache = new WeakMap<BlogPost[], Record<string, number>>();
 
 /**
- * Get all tags with their counts (case-insensitive)
+ * Get tag usage counts, counting a tag at most once per post.
+ * Keys are normalized so case differences do not create separate tags.
  */
 export const getAllTags = (posts: BlogPost[]) => {
   let cached = tagsCache.get(posts);
   if (cached) return cached;
 
   cached = posts.reduce<Record<string, number>>((acc, post) => {
-    const postTags = post.data.tags || [];
-    postTags.forEach((tag: string) => {
-      const normalized = normalizeTag(tag);
-      if (!acc[normalized]) {
-        acc[normalized] = 0;
-      }
-      acc[normalized]++;
+    const uniquePostTags = new Set((post.data.tags ?? []).map(normalizeTag));
+    uniquePostTags.forEach((tag) => {
+      acc[tag] = (acc[tag] ?? 0) + 1;
     });
     return acc;
   }, {});
