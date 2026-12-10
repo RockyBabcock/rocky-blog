@@ -16,9 +16,9 @@ import {
   getSortedPosts,
   normalizeTag,
 } from '@lib/content';
+import { categoryAtPath } from '@lib/content/index-categories';
 import { getTagsWithArchives } from '@lib/content/index-tags';
 import { getAllTags } from '@lib/content/tags';
-import { categoryAtPath } from '@lib/content/index-categories';
 import { localePaths } from './utils';
 
 /** Tags can contain `/`, which is not usable as a single route segment. */

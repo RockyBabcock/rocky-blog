@@ -1,12 +1,10 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import { getTagsWithArchives, tagTier, tierTags } from './index-tags';
+import { getAllTags } from './tags';
 
 test('only tags used by multiple posts receive archive routes', () => {
-  assert.deepEqual(
-    getTagsWithArchives({ '我推的孩子': 1, 观后感: 1, Astro: 2, CSS: 3 }),
-    ['Astro', 'CSS'],
-  );
+  assert.deepEqual(getTagsWithArchives({ 我推的孩子: 1, 观后感: 1, Astro: 2, CSS: 3 }), ['Astro', 'CSS']);
 });
 
 test('archive threshold can be raised without hiding tags from the tag index', () => {
@@ -40,4 +38,14 @@ test('equal counts share a tier, name breaks ties, empty and uniform clouds are 
     tierTags({ a: 2, b: 2, c: 20 }).map(({ tier }) => tier),
     [4, 1, 1],
   );
+});
+
+
+test('tag counts include each tag at most once per post, ignoring case', () => {
+  const posts = [
+    { data: { tags: ['Astro', 'astro', 'CSS'] } },
+    { data: { tags: ['ASTRO', 'css'] } },
+  ] as unknown as Parameters<typeof getAllTags>[0];
+
+  assert.deepEqual(getAllTags(posts), { astro: 2, css: 2 });
 });

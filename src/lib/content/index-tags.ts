@@ -12,7 +12,10 @@ export const MIN_POSTS_FOR_TAG_ARCHIVE = 2;
  * Return tags that deserve their own archive page.
  * Counts represent the number of distinct posts using each normalized tag.
  */
-export function getTagsWithArchives(tags: Readonly<Record<string, number>>, minPostCount = MIN_POSTS_FOR_TAG_ARCHIVE): string[] {
+export function getTagsWithArchives(
+  tags: Readonly<Record<string, number>>,
+  minPostCount = MIN_POSTS_FOR_TAG_ARCHIVE,
+): string[] {
   return Object.entries(tags)
     .filter(([, count]) => Number.isFinite(count) && count >= minPostCount)
     .map(([tag]) => tag)
