@@ -292,7 +292,12 @@ export default function SettingsPanelContent() {
                           return (
                             <div key={item.key} className="py-2.5 first:pt-1 last:pb-1">
                               <div className="flex items-center justify-between gap-3">
-                                <span className={cn('inline-flex items-center gap-2 text-sm', disabled && 'opacity-50')}>
+                                <span
+                                  className={cn(
+                                    'inline-flex shrink-0 items-center gap-2 text-sm whitespace-nowrap',
+                                    disabled && 'opacity-50',
+                                  )}
+                                >
                                   {item.icon && (
                                     <Icon icon={item.icon} className="text-primary/75 size-3.5 shrink-0" aria-hidden="true" />
                                   )}

@@ -6,12 +6,12 @@
 
 ## 设计方向
 
-视觉基调为 Premium Editorial × Contemporary Magazine × Sakura Botanical × Celestial Details。当前调色方向包含：
+视觉基调为 **Cinematic Editorial × Landscape Photography × Contemporary Interface Craft × Tactile Materials**。当前调色方向包含：
 
-- 暖亚麻色背景（例如 `#F6F4F0`）。
-- 柔和玫瑰色强调（例如 `#AC495F`）。
-- 暮色蓝灰辅助色（例如 `#556E86`）。
-- 深炭色文字 / 暗色表面（例如 `#17181D`）。
+- 暖石灰 / 纸张色背景（例如 `#F6F4F0`）。
+- 风化铜 / 克制矿物强调色。
+- 海洋蓝灰 / 苔藓绿辅助色（例如 `#556E86`）。
+- 深石墨 / 墨黑文字与暗色表面（例如 `#17181D`）。
 
 这些是方向性 token 参考，不代表所有组件应直接硬编码这些值。具体变量以主题 CSS 和设计 tokens 为准。
 
@@ -31,7 +31,7 @@
 
 主题切换应覆盖全局布局、导航、按钮、输入、弹层、文章正文、代码块、Mermaid、灯箱和设置面板。
 
-避免只在浅色主题下验证新增样式。检查弱化文本、细线和花瓣装饰在两个主题中的对比度。
+避免只在浅色主题下验证新增样式。检查弱化文本、细分隔线、图注标牌与暗调表面在两个主题中的对比度。
 
 ## 首屏主题初始化
 
@@ -43,4 +43,4 @@
 
 ## Reader preferences 与 theme 的区分
 
-主题（light / dark）不等于阅读排版设置。字号、行高、版心、对齐和字体预设属于 reader settings。保持两套设置独立，避免设置面板出现概念混乱。
+主题（light / dark）不等于阅读排版设置。字号、行高、版心、对齐和四套跨语言阅读字体预设（`editorial`、`serif`、`system`、`wenkai`）属于 reader settings。保持两套设置独立，避免设置面板出现概念混乱。

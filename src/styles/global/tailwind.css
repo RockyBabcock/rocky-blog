@@ -5,31 +5,12 @@
   }
 
   html {
-    --font-editorial-sans:
-      "SF Pro Text", -apple-system, BlinkMacSystemFont, "PingFang SC", "Hiragino Sans GB", "Noto Sans SC", "Microsoft YaHei",
-      "Segoe UI", Helvetica, Arial, sans-serif;
-    --font-editorial-serif:
-      "Iowan Old Style", "Palatino Linotype", "Book Antiqua", Georgia, "Songti SC", "Noto Serif CJK SC", "Source Han Serif SC",
-      "Hiragino Mincho ProN", serif;
-    --font-editorial-display:
-      "Iowan Old Style", "Palatino Linotype", Georgia, "Songti SC", "Noto Serif CJK SC", "Source Han Serif SC", "PingFang SC",
-      serif;
-    --font-editorial-mono:
-      "SF Mono", "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", monospace;
-    font-family: var(--font-editorial-sans);
+    font-family: var(--font-body);
     scroll-behavior: smooth;
     -webkit-font-smoothing: antialiased;
     -moz-osx-font-smoothing: grayscale;
     text-rendering: optimizeLegibility;
-  }
-
-  /* Japanese locale: use clean Kaku Gothic for UI/body sans and refined Mincho for display headings */
-  html:lang(ja) {
-    --font-editorial-sans:
-      "Hiragino Kaku Gothic ProN", "Hiragino Sans", "Yu Gothic", "Noto Sans JP", -apple-system, BlinkMacSystemFont, sans-serif;
-    --font-editorial-serif: "Hiragino Mincho ProN", "Yu Mincho", "Noto Serif JP", "Iowan Old Style", Georgia, serif;
-    --font-editorial-display: "Hiragino Mincho ProN", "Yu Mincho", "Noto Serif JP", "Iowan Old Style", Georgia, serif;
-    font-family: var(--font-editorial-sans);
+    text-autospace: normal;
   }
 
   body {
@@ -100,6 +81,7 @@
 
   .font-editorial-mono {
     font-family: var(--font-editorial-mono);
+    font-variant-numeric: tabular-nums;
   }
 
   .logo-text {

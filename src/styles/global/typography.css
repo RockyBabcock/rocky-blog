@@ -1,0 +1,284 @@
+/* ==========================================================================
+ * Rocky Blog Editorial Typography Foundation
+ *
+ * Layer 1 — Three-role build-time Latin variable font foundation:
+ *   1. "Rocky Display Serif"  -> Cormorant Garamond Variable (optically scaled)
+ *   2. "Rocky Editorial Sans" -> Plus Jakarta Sans Variable
+ *   3. "Rocky Precision Mono" -> JetBrains Mono Variable (tabular numerals)
+ *
+ * Only `latin` and `latin-ext` subsets are registered. `HeadMeta.astro` preloads
+ * exclusively the two above-the-fold `latin` normal `.woff2` files (~63 KB total),
+ * while `latin-ext` (French diacritics beyond U+00FF), `italic`, and `JetBrains Mono`
+ * stream on demand via native CSS `unicode-range` and `font-display: swap`.
+ *
+ * Layer 2 — Four zero-shard cross-language reader presets:
+ *   `editorial` (default), `serif`, `system`, `wenkai`
+ *   Switched exclusively via zero-specificity `:where()` root CSS custom properties.
+ * ========================================================================== */
+
+/* 1. Display Serif — Cormorant Garamond Variable (optical x-height & baseline calibration for CJK parity) */
+@font-face {
+  font-family: "Rocky Display Serif";
+  font-style: normal;
+  font-display: swap;
+  font-weight: 300 700;
+  size-adjust: 108%;
+  ascent-override: 92%;
+  descent-override: 24%;
+  src: url("@fontsource-variable/cormorant-garamond/files/cormorant-garamond-latin-wght-normal.woff2")
+    format("woff2-variations");
+  unicode-range:
+    U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122,
+    U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+
+@font-face {
+  font-family: "Rocky Display Serif";
+  font-style: normal;
+  font-display: swap;
+  font-weight: 300 700;
+  size-adjust: 108%;
+  ascent-override: 92%;
+  descent-override: 24%;
+  src: url("@fontsource-variable/cormorant-garamond/files/cormorant-garamond-latin-ext-wght-normal.woff2")
+    format("woff2-variations");
+  unicode-range:
+    U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F,
+    U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C0, U+2113, U+2C60-2C7F, U+A720-A7FF;
+}
+
+@font-face {
+  font-family: "Rocky Display Serif";
+  font-style: italic;
+  font-display: swap;
+  font-weight: 300 700;
+  size-adjust: 108%;
+  ascent-override: 92%;
+  descent-override: 24%;
+  src: url("@fontsource-variable/cormorant-garamond/files/cormorant-garamond-latin-wght-italic.woff2")
+    format("woff2-variations");
+  unicode-range:
+    U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122,
+    U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+
+@font-face {
+  font-family: "Rocky Display Serif";
+  font-style: italic;
+  font-display: swap;
+  font-weight: 300 700;
+  size-adjust: 108%;
+  ascent-override: 92%;
+  descent-override: 24%;
+  src: url("@fontsource-variable/cormorant-garamond/files/cormorant-garamond-latin-ext-wght-italic.woff2")
+    format("woff2-variations");
+  unicode-range:
+    U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F,
+    U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C0, U+2113, U+2C60-2C7F, U+A720-A7FF;
+}
+
+/* 2. Editorial Sans — Plus Jakarta Sans Variable */
+@font-face {
+  font-family: "Rocky Editorial Sans";
+  font-style: normal;
+  font-display: swap;
+  font-weight: 200 800;
+  size-adjust: 100%;
+  ascent-override: 96%;
+  descent-override: 24%;
+  src: url("@fontsource-variable/plus-jakarta-sans/files/plus-jakarta-sans-latin-wght-normal.woff2") format("woff2-variations");
+  unicode-range:
+    U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122,
+    U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+
+@font-face {
+  font-family: "Rocky Editorial Sans";
+  font-style: normal;
+  font-display: swap;
+  font-weight: 200 800;
+  size-adjust: 100%;
+  ascent-override: 96%;
+  descent-override: 24%;
+  src: url("@fontsource-variable/plus-jakarta-sans/files/plus-jakarta-sans-latin-ext-wght-normal.woff2")
+    format("woff2-variations");
+  unicode-range:
+    U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F,
+    U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C0, U+2113, U+2C60-2C7F, U+A720-A7FF;
+}
+
+@font-face {
+  font-family: "Rocky Editorial Sans";
+  font-style: italic;
+  font-display: swap;
+  font-weight: 200 800;
+  size-adjust: 100%;
+  ascent-override: 96%;
+  descent-override: 24%;
+  src: url("@fontsource-variable/plus-jakarta-sans/files/plus-jakarta-sans-latin-wght-italic.woff2") format("woff2-variations");
+  unicode-range:
+    U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122,
+    U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+
+@font-face {
+  font-family: "Rocky Editorial Sans";
+  font-style: italic;
+  font-display: swap;
+  font-weight: 200 800;
+  size-adjust: 100%;
+  ascent-override: 96%;
+  descent-override: 24%;
+  src: url("@fontsource-variable/plus-jakarta-sans/files/plus-jakarta-sans-latin-ext-wght-italic.woff2")
+    format("woff2-variations");
+  unicode-range:
+    U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F,
+    U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C0, U+2113, U+2C60-2C7F, U+A720-A7FF;
+}
+
+/* 3. Precision Mono — JetBrains Mono Variable */
+@font-face {
+  font-family: "Rocky Precision Mono";
+  font-style: normal;
+  font-display: swap;
+  font-weight: 100 800;
+  size-adjust: 96%;
+  src: url("@fontsource-variable/jetbrains-mono/files/jetbrains-mono-latin-wght-normal.woff2") format("woff2-variations");
+  unicode-range:
+    U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122,
+    U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+
+@font-face {
+  font-family: "Rocky Precision Mono";
+  font-style: normal;
+  font-display: swap;
+  font-weight: 100 800;
+  size-adjust: 96%;
+  src: url("@fontsource-variable/jetbrains-mono/files/jetbrains-mono-latin-ext-wght-normal.woff2") format("woff2-variations");
+  unicode-range:
+    U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F,
+    U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C0, U+2113, U+2C60-2C7F, U+A720-A7FF;
+}
+
+@font-face {
+  font-family: "Rocky Precision Mono";
+  font-style: italic;
+  font-display: swap;
+  font-weight: 100 800;
+  size-adjust: 96%;
+  src: url("@fontsource-variable/jetbrains-mono/files/jetbrains-mono-latin-wght-italic.woff2") format("woff2-variations");
+  unicode-range:
+    U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122,
+    U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+
+@font-face {
+  font-family: "Rocky Precision Mono";
+  font-style: italic;
+  font-display: swap;
+  font-weight: 100 800;
+  size-adjust: 96%;
+  src: url("@fontsource-variable/jetbrains-mono/files/jetbrains-mono-latin-ext-wght-italic.woff2") format("woff2-variations");
+  unicode-range:
+    U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F,
+    U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C0, U+2113, U+2C60-2C7F, U+A720-A7FF;
+}
+
+/* ==========================================================================
+ * Zero-Specificity Locale Stacks & Reader Preset Variable Matrix
+ * ========================================================================== */
+
+:where(html) {
+  /* Chinese (default) anti-SimSun serif stack: prioritizes refined Songti / Source Han / Noto Serif,
+     then falls back to modern anti-aliased CJK screen sans rather than jagged Windows SimSun. */
+  --font-stack-display-serif:
+    "Rocky Display Serif", "Songti SC", "STSong", "Source Han Serif SC", "Source Han Serif CN", "Noto Serif CJK SC",
+    "Noto Serif SC", "PingFang SC", "HarmonyOS Sans SC", "Microsoft YaHei UI", "Microsoft YaHei", sans-serif;
+  --font-stack-editorial-sans:
+    "Rocky Editorial Sans", "PingFang SC", "HarmonyOS Sans SC", "Hiragino Sans GB", "Microsoft YaHei UI", "Microsoft YaHei",
+    "Noto Sans SC", -apple-system, BlinkMacSystemFont, sans-serif;
+  --font-stack-humanist-kai:
+    "Rocky Display Serif", "LXGW WenKai", "LXGW WenKai Screen", "Kaiti SC", "STKaiti", "KaiTi", "PingFang SC",
+    "Microsoft YaHei UI", sans-serif;
+  --font-stack-precision-mono:
+    "Rocky Precision Mono", "JetBrains Mono", "SF Mono", ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas,
+    "Liberation Mono", monospace;
+
+  /* Layer 1: Fixed three-role site foundation */
+  --font-display: var(--font-stack-display-serif);
+  --font-body: var(--font-stack-editorial-sans);
+  --font-mono: var(--font-stack-precision-mono);
+
+  /* Backward-compatible semantic aliases consumed across layout & editorial stylesheets */
+  --font-editorial-display: var(--font-display);
+  --font-editorial-serif: var(--font-stack-display-serif);
+  --font-editorial-sans: var(--font-body);
+  --font-editorial-mono: var(--font-mono);
+
+  /* Layer 2: Reader preset tokens — Default is `editorial` (画报混排: Serif headings + Sans body) */
+  --reader-font-heading: var(--font-stack-display-serif);
+  --reader-font-body: var(--font-stack-editorial-sans);
+  --reader-body-weight: 400;
+  --reader-prose-features: "kern" 1, "liga" 1;
+}
+
+/* English & French: pure variable Latin display serif & geometric humanist sans */
+:where(html:lang(en), html:lang(fr)) {
+  --font-stack-display-serif: "Rocky Display Serif", "Iowan Old Style", "Palatino Linotype", Georgia, serif;
+  --font-stack-editorial-sans:
+    "Rocky Editorial Sans", -apple-system, BlinkMacSystemFont, "Segoe UI", Helvetica, Arial, sans-serif;
+  --font-stack-humanist-kai: "Rocky Display Serif", "LXGW WenKai", "Iowan Old Style", Georgia, serif;
+}
+
+/* Japanese: Hiragino / Yu Mincho paired with Hiragino Kaku Gothic / Yu Gothic UI */
+:where(html:lang(ja)) {
+  --font-stack-display-serif:
+    "Rocky Display Serif", "Hiragino Mincho ProN", "Yu Mincho", "YuMincho", "Noto Serif CJK JP", "Noto Serif JP", Georgia, serif;
+  --font-stack-editorial-sans:
+    "Rocky Editorial Sans", "Hiragino Kaku Gothic ProN", "Hiragino Sans", "Yu Gothic UI", "Yu Gothic", "Noto Sans JP",
+    -apple-system, BlinkMacSystemFont, sans-serif;
+  --font-stack-humanist-kai:
+    "Rocky Display Serif", "Yu Kyokasho", "UD Digi Kyokasho N-R", "LXGW WenKai", "Hiragino Mincho ProN", "Yu Mincho", serif;
+}
+
+/* Prevent synthetic geometric skewing (faux-italic) on Chinese and Japanese glyphs;
+   embedded Latin words still render in true italic via the italic variable @font-face rules above. */
+:where(html:lang(zh), html:lang(ja)) {
+  font-synthesis-style: none;
+}
+
+/* Preset 1: `editorial` (画报混排 — Display Serif headings + Editorial Sans prose) */
+:where(html[data-font-preset="editorial"]) {
+  --reader-font-heading: var(--font-stack-display-serif);
+  --reader-font-body: var(--font-stack-editorial-sans);
+  --reader-body-weight: 400;
+  --reader-prose-features: "kern" 1, "liga" 1;
+}
+
+/* Preset 2: `serif` (典藏衬线 — All-serif literary magazine immersion) */
+:where(html[data-font-preset="serif"]) {
+  --reader-font-heading: var(--font-stack-display-serif);
+  --reader-font-body: var(--font-stack-display-serif);
+  --reader-prose-features: "kern" 1, "liga" 1, "clig" 1, "onum" 1;
+}
+
+:where(html[data-font-preset="serif"]:is(:lang(en), :lang(fr))) {
+  --reader-body-weight: 435;
+}
+
+/* Preset 3: `system` (当代无衬线 — Crisp modern screen sans for architecture & technical notes) */
+:where(html[data-font-preset="system"]) {
+  --reader-font-heading: var(--font-stack-editorial-sans);
+  --reader-font-body: var(--font-stack-editorial-sans);
+  --reader-body-weight: 400;
+  --reader-prose-features: "kern" 1, "liga" 1;
+}
+
+/* Preset 4: `wenkai` (人文书卷 — Warm calligraphic Kai / textbook script) */
+:where(html[data-font-preset="wenkai"]) {
+  --reader-font-heading: var(--font-stack-humanist-kai);
+  --reader-font-body: var(--font-stack-humanist-kai);
+  --reader-body-weight: 400;
+  --reader-prose-features: "kern" 1, "liga" 1;
+}

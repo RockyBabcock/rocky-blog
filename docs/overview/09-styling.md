@@ -19,6 +19,21 @@
 
 具体文件以 `src/styles/` 实际目录和入口 import 为准。
 
+## 字体与跨语言排版系统（`src/styles/global/typography.css`）
+
+全站采用“构建期 3 角色可变拉丁基座 + 4 档零分片跨语言阅读预设”架构（`public/fonts/` 不存放 CJK 分片，仅保留 `public/katex/` 数学公式字体）：
+
+1. **三角色固定基座（`@fontsource-variable/*`）**：
+   - `--font-display`（`"Rocky Display Serif"` / `Cormorant Garamond Variable`，配置 `size-adjust: 108%` 与基线对齐）。
+   - `--font-body`（`"Rocky Editorial Sans"` / `Plus Jakarta Sans Variable`）。
+   - `--font-mono`（`"Rocky Precision Mono"` / `JetBrains Mono Variable`，启用 `tabular-nums`）。
+   - `HeadMeta.astro` 严格仅预加载 `cormorant-garamond-latin-wght-normal.woff2` 与 `plus-jakarta-sans-latin-wght-normal.woff2` 两枚首屏核心子集；法语扩展字符集（`latin-ext`）、斜体与等宽字体按 `unicode-range` 按需加载。
+2. **四语高定字库栈与排版护栏**：
+   - 中文（`zh`）衬线栈显式枚举苹方/华文宋体、思源宋体与 Noto Serif CJK SC，并以现代无衬线兜底，**禁止使用裸 `serif` 关键字**，防止未安装高分屏宋体的 Windows 设备回退至锯齿点阵 `SimSun`。
+   - 对 `:where(html:lang(zh), html:lang(ja))` 设置 `font-synthesis-style: none`，消除汉字与假名的几何伪斜体（西文词汇仍命中真实斜体字重），正文强调通过细底线呈现；全局与 `.prose` 启用 `text-autospace: normal`。
+3. **四档零特异性阅读预设（`:where(html[data-font-preset="..."])`）**：
+   - `editorial`（默认，画报混排）、`serif`（典藏衬线）、`system`（现代黑体 / Sans）、`wenkai`（人文文楷）仅在零特异性选择器中重绑定 `--reader-font-heading`、`--reader-font-body`、`--reader-body-weight` 与 `--reader-prose-features`，保持 Biome `noDescendingSpecificity` 零警告；旧版 `'round'` 预设与 `font_cache_*` 本地缓存会在启动阶段平滑迁移并清理。
+
 ## Design tokens
 
 新样式优先使用已有 CSS custom properties、Tailwind utilities 和主题变量。不要在组件里硬编码独立配色、阴影、圆角或字体系统。

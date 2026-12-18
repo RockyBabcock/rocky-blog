@@ -1,4 +1,4 @@
-@layer motion-defaults;
+@layer reset, motion-defaults, theme, base, components, utilities;
 
 @import "tailwindcss";
 
@@ -9,6 +9,7 @@
 @import "./theme/theme-transition.css";
 @import "./global/animate.css";
 @import "./global/motion.css";
+@import "./global/typography.css";
 @import "./global/tailwind.css";
 @import "./global/scrollbar.css";
 

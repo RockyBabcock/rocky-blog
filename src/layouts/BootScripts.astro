@@ -12,8 +12,8 @@ import { MOTION_LEVELS } from '@lib/config/motion';
 import {
   FONT_PRESETS,
   GENERAL_DEFAULTS,
+  LEGACY_FONT_CACHE_PREFIXES,
   READER_DEFAULTS,
-  ROUND_FONT_STYLESHEETS,
   STORAGE_KEYS,
   WENKAI_STYLESHEET_HREF,
   WENKAI_STYLESHEET_ID,
@@ -63,11 +63,27 @@ import {
 
 <script
   is:inline
-  define:vars={{ STORAGE_KEYS, READER_DEFAULTS, GENERAL_DEFAULTS, FONT_PRESETS, WENKAI_STYLESHEET_ID, WENKAI_STYLESHEET_HREF, ROUND_FONT_STYLESHEETS, MOTION_LEVELS, MOTION_DEFAULT_LEVEL: motionConfig.level }}
+  define:vars={{ STORAGE_KEYS, READER_DEFAULTS, GENERAL_DEFAULTS, FONT_PRESETS, LEGACY_FONT_CACHE_PREFIXES, WENKAI_STYLESHEET_ID, WENKAI_STYLESHEET_HREF, MOTION_LEVELS, MOTION_DEFAULT_LEVEL: motionConfig.level }}
 >
   // Apply settings immediately to prevent a flash of default reader styles.
   // Defaults and keys are injected from src/store/settings-constants.ts (single source of truth).
   (function () {
+    try {
+      var staleKeys = [];
+      for (var idx = 0; idx < localStorage.length; idx++) {
+        var k = localStorage.key(idx);
+        if (!k) continue;
+        for (var p = 0; p < LEGACY_FONT_CACHE_PREFIXES.length; p++) {
+          if (k.indexOf(LEGACY_FONT_CACHE_PREFIXES[p]) === 0) {
+            staleKeys.push(k);
+            break;
+          }
+        }
+      }
+      for (var r = 0; r < staleKeys.length; r++) {
+        localStorage.removeItem(staleKeys[r]);
+      }
+    } catch (e) {}
     var reducedMotionQuery = window.matchMedia('(prefers-reduced-motion: reduce)');
     function readPositiveNumber(key, fallback) {
       var stored = parseFloat(localStorage.getItem(key));
@@ -90,7 +106,13 @@ import {
     function applySettings(target) {
       var root = target || document.documentElement;
       var stored = localStorage.getItem(STORAGE_KEYS.fontPreset);
-      var preset = FONT_PRESETS.indexOf(stored) !== -1 ? stored : READER_DEFAULTS.fontPreset;
+      var isValidPreset = FONT_PRESETS.indexOf(stored) !== -1;
+      var preset = isValidPreset ? stored : READER_DEFAULTS.fontPreset;
+      if (stored !== null && !isValidPreset) {
+        try {
+          localStorage.setItem(STORAGE_KEYS.fontPreset, preset);
+        } catch (e) {}
+      }
       root.setAttribute('data-font-preset', preset);
       var fontSize = readPositiveNumber(STORAGE_KEYS.fontSize, READER_DEFAULTS.fontSize);
       root.style.setProperty('--reader-font-size', fontSize + 'px');
@@ -114,21 +136,6 @@ import {
         link.rel = 'stylesheet';
         link.href = WENKAI_STYLESHEET_HREF;
         document.head.appendChild(link);
-      }
-      // Load local rounded font subsets strictly on demand when `round` is explicitly selected.
-      if (preset === 'round') {
-        var isJa = (root.lang || '').toLowerCase().indexOf('ja') === 0;
-        var roundHrefs = isJa ? ROUND_FONT_STYLESHEETS.ja : ROUND_FONT_STYLESHEETS.default;
-        for (var i = 0; i < roundHrefs.length; i++) {
-          var roundHref = roundHrefs[i];
-          if (!document.head.querySelector('link[data-rounded-font="' + roundHref + '"]')) {
-            var roundLink = document.createElement('link');
-            roundLink.rel = 'stylesheet';
-            roundLink.href = roundHref;
-            roundLink.setAttribute('data-rounded-font', roundHref);
-            document.head.appendChild(roundLink);
-          }
-        }
       }
     }
 

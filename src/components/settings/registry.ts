@@ -42,10 +42,10 @@ export const SETTINGS_REGISTRY: SettingItem[] = [
     i18nKey: 'settings.fontPreset',
     icon: 'ri:font-family',
     options: [
-      { value: 'system', i18nKey: 'settings.fontPreset.system' },
+      { value: 'editorial', i18nKey: 'settings.fontPreset.editorial' },
       { value: 'serif', i18nKey: 'settings.fontPreset.serif' },
+      { value: 'system', i18nKey: 'settings.fontPreset.system' },
       { value: 'wenkai', i18nKey: 'settings.fontPreset.wenkai' },
-      { value: 'round', i18nKey: 'settings.fontPreset.round' },
     ],
   },
   {

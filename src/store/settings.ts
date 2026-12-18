@@ -10,12 +10,12 @@ import { isMotionLevel } from '@lib/config/motion';
 import type { MotionLevel } from '@lib/config/types';
 import { atom } from 'nanostores';
 import {
-  FONT_PRESETS,
   type FontPreset,
   GENERAL_DEFAULTS,
+  purgeLegacyFontCache,
   READER_DEFAULTS,
   REDUCED_MOTION_QUERY,
-  ROUND_FONT_STYLESHEETS,
+  resolveStoredFontPreset,
   STORAGE_KEYS,
   WENKAI_STYLESHEET_HREF,
   WENKAI_STYLESHEET_ID,
@@ -47,23 +47,6 @@ function loadWenkaiFont(): void {
   link.rel = 'stylesheet';
   link.href = WENKAI_STYLESHEET_HREF;
   document.head.appendChild(link);
-}
-
-/**
- * Insert local rounded CJK subset stylesheets strictly on demand when `round` is chosen.
- */
-function loadRoundedFont(): void {
-  if (typeof document === 'undefined') return;
-  const isJa = document.documentElement.lang.toLowerCase().startsWith('ja');
-  const hrefs = isJa ? ROUND_FONT_STYLESHEETS.ja : ROUND_FONT_STYLESHEETS.default;
-  for (const href of hrefs) {
-    if (document.head.querySelector(`link[data-rounded-font="${href}"]`)) continue;
-    const link = document.createElement('link');
-    link.rel = 'stylesheet';
-    link.href = href;
-    link.dataset.roundedFont = href;
-    document.head.appendChild(link);
-  }
 }
 
 /**
@@ -116,7 +99,6 @@ export function setFontPreset(preset: FontPreset): void {
   readerFontPreset.set(preset);
   persist(STORAGE_KEYS.fontPreset, preset);
   if (preset === 'wenkai') loadWenkaiFont();
-  if (preset === 'round') loadRoundedFont();
   applyReaderPreferences();
 }
 
@@ -216,12 +198,16 @@ function readStoredMotionLevel(): MotionLevel {
 export function initSettings(): void {
   if (typeof window === 'undefined') return;
 
-  const storedPreset = localStorage.getItem(STORAGE_KEYS.fontPreset);
-  if (storedPreset && FONT_PRESETS.includes(storedPreset as FontPreset)) {
-    readerFontPreset.set(storedPreset as FontPreset);
-    if (storedPreset === 'wenkai') loadWenkaiFont();
-    if (storedPreset === 'round') loadRoundedFont();
+  try {
+    purgeLegacyFontCache(localStorage);
+  } catch {
+    // Ignore restricted localStorage access
   }
+
+  const { preset, migrated } = resolveStoredFontPreset(localStorage.getItem(STORAGE_KEYS.fontPreset));
+  readerFontPreset.set(preset);
+  if (migrated) persist(STORAGE_KEYS.fontPreset, preset);
+  if (preset === 'wenkai') loadWenkaiFont();
   readerFontSize.set(readPositiveNumber(STORAGE_KEYS.fontSize, READER_DEFAULTS.fontSize));
   readerLineHeight.set(readPositiveNumber(STORAGE_KEYS.lineHeight, READER_DEFAULTS.lineHeight));
   readerMeasure.set(readOptionalPositiveNumber(STORAGE_KEYS.measure));

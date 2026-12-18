@@ -13,7 +13,13 @@
       ]
     }
   },
-  "ignoreDependencies": ["@iconify-json/fa6-regular", "@iconify-json/fa6-solid", "@iconify-json/gg", "@iconify-json/ri"],
+  "ignoreDependencies": [
+    "@fontsource-variable/jetbrains-mono",
+    "@iconify-json/fa6-regular",
+    "@iconify-json/fa6-solid",
+    "@iconify-json/gg",
+    "@iconify-json/ri"
+  ],
   "ignoreExportsUsedInFile": {
     "interface": true,
     "type": true
