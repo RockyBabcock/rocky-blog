@@ -2,17 +2,16 @@
   "name": "rocky-blog",
   "type": "module",
   "version": "7.7.5",
-  "packageManager": "pnpm@10.28.2",
   "engines": {
     "node": ">=22.20.0"
   },
   "scripts": {
-    "dev": "astro dev --host 0.0.0.0",
+    "dev": "astro dev --host 0.0.0.0 --port 3000",
     "generate:lqips": "npx tsx src/scripts/generateLqips.ts",
     "generate:all": "npm run generate:lqips",
     "gallery:sync": "tsx src/scripts/syncCoverGallery.ts",
     "build": "astro build",
-    "preview": "astro preview",
+    "preview": "astro preview --host 0.0.0.0 --port 3000",
     "astro": "astro",
     "check": "astro check",
     "lint": "biome check . --max-diagnostics=100",

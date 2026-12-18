@@ -141,6 +141,7 @@ export default defineConfig({
   server: {
     port: Number.isInteger(blogPort) && blogPort >= 1 && blogPort <= 65535 ? blogPort : 3000,
     host: true,
+    allowedHosts: true,
   },
   markdown: {
     processor: unified({

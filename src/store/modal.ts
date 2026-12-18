@@ -47,14 +47,7 @@ export interface ImageLightboxData {
 }
 
 export type ModalType =
-  | 'drawer'
-  | 'search'
-  | 'command'
-  | 'codeFullscreen'
-  | 'diagramFullscreen'
-  | 'imageLightbox'
-  | 'settings'
-  | null;
+  'drawer' | 'search' | 'command' | 'codeFullscreen' | 'diagramFullscreen' | 'imageLightbox' | 'settings' | null;
 
 export interface ModalState {
   type: ModalType;
