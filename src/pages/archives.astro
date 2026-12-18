@@ -27,10 +27,11 @@ const stats = [
   { value: posts.length, label: t(locale, 'index.posts') },
   { value: range, label: t(locale, 'index.years') },
 ];
+const coverTitle = t(locale, 'archives.title');
 ---
-<Layout articleTools={false} locale={locale} title={`${t(locale, 'archives.title')} | ${siteConfig.title}`} description={t(locale, 'archives.title')}>
+<Layout articleTools={false} locale={locale} title={`${coverTitle} | ${siteConfig.title}`} description={coverTitle} coverTitle={coverTitle}>
   <TwoColumnLayout showPostFooter={false}>
-    <Cover compact slot="cover" title={t(locale, 'archives.title')} />
+    <Cover compact slot="cover" title={coverTitle} />
     <HomeSider slot="sider" />
     <div class="index-surface shadow-box" data-archive data-collection-filter-root>
       <PageIntro stats={stats} kicker={{ label: 'CHRONICLE', variant: 'ruled' }} />

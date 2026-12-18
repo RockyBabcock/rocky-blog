@@ -16,11 +16,12 @@ const { locale = defaultLocale } = Astro.props;
 const { categories } = await getCategoryList(locale);
 const links = getCategoryLinks(categories, '');
 const posts = await getSortedPosts(locale);
+const coverTitle = t(locale, 'category.allCategories');
 ---
 
-<Layout articleTools={false} locale={locale} title={`${t(locale, 'category.allCategories')} | ${seoConfig.title}`}>
+<Layout articleTools={false} locale={locale} title={`${coverTitle} | ${seoConfig.title}`} coverTitle={coverTitle}>
   <TwoColumnLayout showPostFooter={false}>
-    <Cover compact slot="cover" title={t(locale, 'category.allCategories')} />
+    <Cover compact slot="cover" title={coverTitle} />
     <HomeSider slot="sider" />
     <CategoryList categories={categories} posts={posts} totalCount={links.length} locale={locale} />
   </TwoColumnLayout>

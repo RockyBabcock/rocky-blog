@@ -6,7 +6,6 @@ interface Props {
 }
 
 import { getImage } from 'astro:assets';
-import RoundedFonts from '@components/common/RoundedFonts.astro';
 import { siteConfig } from '@constants/site-config';
 import {
   defaultHeroImage,
@@ -45,9 +44,9 @@ const ogLocaleAlternates = showLocaleAlternates
   ? alternateLocales.filter((loc) => loc !== locale).map((loc) => getOgLocale(loc))
   : [];
 // Dynamic routes use the existing static variants so their first visitor need not wait for AVIF encoding.
-const runtimeHero = !Astro.isPrerendered && meta.heroImage !== null && (!meta.heroImage || meta.heroImage === defaultHeroImage);
-const hero =
-  meta.heroImage === null || runtimeHero ? undefined : await resolveResponsiveImage(meta.heroImage ?? defaultHeroImage);
+const targetHeroImage = meta.heroImage === undefined ? defaultHeroImage : meta.heroImage;
+const runtimeHero = !Astro.isPrerendered && targetHeroImage !== null;
+const hero = targetHeroImage === null || runtimeHero ? undefined : await resolveResponsiveImage(targetHeroImage);
 const heroImages = hero
   ? await Promise.all(
       hero.widths.map(async (width) => ({
@@ -56,11 +55,10 @@ const heroImages = hero
       })),
     )
   : [];
-const portraitHero =
-  // Every prerendered Cover draws the default artwork through HeroImage, portrait crop included.
-  hero && (meta.heroImage ?? defaultHeroImage) === defaultHeroImage
-    ? await getImage({ src: hero.src, ...portraitHeroTransform, format: 'avif', quality: responsiveImageQuality })
-    : undefined;
+// Every prerendered Cover renders HeroImage with both wide and portrait <source> media queries.
+const portraitHero = hero
+  ? await getImage({ src: hero.src, ...portraitHeroTransform, format: 'avif', quality: responsiveImageQuality })
+  : undefined;
 ---
 
 <meta charset="UTF-8" />
@@ -69,8 +67,7 @@ const portraitHero =
 <meta name="generator" content={Astro.generator} />
 {heroImages.length > 0 && <link rel="preload" as="image" type="image/avif" media={portraitHero ? wideHeroMedia : undefined} imagesrcset={heroImages.map(({ width, image }) => `${image.src} ${width}w`).join(', ')} imagesizes="100vw" fetchpriority="high" />}
 {portraitHero && <link rel="preload" as="image" type="image/avif" media={portraitHeroMedia} href={portraitHero.src} imagesrcset={portraitHero.srcSet.attribute} fetchpriority="high" />}
-{runtimeHero && <link rel="preload" as="image" href={defaultHeroImage} fetchpriority="high" />}
-<RoundedFonts locale={locale} />
+{runtimeHero && targetHeroImage && <link rel="preload" as="image" href={targetHeroImage} fetchpriority="high" />}
 
 <!-- SEO 元数据由 astro-seo 管理 -->
 <SEO

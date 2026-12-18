@@ -134,24 +134,32 @@ const timelineSectionNum = nextSectionNum();
           mixedRhythm={true}
         />
       </section>
+    </div>
 
-      {/* 3. Series & Weekly Showcase (clean whitespace transition from Latest Writing) */}
+    <div
+      slot="after"
+      data-home-showcase-spread
+      class={`home-showcase-spread editorial-paper-surface bg-gradient-start shadow-box tablet:shadow-none flex flex-col gap-10 overflow-clip ${CONTENT_PADDING.editorial}`}
+    >
+      {/* 3. Series & Weekly Monograph Showcase (full editorial width) */}
       {hasSeriesSection && <SeriesShowcase locale={locale} sectionNumber={seriesSectionNum} />}
 
-      <div class="editorial-rule" aria-hidden="true">
-        <span class="editorial-rule-line" />
-        <BotanicalMarks variant="divider-celestial" />
-        <span class="editorial-rule-line" />
-      </div>
+      {hasSeriesSection && (
+        <div class="editorial-rule" aria-hidden="true">
+          <span class="editorial-rule-line" />
+          <BotanicalMarks variant="divider-celestial" />
+          <span class="editorial-rule-line" />
+        </div>
+      )}
 
-      {/* 4. Explore Topics (Categories & Weighted Popular Tags) */}
+      {/* 4. Explore Topics (Wide Panoramic Category Bento & Weighted Popular Tags) */}
       <ExploreTopics posts={allPosts} locale={locale} sectionNumber={topicsSectionNum} />
 
       <div class="editorial-rule" aria-hidden="true">
         <span class="editorial-rule-line" />
       </div>
 
-      {/* 5. Editorial Timeline */}
+      {/* 5. Editorial Timeline Archival Spine */}
       <EditorialTimeline posts={allPosts} locale={locale} sectionNumber={timelineSectionNum} />
     </div>
   </TwoColumnLayout>

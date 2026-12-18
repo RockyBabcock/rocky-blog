@@ -23,12 +23,12 @@
     text-rendering: optimizeLegibility;
   }
 
-  /* Japanese locale: use Gen Jyuu Gothic P for sans and refined Mincho for display headings */
+  /* Japanese locale: use clean Kaku Gothic for UI/body sans and refined Mincho for display headings */
   html:lang(ja) {
     --font-editorial-sans:
-      "Gen Jyuu Gothic P", -apple-system, BlinkMacSystemFont, "Hiragino Kaku Gothic ProN", "Noto Sans JP", sans-serif;
+      "Hiragino Kaku Gothic ProN", "Hiragino Sans", "Yu Gothic", "Noto Sans JP", -apple-system, BlinkMacSystemFont, sans-serif;
     --font-editorial-serif: "Hiragino Mincho ProN", "Yu Mincho", "Noto Serif JP", "Iowan Old Style", Georgia, serif;
-    --font-editorial-display: "Hiragino Mincho ProN", "Yu Mincho", "Noto Serif JP", "Gen Jyuu Gothic P", serif;
+    --font-editorial-display: "Hiragino Mincho ProN", "Yu Mincho", "Noto Serif JP", "Iowan Old Style", Georgia, serif;
     font-family: var(--font-editorial-sans);
   }
 

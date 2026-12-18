@@ -18,11 +18,12 @@ interface Props {
 
 const { category, path, locale } = Astro.props;
 const allPosts = await getSortedPosts(locale);
+const coverTitle = t(locale, 'category.postsInCategory', { name: translateCategoryName(category?.name ?? '', locale) });
 ---
 
-<Layout articleTools={false} locale={locale} title={`${t(locale, 'category.postsInCategory', { name: translateCategoryName(category?.name ?? '', locale) })} | ${seoConfig.title}`}>
+<Layout articleTools={false} locale={locale} title={`${coverTitle} | ${seoConfig.title}`} coverTitle={coverTitle}>
   <TwoColumnLayout showPostFooter={false}>
-    <Cover compact slot="cover" title={t(locale, 'category.postsInCategory', { name: translateCategoryName(category?.name ?? '', locale) })} />
+    <Cover compact slot="cover" title={coverTitle} />
     <HomeSider slot="sider" />
     <CategoryPostList category={category} path={path} allPosts={allPosts} locale={locale} />
   </TwoColumnLayout>

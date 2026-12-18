@@ -17,10 +17,11 @@ interface Props {
 const { tag, locale } = Astro.props;
 const allPosts = await getSortedPosts(locale);
 const posts = allPosts.filter((post) => post.data.tags?.some((tg) => normalizeTag(tg) === tag));
+const coverTitle = t(locale, 'tag.postsWithTag', { name: tag });
 ---
-<Layout articleTools={false} locale={locale} title={`${t(locale, 'tag.postsWithTag', { name: tag })} | ${siteConfig.title}`} description={t(locale, 'tag.postsWithTag', { name: tag })}>
+<Layout articleTools={false} locale={locale} title={`${coverTitle} | ${siteConfig.title}`} description={coverTitle} coverTitle={coverTitle}>
   <TwoColumnLayout showPostFooter={false}>
-    <Cover compact slot="cover" title={t(locale, 'tag.postsWithTag', { name: tag })} />
+    <Cover compact slot="cover" title={coverTitle} />
     <HomeSider slot="sider" />
     <div class="index-surface shadow-box">
       <PageIntro stats={[{ value: posts.length, label: t(locale, 'index.posts') }]} breadcrumbs={[{ label: t(locale, 'nav.tags'), href: localizedPath('/tags', locale) }, { label: tag }]} />

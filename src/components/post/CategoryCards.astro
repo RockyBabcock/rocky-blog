@@ -79,10 +79,10 @@ const categoryPosts: CategoryWithPosts[] = (
             <ResponsiveImage
               src={category.image}
               alt=""
-              maxWidth={840}
-              sizes={isWideSlot ? '(max-width: 768px) calc(100vw - 32px), 520px' : '(max-width: 768px) calc(100vw - 32px), 380px'}
+              maxWidth={960}
+              sizes={isWideSlot ? '(max-width: 768px) calc(100vw - 32px), 760px' : '(max-width: 768px) calc(100vw - 32px), 540px'}
               style={getLqipStyle(category.image)}
-              loading="eager"
+              loading="lazy"
               decoding="async"
               class="absolute inset-0 -z-10 h-full w-full rounded-xl object-cover"
             />

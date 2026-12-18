@@ -90,5 +90,21 @@ describe('cover gallery', () => {
     assert.equal(localWebpFiles.size, resolved.length);
     assert.equal(new Set(resolved.map((entry) => entry.id)).size, resolved.length);
     assert.ok(resolved.every((entry) => entry.file.endsWith('.webp')));
+
+    const homepageKeys = [
+      'homepage',
+      'weekly',
+      'life',
+      'note',
+      'note/front-end',
+      'tools',
+      'weekly-example-3',
+      'getting-started',
+      'astro-6-migration',
+      'container-queries',
+      'markdown-pipeline',
+    ];
+    const homepageSelections = homepageKeys.map((key) => selectCoverEntry(key, resolved)?.id);
+    assert.equal(new Set(homepageSelections).size, homepageKeys.length);
   });
 });

@@ -62,21 +62,18 @@
     background-color: hsl(var(--muted-foreground) / 0.35);
   }
 
-  :is(html[data-scroll-active], html [data-scroll-active])::-webkit-scrollbar-thumb:vertical,
-  :is(html, html :not(body))::-webkit-scrollbar-thumb:vertical:hover,
-  :is(html, html :not(body))::-webkit-scrollbar-thumb:vertical:active {
-    background-color: hsl(var(--primary) / 0.72);
-  }
-
-  :is(html[data-scroll-active], html [data-scroll-active])::-webkit-scrollbar-thumb:horizontal,
-  :is(html, html :not(body))::-webkit-scrollbar-thumb:horizontal:hover,
-  :is(html, html :not(body))::-webkit-scrollbar-thumb:horizontal:active {
-    background-color: hsl(var(--primary) / 0.72);
-  }
-
   :is(html, html :not(body))::-webkit-scrollbar-thumb:hover,
   :is(html, html :not(body))::-webkit-scrollbar-thumb:active {
     border-width: 1.5px;
+  }
+
+  :is(html[data-scroll-active], html [data-scroll-active])::-webkit-scrollbar-thumb:vertical,
+  :is(html[data-scroll-active], html [data-scroll-active])::-webkit-scrollbar-thumb:horizontal,
+  :is(html, html :not(body))::-webkit-scrollbar-thumb:vertical:hover,
+  :is(html, html :not(body))::-webkit-scrollbar-thumb:vertical:active,
+  :is(html, html :not(body))::-webkit-scrollbar-thumb:horizontal:hover,
+  :is(html, html :not(body))::-webkit-scrollbar-thumb:horizontal:active {
+    background-color: hsl(var(--primary) / 0.72);
   }
 
   @supports not selector(::-webkit-scrollbar) {

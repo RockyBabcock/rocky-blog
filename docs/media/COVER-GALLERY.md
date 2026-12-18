@@ -101,8 +101,8 @@ The script does not prove that a record's license claim is correct. A human must
 
 The unified runtime selector is described in [the Cover Gallery Architecture chapter](../overview/13-cover-gallery.md). Components must not implement their own hash, random selection, manifest parsing, or remote image URL construction.
 
-- Article covers are selected from the verified local gallery by a stable hash of the article slug. The same article keeps the same cover across builds and language routes.
-- Home-page featured cards, article cards, compact rows, the main hero, and series covers use the same selection API; list order no longer randomizes an article's cover.
+- Article covers are selected from the verified local gallery by a deterministic 32-bit hash (FNV-1a with Murmur3 avalanche finalizer) of the article slug. The same article keeps the same cover across builds and language routes while avoiding small-set homepage collisions.
+- Home-page featured cards, article cards, compact-row shelf metadata, the main hero (`homepage`), utility heroes (`coverTitle`), and series covers use the same selection API; list order never randomizes an article's cover.
 - Legacy article `cover` metadata and optional series cover settings are not used by rendered cover surfaces. Add photographs to this manifest instead.
 - If a photo's local WebP is missing, it is excluded from selection. If no verified local photo is available, the site uses the neutral topographic SVG fallback, never old anime / illustration assets.
 

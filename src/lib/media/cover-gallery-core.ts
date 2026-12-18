@@ -109,11 +109,17 @@ export function resolveCoverGallery(entries: readonly unknown[], availableFiles:
 /** Stable entry selection keeps article imagery and photo credits consistent across builds and locales. */
 export function selectCoverEntry(key: string, entries: readonly CoverGalleryEntry[]): CoverGalleryEntry | undefined {
   if (entries.length === 0) return undefined;
-  let hash = 2166136261;
+  let hash = 2166136264;
   for (const character of key) {
     hash ^= character.charCodeAt(0);
     hash = Math.imul(hash, 16777619);
   }
+  // 32-bit Murmur3 avalanche finalizer prevents short slug/category keys from clustering into the same bucket.
+  hash ^= hash >>> 16;
+  hash = Math.imul(hash, 0x85ebca6b);
+  hash ^= hash >>> 13;
+  hash = Math.imul(hash, 0xc2b2ae35);
+  hash ^= hash >>> 16;
   return entries[(hash >>> 0) % entries.length];
 }
 

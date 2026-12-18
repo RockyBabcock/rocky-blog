@@ -6,11 +6,11 @@
  * pulling store side effects into the SSR bundle.
  */
 
-export const FONT_PRESETS = ['round', 'system', 'serif', 'wenkai'] as const;
+export const FONT_PRESETS = ['system', 'serif', 'wenkai', 'round'] as const;
 export type FontPreset = (typeof FONT_PRESETS)[number];
 
 export const READER_DEFAULTS = {
-  fontPreset: 'round' as FontPreset,
+  fontPreset: 'system' as FontPreset,
   fontSize: 16,
   lineHeight: 1.8,
   measure: null as number | null,
@@ -43,3 +43,9 @@ export const STORAGE_KEYS = {
 /** WenKai WebFont loaded on demand from jsDelivr; see docs/adr/0003. */
 export const WENKAI_STYLESHEET_ID = 'lxgw-wenkai-webfont';
 export const WENKAI_STYLESHEET_HREF = 'https://cdn.jsdelivr.net/npm/lxgw-wenkai-webfont@1.7.0/style.css';
+
+/** Rounded CJK subsets loaded strictly on demand only when the reader explicitly chooses `round`. */
+export const ROUND_FONT_STYLESHEETS = {
+  default: ['/fonts/ChillRoundFRegular/result.css', '/fonts/ChillRoundFBold/result.css'],
+  ja: ['/fonts/GenJyuuGothic-P-Regular/result.css', '/fonts/GenJyuuGothic-P-Bold/result.css'],
+} as const;

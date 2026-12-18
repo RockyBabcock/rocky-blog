@@ -1,3 +1,88 @@
+/* ========== Code/Mermaid/Infographic window tokens & portal chrome ========== */
+
+:root {
+  /* One window surface for code, mermaid and infographic blocks: toolbar and body read as one piece. */
+  --code-surface: color-mix(in oklab, hsl(var(--card)) 97%, hsl(var(--primary)));
+  --code-toolbar: color-mix(in oklab, var(--code-surface) 96%, hsl(var(--foreground)));
+  --code-border: hsl(var(--border) / 0.8);
+}
+
+.dark {
+  --code-surface: color-mix(in oklab, hsl(var(--card)) 82%, #000);
+  /* Lifted subtly with the moss accent so the toolbar harmonizes with deep graphite surfaces. */
+  --code-toolbar: color-mix(in oklab, color-mix(in oklab, hsl(var(--card)) 90%, #000) 94%, hsl(var(--primary)));
+  --code-border: hsl(var(--border) / 0.9);
+}
+
+/* Title bar for code blocks with data-title */
+.code-block-title {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0.35em 1em;
+  font-size: 0.8em;
+  font-weight: 500;
+  color: hsl(var(--muted-foreground));
+  /* The code body's top border closes the toolbar, so the title only needs a quiet divider above it. */
+  border-top: 1px dashed var(--code-border);
+}
+
+.code-block-title a,
+.code-block-title-link {
+  color: hsl(var(--shoka-info));
+  text-decoration: none;
+  font-size: 0.85em;
+}
+
+.code-block-title a:hover {
+  text-decoration: underline;
+}
+
+/* Match the hydrated title row, including wrapping, until its portal takes over. */
+.code-block-title-placeholder {
+  border-inline: 1px solid var(--code-border);
+  background-color: var(--code-toolbar);
+}
+
+.code-block-wrapper-toolbar-mount:not(:empty) + .code-block-title-placeholder {
+  display: none;
+}
+
+/* The portal lives outside .prose. Keep one scroll surface for both code axes. */
+.code-fullscreen-content {
+  --code-gutter: 1.25rem;
+  /* biome-ignore lint/complexity/noImportantStyles: same surface as the in-article window; Shiki writes its theme background inline. */
+  background-color: var(--code-surface) !important;
+  flex: 1;
+  min-height: 0;
+  min-width: 0;
+  margin: 0;
+  padding: 1rem var(--code-gutter);
+  overflow: auto;
+  overscroll-behavior: contain;
+  font-size: 0.875rem;
+  line-height: 1.7;
+}
+
+.code-fullscreen-content > code {
+  display: block;
+  width: max-content;
+  min-width: 100%;
+  font: inherit;
+}
+
+.code-fullscreen-content:where([data-wrap]) > code {
+  width: 100%;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+
+@media (max-width: 992px) {
+  .code-fullscreen-content {
+    flex: 0 1 auto;
+  }
+}
+
 .prose {
   /* Typography plugin colors mapped to theme tokens, so light and dark prose share the site palette. */
   --tw-prose-body: hsl(var(--foreground) / 0.9);
@@ -54,6 +139,10 @@
     }
   }
 
+  li p {
+    margin: 0;
+  }
+
   /* CJK text has no true italic; frame quotes like an editorial monograph pull-quote with hairline rules. */
   blockquote {
     position: relative;
@@ -81,34 +170,50 @@
     }
   }
 
-  /* ========== 行内代码样式 ========== */
-  /* 移除 Typography 默认的反引号 */
+  /* ========== 代码块与行内代码样式 ========== */
+  pre {
+    position: relative;
+    border-radius: 0 0 0.75rem 0.75rem;
+    border: 1px solid var(--code-border);
+    padding: 0;
+    padding-inline-end: 0;
+    overflow: hidden;
+    margin: 0;
+    /* biome-ignore lint/complexity/noImportantStyles: Shiki writes its theme background inline on every block. */
+    background-color: var(--code-surface) !important;
+  }
+
+  pre code {
+    display: block;
+    padding: 1rem 1.5rem;
+    overflow-x: auto;
+    /* The parent pre already carries Typography's relative code scale. */
+    font-size: inherit;
+    line-height: 1.7;
+    tab-size: 2;
+    background-color: transparent;
+    color: inherit;
+  }
+
+  /* 移除 pre code 与行内代码的 Typography 默认反引号 */
+  pre code::before,
+  pre code::after,
   :not(pre) > code::before,
   :not(pre) > code::after {
     content: none;
   }
 
   :not(pre) > code {
-    /* 背景色和圆角 */
     background: hsl(var(--primary) / 0.08);
     border-radius: 0.375rem;
     color: hsl(var(--primary) / 0.8);
-
-    /* 阴影 */
     box-shadow: 0 1px 2px 0 hsl(var(--primary) / 0.05);
-
-    /* 内边距 */
     padding: 0.15rem 0.375rem;
-
-    /* 字体 */
     font-size: 0.9em;
     font-weight: 500;
-
     word-break: break-word;
     -webkit-box-decoration-break: clone;
     box-decoration-break: clone;
-
-    /* Hover 效果 */
     transition:
       background-color 0.2s ease,
       border-color 0.2s ease,
@@ -252,10 +357,6 @@
     border-radius: 0.375rem;
   }
 
-  ul > li:hover:not(:has(li:hover)) {
-    background: hsl(var(--primary) / 0.05);
-  }
-
   /* 隐藏默认 marker */
   ul > li::marker {
     content: none;
@@ -276,28 +377,12 @@
     transform: rotate(45deg);
   }
 
-  /* 嵌套列表缩进 */
-  ul ul {
-    margin-top: 0.5rem;
-    margin-bottom: 0.5rem;
-    padding-left: 1rem;
-  }
-
-  /* 嵌套列表使用空心菱形 */
-  ul ul > li::before {
-    background: transparent;
-    border: 1.25px solid hsl(var(--celestial));
-    opacity: 0.75;
-  }
-
   /* 有序列表 - 覆盖 Typography 默认样式 */
   ol {
     list-style: none;
     counter-reset: list-counter;
     padding-left: 0;
-    /* padding-inline-start: 0; */
-    margin-top: 1rem;
-    margin-bottom: 1rem;
+    margin: 0;
   }
 
   ol > li {
@@ -312,10 +397,6 @@
     padding-top: 0.2rem;
     padding-bottom: 0.2rem;
     padding-right: 0.5rem;
-  }
-
-  ol > li:hover:not(:has(li:hover)) {
-    background: hsl(var(--primary) / 0.045);
   }
 
   /* 隐藏默认 marker */
@@ -339,6 +420,20 @@
     letter-spacing: 0.02em;
     line-height: 1.45;
     color: hsl(var(--primary) / 0.88);
+  }
+
+  /* 嵌套列表缩进 */
+  ul ul {
+    margin-top: 0.5rem;
+    margin-bottom: 0.5rem;
+    padding-left: 1rem;
+  }
+
+  /* 嵌套列表使用空心菱形 */
+  ul ul > li::before {
+    background: transparent;
+    border: 1.25px solid hsl(var(--celestial));
+    opacity: 0.75;
   }
 
   /* 嵌套有序列表 - 第二层（字母样式） */
@@ -376,67 +471,20 @@
     color: hsl(var(--muted-foreground));
   }
 
-  ol,
-  li p {
-    margin: 0;
+  ul > li:hover:not(:has(li:hover)) {
+    background: hsl(var(--primary) / 0.05);
   }
 
-  /* ========== 代码块 Mac 窗口样式 ========== */
-
-  /* 代码块容器 - 覆盖 Typography 默认样式 */
-  pre {
-    position: relative;
-    border-radius: 0 0 0.75rem 0.75rem;
-    border: 1px solid var(--code-border);
-    /* 重置 Typography 默认 padding */
-    padding: 0;
-    padding-inline-end: 0;
-    overflow: hidden;
-    margin: 0;
-    /* biome-ignore lint/complexity/noImportantStyles: Shiki writes its theme background inline on every block. */
-    background-color: var(--code-surface) !important;
+  ol > li:hover:not(:has(li:hover)) {
+    background: hsl(var(--primary) / 0.045);
   }
 
-  pre code {
-    display: block;
-    padding: 1rem 1.5rem;
-    overflow-x: auto;
-    /* The parent pre already carries Typography's relative code scale. */
-    font-size: inherit;
-    line-height: 1.7;
-    tab-size: 2;
-    /* 覆盖 Typography 默认值 */
-    background-color: transparent;
-    color: inherit;
-  }
-
-  /* Collapsible code blocks; long blocks are wrapped in their initial state during highlighting. */
+  /* ========== 代码块折叠容器样式 ========== */
 
   /* Keep the grid wrapper so expanded blocks retain their existing layout. */
   .code-block-wrapper > pre {
     display: grid;
     grid-template-rows: 1fr;
-  }
-
-  .code-block-wrapper > pre > code {
-    min-height: 0;
-  }
-
-  /* Expanding glides to the full height where interpolate-size is supported; elsewhere it snaps open. */
-  .code-block-wrapper.code-collapsible > pre > code {
-    interpolate-size: allow-keywords;
-    transition: height 0.42s cubic-bezier(0.22, 1, 0.36, 1);
-  }
-
-  /* Keep an eight-line preview so collapsed blocks still reveal useful context. */
-  .code-block-wrapper.code-collapsed > pre > code {
-    height: calc(13.6em + 2rem);
-    content-visibility: auto;
-    contain-intrinsic-height: auto calc(13.6em + 2rem);
-    overflow-x: auto;
-    overflow-y: hidden;
-    /* Fade the tail out instead of laying a card-colored gradient over it. */
-    mask-image: linear-gradient(to bottom, #000 calc(100% - 4.5rem), transparent calc(100% - 0.5rem));
   }
 
   /* Reserve the toolbar row before the idle-hydrated controls mount. */
@@ -507,12 +555,6 @@
     outline-offset: -2px;
   }
 
-  /* 移除 pre code 的 Typography ::before/::after */
-  pre code::before,
-  pre code::after {
-    content: none;
-  }
-
   table {
     display: table;
     width: 100%;
@@ -546,20 +588,6 @@
 }
 
 /* ========== Code/Mermaid/Infographic wrapper layout ========== */
-
-:root {
-  /* One window surface for code, mermaid and infographic blocks: toolbar and body read as one piece. */
-  --code-surface: color-mix(in oklab, hsl(var(--card)) 97%, hsl(var(--primary)));
-  --code-toolbar: color-mix(in oklab, var(--code-surface) 96%, hsl(var(--foreground)));
-  --code-border: hsl(var(--border) / 0.8);
-}
-
-.dark {
-  --code-surface: color-mix(in oklab, hsl(var(--card)) 82%, #000);
-  /* Lifted subtly with the moss accent so the toolbar harmonizes with deep graphite surfaces. */
-  --code-toolbar: color-mix(in oklab, color-mix(in oklab, hsl(var(--card)) 90%, #000) 94%, hsl(var(--primary)));
-  --code-border: hsl(var(--border) / 0.9);
-}
 
 .code-block-wrapper {
   position: relative;
@@ -692,19 +720,7 @@
   visibility: visible;
 }
 
-/* ========== Portrait image centering ========== */
-
-.prose .markdown-image-wrapper.portrait {
-  width: fit-content;
-  max-width: 100%;
-}
-
-.prose .markdown-image-wrapper.portrait .markdown-image.loaded {
-  width: auto;
-  max-width: 100%;
-}
-
-/* ========== 竖图并排显示 ========== */
+/* ========== 竖图并排显示与居中 ========== */
 
 .prose .markdown-image-row {
   display: flex;
@@ -725,6 +741,16 @@
   height: auto;
   max-height: 60vh;
   object-fit: contain;
+}
+
+.prose .markdown-image-wrapper.portrait {
+  width: fit-content;
+  max-width: 100%;
+}
+
+.prose .markdown-image-wrapper.portrait .markdown-image.loaded {
+  width: auto;
+  max-width: 100%;
 }
 
 /* Portrait specificity override: portrait rule (0,5,0) sets width:auto which
@@ -774,7 +800,11 @@
   opacity: 0.7;
 }
 
-/* ========== 深色模式样式 ========== */
+/* ========== 深色模式与代码块折叠高度过渡 ========== */
+
+.prose .code-block-wrapper > pre > code {
+  min-height: 0;
+}
 
 /* 深色模式 - 行内代码 */
 .dark .prose :not(pre) > code {
@@ -785,52 +815,31 @@
   background: hsl(var(--background) / 0.4);
 }
 
+/* Expanding glides to the full height where interpolate-size is supported; elsewhere it snaps open. */
+.prose .code-block-wrapper.code-collapsible > pre > code {
+  interpolate-size: allow-keywords;
+  transition: height 0.42s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+/* Keep an eight-line preview so collapsed blocks still reveal useful context. */
+.prose .code-block-wrapper.code-collapsed > pre > code {
+  height: calc(13.6em + 2rem);
+  content-visibility: auto;
+  contain-intrinsic-height: auto calc(13.6em + 2rem);
+  overflow-x: auto;
+  overflow-y: hidden;
+  /* Fade the tail out instead of laying a card-colored gradient over it. */
+  mask-image: linear-gradient(to bottom, #000 calc(100% - 4.5rem), transparent calc(100% - 0.5rem));
+}
+
 /* 深色模式 - 列表 hover */
 .dark .prose ul > li:hover:not(:has(li:hover)),
 .dark .prose ol > li:hover:not(:has(li:hover)) {
   background: hsl(var(--primary) / 0.1);
 }
 
-/* ========== Mermaid layout styles ========== */
+/* ========== Diagram Fullscreen, Source & Error Fallbacks ========== */
 
-/* Screens outside the viewport should not keep the loading skeleton animating. */
-.custom-content pre.mermaid:not([data-mermaid-visible]) {
-  animation: none;
-}
-
-.mermaid-wrapper {
-  position: relative;
-  margin-bottom: 1.25rem;
-}
-
-/* Mermaid pre styling when in wrapper; the bottom padding holds the resize grip */
-.mermaid-wrapper > pre.mermaid {
-  border-radius: 0 0 0.75rem 0.75rem;
-  border: 1px solid var(--code-border);
-  padding: 1rem 1rem 1.5rem;
-  margin: 0;
-  overflow: hidden;
-  background-color: var(--code-surface);
-}
-
-/* Once useDiagramScale sizes it, the same canvas as infographics: centered, scrolling sideways when zoomed past the column.
-   Block layout instead of astro-mermaid's flex centering, which would clip the left edge of an overflowing diagram. */
-.mermaid-wrapper > pre.mermaid[data-diagram-sized] {
-  display: block;
-  overflow: auto hidden;
-  overscroll-behavior-x: contain;
-
-  & > svg {
-    display: block;
-    width: var(--diagram-width);
-    height: var(--diagram-height);
-    /* biome-ignore lint/complexity/noImportantStyles: mermaid writes max-width inline on every SVG, which would stop zooming at natural size. */
-    max-width: none !important;
-    margin-inline: auto;
-  }
-}
-
-/* Fullscreen SVG container */
 .mermaid-svg-container {
   display: flex;
   align-items: center;
@@ -844,53 +853,6 @@
   max-height: 100%;
 }
 
-/* ========== Infographic layout styles ========== */
-
-.infographic-wrapper {
-  position: relative;
-  margin-bottom: 1.25rem;
-}
-
-/* Infographic container */
-.infographic-container {
-  border-radius: 0 0 0.75rem 0.75rem;
-  border: 1px solid var(--code-border);
-  margin: 0;
-  overflow: auto;
-  background-color: var(--code-surface);
-  min-height: 200px;
-  min-width: min(920px, 100%);
-}
-
-/* In-article canvas (the fullscreen viewer reuses .infographic-container): useDiagramScale sizes the SVG,
-   it centers in the column and scrolls sideways once zoomed past it. The bottom padding holds the resize grip. */
-.infographic-wrapper > .infographic-container {
-  padding: 1rem 1rem 1.5rem;
-  overflow: auto hidden;
-  /* Panning a zoomed diagram to its edge must not turn into a trackpad back-navigation swipe. */
-  overscroll-behavior-x: contain;
-
-  &:not(:empty) {
-    min-height: 0;
-  }
-
-  & > svg {
-    display: block;
-    width: var(--diagram-width, 100%);
-    height: var(--diagram-height, auto);
-    margin-inline: auto;
-    /* The viewBox hugs the content, so item drop shadows paint into the padding instead of being clipped. */
-    overflow: visible;
-  }
-}
-
-/* Override infographic text wrapping - prevent title and label wrapping */
-.infographic-container foreignObject[data-element-type="title"] span,
-.infographic-container foreignObject[data-element-type="desc"] span {
-  letter-spacing: -1px;
-}
-
-/* Fullscreen SVG container */
 .infographic-svg-container {
   display: flex;
   align-items: center;
@@ -905,8 +867,6 @@
   max-height: 100%;
   overflow: visible;
 }
-
-/* ========== View Source Toggle Styles ========== */
 
 /* Mermaid source view styling */
 .mermaid-source {
@@ -955,40 +915,90 @@
   }
 }
 
+/* ========== Infographic & Mermaid layout styles ========== */
+
+.infographic-wrapper {
+  position: relative;
+  margin-bottom: 1.25rem;
+}
+
+/* Infographic container */
+.infographic-container {
+  border-radius: 0 0 0.75rem 0.75rem;
+  border: 1px solid var(--code-border);
+  margin: 0;
+  overflow: auto;
+  background-color: var(--code-surface);
+  min-height: 200px;
+  min-width: min(920px, 100%);
+}
+
+/* In-article canvas (the fullscreen viewer reuses .infographic-container): useDiagramScale sizes the SVG,
+   it centers in the column and scrolls sideways once zoomed past it. The bottom padding holds the resize grip. */
+.infographic-wrapper > .infographic-container {
+  padding: 1rem 1rem 1.5rem;
+  overflow: auto hidden;
+  /* Panning a zoomed diagram to its edge must not turn into a trackpad back-navigation swipe. */
+  overscroll-behavior-x: contain;
+
+  &:not(:empty) {
+    min-height: 0;
+  }
+
+  & > svg {
+    display: block;
+    width: var(--diagram-width, 100%);
+    height: var(--diagram-height, auto);
+    margin-inline: auto;
+    /* The viewBox hugs the content, so item drop shadows paint into the padding instead of being clipped. */
+    overflow: visible;
+  }
+}
+
+/* Override infographic text wrapping - prevent title and label wrapping */
+.infographic-container foreignObject[data-element-type="title"] span,
+.infographic-container foreignObject[data-element-type="desc"] span {
+  letter-spacing: -1px;
+}
+
+.mermaid-wrapper {
+  position: relative;
+  margin-bottom: 1.25rem;
+}
+
+/* Mermaid pre styling when in wrapper; the bottom padding holds the resize grip */
+.mermaid-wrapper > pre.mermaid {
+  border-radius: 0 0 0.75rem 0.75rem;
+  border: 1px solid var(--code-border);
+  padding: 1rem 1rem 1.5rem;
+  margin: 0;
+  overflow: hidden;
+  background-color: var(--code-surface);
+}
+
+/* Screens outside the viewport should not keep the loading skeleton animating. */
+.custom-content pre.mermaid:not([data-mermaid-visible]) {
+  animation: none;
+}
+
+/* Once useDiagramScale sizes it, the same canvas as infographics: centered, scrolling sideways when zoomed past the column.
+   Block layout instead of astro-mermaid's flex centering, which would clip the left edge of an overflowing diagram. */
+.mermaid-wrapper > pre.mermaid[data-diagram-sized] {
+  display: block;
+  overflow: auto hidden;
+  overscroll-behavior-x: contain;
+
+  & > svg {
+    display: block;
+    width: var(--diagram-width);
+    height: var(--diagram-height);
+    /* biome-ignore lint/complexity/noImportantStyles: mermaid writes max-width inline on every SVG, which would stop zooming at natural size. */
+    max-width: none !important;
+    margin-inline: auto;
+  }
+}
+
 /* ========== Code block meta enhancements ========== */
-
-/* Title bar for code blocks with data-title */
-.code-block-title {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  padding: 0.35em 1em;
-  font-size: 0.8em;
-  font-weight: 500;
-  color: hsl(var(--muted-foreground));
-  /* The code body's top border closes the toolbar, so the title only needs a quiet divider above it. */
-  border-top: 1px dashed var(--code-border);
-}
-
-.code-block-title a,
-.code-block-title-link {
-  color: hsl(var(--shoka-info));
-  text-decoration: none;
-  font-size: 0.85em;
-}
-.code-block-title a:hover {
-  text-decoration: underline;
-}
-
-/* Match the hydrated title row, including wrapping, until its portal takes over. */
-.code-block-title-placeholder {
-  border-inline: 1px solid var(--code-border);
-  background-color: var(--code-toolbar);
-}
-
-.code-block-wrapper-toolbar-mount:not(:empty) + .code-block-title-placeholder {
-  display: none;
-}
 
 /* Line highlighting (mark) */
 :is(.prose pre, .code-fullscreen-content) code .line-highlight {
@@ -1008,47 +1018,10 @@
   user-select: none;
 }
 
-/* The portal lives outside .prose. Keep one scroll surface for both code axes. */
-.code-fullscreen-content {
-  --code-gutter: 1.25rem;
-  /* biome-ignore lint/complexity/noImportantStyles: same surface as the in-article window; Shiki writes its theme background inline. */
-  background-color: var(--code-surface) !important;
-  flex: 1;
-  min-height: 0;
-  min-width: 0;
-  margin: 0;
-  padding: 1rem var(--code-gutter);
-  overflow: auto;
-  overscroll-behavior: contain;
-  font-size: 0.875rem;
-  line-height: 1.7;
-}
+/* Reader font presets (uniform (0,2,1) specificity so all four presets behave deterministically) */
 
-.code-fullscreen-content > code {
-  display: block;
-  width: max-content;
-  min-width: 100%;
-  font: inherit;
-}
-
-.code-fullscreen-content[data-wrap] > code {
-  width: 100%;
-  white-space: pre-wrap;
-  overflow-wrap: anywhere;
-}
-
-@media (max-width: 992px) {
-  .code-fullscreen-content {
-    flex: 0 1 auto;
-  }
-}
-
-/* Reader font presets */
-
-/* The default rounded preset inherits the existing Han Chan and Gen Jyuu rules. */
-/* The system preset preserves Gen Jyuu on Japanese pages. */
-html[data-font-preset="system"]:not(:lang(ja)) .prose,
-html[data-font-preset="system"]:not(:lang(ja)) .prose :is(h1, h2, h3, h4, h5, h6) {
+html[data-font-preset="system"]:where(:not(:lang(ja))) .prose,
+html[data-font-preset="system"]:where(:not(:lang(ja))) .prose :is(h1, h2, h3, h4, h5, h6) {
   font-family:
     -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", "Noto Sans SC",
     sans-serif;
@@ -1062,6 +1035,18 @@ html[data-font-preset="serif"] .prose :is(h1, h2, h3, h4, h5, h6) {
 html[data-font-preset="wenkai"] .prose,
 html[data-font-preset="wenkai"] .prose :is(h1, h2, h3, h4, h5, h6) {
   font-family: "LXGW WenKai", "LXGW WenKai Screen", "寒蝉全圆体", serif;
+}
+
+html[data-font-preset="round"]:where(:not(:lang(ja))) .prose,
+html[data-font-preset="round"]:where(:not(:lang(ja))) .prose :is(h1, h2, h3, h4, h5, h6) {
+  font-family:
+    "寒蝉全圆体", -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei",
+    sans-serif;
+}
+
+html[data-font-preset="round"]:where(:lang(ja)) .prose,
+html[data-font-preset="round"]:where(:lang(ja)) .prose :is(h1, h2, h3, h4, h5, h6) {
+  font-family: "Gen Jyuu Gothic P", "Hiragino Kaku Gothic ProN", "Hiragino Sans", "Yu Gothic", "Noto Sans JP", sans-serif;
 }
 
 /* Reader text justification */

@@ -16,11 +16,15 @@ interface Props extends PageMetaProps {
   /** Text-only indexes can skip article fullscreen viewers; media pages keep the default. */
   articleTools?: boolean;
   post?: BlogPost;
+  /** Matches Cover's `title` key on utility/index pages so HeadMeta preloads the exact hero banner. */
+  coverTitle?: string;
 }
 
 import { ClientRouter } from 'astro:transitions';
 import { pageTransition } from '@constants/anim/page-transition';
 import { seoConfig } from '@constants/site-config';
+import { getPostSlug } from '@lib/content/locale';
+import { getCoverForKey } from '@lib/media/cover-gallery';
 import LoadingIndicator from 'astro-loading-indicator/component';
 import { Tooltips } from 'astro-tooltips';
 import { getHtmlLang, getLocaleFromUrl, stripLocaleFromPath } from '@/i18n';
@@ -37,10 +41,20 @@ const {
   siderType,
   articleTools = true,
   post,
+  coverTitle,
   ...metaProps
 } = Astro.props;
 
-const meta: PageMeta = { ...metaProps, locale, title, description, coverImage: post?.data.cover };
+const resolvedHeroCover = post ? getCoverForKey(getPostSlug(post)) : coverTitle ? getCoverForKey(coverTitle) : undefined;
+
+const meta: PageMeta = {
+  ...metaProps,
+  locale,
+  title,
+  description,
+  heroImage: metaProps.heroImage !== undefined ? metaProps.heroImage : resolvedHeroCover,
+  coverImage: resolvedHeroCover ?? post?.data.cover,
+};
 
 // Detect if current page is a post page for mobile header (locale-prefix safe)
 const isPostPage = stripLocaleFromPath(Astro.url.pathname).startsWith('/post/');

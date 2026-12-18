@@ -32,16 +32,18 @@ for (const post of posts) {
     readingTime: readStats.text,
   };
 }
+const coverTitle = t(locale, 'shelf.title');
 ---
 
 <Layout
   articleTools={false}
   locale={locale}
-  title={`${t(locale, 'shelf.title')} | ${siteConfig.title}`}
+  title={`${coverTitle} | ${siteConfig.title}`}
   description={t(locale, 'shelf.subtitle')}
+  coverTitle={coverTitle}
 >
   <TwoColumnLayout showPostFooter={false}>
-    <Cover compact slot="cover" title={t(locale, 'shelf.title')} />
+    <Cover compact slot="cover" title={coverTitle} />
     <HomeSider slot="sider" />
     <div class={`editorial-paper-surface bg-gradient-start shadow-box tablet:shadow-none min-w-0 w-full ${CONTENT_PADDING.standard}`}>
       <ReadingShelfView client:load locale={locale} catalog={catalog} />

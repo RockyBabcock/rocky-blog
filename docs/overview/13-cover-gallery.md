@@ -38,28 +38,28 @@ Rocky Blog 的默认封面使用本地摄影图库。图库是维护者管理的
 - `getCoverSelectionForKey(key)`：返回 `{ file, entry }`，需要本地路径和摄影师来源时使用；`entry` 在本地图片缺失时为 `undefined`。
 - `getCoverForKey(key)`：只返回可渲染的本地路径，适用于不展示摄影来源的卡片。
 - `getCoverEntryForKey(key)`：只返回当前本地图库中可用图片的来源记录。
-- 选择函数 `selectCoverEntry()` 位于 `cover-gallery-core.ts`，使用稳定 hash；相同 key 和相同图库顺序会选择同一记录。
+- 选择函数 `selectCoverEntry()` 位于 `cover-gallery-core.ts`，使用确定性 32 位哈希与雪崩混洗（FNV-1a + Murmur3 finalizer）；相同 key 和相同图库顺序始终选择同一记录，同时降低短 slug 在小样本图库中的同屏碰撞概率。
 - 选择 key 必须是稳定内容标识，不能使用随机值、当前时间或可变列表下标。
 
 当前 key 约定：
 
 | 使用位置 | Key |
 | --- | --- |
-| 文章 Hero / 文章卡片 / 紧凑文章行 / 首页精选 | 文章 slug |
+| 文章 Hero / 文章卡片 / 紧凑行书签元数据 / 首页精选 | 文章 slug |
 | 分类卡片 | 分类 link / slug |
 | 系列封面 | series slug |
-| 首页 Hero | `homepage` |
-| 默认 Hero 工具 | `site-hero` |
+| 首页 Hero 与默认 Hero 预加载 | `homepage` |
+| 工具/索引页紧凑 Hero | 页面 `title`（与 `<Layout coverTitle>` 对齐） |
 
 图库顺序调整时，稳定 hash 可能改变部分内容的图片分配。未来如需要人工指定一张特定照片，应在图库选择层设计有 provenance 校验的映射；不要在组件中开设自定义封面旁路。
 
 ## 组件边界
 
-- `Cover.astro`：站点首页与文章 Hero，通过 `getCoverSelectionForKey()` 同时取得图片路径与来源信息。
+- `Cover.astro`：站点首页、工具索引页与文章 Hero，通过 `getCoverSelectionForKey()` 同时取得图片路径与来源信息；`Layout.astro` 与 `HeadMeta.astro` 使用相同 key 推导首屏 `<link rel="preload">`。
 - `SeriesCover.astro`：系列页 Hero，使用相同 API。
 - `FeaturedShowcase.astro`：精选主卡和次级卡，按文章 slug 选择。
 - `PostList.astro`：负责为文章卡片和紧凑行解析 `coverImage` prop。
-- `PostItemCard.astro` 与 `CompactPostRow.astro`：只展示传入的 `coverImage`，不自行决定图片。
+- `PostItemCard.astro` 与 `CompactPostRow.astro`：接收上游解析好的 `coverImage`（`PostItemCard` 渲染视觉封面，`CompactPostRow` 采用纯排印瑞士账本行并将 `coverImage` 传给本地书架收藏按钮），不自行决定图片。
 - `CategoryCards.astro`：按分类 link 稳定选择。
 - `PhotoCredit.astro`：提供摄影师署名。默认渲染为非交互标记；仅当不处于另一个链接内部时才传入 `link` 与 `sourceUrl`，生成指向原始作品页的链接。
 

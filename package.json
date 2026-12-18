@@ -131,6 +131,9 @@
     "vite-plugin-svgr": "^5.2.0",
     "yaml": "^2.8.2"
   },
+  "overrides": {
+    "@astrojs/astro2tsx": "0.1.5"
+  },
   "lint-staged": {
     "*.{js,jsx,ts,tsx,json,astro}": [
       "biome check --write --no-errors-on-unmatched"

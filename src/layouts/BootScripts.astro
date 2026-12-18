@@ -13,6 +13,7 @@ import {
   FONT_PRESETS,
   GENERAL_DEFAULTS,
   READER_DEFAULTS,
+  ROUND_FONT_STYLESHEETS,
   STORAGE_KEYS,
   WENKAI_STYLESHEET_HREF,
   WENKAI_STYLESHEET_ID,
@@ -62,7 +63,7 @@ import {
 
 <script
   is:inline
-  define:vars={{ STORAGE_KEYS, READER_DEFAULTS, GENERAL_DEFAULTS, FONT_PRESETS, WENKAI_STYLESHEET_ID, WENKAI_STYLESHEET_HREF, MOTION_LEVELS, MOTION_DEFAULT_LEVEL: motionConfig.level }}
+  define:vars={{ STORAGE_KEYS, READER_DEFAULTS, GENERAL_DEFAULTS, FONT_PRESETS, WENKAI_STYLESHEET_ID, WENKAI_STYLESHEET_HREF, ROUND_FONT_STYLESHEETS, MOTION_LEVELS, MOTION_DEFAULT_LEVEL: motionConfig.level }}
 >
   // Apply settings immediately to prevent a flash of default reader styles.
   // Defaults and keys are injected from src/store/settings-constants.ts (single source of truth).
@@ -113,6 +114,21 @@ import {
         link.rel = 'stylesheet';
         link.href = WENKAI_STYLESHEET_HREF;
         document.head.appendChild(link);
+      }
+      // Load local rounded font subsets strictly on demand when `round` is explicitly selected.
+      if (preset === 'round') {
+        var isJa = (root.lang || '').toLowerCase().indexOf('ja') === 0;
+        var roundHrefs = isJa ? ROUND_FONT_STYLESHEETS.ja : ROUND_FONT_STYLESHEETS.default;
+        for (var i = 0; i < roundHrefs.length; i++) {
+          var roundHref = roundHrefs[i];
+          if (!document.head.querySelector('link[data-rounded-font="' + roundHref + '"]')) {
+            var roundLink = document.createElement('link');
+            roundLink.rel = 'stylesheet';
+            roundLink.href = roundHref;
+            roundLink.setAttribute('data-rounded-font', roundHref);
+            document.head.appendChild(roundLink);
+          }
+        }
       }
     }
 

@@ -21,10 +21,11 @@ const stats = [
   { value: tags.length, label: t(locale, 'index.tags') },
   ...(tags.length ? [{ value: tags[0].tag, label: t(locale, 'index.mostUsed'), labelFirst: true }] : []),
 ];
+const coverTitle = t(locale, 'tag.allTags');
 ---
-<Layout articleTools={false} locale={locale} title={`${t(locale, 'tag.allTags')} | ${siteConfig.title}`} description={t(locale, 'tag.allTags')}>
+<Layout articleTools={false} locale={locale} title={`${coverTitle} | ${siteConfig.title}`} description={coverTitle} coverTitle={coverTitle}>
   <TwoColumnLayout showPostFooter={false}>
-    <Cover compact slot="cover" title={t(locale, 'tag.allTags')} />
+    <Cover compact slot="cover" title={coverTitle} />
     <HomeSider slot="sider" />
     <div class="index-surface shadow-box" data-tag-cloud>
       <PageIntro stats={stats} kicker={{ label: 'LEXICON', variant: 'minimal' }}>

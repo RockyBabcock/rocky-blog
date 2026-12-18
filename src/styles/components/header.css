@@ -170,13 +170,13 @@ html.theme-transition .header-content {
   text-shadow: none;
 }
 
-html:is([data-motion="reduced"], .motion-off) .nav-external-arrow {
+html:is([data-motion="reduced"], .motion-off) #site-header .nav-external-arrow {
   transition: none;
   transform: none;
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .nav-external-arrow {
+  #site-header .nav-external-arrow {
     transition: none;
     transform: none;
   }

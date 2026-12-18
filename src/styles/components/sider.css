@@ -143,7 +143,7 @@ html[data-motion="subtle"] .home-avatar:hover .home-greeting {
   transition-timing-function: var(--ease-out-quart), var(--ease-out-expo), var(--ease-out-expo);
 }
 
-html:is([data-motion="reduced"], .motion-off) .home-greeting {
+html:is([data-motion="reduced"], .motion-off) .home-info .home-avatar .home-greeting {
   scale: 1;
   translate: -50% 0;
 }
@@ -718,12 +718,6 @@ html:is([data-motion="reduced"], .motion-off) :is(.home-nav-collapse, .home-nav-
     translate 260ms var(--ease-out-quart) 100ms;
 }
 
-.series-progress[data-previewing] .series-progress-default,
-.series-progress:not([data-previewing]) .series-progress-preview {
-  transition-delay: 0ms;
-  transition-duration: 100ms;
-}
-
 .series-progress-default {
   justify-content: space-between;
 }
@@ -732,6 +726,12 @@ html:is([data-motion="reduced"], .motion-off) :is(.home-nav-collapse, .home-nav-
   opacity: 0;
   translate: 0 0.25rem;
   pointer-events: none;
+}
+
+.series-progress[data-previewing] .series-progress-default,
+.series-progress:not([data-previewing]) .series-progress-preview {
+  transition-delay: 0ms;
+  transition-duration: 100ms;
 }
 
 .series-progress[data-previewing] .series-progress-default {
@@ -923,13 +923,13 @@ span.series-progress-arrow {
   background: hsl(var(--primary));
 }
 
-html:is([data-motion="reduced"], .motion-off) .series-progress-mark {
+html:is([data-motion="reduced"], .motion-off) .series-progress .series-progress-mark {
   scale: none;
   transition: background-color 160ms;
 }
 
 @media (hover: hover) {
-  .series-progress-arrow:is(a):hover {
+  .series-progress-arrow:where(a):hover {
     background: hsl(var(--primary) / 0.08);
     color: hsl(var(--primary));
   }
@@ -943,7 +943,7 @@ html:is([data-motion="reduced"], .motion-off) .series-progress-mark {
   }
 }
 
-.series-progress-arrow:is(a):active {
+.series-progress-arrow:where(a):active {
   background: hsl(var(--primary) / 0.12);
 }
 

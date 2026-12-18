@@ -15,12 +15,20 @@
   .two-column-content.has-editorial-aside {
     padding-inline: 0.5rem 3.25rem;
   }
+
+  .two-column-after.has-editorial-aside {
+    padding-inline: 1.25rem 3.25rem;
+  }
 }
 
 @media (width >= 1280px) {
   .two-column-content.has-editorial-aside {
     gap: 0.5rem;
     padding-inline: 0.625rem 3.25rem;
+  }
+
+  .two-column-after.has-editorial-aside {
+    padding-inline: 1.375rem 3.75rem;
   }
 
   .page-home-aside {
@@ -59,6 +67,10 @@
     padding-inline: 0.875rem 3.25rem;
   }
 
+  .two-column-after.has-editorial-aside {
+    padding-inline: 1.625rem 3.75rem;
+  }
+
   .page-home-aside {
     width: 16.25rem;
     padding-inline: 0.75rem 0.5rem;
@@ -69,6 +81,10 @@
   .two-column-content.has-editorial-aside {
     gap: 1rem;
     padding-inline: 1rem 3.25rem;
+  }
+
+  .two-column-after.has-editorial-aside {
+    padding-inline: 1.75rem 3.75rem;
   }
 
   .page-home-aside {
@@ -359,7 +375,7 @@
 .category-bento-mosaic {
   display: grid;
   grid-template-columns: repeat(12, minmax(0, 1fr));
-  gap: 1rem;
+  gap: 1.125rem;
 }
 
 .category-bento-wide {
@@ -368,6 +384,16 @@
 
 .category-bento-narrow {
   grid-column: span 5 / span 5;
+}
+
+@media (width >= 1280px) {
+  .home-showcase-spread .category-bento-mosaic {
+    gap: 1.375rem;
+  }
+
+  .home-showcase-spread :is(.category-bento-wide, .category-bento-narrow) {
+    height: 17.5rem;
+  }
 }
 
 @media (max-width: 768px) {
@@ -533,9 +559,17 @@
 
 .editorial-timeline-year-group {
   display: grid;
-  grid-template-columns: 7.75rem minmax(0, 1fr);
-  gap: 0.75rem 1.5rem;
+  grid-template-columns: 8.5rem minmax(0, 1fr);
+  gap: 0.75rem 2rem;
   padding: 1.375rem 0.5rem;
+}
+
+@media (width >= 1280px) {
+  .home-showcase-spread .editorial-timeline-year-group {
+    grid-template-columns: 13rem minmax(0, 1fr);
+    gap: 1rem 3.5rem;
+    padding: 1.625rem 1rem;
+  }
 }
 
 .editorial-timeline-year-group + .editorial-timeline-year-group {

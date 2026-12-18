@@ -238,9 +238,6 @@
   letter-spacing: 0.02em;
   color: hsl(var(--foreground));
 }
-.post-years > section:first-child .year-rule {
-  margin-top: 0;
-}
 .year-rule-mark {
   display: inline-block;
   width: 0.4375rem;
@@ -267,6 +264,9 @@
 .post-years-archive .year-rule {
   margin-top: 2.25rem;
   font-size: 1.5rem;
+}
+.post-years > section:first-child .year-rule {
+  margin-top: 0;
 }
 .post-years-archive .year-rule-mark {
   width: 0.5rem;

@@ -78,7 +78,7 @@
   transition: none;
 }
 
-:root.dark .drawer-sheet {
+html.dark .drawer-sheet {
   box-shadow:
     inset -1px 0 0 hsl(var(--primary) / 0.16),
     1.5rem 0 3rem -1.5rem rgb(0 0 0 / 0.6);
@@ -121,6 +121,7 @@ html:is([data-motion="reduced"], .motion-off) .drawer-sheet[data-state="open"] {
   height: 2.5rem;
   border-radius: 9999px;
   background: rgb(255 255 255 / 0.2);
+  opacity: 0;
   -webkit-tap-highlight-color: transparent;
   transition:
     background-color 200ms var(--ease-out-quart),
@@ -223,10 +224,6 @@ html:is([data-motion="reduced"], .motion-off) .drawer-sheet[data-state="open"] {
   X takes over in the same frame once the sheet has (nearly) landed beneath it. On close the sheet's X
   vanishes at once and the hamburger morphs back from where it stood.
 */
-.drawer-close {
-  opacity: 0;
-}
-
 .drawer-sheet[data-state="open"] .drawer-close {
   opacity: 1;
   transition-property: background-color, scale, opacity;
