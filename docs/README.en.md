@@ -57,6 +57,7 @@ The development server defaults to port 3000. Set `BLOG_PORT` to override it.
 | --- | --- |
 | `pnpm dev` | Start the development server |
 | `pnpm build` | Generate the static site |
+| `pnpm audit:links` | Check internal links, images, scripts and SEO references after building |
 | `pnpm preview` | Preview the production build |
 | `pnpm check` | Run Astro and TypeScript checks |
 | `pnpm lint` | Run Biome checks |

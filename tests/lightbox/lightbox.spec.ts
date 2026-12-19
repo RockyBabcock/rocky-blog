@@ -128,13 +128,6 @@ async function swipe(page: Page, deltaX: number, deltaY: number) {
 test.beforeEach(async ({ page }) => ready(page));
 
 test('article fullscreen opener loads its image and restores focus after Escape', async ({ page }) => {
-  // Stub the actual article asset, so this exercises image-enhancer rather than a synthetic opener.
-  await page.route('**/img/cover/3.webp', (route) => route.fulfill({ contentType: 'image/svg+xml', body: fixture }));
-  await page.reload({ waitUntil: 'domcontentloaded' });
-  await page.waitForFunction(() => {
-    const island = document.querySelector('astro-island[component-url*="ArticleViewers"]');
-    return island && !island.hasAttribute('ssr');
-  });
   const articleImage = page.locator('.custom-content img.markdown-image').first();
   await articleImage.scrollIntoViewIfNeeded();
   await expect(articleImage).toHaveClass(/loaded/);

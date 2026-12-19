@@ -16,8 +16,7 @@ import {
   getSortedPosts,
 } from '@lib/content';
 import { categoryAtPath } from '@lib/content/index-categories';
-import { getTagsWithArchives } from '@lib/content/index-tags';
-import { getAllTags, toTagParam } from '@lib/content/tags';
+import { getAllTags, getTagArchiveEntries } from '@lib/content/tags';
 import { localePaths } from './utils';
 
 export const postRoute = localePaths(async ({ locale }) => {
@@ -27,8 +26,7 @@ export const postRoute = localePaths(async ({ locale }) => {
 
 export const tagRoute = localePaths(async ({ locale }) => {
   const posts = await getSortedPosts(locale);
-  const tags = getTagsWithArchives(getAllTags(posts));
-  return tags.map((tag) => ({ params: { tag: toTagParam(tag) }, props: { tag } }));
+  return getTagArchiveEntries(getAllTags(posts), locale);
 });
 
 export const categoryRoute = localePaths(async ({ locale }) => {

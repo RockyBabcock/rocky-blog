@@ -61,6 +61,7 @@ pnpm dev
 | --- | --- |
 | `pnpm dev` | 启动开发服务器 |
 | `pnpm build` | 生成生产静态站点 |
+| `pnpm audit:links` | 构建后扫描本地链接、图片、脚本与 SEO 引用 |
 | `pnpm preview` | 本地预览生产构建 |
 | `pnpm check` | Astro / TypeScript 检查 |
 | `pnpm lint` | Biome 检查 |

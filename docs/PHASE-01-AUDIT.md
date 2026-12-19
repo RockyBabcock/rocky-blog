@@ -40,3 +40,22 @@
 - pnpm 10.28.2 的 `install --offline --frozen-lockfile --lockfile-only` 通过。未完成全量依赖安装。
 - Biome 2.6.9 只对 BotanicalMarks.astro 和 modal.ts 两处既有格式错误执行格式化。`pnpm lint` 检查 415 个文件，0 错误，6 条既有警告（日期工具、专注样式、动效测试）。
 - `pnpm test:index` 的 tsx CLI 在本环境无法创建 IPC 管道。改用 Node 24 加载 tsx 执行 `src/lib/content/*.test.ts`，31 项通过，含 7 项标签测试。该结果不覆盖 Astro 页面渲染。
+
+## Phase 01-B · 主分支复核
+
+上一轮提交 [1aefa4a](https://github.com/RockyBabcock/rocky-blog/commit/1aefa4a23077dfe05d482ef667c4196479452067) 已进入 main，对应的 [CI 运行](https://github.com/RockyBabcock/rocky-blog/actions/runs/50466662739) 成功。下列改动需要各自的验证。
+
+### 工程与内容
+
+- 将 pnpm 10.28.2 声明在 package.json 的 packageManager 字段中。工作流从此处读取版本，避免文档、开发环境和 CI 分别维护不同版本。保留原有 Bun 锁文件，开发和验收以 pnpm 为准。
+- 标签计数使用 Map，再转回既有对象接口。与对象属性同名的标签也参与统计。归档生成时逐语言校验路径冲突，构建日志会给出两个标签及冲突路径。处理冲突前先核对已有外链，避免自动重写历史地址。
+- 清点图库清单和本地文件，各 26 项。加上头像，27 张 WebP 均有 LQIP 记录，无多余记录。将 Markdown 功能演示中的失效图片改为图库现有照片并署名。灯箱测试现在读取实际资源，移除仅针对旧路径的模拟响应。
+- favicon.ico 实际是 32×32 ICO，已更正 HeadMeta 的 MIME 声明。未替换图标。
+
+### 如何排查断链
+
+先运行 `pnpm build`，然后运行 `pnpm audit:links`。检查器通过 parse5 解析 dist 下的 HTML，用 config/site.yaml 的站点地址解析相对链接。在本地文件清单中核对同源链接、canonical、hreflang、脚本、媒体，以及带宽度或像素密度描述符的图片候选地址。不会访问外站。
+
+输出按失效目标分组，每组最多展示三个来源页面。先排查多个页面共用的布局和路由，再定位单篇内容。修复后重新构建并检查。缺失目标、输出目录不存在或没有 HTML 都会产生非零退出码。单独运行 `pnpm test:links` 可验证检查器行为。
+
+检查边界包括静态 HTML 中实际输出的引用。未覆盖锚点 ID、客户端运行时新增链接、CSS 内部 URL、重定向规则和外部域名可用性。扫描统计为引用次数，不能用于推断线上访问量。

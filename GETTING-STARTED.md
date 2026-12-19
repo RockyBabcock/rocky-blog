@@ -89,6 +89,7 @@ src/content/blog/fr/tools/example.md
 | `pnpm test` | 核心测试套件 |
 | `pnpm knip` | 未使用文件和依赖检查 |
 | `pnpm build` | 生成静态站点 |
+| `pnpm audit:links` | 检查 dist 内部引用，需先执行 `pnpm build` |
 | `pnpm preview` | 预览生产构建 |
 | `pnpm generate:lqips` | 生成图片占位资源 |
 

@@ -57,6 +57,7 @@ pnpm dev
 | --- | --- |
 | `pnpm dev` | 開発サーバー |
 | `pnpm build` | 静的サイトの生成 |
+| `pnpm audit:links` | ビルド後に内部リンク、画像、スクリプト、SEO 参照を検査 |
 | `pnpm preview` | 本番ビルドのプレビュー |
 | `pnpm check` | Astro / TypeScript の検査 |
 | `pnpm lint` | Biome の検査 |

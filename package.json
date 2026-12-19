@@ -2,6 +2,7 @@
   "name": "rocky-blog",
   "type": "module",
   "version": "7.7.5",
+  "packageManager": "pnpm@10.28.2",
   "engines": {
     "node": ">=22.20.0"
   },
@@ -11,6 +12,8 @@
     "generate:all": "npm run generate:lqips",
     "gallery:sync": "tsx src/scripts/syncCoverGallery.ts",
     "build": "astro build",
+    "audit:links": "node tests/site/audit-links.mjs",
+    "test:links": "node --test tests/site/audit-links.test.mjs",
     "preview": "astro preview --host 0.0.0.0 --port 3000",
     "astro": "astro",
     "check": "astro check",
@@ -26,7 +29,7 @@
     "knip": "knip",
     "knip:strict": "knip --include files,dependencies,devDependencies,unlisted,unresolved",
     "test": "npm run test:all",
-    "test:all": "npm run test:core",
+    "test:all": "npm run test:core && npm run test:links",
     "test:core": "npm run test:config && npm run test:i18n && npm run test:features && npm run test:markdown && npm run test:index && npm run test:toc && npm run test:lightbox && npm run test:glide && npm run test:drawer && npm run test:diagram && npm run test:motion && npm run test:settings && npm run test:gallery",
     "test:i18n": "tsx --test src/i18n/translations.test.ts src/lib/date.test.ts src/lib/content/locale.test.ts",
     "test:features": "tsx --test src/lib/reading-history.test.ts src/lib/saved-articles.test.ts src/lib/collection-controls.test.ts src/lib/share.test.ts src/lib/search-helpers.test.ts src/lib/commands.test.ts src/lib/series-progress.test.ts src/lib/editorial.test.ts",
@@ -125,6 +128,7 @@
     "husky": "^9.1.7",
     "knip": "^5.71.0",
     "lint-staged": "^15.5.2",
+    "parse5": "^8.0.0",
     "sharp": "^0.34.5",
     "shiki": "^4.3.1",
     "sonda": "^0.14.0",

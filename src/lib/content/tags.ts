@@ -4,6 +4,7 @@
 
 import type { BlogPost } from 'types/blog';
 import { encodeSlug } from '../url';
+import { getTagsWithArchives } from './index-tags';
 
 /**
  * Normalize a tag to lowercase for case-insensitive comparison
@@ -34,14 +35,28 @@ export const getAllTags = (posts: BlogPost[]) => {
   let cached = tagsCache.get(posts);
   if (cached) return cached;
 
-  cached = posts.reduce<Record<string, number>>((acc, post) => {
-    const uniquePostTags = new Set((post.data.tags ?? []).map(normalizeTag));
-    uniquePostTags.forEach((tag) => {
-      acc[tag] = (acc[tag] ?? 0) + 1;
-    });
-    return acc;
-  }, {});
+  const counts = new Map<string, number>();
+  for (const post of posts) {
+    for (const tag of new Set((post.data.tags ?? []).map(normalizeTag))) {
+      counts.set(tag, (counts.get(tag) ?? 0) + 1);
+    }
+  }
+  cached = Object.fromEntries(counts);
 
   tagsCache.set(posts, cached);
   return cached;
 };
+
+/** Validate a single locale before Astro writes two archives to the same output path. */
+export function getTagArchiveEntries(counts: Readonly<Record<string, number>>, locale: string) {
+  const owners = new Map<string, string>();
+  return getTagsWithArchives(counts).map((tag) => {
+    const param = toTagParam(tag);
+    const previous = owners.get(param);
+    if (previous !== undefined) {
+      throw new Error(`[${locale}] Tag archive collision: "${previous}" and "${tag}" both use ${buildTagPath(tag)}`);
+    }
+    owners.set(param, tag);
+    return { params: { tag: param }, props: { tag } };
+  });
+}

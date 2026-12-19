@@ -217,7 +217,9 @@ pie title 博客内容分布
 
 图片会自动应用 LQIP（低质量图片占位符）效果：
 
-![示例图片](/img/cover/3.webp)
+![瑞士米伦上方雾中的山脊](/img/gallery/misty-alpine-ridge.webp)
+
+摄影：[Chris Herath · Unsplash](https://unsplash.com/photos/landscape-photography-of-mountain-uTEl14s8t9Q)
 
 ## Shoka 兼容 Markdown 语法
 

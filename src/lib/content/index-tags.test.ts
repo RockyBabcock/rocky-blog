@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import { getTagsWithArchives, hasTagArchive, tagTier, tierTags } from './index-tags';
-import { buildTagPath, getAllTags, toTagParam } from './tags';
+import { buildTagPath, getAllTags, getTagArchiveEntries, toTagParam } from './tags';
 
 test('only tags used by multiple posts receive archive routes', () => {
   assert.deepEqual(getTagsWithArchives({ 我推的孩子: 1, 观后感: 1, Astro: 2, CSS: 3 }), ['Astro', 'CSS']);
@@ -64,4 +64,17 @@ test('tag links encode the same single segment used by static routes exactly onc
   for (const tag of ['UI/UX', 'C#', '学习 笔记', '100%', 'C++']) {
     assert.equal(decodeURIComponent(buildTagPath(tag).slice('/tags/'.length)), toTagParam(tag));
   }
+});
+
+test('only published archives can collide, and diagnostics identify both tags and locale', () => {
+  assert.deepEqual(getTagArchiveEntries({ 'ui/ux': 2, 'ui-ux': 1 }, 'en'), [
+    { params: { tag: 'ui-ux' }, props: { tag: 'ui/ux' } },
+  ]);
+  assert.throws(() => getTagArchiveEntries({ 'ui/ux': 2, 'ui-ux': 2 }, 'fr'), /\[fr\].*ui\/ux.*ui-ux/);
+});
+
+test('tag names matching object properties are counted as normal labels', () => {
+  const posts = Array.from({ length: 2 }, () => ({ data: { tags: ['constructor', '__proto__'] } }));
+  const counts = getAllTags(posts as unknown as Parameters<typeof getAllTags>[0]);
+  assert.deepEqual(counts, { constructor: 2, ['__proto__']: 2 });
 });
