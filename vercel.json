@@ -1,3 +1,45 @@
 {
-  "$schema": "https://openapi.vercel.sh/vercel.json"
+  "$schema": "https://openapi.vercel.sh/vercel.json",
+  "redirects": [
+    {
+      "source": "/post/:slug(hello-world|toc-no-numbering|custom-keywords|oshi-no-ko-season-2)",
+      "destination": "/archives",
+      "permanent": false
+    },
+    {
+      "source": "/:lang(en|ja|fr)/post/:slug(hello-world|toc-no-numbering|custom-keywords|oshi-no-ko-season-2)",
+      "destination": "/:lang/archives",
+      "permanent": false
+    },
+    {
+      "source": "/post/note/encrypted-post-demo",
+      "destination": "/archives",
+      "permanent": false
+    },
+    {
+      "source": "/:lang(en|ja|fr)/post/note/encrypted-post-demo",
+      "destination": "/:lang/archives",
+      "permanent": false
+    },
+    {
+      "source": "/categories/life/anime",
+      "destination": "/categories/life",
+      "permanent": false
+    },
+    {
+      "source": "/:lang(en|ja|fr)/categories/life/anime",
+      "destination": "/:lang/categories/life",
+      "permanent": false
+    },
+    {
+      "source": "/tags/:tag(%E5%8A%A0%E5%AF%86|%E6%B5%8B%E8%AF%95|%E7%94%9F%E6%B4%BB)",
+      "destination": "/tags",
+      "permanent": false
+    },
+    {
+      "source": "/:lang(en|ja|fr)/tags/:tag(%E5%8A%A0%E5%AF%86|%E6%B5%8B%E8%AF%95|%E7%94%9F%E6%B4%BB)",
+      "destination": "/:lang/tags",
+      "permanent": false
+    }
+  ]
 }

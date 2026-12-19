@@ -9,7 +9,6 @@ tags:
   - Astro
 categories:
   - 工具
-sticky: true
 translationKey: getting-started
 ---
 

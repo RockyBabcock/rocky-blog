@@ -11,7 +11,7 @@ import {
   getCategoryList,
   getCategoryNameByLink,
   getEnabledSeries,
-  getNonFeaturedPosts,
+  getHomePagePosts,
   getPostSlug,
   getSortedPosts,
 } from '@lib/content';
@@ -42,6 +42,7 @@ export const seriesRoute = localePaths(() =>
 );
 
 export const postListRoute = localePaths(async ({ locale, localeParams, paginate }) => {
-  const posts = await getNonFeaturedPosts(locale);
+  // Page one lives on the homepage. Exclude pinned posts here too so the offset matches.
+  const { regularPosts: posts } = await getHomePagePosts(locale);
   return paginate(posts, { pageSize: PAGINATION.pageSize, params: localeParams });
 });

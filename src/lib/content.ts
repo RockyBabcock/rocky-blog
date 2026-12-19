@@ -24,7 +24,7 @@ export {
 // =============================================================================
 // Home Page Utilities
 // =============================================================================
-export { getHomePagePosts, getNonFeaturedPosts } from './content/home';
+export { getHomePagePosts } from './content/home';
 // =============================================================================
 // Locale Utilities
 // =============================================================================
@@ -48,7 +48,6 @@ export {
 export {
   getAdjacentSeriesPosts,
   getEnabledSeries,
-  getFeaturedCategoryNames,
   getPostsBySeriesSlug,
   getSeriesPosts,
 } from './content/series';

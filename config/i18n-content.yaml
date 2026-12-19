@@ -23,8 +23,9 @@ en:
 
   series:
     weekly:
-      label: My Weekly
-      fullName: My Tech Weekly
+      label: Weekly
+      fullName: Tech Weekly
+      description: Three sample issues on tools, writing and development. Reading progress is saved on this device.
 
   featuredCategories:
     life:
@@ -54,6 +55,7 @@ ja:
     weekly:
       label: 週間ダイジェスト
       fullName: テック週間ダイジェスト
+      description: ツール、執筆、開発をテーマにしたサンプル全3号。読書の進捗はこの端末に保存されます。
 
   featuredCategories:
     life:
@@ -81,10 +83,10 @@ fr:
 
   series:
     weekly:
-      label: Mon Hebdo
-      fullName: Ma Veille Tech Hebdomadaire
+      label: Hebdo
+      fullName: Hebdo tech
       description: |
-        Une sélection régulière d'articles techniques, d'outils et de réflexions d'ingénierie.
+        Trois numéros d’exemple sur les outils, l’écriture et le développement. Votre progression est enregistrée sur cet appareil.
 
   featuredCategories:
     life:

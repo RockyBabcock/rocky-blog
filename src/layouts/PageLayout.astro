@@ -3,7 +3,7 @@ import CustomContent from '@components/common/CustomContent.astro';
 import HomeSider from '@components/layout/HomeSider.astro';
 import Cover from '@components/ui/cover/Cover.astro';
 import { CONTENT_PADDING } from '@constants/layout';
-import { seoConfig } from '@constants/site-config';
+import { siteConfig } from '@constants/site-config';
 import Layout from './Layout.astro';
 import TwoColumnLayout from './TwoColumnLayout.astro';
 
@@ -19,7 +19,7 @@ const { frontmatter } = Astro.props;
 const coverTitle = frontmatter.coverTitle ?? frontmatter.title;
 ---
 
-<Layout title={`${frontmatter.title} | ${seoConfig.title}`} coverTitle={coverTitle}>
+<Layout description={frontmatter.description} title={`${frontmatter.title} | ${siteConfig.title}`} coverTitle={coverTitle}>
   <TwoColumnLayout>
     <Cover slot="cover" title={coverTitle} />
     <HomeSider slot="sider" />

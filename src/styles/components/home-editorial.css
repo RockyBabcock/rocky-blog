@@ -703,6 +703,11 @@ a.editorial-tag-item:hover {
   .featured-lead-card {
     min-height: 20rem;
   }
+
+  /* A wrapped secondary headline must not push the adjacent lead below the fold. */
+  .featured-sub-card[data-layout="vertical"] > a:first-child {
+    height: 9rem;
+  }
 }
 
 /* Below the right rail breakpoint the compact search row also occupies the first screen. */

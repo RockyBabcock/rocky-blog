@@ -1,0 +1,26 @@
+---
+import { getLocaleFromUrl, localizedPath, t } from '@/i18n';
+import PageLayout from '../layouts/PageLayout.astro';
+
+const locale = getLocaleFromUrl(Astro.url.pathname);
+const title = t(locale, 'about.title');
+const description = t(locale, 'about.intro');
+---
+
+<PageLayout frontmatter={{ title, description }}>
+  <p>{description}</p>
+  <p><a href="https://github.com/RockyBabcock">Rocky Babcock · GitHub</a></p>
+  <h2>{t(locale, 'about.browse')}</h2>
+  <ul>
+    <li><a href={localizedPath('/archives', locale)}>{t(locale, 'about.archive')}</a></li>
+    <li><a href={localizedPath('/tags', locale)}>{t(locale, 'about.topics')}</a></li>
+    <li><a href={localizedPath('/shelf', locale)}>{t(locale, 'about.shelf')}</a></li>
+  </ul>
+  <p>{t(locale, 'about.languages')}</p>
+  <h2>{t(locale, 'about.site')}</h2>
+  <p>
+    {t(locale, 'about.credit')}
+    <a href="https://github.com/cosZone/astro-koharu">astro-koharu</a> (AGPL-3.0)
+  </p>
+  <p><a href="https://github.com/RockyBabcock/rocky-blog">RockyBabcock/rocky-blog</a></p>
+</PageLayout>

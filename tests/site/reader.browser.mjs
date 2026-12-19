@@ -29,6 +29,16 @@ try {
       const file = files.get(path) ?? files.get(`${path.replace(/\/$/, '')}/index.html`);
       return file ? route.fulfill({ path: file }) : route.fulfill({ status: 404, body: '' });
     });
+    if (width === 320) {
+      await page.setViewportSize({ width, height: 568 });
+      await page.goto(`${origin}/fr/about/`);
+      await page.evaluate(() => document.fonts.ready);
+      const title = await page.locator('.cover-hero h1').boundingBox();
+      const credit = await page.locator('.cover-photo-credit').boundingBox();
+      expect(title.y).toBeGreaterThanOrEqual(64);
+      expect(title.y + title.height).toBeLessThan(credit.y);
+      await page.setViewportSize({ width, height: 900 });
+    }
     await page.goto(`${origin}/fr/`);
     await expect(page.locator('.site-logo')).toHaveAttribute('href', '/fr/');
     await expect(page.locator('.hero-masthead-meta')).toHaveAttribute('href', '/fr/archives');

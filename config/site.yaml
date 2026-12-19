@@ -124,12 +124,10 @@ featuredCategories:
 featuredSeries:
   - slug: weekly # URL 路径: /weekly
     categoryName: 周刊 # 必须与 categoryMap 中的分类名匹配
-    label: 我的周刊 # 简短名称
-    fullName: 我的技术周刊 # 完整名称
-    description: | # 支持多行 Markdown
-      这是周刊/系列文章功能的示例配置。
-      你可以用它来发布定期更新的系列内容，如技术周刊、读书笔记系列等。
-      设置 enabled: false 可以关闭此功能。
+    label: 技术周刊
+    fullName: 技术周刊
+    description: 工具、写作与开发实践。现有三期为系列示例，可按期浏览并在本机记录阅读进度。
+    highlightOnHome: false
     enabled: true # 启用此系列
     icon: ri:newspaper-line # 导航图标
     links: # 相关链接（可选）

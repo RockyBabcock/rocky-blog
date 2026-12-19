@@ -63,10 +63,3 @@ export async function getPostsBySeriesSlug(slug: string, locale?: string): Promi
 
   return await getPostsByCategory(series.categoryName, locale);
 }
-
-/**
- * 获取所有 Featured Series 的分类名
- */
-export function getFeaturedCategoryNames(): string[] {
-  return getEnabledSeries().map((series) => series.categoryName);
-}

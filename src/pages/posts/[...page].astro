@@ -3,9 +3,10 @@ import HomeSider from '@components/layout/HomeSider.astro';
 import PostList from '@components/post/PostList.astro';
 import Cover from '@components/ui/cover/Cover.astro';
 import { CONTENT_PADDING } from '@constants/layout';
-import { seoConfig } from '@constants/site-config';
+import { siteConfig } from '@constants/site-config';
 import Layout from '@layouts/Layout.astro';
 import TwoColumnLayout from '@layouts/TwoColumnLayout.astro';
+import { getHomePagePosts } from '@lib/content';
 import { toPostCardDataList } from '@lib/content/transforms';
 import type { Page } from 'astro';
 import type { BlogPost } from 'types/blog';
@@ -21,12 +22,14 @@ interface Props {
 }
 
 const { page, locale } = Astro.props;
-const postCardData = toPostCardDataList(page.data, locale);
+// Keep pinned articles on the standalone index without counting them toward the page offset.
+const pinned = page.currentPage === 1 ? (await getHomePagePosts(locale)).stickyPosts : [];
+const postCardData = toPostCardDataList([...pinned, ...page.data], locale);
 ---
 
-<Layout locale={locale} title={seoConfig.title} articleTools={false}>
+<Layout locale={locale} title={`${t(locale, 'post.postList')} · ${page.currentPage} | ${siteConfig.title}`} articleTools={false}>
   <TwoColumnLayout>
-    <Cover slot="cover" />
+    <Cover slot="cover" title={t(locale, 'post.postList')} />
     <HomeSider slot="sider" />
     <div
       class={`shadow-box bg-gradient-start tablet:shadow-none flex flex-col gap-4 overflow-clip ${CONTENT_PADDING.standard}`}

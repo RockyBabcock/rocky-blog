@@ -12,7 +12,7 @@ import HomeSider from '@components/layout/HomeSider.astro';
 import PostList from '@components/post/PostList.astro';
 import Cover from '@components/ui/cover/Cover.astro';
 import { CONTENT_PADDING, PAGINATION } from '@constants/layout';
-import { seoConfig } from '@constants/site-config';
+import { siteConfig } from '@constants/site-config';
 import Layout from '@layouts/Layout.astro';
 import TwoColumnLayout from '@layouts/TwoColumnLayout.astro';
 import { getEnabledSeries, getHomePagePosts, getPostsBySeriesSlug, getSortedPosts } from '@lib/content';
@@ -80,7 +80,7 @@ const topicsSectionNum = nextSectionNum();
 const timelineSectionNum = nextSectionNum();
 ---
 
-<Layout locale={locale} title={seoConfig.title} articleTools={false}>
+<Layout locale={locale} title={`${siteConfig.title} · ${locale === 'zh' ? siteConfig.subtitle : t(locale, 'home.subtitle')}`} description={t(locale, 'about.intro')} articleTools={false}>
   <TwoColumnLayout showPostFooter={false}>
     <Cover slot="cover" />
     <HomeSider slot="sider" />
