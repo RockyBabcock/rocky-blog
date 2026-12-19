@@ -388,7 +388,10 @@ export const uiStrings: UIStrings = {
   'home.heroSearch': 'Rechercher',
   'home.featuredSection': 'À la une',
   'home.featuredSubtitle': 'De la mise en page aux outils d’écriture',
-  'home.subtitle': 'Notes techniques et récits du quotidien',
+  'home.subtitle': 'D’une ligne de code à la vie hors écran.',
+  'home.editorsNote':
+    'Une page se lit de deux façons. On peut suivre les mots ou regarder au verso pour découvrir comment une ligne de Markdown a pris forme à l’écran.',
+  'home.yearArchive': 'Toutes les archives de {year}',
   'about.title': 'À propos de Rocky Babcock',
   'about.intro':
     'Je suis Rocky Babcock. Je rassemble ici mes notes techniques, mes expériences de développement et des récits du quotidien.',

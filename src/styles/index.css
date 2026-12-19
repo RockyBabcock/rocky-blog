@@ -36,4 +36,5 @@
 @import "./theme/focus-mode.css";
 @import "./components/lqip.css";
 
+@import "./components/journal.css";
 @config "../../tailwind.config.mjs";

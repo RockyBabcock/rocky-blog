@@ -14,9 +14,23 @@ interface Props {
 }
 
 const { label, number, variant = 'numbered', className = '' } = Astro.props;
+const signatures: Record<string, string[]> = {
+  FEATURED: ['Selected', 'Works'],
+  WRITING: ['Writing', 'Index'],
+  SERIES: ['Weekly', 'Edition'],
+  EXPLORE: ['Subject', 'Index'],
+  ARCHIVE: ['Writing', 'Archive'],
+};
+const signature = number && signatures[label];
 ---
 
-<div class:list={['editorial-kicker', className]} data-style={variant} aria-hidden="true">
+{signature ? <div class="journal-signature" aria-hidden="true">
+  <span>{number}</span>
+  <svg width="24" height="16" viewBox="0 0 24 16" stroke="currentColor" fill="none">
+    <path d="M1 11H23M5 11a7 7 0 0 1 14 0M8 14H16" />
+  </svg>
+  <span>{signature[0]} <em>{signature[1]}.</em></span>
+</div> : <div class:list={['editorial-kicker', className]} data-style={variant} aria-hidden="true">
   {variant === 'numbered' && (
     <>
       {number && (
@@ -44,4 +58,4 @@ const { label, number, variant = 'numbered', className = '' } = Astro.props;
       <span>{label}</span>
     </>
   )}
-</div>
+</div>}

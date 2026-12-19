@@ -81,23 +81,25 @@ try {
       await page.setViewportSize({ width, height: 900 });
     }
     const toolbar = page.getByRole('button', { name: '展开/收起工具栏' });
-    await expect(toolbar).toHaveAttribute('aria-expanded', String(width > 992));
-    if (width === 993) {
-      await page.setViewportSize({ width: 992, height: 900 });
-      await expect(toolbar).toHaveAttribute('aria-expanded', 'false');
-      await page.setViewportSize({ width, height: 900 });
-      await expect(toolbar).toHaveAttribute('aria-expanded', 'true');
-    }
+    await expect(toolbar).toHaveAttribute('aria-expanded', 'false');
+    await toolbar.click();
+    await expect(toolbar).toHaveAttribute('aria-expanded', 'true');
+    await toolbar.click();
+    await expect(page.locator('.topic-directory a')).toHaveCount(4);
+    await expect(page.locator('.year-tail')).toHaveAttribute('href', /archives#year-\d{4}$/);
+    const shelf = page.locator('[data-reading-button]');
+    await shelf.click();
+    await expect(page.locator('#reading-drawer [data-rail-reading-history]')).toBeVisible();
+    await page.keyboard.press('Escape');
+    await expect(shelf).toBeFocused();
     if (touch) {
-      await expect(page.locator('[data-compact-shelf-link] svg')).toBeVisible();
       const menu = page.locator('#mobile-menu-container button');
       await menu.tap();
       await expect(menu).toHaveAttribute('aria-expanded', 'true');
       await page.keyboard.press('Escape');
       await expect(menu).toHaveAttribute('aria-expanded', 'false');
     }
-    const trigger = page.locator('[data-hero-search-trigger]');
-    await expect(trigger).toHaveAttribute('data-ready', 'true');
+    const trigger = page.locator('[data-header-search]');
     await trigger.click();
     const input = page.locator('[data-search-input]');
     await expect(input).toBeFocused();

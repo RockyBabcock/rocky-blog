@@ -143,7 +143,7 @@ export default function FloatingGroup() {
   useEffect(() => {
     initSettings();
     const compact = window.matchMedia('(max-width: 992px)');
-    const syncLayout = () => setIsExpanded(!compact.matches);
+    const syncLayout = () => setIsExpanded(!compact.matches && !document.querySelector('.journal-home'));
     syncLayout();
     compact.addEventListener('change', syncLayout);
     return () => compact.removeEventListener('change', syncLayout);

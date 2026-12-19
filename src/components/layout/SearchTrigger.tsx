@@ -28,6 +28,7 @@ export function SearchTrigger({ className, locale }: { className?: string; local
   return (
     <button
       type="button"
+      data-header-search
       onClick={() => openModal('search')}
       onPointerEnter={preloadSearchDialog}
       onFocus={preloadSearchDialog}

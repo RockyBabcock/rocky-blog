@@ -14,7 +14,7 @@ interface Props {
 }
 
 const { isPostPage = false, tocNumbering = true } = Astro.props;
-const { title, showLogo } = siteConfig;
+const { name: title, showLogo } = siteConfig;
 const locale = getLocaleFromUrl(Astro.url.pathname);
 ---
 
@@ -34,14 +34,13 @@ const locale = getLocaleFromUrl(Astro.url.pathname);
         href={localizedPath('/', locale)}
         target="_self"
         title={title}
-        aria-label={title}
       >
         {showLogo ? (
           <img src={logoSrc} alt="" class="h-8 w-auto" width="448" height="153" />
         ) : (
           <>
             <BrandMark variant="monogram" className="site-logo-mark h-6 w-[30px]" />
-            <p class="logo-text">{title}</p>
+            <span class="logo-text">{title}</span>{" "}<small class="journal-edition">Journal</small>
           </>
         )}
       </a>

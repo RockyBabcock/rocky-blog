@@ -1,20 +1,16 @@
 ---
-import BotanicalMarks from '@components/common/BotanicalMarks.astro';
 import EditorialKicker from '@components/common/EditorialKicker.astro';
 import EditorialTimeline from '@components/home/EditorialTimeline.astro';
 import ExploreTopics from '@components/home/ExploreTopics.astro';
 import FeaturedShowcase from '@components/home/FeaturedShowcase.astro';
-import HomeCompactUtility from '@components/home/HomeCompactUtility';
 import HomeRightRail from '@components/home/HomeRightRail.astro';
-import RecentReadingStrip from '@components/home/RecentReadingStrip';
 import SeriesShowcase from '@components/home/SeriesShowcase.astro';
-import HomeSider from '@components/layout/HomeSider.astro';
+import Footer from '@components/layout/Footer.astro';
 import PostList from '@components/post/PostList.astro';
 import Cover from '@components/ui/cover/Cover.astro';
-import { CONTENT_PADDING, PAGINATION } from '@constants/layout';
+import { PAGINATION } from '@constants/layout';
 import { siteConfig } from '@constants/site-config';
 import Layout from '@layouts/Layout.astro';
-import TwoColumnLayout from '@layouts/TwoColumnLayout.astro';
 import { getEnabledSeries, getHomePagePosts, getPostsBySeriesSlug, getSortedPosts } from '@lib/content';
 import { toPostCardDataList } from '@lib/content/transforms';
 import type { Page } from 'astro';
@@ -35,7 +31,7 @@ const [{ highlightedPosts, stickyPosts: normalStickyPosts, regularPosts }, allPo
   getSortedPosts(locale),
 ]);
 
-// Combine highlighted series posts + sticky posts for the Featured Bento Showcase
+// Combine highlighted series posts + sticky posts for the cover spread
 const stickyPosts = toPostCardDataList([...highlightedPosts, ...normalStickyPosts], locale);
 
 // Paginated Latest Writing stream (non-series posts)
@@ -81,32 +77,15 @@ const timelineSectionNum = nextSectionNum();
 ---
 
 <Layout locale={locale} openGraph={{ image: '/rocky-blog.jpg' }} title={`${siteConfig.title} · ${locale === 'zh' ? siteConfig.subtitle : t(locale, 'home.subtitle')}`} description={t(locale, 'about.intro')} articleTools={false}>
-  <TwoColumnLayout showPostFooter={false}>
-    <Cover slot="cover" />
-    <HomeSider slot="sider" />
-    <HomeRightRail slot="aside" posts={allPosts} locale={locale} />
-
-    <div
-      id="home-content"
-      class={`editorial-paper-surface bg-gradient-start shadow-box tablet:shadow-none flex flex-col gap-9 overflow-clip scroll-mt-18 ${CONTENT_PADDING.editorial}`}
-    >
-      {/* Compact Search & Continue Reading bar for < 1280px viewports */}
-      <div class="home-compact-utility">
-        <HomeCompactUtility client:idle locale={locale} />
-        <RecentReadingStrip client:idle locale={locale} />
-      </div>
-
-      {/* 1. Featured Editorial Showcase */}
+  <div class="journal-home">
+    <Cover />
+    <div id="main-content" tabindex="-1" class="scroll-mt-20">
+    <div id="home-content" class="journal-pages scroll-mt-20">
       {hasFeaturedSection && <FeaturedShowcase posts={stickyPosts} locale={locale} sectionNumber={featuredSectionNum} />}
-
-      {hasFeaturedSection && (
-        <div class="editorial-rule" aria-hidden="true">
-          <span class="editorial-rule-line" />
-          <BotanicalMarks variant="divider-celestial" />
-          <span class="editorial-rule-line" />
-        </div>
-      )}
-
+      <aside class="editors-note">
+        <div><em>Editor’s Note.</em><a href={localizedPath('/about',locale)}>{t(locale,'nav.about')} Rocky ↗</a></div>
+        <p>{t(locale,'home.editorsNote')}</p>
+      </aside>
       {/* 2. Latest Writing (Mixed Visual Cards + Compact Editorial Index) */}
       <section aria-labelledby="home-latest-heading" class="flex flex-col gap-4" data-home-latest>
         <div class="editorial-section-head">
@@ -134,33 +113,32 @@ const timelineSectionNum = nextSectionNum();
           mixedRhythm={true}
         />
       </section>
-    </div>
-
-    <div
-      slot="after"
-      data-home-showcase-spread
-      class={`home-showcase-spread editorial-paper-surface bg-gradient-start shadow-box tablet:shadow-none flex flex-col gap-10 overflow-clip ${CONTENT_PADDING.editorial}`}
-    >
-      {/* 3. Series & Weekly Monograph Showcase (full editorial width) */}
-      {hasSeriesSection && <SeriesShowcase locale={locale} sectionNumber={seriesSectionNum} />}
-
-      {hasSeriesSection && (
-        <div class="editorial-rule" aria-hidden="true">
-          <span class="editorial-rule-line" />
-          <BotanicalMarks variant="divider-celestial" />
-          <span class="editorial-rule-line" />
-        </div>
-      )}
-
-      {/* 4. Explore Topics (Wide Panoramic Category Bento & Weighted Popular Tags) */}
-      <ExploreTopics posts={allPosts} locale={locale} sectionNumber={topicsSectionNum} />
-
-      <div class="editorial-rule" aria-hidden="true">
-        <span class="editorial-rule-line" />
+      <div data-home-showcase-spread class="journal-spread">
+        {hasSeriesSection && <SeriesShowcase locale={locale} sectionNumber={seriesSectionNum} />}
+        <ExploreTopics posts={allPosts} locale={locale} sectionNumber={topicsSectionNum} />
+        <EditorialTimeline posts={allPosts} locale={locale} sectionNumber={timelineSectionNum} />
       </div>
-
-      {/* 5. Editorial Timeline Archival Spine */}
-      <EditorialTimeline posts={allPosts} locale={locale} sectionNumber={timelineSectionNum} />
     </div>
-  </TwoColumnLayout>
+    <Footer />
+    </div>
+    <dialog id="reading-drawer" aria-labelledby="drawer-title">
+      <form method="dialog" class="flex items-center justify-between">
+        <h2 id="drawer-title" class="editorial-display text-2xl">{t(locale,'shelf.title')}</h2>
+        <button aria-label={t(locale,'common.close')} class="flex-center size-10 cursor-pointer">
+          <Icon name="ri:close-line" class="size-6" aria-hidden="true" />
+        </button>
+      </form>
+      <HomeRightRail posts={allPosts} locale={locale} />
+    </dialog>
+  </div>
 </Layout>
+
+<script>
+  document.addEventListener('click', (event) => {
+    const drawer = document.querySelector<HTMLDialogElement>('#reading-drawer');
+    if (!drawer || !(event.target instanceof Element)) return;
+    if (event.target.closest('#reading-drawer a')) drawer.close();
+    if (event.target === drawer && event.clientX < drawer.getBoundingClientRect().left) drawer.close();
+  });
+  document.addEventListener('astro:before-swap', () => document.querySelector<HTMLDialogElement>('#reading-drawer')?.close());
+</script>

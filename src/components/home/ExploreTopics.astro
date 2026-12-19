@@ -1,4 +1,5 @@
 ---
+import { displayTag } from '@lib/content/tags';
 /**
  * ExploreTopics — Homepage topic exploration combining upgraded CategoryCards
  * with a clean typographically weighted Popular Tags cloud (zero pill-spam).
@@ -64,10 +65,10 @@ const hasFeaturedCategories = Boolean(siteConfig?.featuredCategories?.length);
                 tag={tag.name} locale={locale}
                 data-tier={tag.tier}
                 class="editorial-tag-item"
-                title={t(locale, 'tag.viewTagPosts', { tag: tag.name, count: tag.count })}
+                title={t(locale, 'tag.viewTagPosts', { tag: displayTag(tag.name), count: tag.count })}
               >
                 <span class="text-primary/70 font-mono text-[0.85em]">#</span>
-                <span>{tag.name}</span>
+                <span>{displayTag(tag.name)}</span>
                 <sup class="text-muted-foreground ml-0.5 font-mono text-[10px] font-normal tabular-nums">{tag.count}</sup>
               </TagReference>
             ))}

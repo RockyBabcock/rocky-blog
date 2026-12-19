@@ -11,6 +11,28 @@ import { getTagsWithArchives } from './index-tags';
  */
 export const normalizeTag = (tag: string) => tag.toLowerCase();
 
+const tagLabels = new Map(
+  Object.entries({
+    astro: 'Astro',
+    css: 'CSS',
+    markdown: 'Markdown',
+    tailwind: 'Tailwind',
+    html: 'HTML',
+    javascript: 'JavaScript',
+    typescript: 'TypeScript',
+    github: 'GitHub',
+    mdx: 'MDX',
+    react: 'React',
+    mermaid: 'Mermaid',
+    shiki: 'Shiki',
+    vite: 'Vite',
+    'content collections': 'Content Collections',
+    infographic: 'Infographic',
+  }),
+);
+
+export const displayTag = (tag: string) => tagLabels.get(normalizeTag(tag)) ?? tag;
+
 /**
  * Convert a tag to a URL-safe slug.
  * Replaces `/` with `-` for filesystem compatibility.

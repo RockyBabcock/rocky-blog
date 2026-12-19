@@ -1,14 +1,5 @@
 ---
-/**
- * FeaturedShowcase — Asymmetric Editorial Bento Showcase for sticky & highlighted posts.
- *
- * Uses 100% real posts (highlighted series posts + sticky posts). Renders a tall visual
- * lead feature card paired with distinct horizontal secondary cards so the top of the
- * homepage reads like a curated editorial magazine rather than a flat list.
- */
-
 import EditorialKicker from '@components/common/EditorialKicker.astro';
-import PhotoCredit from '@components/common/PhotoCredit.astro';
 import ResponsiveImage from '@components/common/ResponsiveImage.astro';
 import BookmarkToggleButton from '@components/post/BookmarkToggleButton.astro';
 import { Routes } from '@constants/router';
@@ -21,6 +12,7 @@ import { routeBuilder } from '@lib/route';
 import { Icon } from 'astro-icon/components';
 import { defaultLocale, getLocaleLabel, localizedPath, t } from '@/i18n';
 import type { PostCardData } from '@/types/blog';
+import CompactPostRow from './CompactPostRow.astro';
 
 interface Props {
   posts: PostCardData[];
@@ -53,7 +45,6 @@ function resolvePostMeta(post: PostCardData) {
 }
 
 const leadMeta = leadPost ? resolvePostMeta(leadPost) : null;
-const layoutMode = secondaryPosts.length === 0 ? 'single' : secondaryPosts.length === 1 ? '2' : 'many';
 ---
 
 {
@@ -74,236 +65,31 @@ const layoutMode = secondaryPosts.length === 0 ? 'single' : secondaryPosts.lengt
         </a>
       </div>
 
-      <div class="featured-bento" data-count={layoutMode}>
-        {/* Primary Editorial Feature Card */}
-        <article class="featured-lead-card editorial-crop-frame group">
-          <a href={leadMeta.href} tabindex="-1" aria-hidden="true" style={leadMeta.lqip.style} class={`absolute inset-0 ${leadMeta.lqip.class}`}>
-            <ResponsiveImage
-              src={leadMeta.cover}
-              maxWidth={1120}
-              sizes="(max-width: 768px) calc(100vw - 32px), (max-width: 1280px) 62vw, 620px"
-              loading="eager"
-              decoding="async"
-              alt=""
-              class="h-full w-full object-cover"
-            />
+      <article class="featured-lead-card">
+        <figure>
+          <a href={leadMeta.href} tabindex="-1" aria-hidden="true" style={leadMeta.lqip.style} class={leadMeta.lqip.class}>
+            <ResponsiveImage src={leadMeta.cover} maxWidth={1440} sizes="(max-width: 800px) 92vw, (max-width: 1440px) 54vw, 740px" loading="eager" decoding="async" alt="" class="h-full w-full object-cover" />
           </a>
-          <div class="featured-lead-scrim" />
-          <div class="absolute top-4 left-4 z-20 flex max-w-[calc(100%-5.5rem)] items-center gap-1.5">
-            <span
-              class="pointer-events-none inline-flex items-center rounded-xs border border-white/22 bg-black/62 px-2 py-0.5 font-mono text-[11px] font-semibold tracking-[0.14em] text-white/95 backdrop-blur-xs tabular-nums"
-              aria-hidden="true"
-            >
-              01
-            </span>
-            {leadMeta.entry && (
-              <PhotoCredit
-                photographer={leadMeta.entry.photographer}
-                provider={leadMeta.entry.provider}
-                sourceUrl={leadMeta.entry.sourceUrl}
-                compact
-              />
-            )}
+          {leadMeta.entry && <figcaption><a href={leadMeta.entry.sourceUrl}>Plate 01 — {leadMeta.entry.photographer} / {leadMeta.entry.provider}</a></figcaption>}
+        </figure>
+        <div class="feature-text">
+          <div class="flex items-center gap-3 text-sm">
+            {leadMeta.categoryLabel && <a href={leadMeta.categoryLink}>{leadMeta.categoryLabel}</a>}
+            {leadMeta.isFallback && <span>{getLocaleLabel(leadPost.postLocale ?? defaultLocale)}</span>}
+            <BookmarkToggleButton variant="subtle" slug={leadPost.slug} title={leadPost.title} url={leadMeta.href} locale={locale}
+              category={leadMeta.categoryLabel || undefined} description={leadPost.description} cover={leadMeta.cover}
+              publishedAt={formatLocalizedDate(leadPost.date,locale)} readingTime={leadPost.readingTime} />
           </div>
-          <div class="absolute top-4 right-4 z-20">
-            <BookmarkToggleButton
-              variant="overlay"
-              slug={leadPost.slug}
-              title={leadPost.title}
-              url={leadMeta.href}
-              locale={locale}
-              category={leadMeta.categoryLabel || undefined}
-              description={leadPost.description}
-              cover={leadMeta.cover}
-              publishedAt={formatLocalizedDate(leadPost.date, locale)}
-              readingTime={leadPost.readingTime}
-            />
+          <a href={leadMeta.href}><h3 class="editorial-display" transition:name={leadMeta.titleMorph} transition:animate="initial" data-morph={leadMeta.titleMorph}>{leadPost.title}</h3></a>
+          <p>{leadPost.description}</p>
+          <div class="flex flex-wrap items-center gap-3 text-xs">
+            <time datetime={leadPost.date.toISOString()}>{formatLocalizedDate(leadPost.date,locale)}</time>
+            {leadPost.readingTime}
+            <a href={leadMeta.href} class="ml-auto">{t(locale,'post.readMore')} ↗</a>
           </div>
-
-          <div class="relative z-10 flex flex-col gap-3 p-7 text-white md:p-5">
-            <div class="flex flex-wrap items-center gap-x-2 gap-y-1 font-mono text-[11px] tracking-[0.14em] text-white/90 uppercase">
-              <span class="inline-flex items-center gap-1 font-semibold text-emerald-200">
-                <Icon name="ri:pushpin-2-fill" class="size-3" aria-hidden="true" />
-                {t(locale, 'post.pinned')}
-              </span>
-              {leadMeta.categoryLabel && (
-                <>
-                  <span class="text-white/40 select-none" aria-hidden="true">/</span>
-                  <a
-                    href={leadMeta.categoryLink}
-                    class="font-sans text-xs font-medium tracking-normal text-white/95 normal-case underline-offset-4 transition-colors hover:text-white hover:underline"
-                  >
-                    {leadMeta.categoryLabel}
-                  </a>
-                </>
-              )}
-              {leadMeta.isFallback && (
-                <>
-                  <span class="text-white/40 select-none" aria-hidden="true">·</span>
-                  <span class="inline-flex items-center gap-1 font-sans text-xs tracking-normal text-amber-200 normal-case">
-                    <Icon name="ri:translate-2" class="size-3" aria-hidden="true" />
-                    {getLocaleLabel(leadPost.postLocale ?? defaultLocale)}
-                  </span>
-                </>
-              )}
-            </div>
-
-            <a href={leadMeta.href} class="outline-none">
-              <h3
-                class="editorial-display line-clamp-2 text-[1.875rem] leading-[1.18] font-bold tracking-[-0.02em] text-white transition-colors group-hover:text-white/92 md:text-xl"
-                transition:name={leadMeta.titleMorph}
-                transition:animate="initial"
-                data-morph={leadMeta.titleMorph}
-              >
-                {leadPost.title}
-              </h3>
-            </a>
-
-            {leadPost.description && (
-              <p class="line-clamp-2 max-w-xl text-sm leading-relaxed text-white/85 md:text-xs">{leadPost.description}</p>
-            )}
-
-            <div class="mt-1 flex flex-wrap items-center justify-between gap-3 border-t border-white/18 pt-3.5 text-xs text-white/85">
-              <div class="flex flex-wrap items-center gap-2.5 tabular-nums">
-                <span class="editorial-date-stamp editorial-date-stamp-light">
-                  <Icon name="fa6-solid:calendar-days" class="size-3" aria-hidden="true" />
-                  {formatLocalizedDate(leadPost.date, locale)}
-                </span>
-                <span class="inline-flex items-center gap-1">
-                  <Icon name="fa6-solid:clock" class="size-3" aria-hidden="true" />
-                  {leadPost.readingTime}
-                </span>
-              </div>
-              <a
-                href={leadMeta.href}
-                class="inline-flex items-center gap-1 font-semibold text-white transition-transform group-hover:translate-x-0.5"
-              >
-                <span>{t(locale, 'post.readMore')}</span>
-                <Icon name="ri:arrow-right-line" class="size-3.5" aria-hidden="true" />
-              </a>
-            </div>
-          </div>
-        </article>
-
-        {/* Secondary Featured Stack */}
-        {secondaryPosts.length > 0 && (
-          <div class="featured-sub-stack">
-            {secondaryPosts.map((post, secondaryIdx) => {
-              const meta = resolvePostMeta(post);
-              const isSingleSecondary = secondaryPosts.length === 1;
-              const folioNum = String(secondaryIdx + 2).padStart(2, '0');
-              return (
-                <article
-                  class="featured-sub-card group"
-                  data-layout={isSingleSecondary ? 'vertical' : 'horizontal'}
-                >
-                  <a
-                    href={meta.href}
-                    tabindex="-1"
-                    aria-hidden="true"
-                    style={meta.lqip.style}
-                    class={
-                      isSingleSecondary
-                        ? `relative h-48 w-full shrink-0 overflow-hidden rounded-lg ring-1 ring-inset ring-black/8 dark:ring-white/10 md:h-40 ${meta.lqip.class}`
-                        : `relative w-32 shrink-0 overflow-hidden rounded-md ring-1 ring-inset ring-black/8 dark:ring-white/10 md:w-24 ${meta.lqip.class}`
-                    }
-                  >
-                    <ResponsiveImage
-                      src={meta.cover}
-                      maxWidth={isSingleSecondary ? 640 : 400}
-                      sizes={isSingleSecondary ? '(max-width: 768px) calc(100vw - 32px), 340px' : '150px'}
-                      loading="eager"
-                      decoding="async"
-                      alt=""
-                      class="h-full w-full object-cover transition-transform duration-500 group-hover:scale-[1.03]"
-                    />
-                    <span
-                      class="pointer-events-none absolute top-2 left-2 rounded-xs bg-black/55 px-1.5 py-0.5 font-mono text-[10px] font-semibold tracking-wider text-white/92 backdrop-blur-xs tabular-nums"
-                      aria-hidden="true"
-                    >
-                      {folioNum}
-                    </span>
-                    {meta.entry && (
-                      <PhotoCredit
-                        photographer={meta.entry.photographer}
-                        provider={meta.entry.provider}
-                        sourceUrl={meta.entry.sourceUrl}
-                        compact
-                        className="absolute right-2 bottom-2 z-10 max-w-[calc(100%-1rem)]"
-                      />
-                    )}
-                  </a>
-                  <div
-                    class={
-                      isSingleSecondary
-                        ? 'flex min-w-0 flex-1 flex-col justify-between gap-2.5 pt-3.5'
-                        : 'flex min-w-0 flex-1 flex-col justify-between gap-1.5 py-0.5'
-                    }
-                  >
-                    <div class="flex flex-col gap-1.5">
-                      <div class="flex items-center justify-between gap-2">
-                        <div class="text-muted-foreground flex min-w-0 flex-wrap items-center gap-x-1.5 gap-y-0.5 text-xs">
-                          {meta.categoryLabel && (
-                            <a href={meta.categoryLink} class="text-primary hover:text-blue font-medium transition-colors">
-                              {meta.categoryLabel}
-                            </a>
-                          )}
-                          {meta.categoryLabel && (
-                            <span class="text-muted-foreground/45 select-none" aria-hidden="true">·</span>
-                          )}
-                          <span class="font-mono text-[11px] tabular-nums">{formatLocalizedDate(post.date, locale)}</span>
-                        </div>
-                        <BookmarkToggleButton
-                          variant="subtle"
-                          slug={post.slug}
-                          title={post.title}
-                          url={meta.href}
-                          locale={locale}
-                          category={meta.categoryLabel || undefined}
-                          description={post.description}
-                          cover={meta.cover}
-                          publishedAt={formatLocalizedDate(post.date, locale)}
-                          readingTime={post.readingTime}
-                          className="shrink-0"
-                        />
-                      </div>
-                      <a href={meta.href} class="outline-none">
-                        <h3
-                          class={
-                            isSingleSecondary
-                              ? 'editorial-display text-foreground group-hover:text-primary line-clamp-2 text-[1.125rem] leading-snug font-bold tracking-[-0.01em] transition-colors md:text-base'
-                              : 'editorial-display text-foreground group-hover:text-primary line-clamp-2 text-base leading-snug font-semibold tracking-[-0.01em] transition-colors md:text-sm'
-                          }
-                          transition:name={meta.titleMorph}
-                          transition:animate="initial"
-                          data-morph={meta.titleMorph}
-                        >
-                          {post.title}
-                        </h3>
-                      </a>
-                      {post.description && (
-                        <p class={isSingleSecondary ? 'text-muted-foreground line-clamp-3 text-xs leading-relaxed' : 'text-muted-foreground line-clamp-2 text-xs leading-relaxed'}>
-                          {post.description}
-                        </p>
-                      )}
-                    </div>
-                    <div class="text-muted-foreground border-border/55 mt-1 flex items-center justify-between gap-2 border-t pt-2 text-xs tabular-nums">
-                      <span class="inline-flex items-center gap-1">
-                        <Icon name="fa6-solid:clock" class="size-3" aria-hidden="true" />
-                        {post.readingTime}
-                      </span>
-                      <a href={meta.href} class="text-primary inline-flex items-center gap-0.5 font-medium hover:underline">
-                        {t(locale, 'post.readMore')}
-                        <Icon name="ri:arrow-right-s-line" class="size-3.5" aria-hidden="true" />
-                      </a>
-                    </div>
-                  </div>
-                </article>
-              );
-            })}
-          </div>
-        )}
-      </div>
+        </div>
+      </article>
+      {secondaryPosts.map((post,i) => <CompactPostRow data={post} index={i+2} locale={locale} coverImage={getCoverSelectionForKey(post.slug).file} />)}
     </section>
   )
 }

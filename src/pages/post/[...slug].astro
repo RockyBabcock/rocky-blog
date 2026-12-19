@@ -37,6 +37,7 @@ import {
   hasMathSyntax,
 } from '@lib/content/post-page';
 import { getAdjacentSeriesPosts, getEnabledSeries, getSeriesPosts } from '@lib/content/series';
+import { displayTag } from '@lib/content/tags';
 import { toPostRef } from '@lib/content/transforms';
 import { formatForSeo, formatLocalizedDate } from '@lib/date';
 import { getCoverForKey } from '@lib/media/cover-gallery';
@@ -290,7 +291,7 @@ const readStats = readingTime(post.body ?? '');
                       class="text-muted-foreground [&:is(a):hover]:text-primary inline-flex items-baseline gap-0.5 transition-colors"
                     >
                       <span class="text-primary/70 font-mono">#</span>
-                      <span>{tag}</span>
+                      <span>{displayTag(tag)}</span>
                     </TagReference>
                   ))}
                 </div>

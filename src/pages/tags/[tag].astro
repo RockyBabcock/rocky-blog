@@ -6,6 +6,7 @@ import Cover from '@components/ui/cover/Cover.astro';
 import { siteConfig } from '@constants/site-config';
 import { Layout, TwoColumnLayout } from '@layouts/index';
 import { getSortedPosts, normalizeTag } from '@lib/content';
+import { displayTag } from '@lib/content/tags';
 import { localizedPath, t } from '@/i18n';
 import { tagRoute } from '../_shared/routes';
 
@@ -17,14 +18,14 @@ interface Props {
 const { tag, locale } = Astro.props;
 const allPosts = await getSortedPosts(locale);
 const posts = allPosts.filter((post) => post.data.tags?.some((tg) => normalizeTag(tg) === tag));
-const coverTitle = t(locale, 'tag.postsWithTag', { name: tag });
+const coverTitle = t(locale, 'tag.postsWithTag', { name: displayTag(tag) });
 ---
 <Layout articleTools={false} locale={locale} title={`${coverTitle} | ${siteConfig.title}`} description={coverTitle} coverTitle={coverTitle}>
   <TwoColumnLayout showPostFooter={false}>
     <Cover compact slot="cover" title={coverTitle} />
     <HomeSider slot="sider" />
     <div class="index-surface shadow-box">
-      <PageIntro stats={[{ value: posts.length, label: t(locale, 'index.posts') }]} breadcrumbs={[{ label: t(locale, 'nav.tags'), href: localizedPath('/tags', locale) }, { label: tag }]} />
+      <PageIntro stats={[{ value: posts.length, label: t(locale, 'index.posts') }]} breadcrumbs={[{ label: t(locale, 'nav.tags'), href: localizedPath('/tags', locale) }, { label: displayTag(tag) }]} />
       <PostYears posts={posts} locale={locale} />
     </div>
   </TwoColumnLayout>

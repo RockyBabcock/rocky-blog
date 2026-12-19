@@ -388,7 +388,10 @@ export const uiStrings: UIStrings = {
   'home.heroSearch': '記事を検索',
   'home.featuredSection': 'ピックアップ',
   'home.featuredSubtitle': 'レイアウトから執筆ツールまで',
-  'home.subtitle': '技術ノートと日々の随筆',
+  'home.subtitle': '一行のコードから、画面の向こうの日常へ。',
+  'home.editorsNote':
+    '記事の読み方は二つ。言葉を追ってもいいし、ページを裏返して、一行の Markdown がどうやって目の前の画面になったのかをたどってもいい。',
+  'home.yearArchive': '{year}年の全記事を見る',
   'about.title': 'Rocky Babcock について',
   'about.intro': 'Rocky Babcock です。ここには技術メモや開発の記録、日々の暮らしについての随筆をまとめています。',
   'about.browse': '記事を探す',

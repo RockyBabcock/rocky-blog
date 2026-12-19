@@ -16,6 +16,7 @@ import { Badge } from '@components/ui/badge';
 import { ScrollableRow } from '@components/ui/ScrollableRow';
 import { Routes } from '@constants/router';
 import { buildCategoryPath, getCategoryArr, translateCategoryName } from '@lib/content';
+import { displayTag } from '@lib/content/tags';
 import { formatLocalizedDate } from '@lib/date';
 import { getLqipProps } from '@lib/lqip';
 import type { CoverSelection } from '@lib/media/cover-gallery';
@@ -254,7 +255,7 @@ const imageOnLeft = isLead ? true : isUniformPosition ? true : leftClip;
                 class="text-muted-foreground [&:is(a):hover]:text-primary shrink-0 text-xs whitespace-nowrap transition-colors"
               >
                 <span class="text-primary/65 mr-0.5">#</span>
-                {tag}
+                {displayTag(tag)}
               </TagReference>
             ))}
           </ScrollableRow>

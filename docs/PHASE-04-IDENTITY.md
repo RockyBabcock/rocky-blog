@@ -1,5 +1,6 @@
 # Phase 04 · Rocky Babcock 的个人视觉标识
 
+> 后续更新见 [Phase 04 首页内页重排](./PHASE-04-JOURNAL.md)。下文和截图记录第一次迭代。
 2026-12-19 · 基线 `2e9666d` · [线上首页](https://imrocky.cv/)
 
 ![桌面首页，马特洪峰暮色，摄影 Sam Ferrara](./design/phase-04/desktop.jpg)

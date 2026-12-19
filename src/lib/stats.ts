@@ -32,11 +32,11 @@ export async function getSiteStats() {
       return count.toString();
     };
 
-    // Format reading time (e.g., 13:12 for 13 hours 12 minutes)
+    // Format reading time (e.g., 13h 12m for 13 hours 12 minutes)
     const formatReadingTime = (minutes: number): string => {
       const hours = Math.floor(minutes / 60);
       const mins = minutes % 60;
-      return `${hours}:${mins.toString().padStart(2, '0')}`;
+      return `${hours}h ${mins}m`;
     };
 
     return {

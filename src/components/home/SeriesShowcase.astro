@@ -95,6 +95,11 @@ const seriesCards = (
       <div class={seriesCards.length === 1 ? 'grid grid-cols-1 gap-4' : 'grid grid-cols-2 gap-4 md:grid-cols-1'}>
         {seriesCards.map((series) => (
           <article class="series-exhibition-band editorial-crop-frame group relative flex overflow-hidden rounded-xl md:flex-col">
+            <svg class="contour-watermark" viewBox="0 0 560 320" fill="none" stroke="currentColor" aria-hidden="true">
+              {Array.from({length: 21}, (_,i) => (
+                <path transform={`translate(490 68) scale(${1+i*0.14})`} vector-effect="non-scaling-stroke" d="M-137 0C-142-42-63-88-12-69S30-35 66-14 122 35 56 54 15 116-59 98-128 57-137 0Z" />
+              ))}
+            </svg>
             <a
               href={series.seriesHref}
               tabindex="-1"

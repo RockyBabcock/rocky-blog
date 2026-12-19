@@ -1,13 +1,3 @@
-/**
- * RightRailWidgets — Interactive client island for the homepage Desktop Right Utility Rail.
- *
- * Includes:
- * 1. Quick Search & Command Palette triggers (`/` & `⌘K`)
- * 2. Reading Shelf compact companion (saved count + 2 most recently saved items + direct `/shelf` link)
- * 3. Continue Reading widget backed strictly by `$readingHistory`
- * 4. Multi-Series Progress summary (each enabled series tracks its own independent progress)
- */
-
 import { Icon } from '@components/ui/icon';
 import { useIsMounted } from '@hooks/useIsMounted';
 import { useTranslation } from '@hooks/useTranslation';
@@ -17,7 +7,6 @@ import { computeSeriesProgress, type SeriesRouteItem } from '@lib/series-progres
 import { showToast } from '@lib/toast';
 import { cn } from '@lib/utils';
 import { useStore } from '@nanostores/react';
-import { openModal } from '@store/modal';
 import { $readingHistory, clearAllReadingHistory, initReadingHistory, removeReadingItem } from '@store/reading-history';
 import { $savedArticles, initSavedArticles, removeSavedArticleItem } from '@store/saved-articles';
 import { useEffect, useMemo, useState } from 'react';
@@ -72,32 +61,6 @@ export default function RightRailWidgets({ locale, seriesList }: RightRailWidget
 
   return (
     <div className="flex flex-col gap-3.5">
-      {/* 1. Quick Search & Command Launcher */}
-      <section className="rail-card" aria-label={t('common.search')}>
-        <button
-          type="button"
-          onClick={() => openModal('search')}
-          data-rail-search-trigger
-          className="border-border/85 bg-background/80 text-muted-foreground hover:border-primary/45 hover:text-foreground flex w-full items-center gap-2 rounded-lg border px-3 py-2 text-left text-xs transition-colors"
-        >
-          <Icon icon="ri:search-line" className="text-primary size-4 shrink-0" aria-hidden="true" />
-          <span className="min-w-0 flex-1 truncate">{t('home.railSearchHint')}</span>
-          <kbd className="kbd shrink-0 text-[10px]">/</kbd>
-        </button>
-        <div className="flex items-center justify-between gap-2 px-0.5 text-xs">
-          <button
-            type="button"
-            onClick={() => openModal('command')}
-            data-rail-command-trigger
-            className="text-muted-foreground hover:text-primary inline-flex items-center gap-1.5 transition-colors"
-          >
-            <Icon icon="ri:command-line" className="size-3.5" aria-hidden="true" />
-            <span>{t('command.title')}</span>
-          </button>
-          <kbd className="kbd text-[10px]">⌘K</kbd>
-        </div>
-      </section>
-
       {/* 2. Unified Reading Companion Sheet (Shelf + Continue Reading + Series Progress) */}
       <div className="rail-panel">
         {/* Reading Shelf */}

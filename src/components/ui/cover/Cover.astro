@@ -129,11 +129,6 @@ const archiveSpanLabel = years.length > 1 ? `${Math.min(...years)}–${Math.max(
                   <span>{primarySeriesLabel}</span>
                 </a>
               )}
-              <button type="button" class="hero-action-btn" data-variant="quiet" data-hero-search-trigger>
-                <Icon name="ri:search-line" class="size-3.5" aria-hidden="true" />
-                <span>{t(locale, 'home.heroSearch')}</span>
-                <kbd class="ml-0.5 md:hidden">/</kbd>
-              </button>
             </div>
           </div>
 
@@ -261,7 +256,6 @@ const archiveSpanLabel = years.length > 1 ? `${Math.min(...years)}–${Math.max(
 
 <script>
   import { readMotionLevel, subscribeMotionLevel } from '@lib/motion-level';
-  import { openModal } from '@store/modal';
 
   /**
    * First visit only: the banner settles from a slight zoom without hiding its first paint.
@@ -288,11 +282,6 @@ const archiveSpanLabel = years.length > 1 ? `${Math.min(...years)}–${Math.max(
   }
 
   function installCoverInteractions() {
-    document.querySelectorAll<HTMLButtonElement>('[data-hero-search-trigger]:not([data-ready])').forEach((button) => {
-      button.dataset.ready = 'true';
-      button.addEventListener('click', () => openModal('search'));
-    });
-
     document.querySelectorAll<HTMLButtonElement>('.cover-copy-link:not([data-copy-ready])').forEach((button) => {
       button.dataset.copyReady = 'true';
       button.addEventListener('click', async () => {

@@ -63,7 +63,7 @@ export default function SeriesShowcaseProgress({
       <div
         className={
           isDarkPlate
-            ? 'h-1 w-full overflow-hidden rounded-full bg-white/14'
+            ? 'h-1 w-full overflow-hidden rounded-full bg-white/35'
             : 'bg-muted h-1 w-full overflow-hidden rounded-full'
         }
         aria-hidden="true"

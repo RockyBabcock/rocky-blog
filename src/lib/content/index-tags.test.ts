@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import { getTagsWithArchives, hasTagArchive, tagTier, tierTags } from './index-tags';
-import { buildTagPath, getAllTags, getTagArchiveEntries, toTagParam } from './tags';
+import { buildTagPath, displayTag, getAllTags, getTagArchiveEntries, toTagParam } from './tags';
 
 test('only tags used by multiple posts receive archive routes', () => {
   assert.deepEqual(getTagsWithArchives({ 我推的孩子: 1, 观后感: 1, Astro: 2, CSS: 3 }), ['Astro', 'CSS']);
@@ -77,4 +77,13 @@ test('tag names matching object properties are counted as normal labels', () => 
   const posts = Array.from({ length: 2 }, () => ({ data: { tags: ['constructor', '__proto__'] } }));
   const counts = getAllTags(posts as unknown as Parameters<typeof getAllTags>[0]);
   assert.deepEqual(counts, { constructor: 2, ['__proto__']: 2 });
+});
+
+test('tag typography preserves route identity and unknown spellings', () => {
+  for (const tag of ['Astro', 'ASTRO', 'astro']) {
+    assert.equal(displayTag(tag), 'Astro');
+    assert.equal(buildTagPath(displayTag(tag)), buildTagPath(tag));
+  }
+  assert.equal(displayTag('css'), 'CSS');
+  assert.equal(displayTag('iOS'), 'iOS');
 });

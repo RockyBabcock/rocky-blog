@@ -388,7 +388,10 @@ export const uiStrings: UIStrings = {
   'home.heroSearch': 'Search',
   'home.featuredSection': 'Featured',
   'home.featuredSubtitle': 'From page layout to writing tools',
-  'home.subtitle': 'Technical notes and everyday essays',
+  'home.subtitle': 'From a line of code to life beyond the screen.',
+  'home.editorsNote':
+    'There are two ways to read a page. Follow the words, or turn it over and see how a line of Markdown became the page in front of you.',
+  'home.yearArchive': 'Full archive for {year}',
   'about.title': 'About Rocky Babcock',
   'about.intro':
     'I’m Rocky Babcock. This is where I collect technical notes, lessons from building software and essays about daily life.',

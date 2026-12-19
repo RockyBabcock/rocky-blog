@@ -101,6 +101,9 @@ const archivesHref = localizedPath('/archives', locale);
                   </a>
                 );
               })}
+              {group.totalInYear > group.posts.length && (
+                <a class="year-tail" href={`${archivesHref}#year-${group.year}`}>{t(locale,'home.yearArchive',{year:group.year})} →</a>
+              )}
             </div>
           </div>
           );

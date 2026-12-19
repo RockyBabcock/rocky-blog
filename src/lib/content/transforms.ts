@@ -5,7 +5,7 @@
  * Uses a flexible pick-based API that allows selecting specific fields on demand
  */
 
-import { defaultLocale } from '@/i18n/config';
+import { defaultLocale, t } from '@/i18n';
 import type { BlogPost } from '@/types/blog';
 import { getPostLocale, getPostSlug } from './locale';
 import { getPostDescription, getPostLastCategory, getPostReadingTime } from './posts';
@@ -51,7 +51,7 @@ const fieldExtractors: { [K in keyof PostFieldMap]: (post: BlogPost, locale: str
   categoryName: (p) => getPostLastCategory(p).name || undefined,
   description: (p, locale) => getPostDescription(p, locale),
   wordCount: (p) => getPostReadingTime(p).words,
-  readingTime: (p) => getPostReadingTime(p).text,
+  readingTime: (p, locale) => t(locale, 'post.readingTime', { time: Math.ceil(getPostReadingTime(p).minutes) }),
   postLocale: (p) => getPostLocale(p),
 };
 

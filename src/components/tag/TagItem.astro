@@ -1,5 +1,5 @@
 ---
-import { buildTagPath } from '@lib/content/tags';
+import { buildTagPath, displayTag } from '@lib/content/tags';
 import { localizedPath, t } from '@/i18n';
 
 interface Props {
@@ -12,14 +12,14 @@ interface Props {
 }
 const { tag, count, tier, locale, link = true } = Astro.props;
 const dataTag = tag.toLowerCase();
-const label = t(locale, 'tag.viewTagPosts', { tag, count });
+const label = t(locale, 'tag.viewTagPosts', { tag: displayTag(tag), count });
 ---
 {link ? (
   <a class="index-tag" data-tag={dataTag} data-tier={tier} href={localizedPath(buildTagPath(tag), locale)} aria-label={label}>
-    {tag}<sup aria-hidden="true">{count}</sup>
+    {displayTag(tag)}<sup aria-hidden="true">{count}</sup>
   </a>
 ) : (
   <span class="index-tag" data-tag={dataTag} data-tier={tier} title={label}>
-    {tag}<sup aria-hidden="true">{count}</sup>
+    {displayTag(tag)}<sup aria-hidden="true">{count}</sup>
   </span>
 )}

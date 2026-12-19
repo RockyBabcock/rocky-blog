@@ -256,6 +256,21 @@ const Navigator = memo(function Navigator({ currentPath, locale = defaultLocale 
       </nav>
 
       <div className="ml-auto flex shrink-0 items-center gap-2">
+        <a
+          href={localizedPath('/shelf', locale)}
+          onClick={(event) => {
+            const drawer = document.querySelector<HTMLDialogElement>('#reading-drawer');
+            if (!drawer || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
+            event.preventDefault();
+            drawer.showModal();
+          }}
+          data-reading-button
+          aria-label={t(locale, 'shelf.title')}
+          title={t(locale, 'shelf.title')}
+          className="flex-center size-10 rounded-full hover:bg-current/15"
+        >
+          <Icon icon="ri:bookmark-3-line" className="size-5" aria-hidden="true" />
+        </a>
         <SearchTrigger locale={locale} />
         <div className="tablet:hidden flex-center">
           <LanguageSwitcher
