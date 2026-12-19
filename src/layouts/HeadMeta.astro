@@ -78,6 +78,7 @@ const portraitHero = hero
   title={title}
   description={description}
   canonical={canonicalHref}
+  noindex={robots === 'noindex'}
   openGraph={{
     basic: {
       title: ogTitle,
@@ -104,7 +105,7 @@ const portraitHero = hero
 />
 {/* astro-seo 暂不支持管理 keywords */}
 <meta name="keywords" content={keywords.join(', ')} />
-{robots && <meta name="robots" content={robots} />}
+{robots && robots !== 'noindex' && <meta name="robots" content={robots} />}
 
 {/* hreflang alternate links for SEO — only output real existing locale variants */}
 {hreflangLinks.map(({ lang, href }) => (

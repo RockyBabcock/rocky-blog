@@ -12,6 +12,8 @@ interface Props {
 
 const { type = HomeSiderType.HOME, post } = Astro.props;
 const locale = getLocaleFromUrl(Astro.url.pathname);
+// The shared 404.html has no per-locale mirror. Offer each locale's home instead.
+const languagePath = /^\/404(?:\.html)?\/?$/.test(Astro.url.pathname) ? '/' : Astro.url.pathname;
 ---
 
 <div id="drawer-overlay" class="drawer-overlay" role="presentation" aria-hidden="true"></div>
@@ -45,7 +47,7 @@ const locale = getLocaleFromUrl(Astro.url.pathname);
             {localeEntries.map((entry) => {
               const isActive = entry.code === locale;
               return (
-                <a href={getAlternateUrl(Astro.url.pathname, entry.code)} aria-current={isActive ? 'true' : undefined}>
+                <a href={getAlternateUrl(languagePath, entry.code)} aria-current={isActive ? 'true' : undefined}>
                   {entry.label}
                 </a>
               );

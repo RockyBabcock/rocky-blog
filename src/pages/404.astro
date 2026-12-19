@@ -30,11 +30,20 @@ const localeCopy = Object.fromEntries(
 );
 ---
 
-<Layout locale={locale} title={title} description={description} articleTools={false} coverTitle="404">
+<Layout
+  locale={locale}
+  title={title}
+  description={description}
+  articleTools={false}
+  coverTitle="404"
+  canonical={new URL('/404.html', Astro.site ?? Astro.url).href}
+  includeLocaleAlternates={false}
+  robots="noindex"
+>
   <TwoColumnLayout>
     <Cover compact slot="cover" title="404" />
     <HomeSider slot="sider" />
-    <section class="editorial-404 bg-card border-border mx-auto my-4 flex w-full flex-col items-center rounded-xl border px-8 py-14 text-center md:px-5 md:py-10">
+    <section data-not-found class="editorial-404 bg-card border-border mx-auto my-4 flex w-full flex-col items-center rounded-xl border px-8 py-14 text-center md:px-5 md:py-10">
       <div class="editorial-kicker mb-3" data-style="ruled" aria-hidden="true">
         <span class="editorial-kicker-rule" />
         <span>STATUS / 404</span>
@@ -76,14 +85,13 @@ const localeCopy = Object.fromEntries(
       </div>
     </section>
 
-    <script is:inline define:vars={{ localeCopy, defaultLocale }}>
+    <script is:inline data-astro-rerun define:vars={{ localeCopy, defaultLocale }}>
       // The single pre-rendered 404.html must serve every locale, so resolve the locale
       // from the requested pathname and swap in the matching copy.
       (function () {
         function localize() {
           var segment = window.location.pathname.split('/').filter(Boolean)[0];
-          var copy = localeCopy[segment && segment !== defaultLocale ? segment : defaultLocale];
-          if (!copy) return;
+          var copy = localeCopy[Object.hasOwn(localeCopy, segment) ? segment : defaultLocale];
           document.title = copy.title;
           document.documentElement.lang = copy.htmlLang;
           for (var node of document.querySelectorAll('[data-nf-text]')) {
@@ -95,7 +103,6 @@ const localeCopy = Object.fromEntries(
         }
 
         localize();
-        document.addEventListener('astro:page-load', localize);
       })();
     </script>
   </TwoColumnLayout>

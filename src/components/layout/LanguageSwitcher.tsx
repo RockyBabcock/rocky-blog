@@ -58,13 +58,14 @@ const LanguageSwitcherComponent = ({
         typeof document !== 'undefined'
           ? document.querySelector<HTMLElement>('[data-available-locales]')?.dataset.availableLocales
           : undefined;
+      const isNotFound = typeof document !== 'undefined' && document.querySelector('[data-not-found]');
       const availableSet = availableAttr ? new Set(availableAttr.split(',').filter(Boolean)) : null;
 
       return (
         <NavMenu
           items={localeEntries.map((entry) => ({
             key: entry.code,
-            href: getAlternateUrl(currentPath, entry.code),
+            href: getAlternateUrl(isNotFound ? '/' : currentPath, entry.code),
             label: availableSet && !availableSet.has(entry.code) ? `${entry.label} ·` : entry.label,
             current: entry.code === locale,
           }))}
