@@ -6,8 +6,9 @@
 
 import EditorialKicker from '@components/common/EditorialKicker.astro';
 import CategoryCards from '@components/post/CategoryCards.astro';
+import TagReference from '@components/tag/TagReference.astro';
 import { siteConfig } from '@constants/site-config';
-import { buildTagPath, getAllTags } from '@lib/content';
+import { getAllTags } from '@lib/content';
 import { computeTagTiers } from '@lib/editorial';
 import { Icon } from 'astro-icon/components';
 import type { BlogPost } from 'types/blog';
@@ -59,8 +60,8 @@ const hasFeaturedCategories = Boolean(siteConfig?.featuredCategories?.length);
 
           <div class="editorial-tag-cloud">
             {weightedTags.map((tag) => (
-              <a
-                href={localizedPath(buildTagPath(tag.name), locale)}
+              <TagReference
+                tag={tag.name} locale={locale}
                 data-tier={tag.tier}
                 class="editorial-tag-item"
                 aria-label={t(locale, 'tag.viewTagPosts', { tag: tag.name, count: tag.count })}
@@ -68,7 +69,7 @@ const hasFeaturedCategories = Boolean(siteConfig?.featuredCategories?.length);
                 <span class="text-primary/70 font-mono text-[0.85em]">#</span>
                 <span>{tag.name}</span>
                 <sup class="text-muted-foreground ml-0.5 font-mono text-[10px] font-normal tabular-nums">{tag.count}</sup>
-              </a>
+              </TagReference>
             ))}
           </div>
         </div>

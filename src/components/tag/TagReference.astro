@@ -1,0 +1,25 @@
+---
+import { getAllTags, getSortedPosts } from '@lib/content';
+import { hasTagArchive } from '@lib/content/index-tags';
+import { buildTagPath, normalizeTag } from '@lib/content/tags';
+import { localizedPath } from '@/i18n';
+
+interface Props {
+  tag: string;
+  locale: string;
+  class: string;
+  'data-tier'?: number;
+  'aria-label'?: string;
+}
+
+const { tag, locale, 'aria-label': label, ...attributes } = Astro.props;
+// Use the full locale collection (including fallback), never the current page slice.
+// getSortedPosts and getAllTags share cached results across references.
+const counts = getAllTags(await getSortedPosts(locale));
+const linked = hasTagArchive(counts[normalizeTag(tag)]);
+---
+{linked ? (
+  <a {...attributes} href={localizedPath(buildTagPath(tag), locale)} aria-label={label}><slot /></a>
+) : (
+  <span {...attributes}><slot /></span>
+)}

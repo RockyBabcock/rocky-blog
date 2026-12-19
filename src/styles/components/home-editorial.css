@@ -544,7 +544,7 @@
   font-weight: 400;
 }
 
-.editorial-tag-item:hover {
+a.editorial-tag-item:hover {
   border-bottom-color: hsl(var(--primary) / 0.65);
   color: hsl(var(--primary));
 }

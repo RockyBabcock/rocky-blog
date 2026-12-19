@@ -14,15 +14,11 @@ import {
   getNonFeaturedPosts,
   getPostSlug,
   getSortedPosts,
-  normalizeTag,
 } from '@lib/content';
 import { categoryAtPath } from '@lib/content/index-categories';
 import { getTagsWithArchives } from '@lib/content/index-tags';
-import { getAllTags } from '@lib/content/tags';
+import { getAllTags, toTagParam } from '@lib/content/tags';
 import { localePaths } from './utils';
-
-/** Tags can contain `/`, which is not usable as a single route segment. */
-const toTagParam = (tag: string) => normalizeTag(tag).replace(/\//g, '-');
 
 export const postRoute = localePaths(async ({ locale }) => {
   const posts = await getSortedPosts(locale);

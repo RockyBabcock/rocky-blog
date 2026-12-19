@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
-import { getTagsWithArchives, tagTier, tierTags } from './index-tags';
-import { getAllTags } from './tags';
+import { getTagsWithArchives, hasTagArchive, tagTier, tierTags } from './index-tags';
+import { buildTagPath, getAllTags, toTagParam } from './tags';
 
 test('only tags used by multiple posts receive archive routes', () => {
   assert.deepEqual(getTagsWithArchives({ 我推的孩子: 1, 观后感: 1, Astro: 2, CSS: 3 }), ['Astro', 'CSS']);
@@ -46,4 +46,22 @@ test('tag counts include each tag at most once per post, ignoring case', () => {
   >[0];
 
   assert.deepEqual(getAllTags(posts), { astro: 2, css: 2 });
+});
+
+test('link eligibility agrees with static routes, including missing and invalid counts', () => {
+  const counts = { one: 1, two: 2, many: 8, invalid: Number.NaN, infinite: Number.POSITIVE_INFINITY };
+  const routes = new Set(getTagsWithArchives(counts));
+  for (const [tag, count] of Object.entries(counts)) {
+    assert.equal(hasTagArchive(count), routes.has(tag));
+  }
+  assert.equal(hasTagArchive(undefined), false);
+  assert.equal(hasTagArchive(2, 3), false);
+});
+
+test('tag links encode the same single segment used by static routes exactly once', () => {
+  assert.equal(toTagParam('UI/UX'), 'ui-ux');
+  assert.equal(buildTagPath('C#'), '/tags/c%23');
+  for (const tag of ['UI/UX', 'C#', '学习 笔记', '100%', 'C++']) {
+    assert.equal(decodeURIComponent(buildTagPath(tag).slice('/tags/'.length)), toTagParam(tag));
+  }
 });

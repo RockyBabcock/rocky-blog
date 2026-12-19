@@ -14,7 +14,9 @@ export const normalizeTag = (tag: string) => tag.toLowerCase();
  * Convert a tag to a URL-safe slug.
  * Replaces `/` with `-` for filesystem compatibility.
  */
-export const tagToSlug = (tag: string) => encodeSlug(normalizeTag(tag).replace(/\//g, '-'));
+export const toTagParam = (tag: string) => normalizeTag(tag).replace(/\//g, '-');
+
+export const tagToSlug = (tag: string) => encodeSlug(toTagParam(tag));
 
 /**
  * Build a tag URL path, e.g. C# -> /tags/c%23.

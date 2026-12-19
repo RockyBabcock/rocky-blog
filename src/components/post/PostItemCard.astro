@@ -11,10 +11,11 @@
 import PhotoCredit from '@components/common/PhotoCredit.astro';
 import ResponsiveImage from '@components/common/ResponsiveImage.astro';
 import BookmarkToggleButton from '@components/post/BookmarkToggleButton.astro';
+import TagReference from '@components/tag/TagReference.astro';
 import { Badge } from '@components/ui/badge';
 import { ScrollableRow } from '@components/ui/ScrollableRow';
 import { Routes } from '@constants/router';
-import { buildCategoryPath, buildTagPath, getCategoryArr, translateCategoryName } from '@lib/content';
+import { buildCategoryPath, getCategoryArr, translateCategoryName } from '@lib/content';
 import { formatLocalizedDate } from '@lib/date';
 import { getLqipProps } from '@lib/lqip';
 import type { CoverSelection } from '@lib/media/cover-gallery';
@@ -248,13 +249,13 @@ const imageOnLeft = isLead ? true : isUniformPosition ? true : leftClip;
         {tags?.length ? (
           <ScrollableRow client:visible className="w-full" innerClassName="gap-2.5 items-center" fadeWidth={14}>
             {tags.slice(0, isGrid ? 3 : 4).map((tag: string) => (
-              <a
-                href={localizedPath(buildTagPath(tag), locale)}
-                class="text-muted-foreground hover:text-primary shrink-0 text-xs whitespace-nowrap transition-colors"
+              <TagReference
+                tag={tag} locale={locale}
+                class="text-muted-foreground [&:is(a):hover]:text-primary shrink-0 text-xs whitespace-nowrap transition-colors"
               >
                 <span class="text-primary/65 mr-0.5">#</span>
                 {tag}
-              </a>
+              </TagReference>
             ))}
           </ScrollableRow>
         ) : (

@@ -8,6 +8,10 @@
 /** Tags below this post count remain visible in the index but have no archive route. */
 export const MIN_POSTS_FOR_TAG_ARCHIVE = 2;
 
+export function hasTagArchive(count: number | undefined, minPostCount = MIN_POSTS_FOR_TAG_ARCHIVE): boolean {
+  return count !== undefined && Number.isFinite(count) && count >= minPostCount;
+}
+
 /**
  * Return tags that deserve their own archive page.
  * Counts represent the number of distinct posts using each normalized tag.
@@ -17,7 +21,7 @@ export function getTagsWithArchives(
   minPostCount = MIN_POSTS_FOR_TAG_ARCHIVE,
 ): string[] {
   return Object.entries(tags)
-    .filter(([, count]) => Number.isFinite(count) && count >= minPostCount)
+    .filter(([, count]) => hasTagArchive(count, minPostCount))
     .map(([tag]) => tag)
     .sort((a, b) => a.localeCompare(b));
 }

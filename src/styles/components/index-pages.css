@@ -343,7 +343,7 @@
   color: hsl(var(--muted-foreground));
   transition: color 160ms var(--ease-out-quart);
 }
-.post-row-tag:is(:hover, :focus-visible) {
+a.post-row-tag:is(:hover, :focus-visible) {
   color: var(--index-ink);
 }
 .post-row-category {
