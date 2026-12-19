@@ -1,3 +1,4 @@
+import { Icon } from '@components/ui/icon';
 import { ModalLayer } from '@components/ui/ModalLayer';
 import { animation } from '@constants/design-tokens';
 import { useImageLightboxGestures } from '@hooks/useImageLightboxGestures';
@@ -6,7 +7,6 @@ import { useMediaQuery } from '@hooks/useMediaQuery';
 import { useMotionLevel } from '@hooks/useMotionLevel';
 import { useRetainedValue } from '@hooks/useRetainedValue';
 import { useTranslation } from '@hooks/useTranslation';
-import { Icon } from '@iconify/react';
 import { flipFromOrigin, intersectsViewport } from '@lib/lightbox-flip';
 import { useStore } from '@nanostores/react';
 import { $imageLightboxData, closeModal, navigateImage } from '@store/modal';

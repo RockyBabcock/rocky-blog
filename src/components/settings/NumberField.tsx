@@ -5,8 +5,8 @@
  * Selected controls may also use an empty value for an automatic setting.
  */
 
+import { Icon } from '@components/ui/icon';
 import { useTranslation } from '@hooks/useTranslation';
-import { Icon } from '@iconify/react';
 import { formatNumberInput, parsePositiveNumberInput, stepPositiveNumber } from '@lib/settings-number';
 import { cn } from '@lib/utils';
 import { type ChangeEvent, useCallback, useEffect, useRef, useState } from 'react';

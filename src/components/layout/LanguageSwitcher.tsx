@@ -9,8 +9,8 @@
  * after Astro View Transition navigations.
  */
 
+import { Icon } from '@components/ui/icon';
 import Popover from '@components/ui/popover';
-import { Icon } from '@iconify/react';
 import { cn } from '@lib/utils';
 import { memo, useCallback, useSyncExternalStore } from 'react';
 import { getAlternateUrl, getLocaleFromUrl, localeEntries, localizedPath } from '@/i18n';

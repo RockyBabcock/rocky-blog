@@ -3,8 +3,8 @@
  * Renders traffic lights + language label on the left, action buttons (children) on the right.
  */
 
+import { Icon } from '@components/ui/icon';
 import { useTranslation } from '@hooks/useTranslation';
-import { Icon } from '@iconify/react';
 import { cn } from '@lib/utils';
 import { TrafficLights } from './TrafficLights';
 

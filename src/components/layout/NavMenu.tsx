@@ -6,8 +6,8 @@
  * and it follows the pointer or keyboard focus while either is on an item.
  */
 
+import { Icon } from '@components/ui/icon';
 import { useGlideIndicator } from '@hooks/useGlideIndicator';
-import { Icon } from '@iconify/react';
 import { useRef, useState } from 'react';
 
 export interface NavMenuItem {

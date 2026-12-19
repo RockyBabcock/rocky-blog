@@ -24,6 +24,7 @@ export const uiStrings = {
   'archives.monthLabel': '{year} 年 {month} 月 · {count} 篇',
 
   // ── Navigation ──────────────────────────────────────────────
+  'nav.skipToContent': '跳到正文',
   'nav.home': '首页',
   'nav.posts': '文章',
   'nav.categories': '分类',

@@ -25,6 +25,7 @@ export const uiStrings: UIStrings = {
   'archives.monthLabel': '{year}年{month}月 · {count}件の投稿',
 
   // ── ナビゲーション ──────────────────────────────────────────────
+  'nav.skipToContent': '本文へ移動',
   'nav.home': 'ホーム',
   'nav.posts': '投稿',
   'nav.categories': 'カテゴリー',

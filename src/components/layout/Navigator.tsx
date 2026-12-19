@@ -6,13 +6,13 @@
  */
 
 import ThemeToggle from '@components/theme/ThemeToggle';
+import { Icon } from '@components/ui/icon';
 import { RESERVED_ROUTES } from '@constants/router';
 import { configuredSeriesSlugs, enabledSeriesSlugs, routers } from '@constants/site-config';
 import { useGlideIndicator } from '@hooks/useGlideIndicator';
 import { useIsMounted } from '@hooks/useIsMounted';
 import { useIsTablet } from '@hooks/useMediaQuery';
 import { useScrollTrigger } from '@hooks/useScrollTrigger';
-import { Icon } from '@iconify/react';
 import { filterNavItems, getValidExternalNavUrl } from '@lib/utils';
 import { memo, useEffect, useRef, useState } from 'react';
 import { flushSync } from 'react-dom';
@@ -35,10 +35,7 @@ const navKey = (item: (typeof filteredRouters)[number]) =>
   `nav:${item.external ? 'ext:' : ''}${item.nameKey ?? item.name ?? item.path ?? item.url ?? ''}`;
 const languageMenuKey = 'language';
 
-// Icon component for navigation items - uses @iconify/react for dynamic icons.
-// Icon data loads asynchronously (Iconify API); the fixed-size wrapper reserves
-// space so late icon rendering does not shift nav geometry (which would yank
-// hover-opened dropdowns out from under the cursor).
+// Reserve the icon slot during hydration to keep hover targets stable.
 function NavIcon({ name }: { name: string }) {
   return (
     <span className="mr-1.5 inline-flex h-4 w-4 shrink-0 items-center justify-center">

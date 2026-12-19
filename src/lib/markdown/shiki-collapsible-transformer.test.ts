@@ -35,3 +35,9 @@ test('title placeholders preserve escaped text and link labels without adding an
 test('infographic blocks retain their separate enhancement path', async () => {
   assert.doesNotMatch(await render('infographic list-row-simple\ndata\n  title Example'), /code-block-wrapper/);
 });
+
+test('keyboard focus goes to the scrollable code instead of the outer pre', async () => {
+  const html = await render('const value = 1;');
+  assert.match(html, /<code[^>]*tabindex="0"/i);
+  assert.doesNotMatch(html, /<pre[^>]*tabindex=/i);
+});

@@ -1,7 +1,7 @@
+import { Icon } from '@components/ui/icon';
 import { animation } from '@constants/design-tokens';
 import { useControlledState } from '@hooks/useControlledState';
 import { useGlideIndicator } from '@hooks/useGlideIndicator';
-import { Icon } from '@iconify/react';
 import { readMotionLevel, subscribeMotionLevel } from '@lib/motion-level';
 import { cn } from '@lib/utils';
 import React, { useEffect, useRef } from 'react';

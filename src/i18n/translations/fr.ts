@@ -25,6 +25,7 @@ export const uiStrings: UIStrings = {
   'archives.monthLabel': '{year}, mois {month} · {count} articles',
 
   // ── Navigation ──────────────────────────────────────────────
+  'nav.skipToContent': 'Aller au contenu principal',
   'nav.home': 'Accueil',
   'nav.posts': 'Articles',
   'nav.categories': 'Catégories',

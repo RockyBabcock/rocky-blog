@@ -1,6 +1,6 @@
+import { Icon } from '@components/ui/icon';
 import { useRetimer } from '@hooks/useRetimer';
 import { useTranslation } from '@hooks/useTranslation';
-import { Icon } from '@iconify/react';
 import { decryptContent } from '@lib/crypto/decrypt';
 import { cn } from '@lib/utils';
 import { useCallback, useRef, useState } from 'react';

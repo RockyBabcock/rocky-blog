@@ -5,9 +5,9 @@
  * to derive To Read / In Progress / Completed statuses without duplicating progress records.
  */
 
+import { Icon } from '@components/ui/icon';
 import { useIsMounted } from '@hooks/useIsMounted';
 import { useTranslation } from '@hooks/useTranslation';
-import { Icon } from '@iconify/react';
 import { formatLocalizedDate } from '@lib/date';
 import {
   countShelfStatuses,

@@ -5,9 +5,9 @@
  * `aria-pressed`, and a gentle Sonner toast notification.
  */
 
+import { Icon } from '@components/ui/icon';
 import { useIsMounted } from '@hooks/useIsMounted';
 import { useTranslation } from '@hooks/useTranslation';
-import { Icon } from '@iconify/react';
 import { isArticleSaved } from '@lib/saved-articles';
 import { showToast } from '@lib/toast';
 import { cn } from '@lib/utils';
@@ -93,7 +93,7 @@ export default function SaveArticleButton({
         data-save-article-btn
         data-saved={saved ? 'true' : 'false'}
         className={cn(
-          'focus-visible:ring-primary/50 inline-flex shrink-0 cursor-pointer items-center gap-1.5 rounded-md border px-2.5 py-1 text-xs font-medium whitespace-nowrap transition-[background-color,border-color,color,transform] duration-200 outline-none focus-visible:ring-2 active:scale-[0.97]',
+          'focus-visible:ring-primary/50 inline-flex shrink-0 cursor-pointer items-center gap-1.5 rounded-md border px-2.5 py-1 text-xs font-medium whitespace-nowrap transition-[background-color,border-color,color,transform] duration-200 outline-none focus-visible:ring-2 active:scale-[0.97] md:min-h-10 md:min-w-10 md:justify-center',
           disabled && 'cursor-not-allowed opacity-50',
           saved
             ? 'bg-primary text-primary-foreground border-primary/85 hover:bg-primary/90'

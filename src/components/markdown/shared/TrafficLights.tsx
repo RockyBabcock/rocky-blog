@@ -3,8 +3,8 @@
  * When handlers are provided, dots become interactive buttons with hover icons.
  */
 
+import { Icon } from '@components/ui/icon';
 import { useTranslation } from '@hooks/useTranslation';
-import { Icon } from '@iconify/react';
 import { cn } from '@lib/utils';
 
 interface TrafficLightsProps {
@@ -21,14 +21,14 @@ export function TrafficLights({ onClose, onFullscreen }: TrafficLightsProps) {
         color="bg-[#ff5f56]"
         onClick={onClose}
         aria-label={t('common.close')}
-        icon={onClose ? <Icon icon="mingcute:close-fill" className="text-black" /> : null}
+        icon={onClose ? <Icon icon="ri:close-line" className="text-black" /> : null}
       />
       <TrafficDot color="bg-[#ffbd2e]" icon={null} />
       <TrafficDot
         color="bg-[#27c93f]"
         onClick={onFullscreen}
         aria-label={t('code.fullscreen')}
-        icon={onFullscreen ? <Icon icon="mingcute:fullscreen-2-fill" className="text-black" /> : null}
+        icon={onFullscreen ? <Icon icon="ri:fullscreen-line" className="text-black" /> : null}
       />
     </div>
   );

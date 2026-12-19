@@ -119,9 +119,9 @@ const aboutHref = localizedPath('/about', locale);
     </div>
 
     <!-- Bottom Theme Attribution Hairline -->
-    <div class="border-border/70 text-muted-foreground/78 mt-6 flex flex-wrap items-center justify-between gap-2 border-t pt-4 text-xs md:justify-center">
+    <div class="border-border/70 text-muted-foreground mt-6 flex flex-wrap items-center justify-between gap-2 border-t pt-4 text-xs md:justify-center">
       <div class="flex flex-wrap items-center gap-2">
-        <span class="opacity-75">Powered by theme</span>
+        <span>Powered by theme</span>
         <a
           href="https://github.com/cosZone/astro-koharu"
           target="_blank"
@@ -131,7 +131,7 @@ const aboutHref = localizedPath('/about', locale);
           astro-koharu
         </a>
         <span class="opacity-50">·</span>
-        <span class="opacity-75">Inspired by</span>
+        <span>Inspired by</span>
         <a
           href="https://github.com/amehime/hexo-theme-shoka"
           target="_blank"
@@ -141,7 +141,7 @@ const aboutHref = localizedPath('/about', locale);
           Shoka
         </a>
       </div>
-      <span class="font-mono text-[10px] tracking-[0.14em] uppercase opacity-65" aria-hidden="true">
+      <span class="font-mono text-[10px] tracking-[0.14em] uppercase" aria-hidden="true">
         STATIC PUBLICATION EDITION
       </span>
     </div>
@@ -255,7 +255,7 @@ const aboutHref = localizedPath('/about', locale);
   }
 
   .footer-link {
-    opacity: 0.8;
+    color: hsl(var(--foreground));
     position: relative;
   }
 

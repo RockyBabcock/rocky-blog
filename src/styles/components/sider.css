@@ -814,6 +814,11 @@ span.series-progress-arrow {
   targets the nearest post), and short series fill the gaps with fine minor ticks so the ruler reads
   equally dense at 3 posts or 40. The read stretch of the ruler is dyed, minors included.
 */
+.series-progress-rows {
+  flex: 1;
+  min-width: 0;
+}
+
 .series-progress-rail {
   position: relative;
   display: flex;

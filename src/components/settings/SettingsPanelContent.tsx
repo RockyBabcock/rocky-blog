@@ -7,6 +7,7 @@
  */
 
 import { LazyMotionProvider } from '@components/common/LazyMotionProvider';
+import { Icon } from '@components/ui/icon';
 import { Switch } from '@components/ui/switch';
 import { microReboundPreset } from '@constants/anim/spring';
 import { animation } from '@constants/design-tokens';
@@ -14,7 +15,6 @@ import { FloatingFocusManager, useDismiss, useFloating, useInteractions, useRole
 import { usePrefersReducedMotion } from '@hooks/useMediaQuery';
 import { useMotionLevel } from '@hooks/useMotionLevel';
 import { useTranslation } from '@hooks/useTranslation';
-import { Icon } from '@iconify/react';
 import type { MotionLevel } from '@lib/config/types';
 import { cn } from '@lib/utils';
 import { useStore } from '@nanostores/react';

@@ -4,9 +4,9 @@
  * on tablet and mobile without crowding the interface.
  */
 
+import { Icon } from '@components/ui/icon';
 import { useIsMounted } from '@hooks/useIsMounted';
 import { useTranslation } from '@hooks/useTranslation';
-import { Icon } from '@iconify/react';
 import { useStore } from '@nanostores/react';
 import { openModal } from '@store/modal';
 import { $savedArticles, initSavedArticles } from '@store/saved-articles';

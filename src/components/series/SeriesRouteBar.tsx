@@ -6,9 +6,9 @@
  * hydrate subtle status badges onto `[data-series-issue-slug]` elements in the DOM.
  */
 
+import { Icon } from '@components/ui/icon';
 import { useIsMounted } from '@hooks/useIsMounted';
 import { useTranslation } from '@hooks/useTranslation';
-import { Icon } from '@iconify/react';
 import { computeSeriesProgress, type SeriesRouteItem } from '@lib/series-progress';
 import { useStore } from '@nanostores/react';
 import { $readingHistory, initReadingHistory } from '@store/reading-history';

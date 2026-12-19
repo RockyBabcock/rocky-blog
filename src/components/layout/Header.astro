@@ -4,7 +4,7 @@ import { MobilePostHeader } from '@components/layout/MobilePostHeader';
 import { MenuIcon } from '@components/ui/MenuIcon';
 import { MAX_WIDTH } from '@constants/layout';
 import { siteConfig } from 'constants/site-config';
-import { getLocaleFromUrl, localizedPath } from '@/i18n';
+import { getLocaleFromUrl, localizedPath, t } from '@/i18n';
 import Navigator from './Navigator';
 
 interface Props {
@@ -17,6 +17,8 @@ const { alternate, title, showLogo } = siteConfig;
 const locale = getLocaleFromUrl(Astro.url.pathname);
 ---
 
+<a href="#main-content" class="skip-to-content">{t(locale, 'nav.skipToContent')}</a>
+
 <div
   id="site-header"
   class={`shadow-text fixed tablet:backdrop-blur inset-x-0 top-0 z-30 gap-4 py-2.5 text-white select-none tablet:py-2 tablet:pl-3 tablet:pr-0 overflow-visible`}
@@ -26,9 +28,9 @@ const locale = getLocaleFromUrl(Astro.url.pathname);
     <div class="header-content tablet:grid tablet:grid-cols-[minmax(3rem,1fr)_auto_1fr] tablet:gap-x-3 flex items-center justify-between">
       <!-- Desktop: Always show logo -->
       <a
-        transition:persist="page-header-avatar"
+        transition:persist={`page-header-avatar-${locale}`}
         class="site-logo tablet:hidden -my-4 mr-4 flex cursor-pointer items-center justify-center gap-1 whitespace-nowrap"
-        href="/"
+        href={localizedPath('/', locale)}
         target="_self"
         title={alternate || title}
         aria-label={alternate || title}

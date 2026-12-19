@@ -3,8 +3,8 @@
  * Mounted on demand by `src/components/ui/sonner.tsx` once the first toast is requested.
  */
 
+import { Icon } from '@components/ui/icon';
 import { useIsDarkTheme } from '@hooks/useIsDarkTheme';
-import { Icon } from '@iconify/react';
 import { $toasterReady } from '@lib/toast';
 import { useEffect } from 'react';
 import { Toaster as Sonner, type ToasterProps } from 'sonner';

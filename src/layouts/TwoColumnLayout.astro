@@ -28,7 +28,7 @@ const hasAfter = Astro.slots.has('after');
     )}
   >
     <slot name="sider" />
-    <div class="two-column-main flex min-w-0 grow flex-col gap-8 md:w-full">
+    <div id="main-content" tabindex="-1" class="two-column-main scroll-mt-24 flex min-w-0 grow flex-col gap-8 md:w-full">
       <slot />
       {showPostFooter && <div data-focus-hide><PostFooter post={post} /></div>}
       {!hasAfter && <Footer />}

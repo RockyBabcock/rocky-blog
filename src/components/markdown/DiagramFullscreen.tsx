@@ -11,12 +11,12 @@
 
 import { CopyButton } from '@components/markdown/shared/CopyButton';
 import { MacToolbar } from '@components/markdown/shared/MacToolbar';
+import { Icon } from '@components/ui/icon';
 import { ModalLayer } from '@components/ui/ModalLayer';
 import { useKeyboardShortcut } from '@hooks/useKeyboardShortcut';
 import { useRetainedValue } from '@hooks/useRetainedValue';
 import { useTranslation } from '@hooks/useTranslation';
 import { type UseZoomPanReturn, useZoomPan } from '@hooks/useZoomPan';
-import { Icon } from '@iconify/react';
 import { downloadDiagram, getNaturalSize } from '@lib/diagram-export';
 import { cn } from '@lib/utils';
 import { useStore } from '@nanostores/react';

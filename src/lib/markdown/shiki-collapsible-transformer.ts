@@ -14,6 +14,10 @@ export function collapsibleCodeTransformer(): ShikiTransformer {
 
       const preIndex = root.children.indexOf(this.pre);
       if (preIndex === -1) return;
+      // The inner code element owns horizontal scrolling in markdown.css.
+      delete this.pre.properties.tabindex;
+      delete this.pre.properties.tabIndex;
+      this.code.properties.tabIndex = 0;
 
       const wrapper: Element = {
         type: 'element',

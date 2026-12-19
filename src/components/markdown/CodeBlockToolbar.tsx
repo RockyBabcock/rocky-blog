@@ -5,9 +5,9 @@
 
 import { CopyButton } from '@components/markdown/shared/CopyButton';
 import { MacToolbar } from '@components/markdown/shared/MacToolbar';
+import { Icon } from '@components/ui/icon';
 import { useElementVisibility } from '@hooks/useElementVisibility';
 import { useTranslation } from '@hooks/useTranslation';
-import { Icon } from '@iconify/react';
 import { extractCode, extractCodeClassName, extractCodeHTML, extractLanguage } from '@lib/content-enhancer-utils';
 import { cn } from '@lib/utils';
 import { openModal } from '@store/modal';

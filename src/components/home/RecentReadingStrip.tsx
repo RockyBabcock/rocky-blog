@@ -6,9 +6,9 @@
  * deletion, and clear-all with toast feedback.
  */
 
+import { Icon } from '@components/ui/icon';
 import { useIsMounted } from '@hooks/useIsMounted';
 import { useTranslation } from '@hooks/useTranslation';
-import { Icon } from '@iconify/react';
 import { getRelativeTimeToken, isEntryCompleted } from '@lib/reading-history';
 import { showToast } from '@lib/toast';
 import { useStore } from '@nanostores/react';

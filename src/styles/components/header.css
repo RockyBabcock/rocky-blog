@@ -420,3 +420,51 @@ html:is([data-motion="reduced"], .motion-off) #site-header .nav-external-arrow {
   outline: 2px solid hsl(var(--ring));
   outline-offset: -2px;
 }
+
+.skip-to-content {
+  position: fixed;
+  z-index: 100;
+  inset-block-start: 1rem;
+  inset-inline-start: 1rem;
+  transform: translateY(calc(-100% - 2rem));
+  padding: 0.75rem 1rem;
+  border-radius: 0.5rem;
+  background: hsl(var(--background));
+  color: hsl(var(--foreground));
+  font-weight: 600;
+}
+
+.skip-to-content:focus {
+  transform: none;
+  outline: 3px solid currentColor;
+  outline-offset: 2px;
+}
+
+@media (max-width: 374px) {
+  #site-header .logo-text {
+    font-size: 0.875rem;
+    letter-spacing: 0.085em;
+  }
+}
+
+#mobile-menu-container button {
+  color: white;
+  background-color: rgb(12 20 23 / 0.66);
+}
+
+/* Reserve space for longer translated navigation labels before the drawer breakpoint. */
+@media (992px < width <= 1100px) {
+  .header-inner {
+    padding-inline: 1.75rem;
+  }
+
+  .nav-item-link {
+    padding-inline-start: 0.3125rem;
+  }
+}
+
+@media (max-width: 992px) {
+  #site-header:not(.with-background) {
+    background: linear-gradient(to bottom, rgb(9 14 18 / 0.64), rgb(9 14 18 / 0.46) 72%, transparent);
+  }
+}

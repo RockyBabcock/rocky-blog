@@ -7,9 +7,9 @@
  * - System share (`navigator.share`) when supported, with automatic fallback to copy link
  */
 
+import { Icon } from '@components/ui/icon';
 import { useIsMounted } from '@hooks/useIsMounted';
 import { useTranslation } from '@hooks/useTranslation';
-import { Icon } from '@iconify/react';
 import { copyText } from '@lib/clipboard';
 import { buildCanonicalShareUrl, formatMarkdownShareLink } from '@lib/share';
 import { showToast } from '@lib/toast';
@@ -177,7 +177,7 @@ export default function PostShareActions({ locale, title, description }: PostSha
         }}
         className={cn(
           'bg-card/80 text-foreground/80 border-border hover:border-primary/40 hover:bg-primary/[0.06] hover:text-primary data-[state=open]:border-primary/45 data-[state=open]:bg-primary/10 data-[state=open]:text-primary',
-          'focus-visible:ring-primary/50 inline-flex shrink-0 cursor-pointer items-center gap-1.5 rounded-md border px-2.5 py-1 text-xs font-medium whitespace-nowrap transition-[background-color,border-color,color,transform] duration-200 outline-none focus-visible:ring-2 active:scale-[0.97]',
+          'focus-visible:ring-primary/50 inline-flex shrink-0 cursor-pointer items-center gap-1.5 rounded-md border px-2.5 py-1 text-xs font-medium whitespace-nowrap transition-[background-color,border-color,color,transform] duration-200 outline-none focus-visible:ring-2 active:scale-[0.97] md:min-h-10 md:min-w-10 md:justify-center',
         )}
       >
         <Icon

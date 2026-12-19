@@ -1,6 +1,6 @@
+import { Icon } from '@components/ui/icon';
 import Popover from '@components/ui/popover';
 import type { Router } from '@constants/router';
-import { Icon } from '@iconify/react';
 import { cn } from '@lib/utils';
 import { memo, useCallback, useMemo } from 'react';
 import { defaultLocale, localizedPath, resolveNavName, stripLocaleFromPath, t } from '@/i18n';

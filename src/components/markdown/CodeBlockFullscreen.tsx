@@ -1,10 +1,10 @@
 import { CopyButton } from '@components/markdown/shared/CopyButton';
 import { MacToolbar } from '@components/markdown/shared/MacToolbar';
+import { Icon } from '@components/ui/icon';
 import { ModalLayer } from '@components/ui/ModalLayer';
 import { useIsTablet } from '@hooks/useMediaQuery';
 import { useRetainedValue } from '@hooks/useRetainedValue';
 import { useTranslation } from '@hooks/useTranslation';
-import { Icon } from '@iconify/react';
 import { cn } from '@lib/utils';
 import { useStore } from '@nanostores/react';
 import { $codeFullscreenData, closeModal } from '@store/modal';

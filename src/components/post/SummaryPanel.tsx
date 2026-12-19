@@ -6,9 +6,9 @@
  */
 
 import { ErrorBoundary, InlineErrorFallback } from '@components/common';
+import { Icon } from '@components/ui/icon';
 import { useMotionLevel } from '@hooks/useMotionLevel';
 import { useTranslation } from '@hooks/useTranslation';
-import { Icon } from '@iconify/react';
 import { cn } from '@lib/utils';
 import { memo, type RefObject, useCallback, useEffect, useRef, useState } from 'react';
 

@@ -5,9 +5,10 @@
  * this component injects decrypted HTML directly into the DOM and dispatches
  * 'content:decrypted' to trigger ContentEnhancer re-scan, TOC rebuild, etc.
  */
+
+import { Icon } from '@components/ui/icon';
 import { useRetimer } from '@hooks/useRetimer';
 import { useTranslation } from '@hooks/useTranslation';
-import { Icon } from '@iconify/react';
 import { decryptContent } from '@lib/crypto/decrypt';
 import { cn } from '@lib/utils';
 import { useCallback, useEffect, useRef, useState } from 'react';

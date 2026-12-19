@@ -33,6 +33,12 @@ const start = railWindowStart(current, total, MAX_TICKS);
 const ticks = posts.slice(start, start + MAX_TICKS).map((post, offset) => ({ post, index: start + offset }));
 const href = (post: PostRef) => localizedPath(routeBuilder(Routes.Post, post), locale);
 const position = (index: number) => `${index + 1} / ${total}`;
+// Keep adjacent targets usable without dropping any posts. Each row retains
+// its own one-dimensional wave and touch scrubbing coordinates.
+const rowCount = Math.ceil(ticks.length / 6);
+const rows = Array.from({ length: rowCount }, (_, i) =>
+  ticks.slice(Math.floor((i * ticks.length) / rowCount), Math.floor(((i + 1) * ticks.length) / rowCount)),
+);
 const minors = Array.from({ length: minorsPerSide(ticks.length) });
 ---
 
@@ -66,30 +72,34 @@ const minors = Array.from({ length: minorsPerSide(ticks.length) });
             <Icon name="ri:arrow-left-s-line" />
           </span>
         )}
-        <ol
-          class="series-progress-rail"
-          style={`--tick-count: ${ticks.length}`}
-          data-clipped-start={start > 0 || undefined}
-          data-clipped-end={start + ticks.length < total || undefined}
-        >
-          {ticks.map(({ post, index }) => (
-            <li>
-              <a
-                href={href(post)}
-                class="series-progress-tick"
-                data-title={post.title}
-                data-label={position(index)}
-                data-read={index < current || undefined}
-                aria-current={index === current ? 'page' : undefined}
-                aria-label={`${position(index)} ${post.title}`}
-              >
-                {minors.map(() => <span class="series-progress-mark" data-minor aria-hidden="true" />)}
-                <span class="series-progress-mark series-progress-major" aria-hidden="true" />
-                {minors.map(() => <span class="series-progress-mark" data-minor aria-hidden="true" />)}
-              </a>
-            </li>
+        <div class="series-progress-rows">
+          {rows.map((row, rowIndex) => (
+            <ol
+              class="series-progress-rail"
+              start={row[0].index + 1}
+              data-clipped-start={(rowIndex === 0 && start > 0) || undefined}
+              data-clipped-end={(rowIndex === rows.length - 1 && start + ticks.length < total) || undefined}
+            >
+              {row.map(({ post, index }) => (
+                <li>
+                  <a
+                    href={href(post)}
+                    class="series-progress-tick"
+                    data-title={post.title}
+                    data-label={position(index)}
+                    data-read={index < current || undefined}
+                    aria-current={index === current ? 'page' : undefined}
+                    aria-label={`${position(index)} ${post.title}`}
+                  >
+                    {minors.map(() => <span class="series-progress-mark" data-minor aria-hidden="true" />)}
+                    <span class="series-progress-mark series-progress-major" aria-hidden="true" />
+                    {minors.map(() => <span class="series-progress-mark" data-minor aria-hidden="true" />)}
+                  </a>
+                </li>
+              ))}
+            </ol>
           ))}
-        </ol>
+        </div>
         {next ? (
           <a
             href={href(next)}

@@ -11,10 +11,10 @@
 
 import { LazyMotionProvider } from '@components/common/LazyMotionProvider';
 import { Dialog, DialogPortal } from '@components/ui/dialog';
+import { Icon } from '@components/ui/icon';
 import { animation } from '@constants/design-tokens';
 import { useMotionLevel } from '@hooks/useMotionLevel';
 import { useTranslation } from '@hooks/useTranslation';
-import { Icon } from '@iconify/react';
 import { nextActiveIndex } from '@lib/commands';
 import { formatLocalizedDate } from '@lib/date';
 import {
@@ -27,7 +27,7 @@ import {
 } from '@lib/search-helpers';
 import { cn } from '@lib/utils';
 import { useStore } from '@nanostores/react';
-import { $isSearchOpen, $searchInitialQuery, closeModal, openModal } from '@store/modal';
+import { $isAnyModalOpen, $isSearchOpen, $searchInitialQuery, closeModal, openModal } from '@store/modal';
 import { AnimatePresence, m } from 'motion/react';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { getHtmlLang, getLocaleLabel, localeList } from '@/i18n';
@@ -153,6 +153,17 @@ export default function SearchDialogContent() {
     }
   }, [isOpen, initialQuery]);
 
+  // The dialog lives in a separate island from its many possible triggers.
+  useEffect(() => {
+    if (!isOpen) return;
+    const trigger = document.activeElement;
+    return () => {
+      if (trigger instanceof HTMLElement && trigger.isConnected && !$isAnyModalOpen.get()) {
+        trigger.focus({ preventScroll: true });
+      }
+    };
+  }, [isOpen]);
+
   // Focus input when opened
   useEffect(() => {
     if (!isOpen) return;
@@ -259,7 +270,19 @@ export default function SearchDialogContent() {
   }, []);
 
   const handleKeyDown = (event: React.KeyboardEvent) => {
-    if (results.length === 0) return;
+    if (event.key === 'Tab') {
+      const controls = Array.from(
+        event.currentTarget.querySelectorAll<HTMLElement>('a[href], button, input, select, textarea, [tabindex]'),
+      ).filter((el) => el.tabIndex >= 0 && !el.matches(':disabled') && el.getClientRects().length);
+      const first = controls[0];
+      const last = controls.at(-1);
+      if (first && last && document.activeElement === (event.shiftKey ? first : last)) {
+        event.preventDefault();
+        (event.shiftKey ? last : first).focus();
+      }
+      return;
+    }
+    if (event.target !== inputRef.current || results.length === 0) return;
     if (event.key === 'ArrowDown') {
       event.preventDefault();
       setActiveIndex((prev) => nextActiveIndex(prev, 1, results.length));

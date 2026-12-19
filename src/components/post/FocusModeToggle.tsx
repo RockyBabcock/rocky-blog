@@ -7,9 +7,9 @@
  * - Resets automatically when navigating off a post page
  */
 
+import { Icon } from '@components/ui/icon';
 import { useIsMounted } from '@hooks/useIsMounted';
 import { useTranslation } from '@hooks/useTranslation';
-import { Icon } from '@iconify/react';
 import { isEditableTarget } from '@lib/commands';
 import { cn } from '@lib/utils';
 import { useStore } from '@nanostores/react';
@@ -71,7 +71,7 @@ export default function FocusModeToggle({ locale }: FocusModeToggleProps) {
         title={isMounted ? label : undefined}
         data-focus-toggle
         className={cn(
-          'focus-visible:ring-primary/50 inline-flex shrink-0 cursor-pointer items-center gap-1.5 rounded-md border px-2.5 py-1 text-xs font-medium whitespace-nowrap transition-[background-color,border-color,color,transform] duration-200 outline-none focus-visible:ring-2 active:scale-[0.97]',
+          'focus-visible:ring-primary/50 inline-flex shrink-0 cursor-pointer items-center gap-1.5 rounded-md border px-2.5 py-1 text-xs font-medium whitespace-nowrap transition-[background-color,border-color,color,transform] duration-200 outline-none focus-visible:ring-2 active:scale-[0.97] md:min-h-10 md:min-w-10 md:justify-center',
           isFocusMode
             ? 'bg-primary border-primary text-primary-foreground hover:bg-primary/90'
             : 'bg-card/80 border-border text-foreground/80 hover:border-primary/40 hover:bg-primary/[0.06] hover:text-primary',

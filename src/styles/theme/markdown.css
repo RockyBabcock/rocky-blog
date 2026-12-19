@@ -2,7 +2,7 @@
 
 :root {
   /* One window surface for code, mermaid and infographic blocks: toolbar and body read as one piece. */
-  --code-surface: color-mix(in oklab, hsl(var(--card)) 97%, hsl(var(--primary)));
+  --code-surface: hsl(var(--card));
   --code-toolbar: color-mix(in oklab, var(--code-surface) 96%, hsl(var(--foreground)));
   --code-border: hsl(var(--border) / 0.8);
 }

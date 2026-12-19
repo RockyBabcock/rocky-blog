@@ -9,11 +9,11 @@
 import { LazyMotionProvider } from '@components/common/LazyMotionProvider';
 import { preloadCommandPalette } from '@components/layout/CommandPalette';
 import { preloadSettingsPanel } from '@components/settings/SettingsPanel';
+import { Icon } from '@components/ui/icon';
 import { animation } from '@constants/design-tokens';
 import { useIsMounted } from '@hooks/useIsMounted';
 import { useMotionLevel } from '@hooks/useMotionLevel';
 import { useTranslation } from '@hooks/useTranslation';
-import { Icon } from '@iconify/react';
 import { getScrollBehavior } from '@lib/motion-level';
 import { cn } from '@lib/utils';
 import { useStore } from '@nanostores/react';

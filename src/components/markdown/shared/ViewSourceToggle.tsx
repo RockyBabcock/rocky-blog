@@ -3,8 +3,8 @@
  * Shared by mermaid and infographic toolbars.
  */
 
+import { Icon } from '@components/ui/icon';
 import { useTranslation } from '@hooks/useTranslation';
-import { Icon } from '@iconify/react';
 import { cn } from '@lib/utils';
 
 interface ViewSourceToggleProps {

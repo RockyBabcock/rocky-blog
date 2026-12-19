@@ -3,9 +3,9 @@
  * card on the homepage using the single source of truth (`$readingHistory` + `computeSeriesProgress`).
  */
 
+import { Icon } from '@components/ui/icon';
 import { useIsMounted } from '@hooks/useIsMounted';
 import { useTranslation } from '@hooks/useTranslation';
-import { Icon } from '@iconify/react';
 import { computeSeriesProgress, type SeriesRouteItem } from '@lib/series-progress';
 import { useStore } from '@nanostores/react';
 import { $readingHistory, initReadingHistory } from '@store/reading-history';

@@ -21,12 +21,14 @@ import svgr from 'vite-plugin-svgr';
 import YAML from 'yaml';
 import { normalizeContentConfig } from './src/lib/config/content.ts';
 import { BUNDLED_ICON_SETS } from './src/lib/config/icon-sets.ts';
+import { uiIcons } from './src/lib/config/ui-icons.mjs';
 import { lazyMermaid } from './src/lib/markdown/lazy-mermaid.ts';
 import { mermaidThemeCSS } from './src/lib/markdown/mermaid-theme.ts';
 import { rehypeEncryptedBlock } from './src/lib/markdown/rehype-encrypted-block.ts';
 import { rehypeEncryptedPost } from './src/lib/markdown/rehype-encrypted-post.ts';
 import { rehypeImagePlaceholder } from './src/lib/markdown/rehype-image-placeholder.ts';
 import { rehypeShokaAttrs } from './src/lib/markdown/rehype-shoka-attrs.ts';
+import { rehypeTaskLabels } from './src/lib/markdown/rehype-task-labels.ts';
 import { remarkEncryptedDirective } from './src/lib/markdown/remark-encrypted-directive.ts';
 import { remarkLiteralDirectives } from './src/lib/markdown/remark-literal-directives.ts';
 import { remarkIns, remarkMark } from './src/lib/markdown/remark-shoka-effects.ts';
@@ -118,7 +120,7 @@ const rehypePlugins = [
   ],
 ];
 if (contentConfig.enableShokaAttrs) rehypePlugins.push(rehypeShokaAttrs);
-rehypePlugins.push(rehypeImagePlaceholder);
+rehypePlugins.push(rehypeImagePlaceholder, rehypeTaskLabels);
 if (contentConfig.enableMath) rehypePlugins.push(rehypeKatex);
 // Encrypted block/post MUST be last rehype plugins — encrypt fully-rendered children
 if (contentConfig.enableEncryptedBlock) {
@@ -183,6 +185,7 @@ export default defineConfig({
     enabled: true,
   },
   vite: {
+    define: { __ROCKY_UI_ICONS__: JSON.stringify(uiIcons(BUNDLED_ICON_SETS, yamlConfig)) },
     environments: {
       client: {
         build: {

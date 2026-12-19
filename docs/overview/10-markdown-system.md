@@ -29,6 +29,8 @@ Frontmatter 字段见 [02 — 内容系统](./02-content-system.md)。
 
 ## 代码块
 
+代码块将键盘焦点放在横向滚动的 code 元素。亮色使用 GitHub Light，暗色使用 Catppuccin Mocha。任务列表复选框的可访问名称由 rehypeTaskLabels 从当前项文本生成。
+
 代码块增强支持当前实现中的复制、全屏、折叠等交互。显示哪些操作取决于站点配置与组件行为。不要把旧教程中的 CMS、嵌入预览或播放器能力写进代码块说明。
 
 ## 图片

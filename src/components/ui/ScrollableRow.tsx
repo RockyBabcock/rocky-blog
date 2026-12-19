@@ -1,4 +1,4 @@
-import { Icon } from '@iconify/react';
+import { Icon } from '@components/ui/icon';
 import { getScrollBehavior } from '@lib/motion-level';
 import { cn } from '@lib/utils';
 import { type ReactNode, useCallback, useEffect, useRef, useState } from 'react';

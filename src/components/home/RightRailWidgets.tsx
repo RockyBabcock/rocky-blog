@@ -8,9 +8,9 @@
  * 4. Multi-Series Progress summary (each enabled series tracks its own independent progress)
  */
 
+import { Icon } from '@components/ui/icon';
 import { useIsMounted } from '@hooks/useIsMounted';
 import { useTranslation } from '@hooks/useTranslation';
-import { Icon } from '@iconify/react';
 import { getRelativeTimeToken, isEntryCompleted } from '@lib/reading-history';
 import { enrichSavedArticles } from '@lib/saved-articles';
 import { computeSeriesProgress, type SeriesRouteItem } from '@lib/series-progress';

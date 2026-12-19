@@ -9,12 +9,12 @@
 
 import { LazyMotionProvider } from '@components/common/LazyMotionProvider';
 import { Dialog, DialogPortal } from '@components/ui/dialog';
+import { Icon } from '@components/ui/icon';
 import { animation } from '@constants/design-tokens';
 import { RESERVED_ROUTES } from '@constants/router';
 import { configuredSeriesSlugs, enabledSeriesSlugs, routers, siteConfig } from '@constants/site-config';
 import { useMotionLevel } from '@hooks/useMotionLevel';
 import { useTranslation } from '@hooks/useTranslation';
-import { Icon } from '@iconify/react';
 import { type CommandGroup, type CommandItem, filterCommands, nextActiveIndex } from '@lib/commands';
 import { isEntryCompleted } from '@lib/reading-history';
 import { isArticleSaved, type SaveArticleInput } from '@lib/saved-articles';

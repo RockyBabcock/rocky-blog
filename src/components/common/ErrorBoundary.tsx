@@ -1,6 +1,6 @@
 'use client';
 
-import { Icon } from '@iconify/react';
+import { Icon } from '@components/ui/icon';
 import type { ComponentProps, FC, PropsWithChildren, ReactNode } from 'react';
 import { ErrorBoundary as ErrorBoundaryLib, type FallbackProps } from 'react-error-boundary';
 import { Button } from '../ui/button';
