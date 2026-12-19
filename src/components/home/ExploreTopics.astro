@@ -64,7 +64,7 @@ const hasFeaturedCategories = Boolean(siteConfig?.featuredCategories?.length);
                 tag={tag.name} locale={locale}
                 data-tier={tag.tier}
                 class="editorial-tag-item"
-                aria-label={t(locale, 'tag.viewTagPosts', { tag: tag.name, count: tag.count })}
+                title={t(locale, 'tag.viewTagPosts', { tag: tag.name, count: tag.count })}
               >
                 <span class="text-primary/70 font-mono text-[0.85em]">#</span>
                 <span>{tag.name}</span>

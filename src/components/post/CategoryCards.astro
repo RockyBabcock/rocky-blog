@@ -172,7 +172,7 @@ const categoryPosts: CategoryWithPosts[] = (
               </p>
               <a
                 href={categoryLink}
-                aria-label={displayName}
+                aria-label={`${t(locale, 'series.viewAll')} · ${displayName}`}
                 class="text-primary hover:text-blue inline-flex shrink-0 items-center gap-0.5 font-semibold whitespace-nowrap transition-colors"
               >
                 <span>{t(locale, 'series.viewAll')}</span>

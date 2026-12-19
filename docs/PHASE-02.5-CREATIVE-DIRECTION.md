@@ -217,10 +217,31 @@ All commands below were executed after the final code changes of Round 2:
 
 ---
 
-## 8. Remaining Weaknesses & Next Opportunities
+## 8. Integration review · 2026-12-19
 
-1. **Mobile `FloatingGroup` Clearance (`390px`)**: When expanded by default on mobile, the bottom-right floating action rail overlaps the right margin of lower-fold compact cards. Defaulting it to collapsed on `< 768px` (or docking it into a bottom safe-area pill) would give narrow viewports cleaner breathing room.
-2. **Series Cover Seam Unification**: Unifying `SeriesCover.astro` onto `.hero-horizon-seam` (alongside updating `tests/motion/viewport.spec.ts` and retiring `wave.tsx` once approved) would remove the last remaining wave silhouette in the codebase.
-3. **Secondary Page Plates (`/archives`, `/about`, `/shelf`)**: Extending the `EDITOR · COLOPHON` ledger aesthetic and proportional year-volume bars into `/archives` and `/shelf` is a natural next step in Phase 03.
-4. **Pre-Existing Unrelated Lint Hygiene**: Two untouched files from prior sessions (`src/components/common/BotanicalMarks.astro` and `src/store/modal.ts`) have minor Biome formatting warnings that can be cleaned up in a dedicated housekeeping commit.
+Sections 1–7 record the original design exploration at `6d07966`. The scores above are the designer’s self-assessment. The following checks apply to the integration pass.
 
+- The RB monogram now introduces a working archive link. Years follow the same site timezone as the archive. The localized total replaces the ambiguous issue number. With no posts, the link is omitted.
+- The floating toolbar already started collapsed at 992px and below. Crossing that breakpoint now resets it to the appropriate layout. Resizing within one layout preserves the reader’s choice.
+- Article tests now track the horizon seam and the responsive height floor. Series pages keep their wave and the existing motion preference.
+- Restored the missing parse5 declaration in bun.lock to match package.json. No dependency versions or article files changed.
+
+### Measured layout changes
+
+The homepage text now determines the minimum space it needs. Only the photograph is positioned behind it. Short desktop screens use a shallower photograph and tighter spacing. Where the compact search bar also appears, the section number sits beside the heading.
+
+| Chromium viewport | Measured element on the default homepage | 6d07966 | Integration |
+| --- | --- | ---: | ---: |
+| 320 × 568 | Archive line top | 36 px | 72 px |
+| 993 × 768 | Lead headline bottom | 858 px | 739 px |
+| 1280 × 720 | Lead headline bottom | 777 px | 694 px |
+| 1440 × 900 | Lead headline bottom | 855 px | 855 px |
+
+These measurements use the current featured posts and browser fonts. Long translations can still increase the cover height. The smoke test now checks the 320 × 568 navigation clearance, 1280 × 720 headline visibility, localized archive destination and toolbar breakpoint in addition to the previous reader checks.
+
+### Production build checks
+
+- 197 pages, 22,052 internal references, zero missing targets. All 227 Node tests passed. Strict Knip completed with no findings. Biome reported six existing warnings outside the changed files.
+- Chromium loaded production files directly through Playwright request routing. Reader smoke passed at 320, 390, 768, 993 and 1440 px. The two targeted cover tests passed in three applicable browser configurations. The desktop simulation of a mobile toolbar was skipped by design.
+- Photo credits, scroll cues, categories, tags, table of contents and save controls now expose their visible wording to assistive technology. Six axe-core scans at 390 and 1440 px (light and dark homepages, light getting-started article) found no violations under WCAG 2.0/2.1 A and AA rules. This sample does not establish site-wide compliance.
+- Astro check reported no errors or warnings and one existing clipboard deprecation hint.

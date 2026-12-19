@@ -46,15 +46,10 @@ export function HeadingTreeItem({ heading, depth = 0, numberPath, numbered, chil
           data-level={heading.level}
           data-toc-row={heading.id}
           data-ancestor={isAncestor || undefined}
-          aria-label={heading.text}
           aria-current={isVisibleCurrent ? 'location' : undefined}
         >
           <span className="toc-node" aria-hidden="true" />
-          {label && (
-            <span className="toc-number" aria-hidden="true">
-              {label}
-            </span>
-          )}
+          {label && <span className="toc-number">{label}</span>}
           <span className="heading-text">{text}</span>
         </a>
         {isVisibleCurrent && (

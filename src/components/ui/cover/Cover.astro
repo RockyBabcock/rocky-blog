@@ -2,7 +2,9 @@
 import BotanicalMarks from '@components/common/BotanicalMarks.astro';
 import BrandMark from '@components/common/BrandMark.astro';
 import { siteConfig } from '@constants/site-config';
+import { siteTimezone } from '@lib/config/site';
 import { getPostLastCategory, getSortedPosts, translateCategoryName, translateSeriesField } from '@lib/content';
+import { groupPostsByYear } from '@lib/content/index-groups';
 import { getPostSlug } from '@lib/content/locale';
 import { getPostReadingTime } from '@lib/content/posts';
 import { getEnabledSeries } from '@lib/content/series';
@@ -58,19 +60,10 @@ const primarySeriesLabel = primarySeries
   : '';
 const primarySeriesHref = primarySeries ? localizedPath(`/${primarySeries.slug}`, locale) : '';
 
-// Real archive span derived strictly from actual posts (zero invented metadata)
-let archiveSpanLabel = '';
-let archiveTotalPosts = 0;
-if (isHomepageHero) {
-  const allPosts = await getSortedPosts(locale);
-  archiveTotalPosts = allPosts.length;
-  if (allPosts.length > 0) {
-    const years = allPosts.map((p) => p.data.date.getFullYear());
-    const minYear = Math.min(...years);
-    const maxYear = Math.max(...years);
-    archiveSpanLabel = minYear === maxYear ? `${maxYear}` : `${minYear}—${maxYear}`;
-  }
-}
+// Use the same publication years as the archive, including around New Year.
+const archivePosts = isHomepageHero ? await getSortedPosts(locale) : [];
+const years = groupPostsByYear(archivePosts, siteTimezone).map(({ year }) => year);
+const archiveSpanLabel = years.length > 1 ? `${Math.min(...years)}–${Math.max(...years)}` : years[0];
 ---
 
 <div
@@ -80,7 +73,7 @@ if (isHomepageHero) {
     compact
       ? 'h-[36svh] min-h-64 max-h-96 tablet:h-[32svh] tablet:min-h-56'
       : isHomepageHero
-        ? 'h-[54svh] min-h-[25.5rem] max-h-[34.5rem] tablet:h-[52svh] md:h-[50svh] md:min-h-[22.5rem]'
+        ? 'min-h-[clamp(25.5rem,54svh,34.5rem)] tablet:min-h-[clamp(22.5rem,52svh,34.5rem)]'
         : 'h-[50svh] min-h-[22.5rem] max-h-[34rem] md:h-[44svh] md:min-h-[19rem]',
   ]}
 >
@@ -91,24 +84,22 @@ if (isHomepageHero) {
 
   {
     isHomepageHero ? (
-      <div class="cover-copy cover-copy--homepage absolute inset-0 z-[3] flex items-end pb-11 pt-20 text-white tablet:pb-10 md:pb-8 md:pt-18">
+      <div class="cover-copy cover-copy--homepage relative w-full z-[3] flex items-end pb-11 pt-20 text-white tablet:pb-10 md:pb-8 md:pt-18">
         <div class={`hero-masthead-inner mx-auto flex w-full items-end justify-between gap-8 px-10 tablet:px-6 md:flex-col md:items-start md:gap-5 md:px-5 ${MAX_WIDTH.editorial}`}>
-          <div class="flex max-w-2xl flex-col items-start text-left">
-            <div class="motion-rise hero-masthead-meta flex flex-wrap items-center gap-2.5 font-mono text-[11px] tracking-[0.18em] text-white/85 uppercase tabular-nums">
-              <BrandMark variant="monogram" class="size-[20px] text-white/92" />
-              {siteConfig?.alternate && (
-                <span class="font-semibold text-white">{siteConfig.alternate}</span>
-              )}
-              {siteConfig?.alternate && archiveSpanLabel && (
-                <span class="inline-block h-px w-6 bg-white/42" aria-hidden="true" />
-              )}
-              {archiveSpanLabel && (
-                <span>ARCHIVE {archiveSpanLabel}</span>
-              )}
-              {archiveTotalPosts > 0 && (
-                <span class="text-white/68">· NO. {String(archiveTotalPosts).padStart(2, '0')}</span>
-              )}
-            </div>
+          <div class="flex max-w-2xl flex-col items-start text-left md:w-full">
+            {archivePosts.length > 0 && (
+              <a
+                href={localizedPath('/archives', locale)}
+                class="motion-rise hero-masthead-meta flex min-h-8 flex-wrap items-center gap-2.5 font-mono text-[11px] tracking-[0.12em] text-white uppercase tabular-nums focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white"
+              >
+                <BrandMark variant="monogram" class="size-5" />
+                <span class="inline-block h-px w-5 bg-white/60" aria-hidden="true" />
+                <span>{t(locale, 'nav.archives')} {archiveSpanLabel}</span>
+                <span aria-hidden="true">·</span>
+                <span>{t(locale, 'archives.totalPosts', { count: archivePosts.length })}</span>
+                <Icon name="ri:arrow-right-line" class="size-3.5" aria-hidden="true" />
+              </a>
+            )}
 
             <h1
               class="motion-rise editorial-display hero-title-display shadow-text mt-3.5 font-bold tracking-[-0.024em] text-white"
@@ -150,7 +141,7 @@ if (isHomepageHero) {
             <a
               href="#home-content"
               class="hero-scroll-cue tablet:hidden"
-              aria-label={t(locale, 'home.heroExplore')}
+              aria-label={`SCROLL · ${t(locale, 'home.heroExplore')}`}
             >
               <span class="font-mono text-[10px] tracking-[0.2em] text-white/65 uppercase">SCROLL</span>
               <span class="hero-scroll-plumb-line" aria-hidden="true" />
@@ -162,7 +153,7 @@ if (isHomepageHero) {
                 href={bannerEntry.sourceUrl}
                 target="_blank"
                 rel="noopener noreferrer"
-                aria-label={`Photo by ${bannerEntry.photographer} on ${bannerEntry.provider}`}
+                title={`Photo by ${bannerEntry.photographer} on ${bannerEntry.provider}`}
                 class="cover-photo-credit max-w-full focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white"
               >
                 <span class="font-semibold tracking-[0.16em] text-white/55 uppercase">PLATE</span>
@@ -257,7 +248,7 @@ if (isHomepageHero) {
   }
 
   <div
-    class:list={['relative -z-10 h-full min-h-60 w-full', compact && 'bg-card']}
+    class:list={['absolute inset-0 -z-10 h-full w-full', compact && 'bg-card']}
     transition:persist={Astro.isPrerendered ? 'page-cover-banner' : 'page-cover-banner-runtime'}
     id="banner-box"
     style={bannerLqipStyle}
@@ -279,7 +270,7 @@ if (isHomepageHero) {
         href={bannerEntry.sourceUrl}
         target="_blank"
         rel="noopener noreferrer"
-        aria-label={`Photo by ${bannerEntry.photographer} on ${bannerEntry.provider}`}
+        title={`Photo by ${bannerEntry.photographer} on ${bannerEntry.provider}`}
         class="cover-photo-credit absolute right-6 bottom-5 z-[4] max-w-[calc(100%-3rem)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white md:right-4 md:bottom-4"
       >
         <span class="font-semibold tracking-[0.16em] text-white/55 uppercase">PLATE</span>

@@ -4,7 +4,7 @@ test('cover geometry stays stable as the mobile dynamic viewport changes', async
   test.skip(!isMobile, 'Mobile browser controls change the dynamic viewport independently of the small viewport.');
   const cdp = await page.context().newCDPSession(page);
   await page.goto('/post/getting-started');
-  await page.waitForFunction(() => customElements.get('sakura-petals'));
+  await expect(page.locator('.hero-horizon-seam')).toBeVisible();
   await page.evaluate(() => document.fonts.ready);
   await page.waitForTimeout(2000);
   // CDP applies height and the svh difference in separate messages. Prevent its
@@ -21,13 +21,13 @@ test('cover geometry stays stable as the mobile dynamic viewport changes', async
     page.evaluate(() => {
       const article = document.querySelector('article')?.getBoundingClientRect();
       const cover = document.querySelector('.cover-hero')?.getBoundingClientRect();
-      const wave = document.querySelector('.wave-wrap')?.getBoundingClientRect();
+      const seam = document.querySelector('.hero-horizon-seam')?.getBoundingClientRect();
       const copy = document.querySelector('.cover-copy');
-      if (!article || !cover || !wave || !copy) throw new Error('Article cover is missing');
+      if (!article || !cover || !seam || !copy) throw new Error('Article cover is missing');
       return {
         articleTop: article.top + window.scrollY,
         coverHeight: cover.height,
-        waveHeight: wave.height,
+        seamHeight: seam.height,
         copyBottom: getComputedStyle(copy).bottom,
       };
     });
@@ -62,7 +62,10 @@ test('cover responds to a real window resize and orientation change', async ({ p
     isMobile ? { width: viewport.height, height: viewport.width } : { width: viewport.width, height: viewport.height - 200 },
   );
   await expect.poll(height).not.toBe(initial);
-  await expect.poll(height).toBeCloseTo((isMobile ? viewport.width : viewport.height - 200) * 0.6, 1);
+  // At the configured 844×390 and 1440×700 sizes the desktop 22.5rem floor applies.
+  const rootSize = await page.evaluate(() => Number.parseFloat(getComputedStyle(document.documentElement).fontSize));
+  const resizedHeight = isMobile ? viewport.width : viewport.height - 200;
+  await expect.poll(height).toBeCloseTo(Math.max(22.5 * rootSize, resizedHeight * 0.5), 1);
 });
 
 async function directoryReady(page: Page) {

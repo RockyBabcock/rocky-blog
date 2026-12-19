@@ -55,6 +55,7 @@ export default function SaveArticleButton({
 
   const saved = isMounted && isArticleSaved(savedArticles, slug, locale);
   const disabled = isMounted && !storageAvailable;
+  const shortLabel = saved ? t('bookmark.saved') : t('bookmark.save');
   const actionLabel = saved ? t('bookmark.removeArticle') : t('bookmark.saveArticle');
 
   const handleToggle = async () => {
@@ -88,7 +89,7 @@ export default function SaveArticleButton({
         onClick={() => void handleToggle()}
         disabled={disabled}
         aria-pressed={saved}
-        aria-label={actionLabel}
+        aria-label={`${shortLabel} · ${actionLabel}`}
         title={isMounted ? (disabled ? t('bookmark.storageUnavailable') : actionLabel) : undefined}
         data-save-article-btn
         data-saved={saved ? 'true' : 'false'}
@@ -101,7 +102,7 @@ export default function SaveArticleButton({
         )}
       >
         <Icon icon={saved ? 'ri:bookmark-fill' : 'ri:bookmark-line'} aria-hidden="true" className="size-3.5 shrink-0" />
-        <span className="hidden sm:inline">{saved ? t('bookmark.saved') : t('bookmark.save')}</span>
+        <span className="hidden sm:inline">{shortLabel}</span>
       </button>
       <span className="sr-only" aria-live="polite">
         {liveMessage}

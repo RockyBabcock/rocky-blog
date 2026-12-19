@@ -142,7 +142,11 @@ export default function FloatingGroup() {
   // Initialize settings state and viewport-default expansion on mount
   useEffect(() => {
     initSettings();
-    setIsExpanded(!window.matchMedia('(max-width: 992px)').matches);
+    const compact = window.matchMedia('(max-width: 992px)');
+    const syncLayout = () => setIsExpanded(!compact.matches);
+    syncLayout();
+    compact.addEventListener('change', syncLayout);
+    return () => compact.removeEventListener('change', syncLayout);
   }, []);
 
   const toggleExpand = () => setIsExpanded((prev) => !prev);

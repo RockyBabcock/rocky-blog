@@ -31,6 +31,7 @@ try {
     });
     await page.goto(`${origin}/fr/`);
     await expect(page.locator('.site-logo')).toHaveAttribute('href', '/fr/');
+    await expect(page.locator('.hero-masthead-meta')).toHaveAttribute('href', '/fr/archives');
     await page.keyboard.press('Tab');
     await expect(page.locator('.skip-to-content')).toBeFocused();
     await page.keyboard.press('Enter');
@@ -39,6 +40,27 @@ try {
     await page.goto(`${origin}/`);
     await page.evaluate(() => document.fonts.ready);
     expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(width);
+    const archive = page.locator('.hero-masthead-meta');
+    await expect(archive).toHaveAttribute('href', '/archives');
+    await expect(archive).toContainText(/归档.*\d{4}.*共 \d+ 篇/);
+    if (width === 320 || width === 1440) {
+      const laptop = width === 1440;
+      await page.setViewportSize(laptop ? { width: 1280, height: 720 } : { width, height: 568 });
+      await expect.poll(() => archive.evaluate((el) => el.getBoundingClientRect().top)).toBeGreaterThanOrEqual(64);
+      if (laptop) {
+        const headline = page.locator('.featured-lead-card h3');
+        await expect(headline).toBeInViewport({ ratio: 1 });
+      }
+      await page.setViewportSize({ width, height: 900 });
+    }
+    const toolbar = page.getByRole('button', { name: '展开/收起工具栏' });
+    await expect(toolbar).toHaveAttribute('aria-expanded', String(width > 992));
+    if (width === 993) {
+      await page.setViewportSize({ width: 992, height: 900 });
+      await expect(toolbar).toHaveAttribute('aria-expanded', 'false');
+      await page.setViewportSize({ width, height: 900 });
+      await expect(toolbar).toHaveAttribute('aria-expanded', 'true');
+    }
     if (touch) {
       await expect(page.locator('[data-compact-shelf-link] svg')).toBeVisible();
       const menu = page.locator('#mobile-menu-container button');
