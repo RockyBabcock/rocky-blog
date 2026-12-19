@@ -14,6 +14,8 @@
     "build": "astro build",
     "audit:links": "node tests/site/audit-links.mjs",
     "audit:content": "node tests/site/audit-content.mjs",
+    "brand:icons": "node --import tsx src/scripts/generateBrandIcons.ts",
+    "brand:share": "node --import tsx src/scripts/generateShareCard.ts",
     "test:links": "node --test tests/site/audit-links.test.mjs",
     "preview": "astro preview --host 0.0.0.0 --port 3000",
     "astro": "astro",

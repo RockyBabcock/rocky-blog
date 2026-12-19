@@ -14,7 +14,7 @@ site:
   title: Rocky Blog # 网站名称
   alternate: rocky-blog # 网站英文名称 用于页脚、Logo、@ handle 等
   subtitle: 技术笔记与生活随笔 # 网站副标题
-  name: Rocky # 作者名称
+  name: Rocky Babcock # 作者名称
   description: Rocky 的个人博客，记录技术笔记、开发实践与日常随笔 # 网站描述
   avatar: /img/avatar.webp # 网站头像
   showLogo: false # 是否显示图形 Logo；默认显示站点名称，启用后可替换 src/assets/svg/logo.svg

@@ -31,6 +31,23 @@ try {
     });
     if (width === 320) {
       await page.setViewportSize({ width, height: 568 });
+      await page.goto(`${origin}/ja/`);
+      await page.evaluate(() => document.fonts.ready);
+      const cover = page.locator('.cover-hero');
+      const initialHeight = (await cover.boundingBox()).height;
+      const next = page.locator('[data-step="1"]');
+      const plateCredit = page.locator('.plate-source:visible');
+      for (const id of ['sculpted-sea-of-dunes', 'glacier-night-sky', 'matterhorn-alpenglow-clouds']) {
+        await next.tap();
+        await expect(plateCredit).toHaveAttribute('data-plate-id', id);
+        expect((await cover.boundingBox()).height).toBe(initialHeight);
+        const active = page.locator('#banner-box img:not(.plate-inactive)');
+        expect(await active.evaluate((img) => img.currentSrc)).toContain(id);
+        // The global reduced-motion reset leaves a 0.01 ms duration for transitionend handlers.
+        const duration = await active.evaluate((img) => Number.parseFloat(getComputedStyle(img).transitionDuration));
+        expect(duration).toBeLessThan(0.001);
+      }
+
       await page.goto(`${origin}/fr/about/`);
       await page.evaluate(() => document.fonts.ready);
       const title = await page.locator('.cover-hero h1').boundingBox();
@@ -89,6 +106,41 @@ try {
     await page.keyboard.press('Escape');
     await expect(trigger).toBeFocused();
     await expect(page.locator('.paginator a button')).toHaveCount(0);
+    if (width === 1440) {
+      await page.evaluate(() => window.scrollTo({ top: 0, behavior: 'instant' }));
+      const next = page.locator('[data-step="1"]');
+      const source = page.locator('.plate-source:visible');
+      await expect(page.locator('#banner-box img')).toHaveCount(1);
+      await expect(source).toContainText('Sam Ferrara');
+
+      // Failed decodes keep the last good image, source link and controls intact.
+      await page.route('**/*sculpted-sea-of-dunes*', (route) => route.abort());
+      await next.click();
+      await expect(page.locator('.home-plates [role="status"]')).not.toBeEmpty();
+      await expect(source).toContainText('Sam Ferrara');
+      await page.unroute('**/*sculpted-sea-of-dunes*');
+      await next.press('ArrowRight');
+      await expect(source).toContainText('Chiara Ferroni');
+      await expect(next).toBeFocused();
+      await next.press('ArrowLeft');
+      await expect(source).toContainText('Sam Ferrara');
+
+      // A later intent wins even if the previous request resolves after it.
+      await next.evaluate((button) => {
+        if (!(button instanceof HTMLButtonElement)) throw new Error('Missing plate control');
+        button.click();
+        button.click();
+      });
+      await expect(source).toContainText('Caleb White');
+      await expect(source).toHaveAttribute('href', /unsplash.com/);
+      await expect(page.locator('#banner-box img:not(.plate-inactive)')).toHaveJSProperty('complete', true);
+      await page.locator('.featured-lead-card h3').click();
+      await page.waitForURL('**/post/**');
+      await expect(page.locator('#banner-box img')).toHaveCount(1);
+      await expect(page.locator('#banner-box img')).not.toHaveAttribute('src', /glacier-night-sky/);
+      await page.goBack();
+      await expect(source).toContainText('Sam Ferrara');
+    }
     console.log(`Reader smoke test passed at ${width}px`);
     await page.close();
   }

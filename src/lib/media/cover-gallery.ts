@@ -1,5 +1,11 @@
 import galleryManifest from './cover-gallery.json';
-import { COVER_GALLERY_PLACEHOLDER, type CoverGalleryEntry, resolveCoverGallery, selectCoverEntry } from './cover-gallery-core';
+import {
+  COVER_GALLERY_PLACEHOLDER,
+  type CoverGalleryEntry,
+  resolveCoverGallery,
+  selectCoverEntry,
+  selectHomePlates,
+} from './cover-gallery-core';
 
 const availableGalleryFiles = new Set(
   Object.keys(import.meta.glob('/public/img/gallery/*.{avif,jpg,jpeg,png,webp}')).map((path) => path.replace(/^\/public/, '')),
@@ -32,3 +38,5 @@ export function getCoverEntryForKey(key: string): CoverGalleryEntry | undefined 
 export function getCoverForKey(key: string): string {
   return getCoverSelectionForKey(key).file;
 }
+
+export const homePlates = selectHomePlates(coverGallery);

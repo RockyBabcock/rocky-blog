@@ -106,9 +106,25 @@ export function resolveCoverGallery(entries: readonly unknown[], availableFiles:
   });
 }
 
+// These names refer only to resolved local records. Keep the opening image and its preload in sync.
+const plateIds = ['matterhorn-alpenglow-clouds', 'sculpted-sea-of-dunes', 'glacier-night-sky'];
+
+export function selectHomePlates(entries: readonly CoverGalleryEntry[]): CoverGalleryEntry[] {
+  return plateIds.flatMap((id) => entries.filter((entry) => entry.id === id));
+}
+
 /** Stable entry selection keeps article imagery and photo credits consistent across builds and locales. */
 export function selectCoverEntry(key: string, entries: readonly CoverGalleryEntry[]): CoverGalleryEntry | undefined {
   if (entries.length === 0) return undefined;
+  if (key === 'homepage') {
+    const opening = selectHomePlates(entries).at(0);
+    if (opening) return opening;
+  }
+  // The hashed Tools cover is also the opening plate. Give the category a distinct photograph.
+  if (key === 'tools') {
+    const pavilion = entries.find((entry) => entry.id === 'coastal-modernist-pavilion');
+    if (pavilion) return pavilion;
+  }
   let hash = 2166136264;
   for (const character of key) {
     hash ^= character.charCodeAt(0);

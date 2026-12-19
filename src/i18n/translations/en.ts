@@ -377,6 +377,13 @@ export const uiStrings: UIStrings = {
   'archives.quickJump': 'Quick jump',
 
   // ── Home Editorial Dashboard ───────────────────────────────
+  'plate.group': 'Cover photography',
+  'plate.prev': 'Previous photograph',
+  'plate.next': 'Next photograph',
+  'plate.error': 'Could not load the photograph. The current image is still visible.',
+  'plate.mountain': 'Matterhorn at dusk',
+  'plate.dunes': 'Sea of dunes',
+  'plate.glacier': 'Milky Way over ice',
   'home.heroExplore': 'Explore Posts',
   'home.heroSearch': 'Search',
   'home.featuredSection': 'Featured',

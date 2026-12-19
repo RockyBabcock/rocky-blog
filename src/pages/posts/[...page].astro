@@ -27,7 +27,7 @@ const pinned = page.currentPage === 1 ? (await getHomePagePosts(locale)).stickyP
 const postCardData = toPostCardDataList([...pinned, ...page.data], locale);
 ---
 
-<Layout locale={locale} title={`${t(locale, 'post.postList')} · ${page.currentPage} | ${siteConfig.title}`} articleTools={false}>
+<Layout locale={locale} coverTitle={t(locale, 'post.postList')} title={`${t(locale, 'post.postList')} · ${page.currentPage} | ${siteConfig.title}`} articleTools={false}>
   <TwoColumnLayout>
     <Cover slot="cover" title={t(locale, 'post.postList')} />
     <HomeSider slot="sider" />

@@ -377,6 +377,13 @@ export const uiStrings: UIStrings = {
   'archives.quickJump': 'Accès rapide',
 
   // ── Home Editorial Dashboard ───────────────────────────────
+  'plate.group': 'Photographies de couverture',
+  'plate.prev': 'Photo précédente',
+  'plate.next': 'Photo suivante',
+  'plate.error': 'Impossible de charger la photo. La photo actuelle reste affichée.',
+  'plate.mountain': 'Le Cervin au crépuscule',
+  'plate.dunes': 'Mer de dunes',
+  'plate.glacier': 'Voie lactée sur le glacier',
   'home.heroExplore': 'Explorer',
   'home.heroSearch': 'Rechercher',
   'home.featuredSection': 'À la une',

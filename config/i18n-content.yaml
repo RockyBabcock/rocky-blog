@@ -53,7 +53,7 @@ ja:
 
   series:
     weekly:
-      label: 週間ダイジェスト
+      label: 週刊
       fullName: テック週間ダイジェスト
       description: ツール、執筆、開発をテーマにしたサンプル全3号。読書の進捗はこの端末に保存されます。
 

@@ -7,6 +7,7 @@ import {
   resolveCoverGallery,
   selectCoverEntry,
   selectCoverPath,
+  selectHomePlates,
   validateCoverGalleryEntry,
 } from './cover-gallery-core';
 
@@ -90,6 +91,13 @@ describe('cover gallery', () => {
     assert.equal(localWebpFiles.size, resolved.length);
     assert.equal(new Set(resolved.map((entry) => entry.id)).size, resolved.length);
     assert.ok(resolved.every((entry) => entry.file.endsWith('.webp')));
+
+    const plates = selectHomePlates(resolved);
+    assert.equal(plates.length, 3);
+    assert.equal(plates[0], selectCoverEntry('homepage', resolved));
+    assert.deepEqual(selectHomePlates([...plates].reverse()), plates);
+    assert.equal(selectCoverEntry('homepage', plates.slice(1)), plates[1]);
+    assert.deepEqual(selectHomePlates([]), []);
 
     const homepageKeys = [
       'homepage',

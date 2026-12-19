@@ -409,15 +409,17 @@
   color: hsl(var(--primary) / 0.68);
 }
 
-/* Bespoke geometric RB Editorial Monogram & Meridian Crest — override reset.css svg { fill: currentColor } */
-.brand-mark,
-.brand-mark :where(rect, circle, path, line, polyline) {
-  fill: none;
+.brand-mark {
+  fill: currentColor;
 }
 
-.brand-mark .brand-mark-fill {
-  fill: currentColor;
-  stroke: none;
+.brand-horizon {
+  color: hsl(var(--accent-copper));
+}
+
+/* The reset applies fill directly to svg, so keep the ridgeline open. */
+.brand-horizon path {
+  fill: none;
 }
 
 /* Curated low-opacity botanical line-art watermark (restricted to select focal surfaces) */

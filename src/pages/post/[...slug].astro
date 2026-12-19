@@ -1,6 +1,6 @@
 ---
 import { render } from 'astro:content';
-import BrandMark from '@components/common/BrandMark.astro';
+import BrandMark from '@components/common/BrandMark';
 import CustomContent from '@components/common/CustomContent.astro';
 import HomeSider from '@components/layout/HomeSider.astro';
 import FocusModeToggle from '@components/post/FocusModeToggle';
@@ -315,7 +315,7 @@ const readStats = readingTime(post.body ?? '');
           </footer>
         )}
         <div class="article-end-colophon" aria-hidden="true">
-          <BrandMark variant="colophon-crest" class="text-primary/78" />
+          <BrandMark variant="colophon-crest" className="text-primary/78" />
         </div>
         <PostPagination prevPost={prevPost} nextPost={nextPost} locale={locale} />
       </div>

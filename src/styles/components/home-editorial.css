@@ -728,13 +728,13 @@ a.editorial-tag-item:hover {
   }
 }
 
-.hero-masthead-meta:is(:hover, :focus-visible) span:first-of-type {
+.hero-masthead-meta:is(:hover, :focus-visible) .masthead-rule {
   background-color: white;
   transform: scaleX(1.4);
 }
 
 @media (prefers-reduced-motion: no-preference) {
-  .hero-masthead-meta span:first-of-type {
+  .hero-masthead-meta .masthead-rule {
     transition: transform 180ms ease-out;
   }
 }
@@ -902,7 +902,7 @@ html:is([data-motion="reduced"], .motion-off)
     letter-spacing: 0.04em;
   }
 
-  .hero-masthead-meta span:first-of-type {
+  .hero-masthead-meta .masthead-rule {
     display: none;
   }
 

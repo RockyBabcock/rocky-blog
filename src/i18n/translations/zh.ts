@@ -376,6 +376,13 @@ export const uiStrings = {
   'archives.quickJump': '快速跳转',
 
   // ── Home Editorial Dashboard ───────────────────────────────
+  'plate.group': '首页摄影',
+  'plate.prev': '上一张照片',
+  'plate.next': '下一张照片',
+  'plate.error': '照片加载失败，已保留当前照片',
+  'plate.mountain': '马特洪峰暮色',
+  'plate.dunes': '沙丘之海',
+  'plate.glacier': '冰川上的银河',
   'home.heroExplore': '探索文章',
   'home.heroSearch': '搜索文章',
   'home.featuredSection': '精选内容',

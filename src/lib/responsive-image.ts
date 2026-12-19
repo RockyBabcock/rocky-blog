@@ -5,7 +5,7 @@ const images = import.meta.glob<{ default: ImageMetadata }>('/public/img/**/*.{a
 
 export const responsiveImageQuality = 50;
 export const defaultHeroImage = getCoverForKey('homepage');
-// On tall phones every cover shows the same central portrait crop, so the banner can persist across pages.
+// On tall phones the preload and picture sources must use the same portrait crop.
 export const portraitHeroMedia = '(max-width: 440px) and (max-aspect-ratio: 8/15)';
 export const wideHeroMedia = `not all and ${portraitHeroMedia}`;
 export const portraitHeroTransform = {

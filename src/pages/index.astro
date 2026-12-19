@@ -80,7 +80,7 @@ const topicsSectionNum = nextSectionNum();
 const timelineSectionNum = nextSectionNum();
 ---
 
-<Layout locale={locale} title={`${siteConfig.title} · ${locale === 'zh' ? siteConfig.subtitle : t(locale, 'home.subtitle')}`} description={t(locale, 'about.intro')} articleTools={false}>
+<Layout locale={locale} openGraph={{ image: '/rocky-blog.jpg' }} title={`${siteConfig.title} · ${locale === 'zh' ? siteConfig.subtitle : t(locale, 'home.subtitle')}`} description={t(locale, 'about.intro')} articleTools={false}>
   <TwoColumnLayout showPostFooter={false}>
     <Cover slot="cover" />
     <HomeSider slot="sider" />

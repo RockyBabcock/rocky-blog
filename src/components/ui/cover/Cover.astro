@@ -1,6 +1,5 @@
 ---
 import BotanicalMarks from '@components/common/BotanicalMarks.astro';
-import BrandMark from '@components/common/BrandMark.astro';
 import { siteConfig } from '@constants/site-config';
 import { siteTimezone } from '@lib/config/site';
 import { getPostLastCategory, getSortedPosts, translateCategoryName, translateSeriesField } from '@lib/content';
@@ -17,6 +16,7 @@ import type { BlogPost } from 'types/blog';
 import { MAX_WIDTH } from '@/constants/layout';
 import { getLocaleFromUrl, localizedPath, t } from '@/i18n';
 import HeroImage from './HeroImage.astro';
+import HomePlates from './HomePlates.astro';
 
 export interface CoverProps {
   data?: BlogPost;
@@ -49,6 +49,7 @@ const postCategory = data ? getPostLastCategory(data) : null;
 const postCategoryLabel = postCategory?.name ? translateCategoryName(postCategory.name, locale) : '';
 
 const isHomepageHero = !title && !data;
+const [givenName, ...familyName] = siteConfig.name.split(' ');
 const primarySeries = isHomepageHero ? getEnabledSeries()[0] : undefined;
 const primarySeriesLabel = primarySeries
   ? translateSeriesField(
@@ -92,8 +93,8 @@ const archiveSpanLabel = years.length > 1 ? `${Math.min(...years)}–${Math.max(
                 href={localizedPath('/archives', locale)}
                 class="motion-rise hero-masthead-meta flex min-h-8 flex-wrap items-center gap-2.5 font-mono text-[11px] tracking-[0.12em] text-white uppercase tabular-nums focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white"
               >
-                <BrandMark variant="monogram" class="size-5" />
-                <span class="inline-block h-px w-5 bg-white/60" aria-hidden="true" />
+                <span class="sunrise-mark" aria-hidden="true"></span>
+                <span class="masthead-rule inline-block h-px w-5 bg-white/60" aria-hidden="true" />
                 <span>{t(locale, 'nav.archives')} {archiveSpanLabel}</span>
                 <span aria-hidden="true">·</span>
                 <span>{t(locale, 'archives.totalPosts', { count: archivePosts.length })}</span>
@@ -105,7 +106,7 @@ const archiveSpanLabel = years.length > 1 ? `${Math.min(...years)}–${Math.max(
               class="motion-rise editorial-display hero-title-display shadow-text mt-3.5 font-bold tracking-[-0.024em] text-white"
               style="--i: 1"
             >
-              {siteConfig?.title}
+              {givenName} <em>{familyName.join(' ')}</em><span class="signature-stop" aria-hidden="true" />
             </h1>
 
             {siteConfig?.subtitle && (
@@ -136,33 +137,7 @@ const archiveSpanLabel = years.length > 1 ? `${Math.min(...years)}–${Math.max(
             </div>
           </div>
 
-          {/* Right editorial folio & photographic plate metadata */}
-          <div class="motion-rise flex shrink-0 flex-col items-end gap-4 md:w-full md:flex-row md:items-center md:justify-between" style="--i: 3">
-            <a
-              href="#home-content"
-              class="hero-scroll-cue tablet:hidden"
-              aria-label={`SCROLL · ${t(locale, 'home.heroExplore')}`}
-            >
-              <span class="font-mono text-[10px] tracking-[0.2em] text-white/65 uppercase">SCROLL</span>
-              <span class="hero-scroll-plumb-line" aria-hidden="true" />
-              <span class="hero-scroll-plumb-diamond" aria-hidden="true" />
-            </a>
-
-            {bannerEntry && (
-              <a
-                href={bannerEntry.sourceUrl}
-                target="_blank"
-                rel="noopener noreferrer"
-                title={`Photo by ${bannerEntry.photographer} on ${bannerEntry.provider}`}
-                class="cover-photo-credit max-w-full focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white"
-              >
-                <span class="font-semibold tracking-[0.16em] text-white/55 uppercase">PLATE</span>
-                <span class="h-2.5 w-px bg-white/25" aria-hidden="true" />
-                <span class="truncate">{bannerEntry.photographer}</span>
-                <span class="text-white/50">· {bannerEntry.provider.toUpperCase()}</span>
-              </a>
-            )}
-          </div>
+          {bannerEntry && <HomePlates opening={bannerEntry} locale={locale} />}
         </div>
       </div>
     ) : (
@@ -249,12 +224,12 @@ const archiveSpanLabel = years.length > 1 ? `${Math.min(...years)}–${Math.max(
 
   <div
     class:list={['absolute inset-0 -z-10 h-full w-full', compact && 'bg-card']}
-    transition:persist={Astro.isPrerendered ? 'page-cover-banner' : 'page-cover-banner-runtime'}
     id="banner-box"
     style={bannerLqipStyle}
   >
     {Astro.isPrerendered ? <HeroImage
       src={bannerImage}
+      data-opening={isHomepageHero ? "true" : undefined}
       alt=""
       class="h-full w-full object-cover"
       sizes="100vw"

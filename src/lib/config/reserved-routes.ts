@@ -20,6 +20,9 @@ export const RESERVED_ROUTES = new Set([
   'sitemap-index.xml',
   'robots.txt',
   'favicon.ico',
+  'favicon.svg',
+  'apple-touch-icon.png',
+  'rocky-blog.jpg',
   // Astro internals (prevent potential conflicts)
   '_astro',
   '_actions',

@@ -1,5 +1,5 @@
 ---
-import BrandMark from '@components/common/BrandMark.astro';
+import BrandMark from '@components/common/BrandMark';
 import ResponsiveImage from '@components/common/ResponsiveImage.astro';
 import type { Router } from '@constants/router';
 import { RESERVED_ROUTES } from '@constants/router';
@@ -29,8 +29,7 @@ const externalRouters = filteredRouters.filter((item) => item.external);
 const unavailableLabel = t(locale, 'nav.projectLinkUnavailable');
 const strippedPath = stripLocaleFromPath(Astro.url.pathname);
 const avatar = siteConfig.avatar ?? '/img/avatar.webp';
-// Glue each separator to the tag before it, so a wrapped "FE / ACG / INFP" bio never starts a line with "/".
-const description = siteConfig.description?.replace(/\s+([/|·])\s+/g, '\u00a0$1 ');
+const description = t(locale, 'home.subtitle');
 
 const resolveUrl = (item: Router) =>
   item.path ? (item.localeIndependent ? item.path : localizedPath(item.path, locale)) : item.path;
@@ -47,7 +46,7 @@ const stats = [
     {!isDrawer && (
       <div class="home-profile-datum" aria-hidden="true">
         <span>EDITOR · COLOPHON</span>
-        <BrandMark variant="monogram" class="size-[17px] text-primary/80" />
+        <BrandMark variant="monogram" className="size-[17px] text-primary/80" />
       </div>
     )}
     <div class="home-identity relative z-10">
@@ -63,9 +62,9 @@ const stats = [
         <span class="home-greeting" aria-hidden="true"></span>
       </div>
       <div class="home-identity-text">
-        <p class="home-name">{siteConfig?.name}</p>
-        {!isDrawer && siteConfig?.alternate && <p class="home-handle">@{siteConfig.alternate}</p>}
-        {description && <p class="home-description" title={siteConfig.description}>{description}</p>}
+        <a class="home-name hover:underline underline-offset-4" href={localizedPath('/about', locale)}>{siteConfig.name}</a>
+        {!isDrawer && <p class="home-handle">{new URL(siteConfig.site).hostname}</p>}
+        {description && <p class="home-description">{description}</p>}
         <Social />
       </div>
     </div>

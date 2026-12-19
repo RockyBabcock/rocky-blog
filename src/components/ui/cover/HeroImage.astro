@@ -12,9 +12,10 @@ import type { HTMLAttributes } from 'astro/types';
 interface Props extends HTMLAttributes<'img'> {
   alt: string;
   src?: string;
+  'data-opening'?: string;
 }
 
-const { alt, src = defaultHeroImage, ...attributes } = Astro.props;
+const { alt, src = defaultHeroImage, 'data-opening': opening, ...attributes } = Astro.props;
 const hero = await resolveResponsiveImage(src);
 const images = hero
   ? await Promise.all([
@@ -49,6 +50,6 @@ const images = hero
     <source media={portraitHeroMedia} srcset={images[2].srcSet.attribute} type="image/avif" />
     <source media={portraitHeroMedia} srcset={images[3].srcSet.attribute} type="image/webp" />
     <source srcset={images[0].srcSet.attribute} sizes={attributes.sizes} type="image/avif" />
-    <img src={images[1].src} srcset={images[1].srcSet.attribute} {...images[1].attributes} />
+    <img data-opening={opening} src={images[1].src} srcset={images[1].srcSet.attribute} {...images[1].attributes} />
   </picture>
 ) : <img {...attributes} src={src} alt={alt} />}

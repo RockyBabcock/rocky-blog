@@ -1,0 +1,137 @@
+---
+import { homePlates } from '@lib/media/cover-gallery';
+import type { CoverGalleryEntry } from '@lib/media/cover-gallery-core';
+import { Icon } from 'astro-icon/components';
+import { t } from '@/i18n';
+import HeroImage from './HeroImage.astro';
+
+interface Props {
+  locale: string;
+  opening: CoverGalleryEntry;
+}
+
+const { locale, opening } = Astro.props;
+const titles = new Map([
+  ['matterhorn-alpenglow-clouds', t(locale, 'plate.mountain')],
+  ['sculpted-sea-of-dunes', t(locale, 'plate.dunes')],
+  ['glacier-night-sky', t(locale, 'plate.glacier')],
+]);
+const plates = homePlates.length ? homePlates : [opening];
+const number = (value: number) => String(value).padStart(2, '0');
+---
+
+<div class="home-plates motion-rise" style="--i: 3" role="group" aria-label={t(locale, 'plate.group')} data-error={t(locale, 'plate.error')}>
+  <a class="hero-scroll-cue" href="#home-content" aria-label={t(locale, 'home.heroExplore')}>
+    <Icon name="ri:arrow-down-line" aria-hidden="true" class="size-5" />
+  </a>
+  <div class="plate-caption" aria-live="polite" aria-atomic="true">
+    {plates.map((plate, i) => (
+      <a
+        class="plate-source"
+        href={plate.sourceUrl}
+        target="_blank"
+        rel="noopener noreferrer"
+        hidden={i !== 0}
+        data-plate-id={plate.id}
+        title={`${plate.photographer} · ${plate.provider}`}
+      >
+        <span class="plate-name">{titles.get(plate.id) ?? plate.title}</span>
+        <span class="plate-byline">{plate.photographer}<span class="plate-provider"> · {plate.provider}</span><Icon name="ri:arrow-right-up-line" class="size-3" aria-hidden="true" /></span>
+      </a>
+    ))}
+  </div>
+  {plates.length > 1 && (
+    <div class="plate-dial" hidden>
+      <button type="button" data-step="-1" aria-label={t(locale, 'plate.prev')}>
+        <Icon name="ri:arrow-left-s-line" aria-hidden="true" class="size-5" />
+      </button>
+      <span class="plate-position" aria-hidden="true"><b>01</b><span>/</span>{number(plates.length)}</span>
+      <button type="button" data-step="1" aria-label={t(locale, 'plate.next')}>
+        <Icon name="ri:arrow-right-s-line" aria-hidden="true" class="size-5" />
+      </button>
+    </div>
+  )}
+  <span class="sr-only" role="status"></span>
+  {plates.slice(1).map((plate) => (
+    <template>
+      <HeroImage src={plate.file} class="h-full w-full object-cover" alt="" sizes="100vw" decoding="async" />
+    </template>
+  ))}
+</div>
+
+<script>
+  function installPlates() {
+    const panel = document.querySelector<HTMLElement>('.home-plates');
+    const dial = panel?.querySelector<HTMLElement>('.plate-dial');
+    const banner = document.querySelector<HTMLElement>('.cover-hero--homepage #banner-box');
+    if (!panel || !dial?.hidden || !banner?.firstElementChild) return;
+
+    const links = panel.querySelectorAll<HTMLAnchorElement>('.plate-source');
+    const status = panel.querySelector<HTMLElement>('[role="status"]');
+    const number = dial.querySelector('b');
+    if (!status || !number) return;
+    const templates = panel.querySelectorAll('template');
+    const frames = new Map<number, Element>([[0, banner.firstElementChild]]);
+    let current = 0;
+    let requested = 0;
+    let generation = 0;
+
+    const change = async (step: number) => {
+      const target = (requested + step + links.length) % links.length;
+      requested = target;
+      const ticket = ++generation;
+      status.textContent = '';
+      if (target === current) {
+        dial.removeAttribute('aria-busy');
+        return;
+      }
+
+      // Template children are inert, including their responsive picture sources, until requested.
+      let frame = frames.get(target);
+      if (!frame) {
+        frame = templates[target - 1].content.firstElementChild!.cloneNode(true) as Element;
+        frames.set(target, frame);
+      }
+      const img = frame instanceof HTMLImageElement ? frame : frame.querySelector('img')!;
+      if (!frame.isConnected) {
+        img.classList.add('plate-inactive');
+        banner.append(frame);
+      }
+      dial.setAttribute('aria-busy', 'true');
+      try {
+        await img.decode();
+        if (ticket !== generation || !panel.isConnected) return;
+        banner.querySelector('img:not(.plate-inactive)')?.classList.add('plate-inactive');
+        img.classList.remove('plate-inactive');
+        links[current].hidden = true;
+        links[target].hidden = false;
+        number.textContent = String(target + 1).padStart(2, '0');
+        current = target;
+      } catch {
+        if (ticket !== generation) return;
+        // The opening picture is server-rendered and has no template to recreate it from.
+        if (target !== 0) {
+          frame.remove();
+          frames.delete(target);
+        }
+        requested = current;
+        status.textContent = panel.dataset.error ?? '';
+      } finally {
+        if (ticket === generation) dial.removeAttribute('aria-busy');
+      }
+    };
+
+    dial.hidden = false;
+    dial.querySelectorAll('button').forEach((button) => {
+      button.addEventListener('click', () => void change(Number(button.dataset.step)));
+    });
+    dial.addEventListener('keydown', (event) => {
+      if (event.key !== 'ArrowLeft' && event.key !== 'ArrowRight') return;
+      event.preventDefault();
+      void change(event.key === 'ArrowLeft' ? -1 : 1);
+    });
+  }
+
+  installPlates();
+  document.addEventListener('astro:page-load', installPlates);
+</script>

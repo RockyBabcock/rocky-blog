@@ -5,6 +5,7 @@
  * with progress circle and expandable TOC dropdown.
  */
 
+import BrandMark from '@components/common/BrandMark';
 import { LazyMotionProvider } from '@components/common/LazyMotionProvider';
 import { TocProvider } from '@components/layout/TableOfContents/TocContext';
 import { animation } from '@constants/design-tokens';
@@ -46,11 +47,14 @@ function Logo({
   locale,
 }: Pick<MobilePostHeaderProps, 'logoElement' | 'logoText' | 'logoSrc' | 'locale'>) {
   return (
-    <a href={localizedPath('/', locale)} className="flex items-center gap-1">
+    <a href={localizedPath('/', locale)} className="mobile-wordmark flex items-center gap-1.5" aria-label={logoText}>
       {logoElement === 'svg' && logoSrc ? (
         <img src={logoSrc} alt={siteConfig?.alternate ?? siteConfig?.name} className="h-8 w-auto" width={448} height={153} />
       ) : (
-        <span className="logo-text">{logoText}</span>
+        <>
+          <BrandMark className="site-logo-mark w-6" />
+          <span className="logo-text">{logoText}</span>
+        </>
       )}
     </a>
   );

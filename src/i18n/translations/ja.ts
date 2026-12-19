@@ -377,6 +377,13 @@ export const uiStrings: UIStrings = {
   'archives.quickJump': '年へ移動',
 
   // ── ホーム編集ダッシュボード ───────────────────────────────
+  'plate.group': '表紙の写真',
+  'plate.prev': '前の写真',
+  'plate.next': '次の写真',
+  'plate.error': '写真を読み込めなかったため、現在の写真を表示しています。',
+  'plate.mountain': '夕暮れのマッターホルン',
+  'plate.dunes': '砂丘の海',
+  'plate.glacier': '氷河の上の天の川',
   'home.heroExplore': '記事を探す',
   'home.heroSearch': '記事を検索',
   'home.featuredSection': 'ピックアップ',

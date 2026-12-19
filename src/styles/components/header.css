@@ -470,7 +470,7 @@ html:is([data-motion="reduced"], .motion-off) #site-header .nav-external-arrow {
     padding-inline: 1.75rem;
   }
 
-  .site-logo-mark {
+  .site-logo .logo-text {
     display: none;
   }
 
@@ -482,5 +482,17 @@ html:is([data-motion="reduced"], .motion-off) #site-header .nav-external-arrow {
 @media (max-width: 992px) {
   #site-header:not(.with-background) {
     background: linear-gradient(to bottom, rgb(9 14 18 / 0.64), rgb(9 14 18 / 0.46) 72%, transparent);
+  }
+}
+
+.mobile-wordmark {
+  min-height: 44px;
+  min-width: 44px;
+  justify-content: center;
+}
+
+@media (max-width: 420px) {
+  .mobile-wordmark .logo-text {
+    display: none;
   }
 }
