@@ -28,6 +28,7 @@ interface Props {
 const { posts, locale, maxItems = 7, sectionNumber = '05' } = Astro.props;
 const yearGroups = groupPostsByYear(posts, siteTimezone);
 const timelinePreview = buildTimelinePreview(yearGroups, maxItems);
+const maxYearCount = Math.max(1, ...timelinePreview.map((group) => group.totalInYear));
 const archivesHref = localizedPath('/archives', locale);
 ---
 
@@ -50,7 +51,9 @@ const archivesHref = localizedPath('/archives', locale);
       </div>
 
       <div class="editorial-timeline-band editorial-grid-surface">
-        {timelinePreview.map((group) => (
+        {timelinePreview.map((group) => {
+          const volumePct = Math.max(14, Math.round((group.totalInYear / maxYearCount) * 100));
+          return (
           <div class="editorial-timeline-year-group">
             <div class="editorial-timeline-year-rail">
               <a
@@ -61,6 +64,9 @@ const archivesHref = localizedPath('/archives', locale);
               </a>
               <span class="text-muted-foreground font-mono text-[11px] tracking-[0.06em] tabular-nums">
                 {t(locale, 'post.yearPosts', { count: group.totalInYear })}
+              </span>
+              <span class="timeline-volume-track md:hidden" aria-hidden="true">
+                <span class="timeline-volume-fill" style={`width: ${volumePct}%`} />
               </span>
             </div>
 
@@ -97,7 +103,8 @@ const archivesHref = localizedPath('/archives', locale);
               })}
             </div>
           </div>
-        ))}
+          );
+        })}
       </div>
     </section>
   )

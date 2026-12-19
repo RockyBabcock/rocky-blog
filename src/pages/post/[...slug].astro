@@ -1,6 +1,6 @@
 ---
 import { render } from 'astro:content';
-import BotanicalMarks from '@components/common/BotanicalMarks.astro';
+import BrandMark from '@components/common/BrandMark.astro';
 import CustomContent from '@components/common/CustomContent.astro';
 import HomeSider from '@components/layout/HomeSider.astro';
 import FocusModeToggle from '@components/post/FocusModeToggle';
@@ -177,7 +177,7 @@ const readStats = readingTime(post.body ?? '');
       <!-- Breadcrumb Navigation & Reading Toolbar -->
       <nav
         aria-label={t(locale, 'breadcrumb.home')}
-        class="article-reading-toolbar border-border/65 text-muted-foreground mb-1 flex flex-wrap items-center justify-between gap-x-3 gap-y-2 border-b pb-3 text-sm"
+        class="article-reading-toolbar border-border/75 text-muted-foreground mb-2 flex flex-wrap items-center justify-between gap-x-3 gap-y-2 border-b pb-3.5 text-sm"
       >
         <div class="flex min-w-0 flex-wrap items-center gap-1.5">
           <div class="flex items-center gap-1">
@@ -315,10 +315,7 @@ const readStats = readingTime(post.body ?? '');
           </footer>
         )}
         <div class="article-end-colophon" aria-hidden="true">
-          <span class="article-end-colophon-mark">
-            <BotanicalMarks variant="divider-sakura" />
-            <span>END</span>
-          </span>
+          <BrandMark variant="colophon-crest" class="text-primary/78" />
         </div>
         <PostPagination prevPost={prevPost} nextPost={nextPost} locale={locale} />
       </div>

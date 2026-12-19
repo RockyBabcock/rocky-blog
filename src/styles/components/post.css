@@ -55,18 +55,16 @@
   display: flex;
   min-width: 0;
   flex-direction: column;
-  gap: 0.375rem;
-  padding: 1rem 1.25rem 1.125rem;
-  border-radius: 0.875rem;
-  border: 1px solid hsl(var(--border));
-  background: hsl(var(--card));
-  box-shadow: var(--ed-surface-shadow);
+  gap: 0.4375rem;
+  padding: 1.0625rem 1.25rem 1.1875rem;
+  border-radius: 0.625rem;
+  border: 1px solid hsl(var(--rule-hairline) / 0.92);
+  background: hsl(var(--surface-ledger) / 0.48);
   -webkit-tap-highlight-color: transparent;
   transition:
-    background-color 220ms var(--ease-out-quart),
-    border-color 220ms var(--ease-out-quart),
-    box-shadow 220ms var(--ease-out-quart),
-    scale 200ms var(--ease-out-quart);
+    background-color 200ms var(--ease-out-quart),
+    border-color 200ms var(--ease-out-quart),
+    transform 200ms var(--ease-out-quart);
 }
 
 .post-pagination-card[data-dir="next"] {
@@ -81,17 +79,18 @@
   color: hsl(var(--muted-foreground));
   font-family: var(--font-editorial-mono);
   font-size: 0.6875rem;
-  letter-spacing: 0.1em;
+  font-weight: 600;
+  letter-spacing: 0.14em;
   text-transform: uppercase;
 }
 
 .post-pagination-arrow {
   width: 1rem;
   height: 1rem;
-  color: hsl(var(--primary) / 0.78);
+  color: hsl(var(--primary) / 0.82);
   transition:
-    color 220ms var(--ease-out-quart),
-    translate 320ms var(--ease-out-expo);
+    color 200ms var(--ease-out-quart),
+    translate 260ms var(--ease-out-expo);
 }
 
 .post-pagination-title {
@@ -99,18 +98,20 @@
   overflow: hidden;
   color: hsl(var(--foreground));
   font-family: var(--font-editorial-display);
-  font-size: 1rem;
+  font-size: 1.0625rem;
   font-weight: 600;
-  line-height: 1.45;
+  line-height: 1.42;
+  letter-spacing: -0.01em;
   -webkit-box-orient: vertical;
   -webkit-line-clamp: 2;
-  transition: color 220ms var(--ease-out-quart);
+  transition: color 200ms var(--ease-out-quart);
 }
 
 @media (hover: hover) {
   .post-pagination-card:hover {
-    border-color: hsl(var(--primary) / 0.45);
-    box-shadow: var(--ed-surface-shadow-hover);
+    border-color: hsl(var(--primary) / 0.5);
+    background: hsl(var(--surface-paper));
+    transform: translateY(-1px);
   }
 
   .post-pagination-card:hover :is(.post-pagination-title, .post-pagination-arrow) {
@@ -127,8 +128,21 @@
 }
 
 .post-pagination-card:active {
-  scale: 0.985;
-  transition-duration: 80ms;
+  transform: translateY(0);
+}
+
+html:is([data-motion="reduced"], .motion-off) :is(.post-pagination-card, .post-pagination-arrow) {
+  transition: none;
+  transform: none;
+  translate: none;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  :is(.post-pagination-card, .post-pagination-arrow) {
+    transition: none;
+    transform: none;
+    translate: none;
+  }
 }
 
 @media (768px >= width) {

@@ -31,7 +31,7 @@ const SummaryPanelContent = memo(
         style={{ gridTemplateRows: isExpanded ? '1fr' : '0fr' }}
       >
         <div className="overflow-hidden">
-          <div className="bg-primary/[0.03] text-foreground/80 px-4 py-3.5 text-sm leading-relaxed">
+          <div className="text-foreground/86 px-4 py-3.5 text-[0.9rem] leading-[1.75]">
             {/* 屏幕阅读器专用 */}
             <span className="sr-only">{summary}</span>
 
@@ -148,7 +148,8 @@ function SummaryPanel({ summary, typingSpeed = 25, className, locale }: SummaryP
     <ErrorBoundary FallbackComponent={InlineErrorFallback}>
       <div
         className={cn(
-          'border-border/80 bg-muted/22 hover:border-primary/40 overflow-hidden border-y transition-colors',
+          'editorial-ledger-surface hover:border-primary/45 overflow-hidden rounded-md transition-colors',
+          isExpanded && 'border-t-primary/55',
           className,
         )}
       >
@@ -157,14 +158,14 @@ function SummaryPanel({ summary, typingSpeed = 25, className, locale }: SummaryP
           type="button"
           onClick={handleToggle}
           className={cn(
-            'flex w-full cursor-pointer items-center justify-between px-3.5 py-2.5 transition-colors duration-200',
-            'hover:bg-primary/[0.035] focus-visible:ring-primary/50 outline-none focus-visible:ring-2 focus-visible:ring-inset',
+            'flex w-full cursor-pointer items-center justify-between px-4 py-2.5 transition-colors duration-200',
+            'hover:bg-primary/[0.04] focus-visible:ring-primary/50 outline-none focus-visible:ring-2 focus-visible:ring-inset',
             isExpanded && 'border-border/75 border-b',
           )}
           aria-expanded={isExpanded}
           aria-controls="summary-panel-content"
         >
-          <div className="text-foreground/85 flex items-center gap-2 font-mono text-[11px] font-semibold tracking-[0.14em] uppercase">
+          <div className="text-foreground/90 flex items-center gap-2 font-mono text-[11px] font-semibold tracking-[0.15em] uppercase">
             <Icon icon="ri:book-2-line" className="text-primary size-3.5" aria-hidden="true" />
             <span>{label}</span>
           </div>

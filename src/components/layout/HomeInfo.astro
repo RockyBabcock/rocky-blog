@@ -1,5 +1,5 @@
 ---
-import BotanicalMarks from '@components/common/BotanicalMarks.astro';
+import BrandMark from '@components/common/BrandMark.astro';
 import ResponsiveImage from '@components/common/ResponsiveImage.astro';
 import type { Router } from '@constants/router';
 import { RESERVED_ROUTES } from '@constants/router';
@@ -43,8 +43,13 @@ const stats = [
 ---
 
 <div class="home-info" data-variant={isDrawer ? 'drawer' : 'sider'} data-home-info-container>
-  <div class="home-profile editorial-watermark-host" data-home-profile>
-    {!isDrawer && <BotanicalMarks variant="watermark-branch" />}
+  <div class="home-profile" data-home-profile>
+    {!isDrawer && (
+      <div class="home-profile-datum" aria-hidden="true">
+        <span>EDITOR · COLOPHON</span>
+        <BrandMark variant="monogram" class="size-[17px] text-primary/80" />
+      </div>
+    )}
     <div class="home-identity relative z-10">
       <div
         class="home-avatar"

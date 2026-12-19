@@ -89,15 +89,20 @@ const layoutMode = secondaryPosts.length === 0 ? 'single' : secondaryPosts.lengt
             />
           </a>
           <div class="featured-lead-scrim" />
-          <div class="pointer-events-none absolute top-4 left-4 z-10 flex items-center gap-2 rounded-xs border border-white/18 bg-black/58 px-2 py-0.5 font-mono text-[11px] font-semibold tracking-[0.14em] text-white/95 backdrop-blur-xs tabular-nums">
-            <span>01</span>
+          <div class="absolute top-4 left-4 z-20 flex max-w-[calc(100%-5.5rem)] items-center gap-1.5">
+            <span
+              class="pointer-events-none inline-flex items-center rounded-xs border border-white/22 bg-black/62 px-2 py-0.5 font-mono text-[11px] font-semibold tracking-[0.14em] text-white/95 backdrop-blur-xs tabular-nums"
+              aria-hidden="true"
+            >
+              01
+            </span>
             {leadMeta.entry && (
-              <>
-                <span class="h-2.5 w-px bg-white/30" aria-hidden="true" />
-                <span class="max-w-44 truncate text-[10px] font-normal tracking-[0.06em] text-white/82">
-                  {leadMeta.entry.photographer}
-                </span>
-              </>
+              <PhotoCredit
+                photographer={leadMeta.entry.photographer}
+                provider={leadMeta.entry.provider}
+                sourceUrl={leadMeta.entry.sourceUrl}
+                compact
+              />
             )}
           </div>
           <div class="absolute top-4 right-4 z-20">

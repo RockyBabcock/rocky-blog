@@ -42,19 +42,29 @@
 
     --badge-primary: 164 43% 23%;
     --radius: 0.5rem;
+
+    /* 5-Tier Tactile Material Elevation Tokens — Light (Archival Limestone) */
+    --surface-canvas: 40 20% 94%; /* T0: #F3F0EA warm limestone */
+    --surface-paper: 42 30% 98%; /* T1: #FBF9F5 honed cotton rag */
+    --surface-ledger: 38 18% 91.5%; /* T2: #ECE8E0 recessed archival ledger */
+    --surface-plate: 204 20% 10%; /* T3: #141A1E obsidian monograph plate */
+    --surface-plate-foreground: 40 24% 94%;
+    --accent-copper: 24 44% 41%; /* #965D3B weathered copper */
+    --rule-hairline: 36 15% 83%;
+    --rule-meridian: 164 36% 28%;
   }
 
   .dark {
     /* Cinematic Editorial × Landscape Photography × Tactile Materials — Dark Palette
        Deep graphite & ink slate foundations, warm bone alabaster ink,
        luminous alpine sage-moss primary, and warm oxidized copper secondary accent. */
-    --background: 216 14% 8%; /* #111418 — Deep graphite ink */
+    --background: 216 16% 7.5%; /* #101318 — Deep basalt ink */
     --foreground: 40 16% 91%; /* #ECE9E2 — Warm alabaster bone */
 
-    --card: 216 13% 12%; /* #1A1E24 — Elevated obsidian slate */
+    --card: 216 14% 11.8%; /* #191E25 — Honed obsidian slate */
     --card-foreground: 40 16% 91%;
 
-    --popover: 216 13% 15%; /* #21262D */
+    --popover: 216 14% 14.5%; /* #20262E */
     --popover-foreground: 40 16% 91%;
 
     --primary: 162 42% 62%; /* #75C8B0 — Luminous alpine sage-moss (WCAG AAA >= 9.2:1) */
@@ -63,10 +73,10 @@
     --celestial: 27 54% 64%; /* #D59D71 — Warm oxidized copper (WCAG AAA >= 7.1:1) */
     --mineral-slate: 202 32% 66%; /* #8CB2C5 — Atmospheric sea slate */
 
-    --secondary: 216 12% 17%;
+    --secondary: 216 13% 16.5%;
     --secondary-foreground: 40 16% 91%;
 
-    --muted: 216 12% 16%;
+    --muted: 216 13% 15.5%;
     --muted-foreground: 36 8% 66%; /* #AEABA4 — Warm pewter (WCAG AAA >= 7.3:1) */
 
     --accent: 164 22% 18%;
@@ -81,11 +91,21 @@
     --warning: 34 74% 58%;
     --warning-foreground: 216 20% 9%;
 
-    --border: 216 11% 21%; /* #2F353F */
-    --input: 216 11% 25%;
+    --border: 216 12% 21.5%; /* #303742 */
+    --input: 216 12% 25%;
     --ring: 162 42% 62%;
 
     --badge-primary: 162 44% 66%;
     --radius: 0.5rem;
+
+    /* 5-Tier Tactile Material Elevation Tokens — Dark (Obsidian Gallery) */
+    --surface-canvas: 216 16% 7.5%; /* T0: #101318 basalt canvas */
+    --surface-paper: 216 14% 11.8%; /* T1: #191E25 honed slate sheet */
+    --surface-ledger: 216 15% 9.6%; /* T2: #14181E recessed obsidian ledger */
+    --surface-plate: 210 22% 7.2%; /* T3: #0E1317 deep exhibition plate */
+    --surface-plate-foreground: 40 20% 93%;
+    --accent-copper: 27 54% 64%; /* #D59D71 burnished copper */
+    --rule-hairline: 216 12% 21.5%;
+    --rule-meridian: 162 42% 62%;
   }
 }

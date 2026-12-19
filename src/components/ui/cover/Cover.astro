@@ -1,5 +1,6 @@
 ---
 import BotanicalMarks from '@components/common/BotanicalMarks.astro';
+import BrandMark from '@components/common/BrandMark.astro';
 import { siteConfig } from '@constants/site-config';
 import { getPostLastCategory, getSortedPosts, translateCategoryName, translateSeriesField } from '@lib/content';
 import { getPostSlug } from '@lib/content/locale';
@@ -14,7 +15,6 @@ import type { BlogPost } from 'types/blog';
 import { MAX_WIDTH } from '@/constants/layout';
 import { getLocaleFromUrl, localizedPath, t } from '@/i18n';
 import HeroImage from './HeroImage.astro';
-import WaveSvg from './wave';
 
 export interface CoverProps {
   data?: BlogPost;
@@ -78,10 +78,10 @@ if (isHomepageHero) {
     'cover-hero relative z-0 flex overflow-hidden',
     isHomepageHero && 'cover-hero--homepage',
     compact
-      ? 'h-[40svh] min-h-72 max-h-116 tablet:h-[34svh] tablet:min-h-60'
+      ? 'h-[36svh] min-h-64 max-h-96 tablet:h-[32svh] tablet:min-h-56'
       : isHomepageHero
-        ? 'h-[72svh] min-h-[32rem] max-h-[50rem] tablet:h-[62svh] md:h-[58svh] md:min-h-[25rem]'
-        : 'h-[62svh] min-h-[26rem] max-h-[48rem] md:h-[52svh] md:min-h-[22rem]',
+        ? 'h-[54svh] min-h-[25.5rem] max-h-[34.5rem] tablet:h-[52svh] md:h-[50svh] md:min-h-[22.5rem]'
+        : 'h-[50svh] min-h-[22.5rem] max-h-[34rem] md:h-[44svh] md:min-h-[19rem]',
   ]}
 >
   <div class:list={['cover-scrim absolute inset-0 h-full', isHomepageHero && 'cover-scrim--homepage']}></div>
@@ -91,26 +91,27 @@ if (isHomepageHero) {
 
   {
     isHomepageHero ? (
-      <div class="cover-copy cover-copy--homepage absolute inset-0 z-[3] flex items-end pb-14 pt-24 text-white tablet:pb-12 md:pb-10 md:pt-20">
+      <div class="cover-copy cover-copy--homepage absolute inset-0 z-[3] flex items-end pb-11 pt-20 text-white tablet:pb-10 md:pb-8 md:pt-18">
         <div class={`hero-masthead-inner mx-auto flex w-full items-end justify-between gap-8 px-10 tablet:px-6 md:flex-col md:items-start md:gap-5 md:px-5 ${MAX_WIDTH.editorial}`}>
           <div class="flex max-w-2xl flex-col items-start text-left">
-            <div class="motion-rise hero-masthead-meta flex flex-wrap items-center gap-2.5 font-mono text-[11px] tracking-[0.18em] text-white/82 uppercase tabular-nums">
+            <div class="motion-rise hero-masthead-meta flex flex-wrap items-center gap-2.5 font-mono text-[11px] tracking-[0.18em] text-white/85 uppercase tabular-nums">
+              <BrandMark variant="monogram" class="size-[20px] text-white/92" />
               {siteConfig?.alternate && (
                 <span class="font-semibold text-white">{siteConfig.alternate}</span>
               )}
               {siteConfig?.alternate && archiveSpanLabel && (
-                <span class="inline-block h-px w-6 bg-white/40" aria-hidden="true" />
+                <span class="inline-block h-px w-6 bg-white/42" aria-hidden="true" />
               )}
               {archiveSpanLabel && (
                 <span>ARCHIVE {archiveSpanLabel}</span>
               )}
               {archiveTotalPosts > 0 && (
-                <span class="text-white/62">· NO. {String(archiveTotalPosts).padStart(2, '0')}</span>
+                <span class="text-white/68">· NO. {String(archiveTotalPosts).padStart(2, '0')}</span>
               )}
             </div>
 
             <h1
-              class="motion-rise editorial-display hero-title-display shadow-text mt-4 font-bold tracking-[-0.024em] text-white"
+              class="motion-rise editorial-display hero-title-display shadow-text mt-3.5 font-bold tracking-[-0.024em] text-white"
               style="--i: 1"
             >
               {siteConfig?.title}
@@ -118,7 +119,7 @@ if (isHomepageHero) {
 
             {siteConfig?.subtitle && (
               <p
-                class="motion-rise shadow-text mt-4 max-w-xl text-base leading-relaxed tracking-[0.025em] text-white/88 md:mt-2.5 md:text-sm"
+                class="motion-rise shadow-text mt-3 max-w-xl text-base leading-relaxed tracking-[0.025em] text-white/88 md:mt-2 md:text-sm"
                 style="--i: 2"
               >
                 {siteConfig.subtitle}
@@ -131,13 +132,13 @@ if (isHomepageHero) {
                 <span>{t(locale, 'home.heroExplore')}</span>
               </a>
               {primarySeries && (
-                <a href={primarySeriesHref} class="hero-action-btn">
+                <a href={primarySeriesHref} class="hero-action-btn" data-variant="ghost">
                   <Icon name={primarySeries.icon || 'ri:newspaper-line'} class="size-4" aria-hidden="true" />
                   <span>{primarySeriesLabel}</span>
                 </a>
               )}
-              <button type="button" class="hero-action-btn" data-hero-search-trigger>
-                <Icon name="ri:search-line" class="size-4" aria-hidden="true" />
+              <button type="button" class="hero-action-btn" data-variant="quiet" data-hero-search-trigger>
+                <Icon name="ri:search-line" class="size-3.5" aria-hidden="true" />
                 <span>{t(locale, 'home.heroSearch')}</span>
                 <kbd class="ml-0.5 md:hidden">/</kbd>
               </button>
@@ -176,8 +177,8 @@ if (isHomepageHero) {
     ) : (
       <div
         class:list={[
-          'cover-copy absolute inset-0 z-[3] flex flex-col items-center justify-center px-5 text-white',
-          compact ? 'bottom-[4svh]' : 'bottom-[7svh]',
+          'cover-copy absolute inset-0 z-[3] flex flex-col items-center justify-center px-6 pt-12 text-white',
+          compact ? 'pb-4' : 'pb-6',
         ]}
       >
         {
@@ -279,7 +280,7 @@ if (isHomepageHero) {
         target="_blank"
         rel="noopener noreferrer"
         aria-label={`Photo by ${bannerEntry.photographer} on ${bannerEntry.provider}`}
-        class="cover-photo-credit absolute right-6 bottom-[6.25rem] z-[4] max-w-[calc(100%-3rem)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white md:right-4 md:bottom-[4.75rem]"
+        class="cover-photo-credit absolute right-6 bottom-5 z-[4] max-w-[calc(100%-3rem)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white md:right-4 md:bottom-4"
       >
         <span class="font-semibold tracking-[0.16em] text-white/55 uppercase">PLATE</span>
         <span class="h-2.5 w-px bg-white/25" aria-hidden="true" />
@@ -289,7 +290,7 @@ if (isHomepageHero) {
     )
   }
 
-  {isHomepageHero ? <div class="hero-horizon-seam" aria-hidden="true" /> : <WaveSvg />}
+  <div class="hero-horizon-seam" aria-hidden="true" />
 </div>
 
 <script>

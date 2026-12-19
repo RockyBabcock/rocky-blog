@@ -86,36 +86,36 @@
 }
 
 .hero-title-display {
-  font-size: clamp(2.625rem, 5.6vw, 4.875rem);
-  line-height: 1.05;
+  font-size: clamp(2.5rem, 5.1vw, 4.35rem);
+  line-height: 1.04;
 }
 
-/* Crisp architectural horizon edge replacing chunky wave on homepage hero */
+/* Crisp architectural horizon edge unifying homepage, article, and archive covers */
 .hero-horizon-seam {
   position: absolute;
   inset-inline: 0;
   bottom: 0;
   z-index: 4;
-  height: 3px;
+  height: 2.5px;
   background: linear-gradient(
     90deg,
-    hsl(var(--primary) / 0.72) 0%,
-    hsl(var(--celestial) / 0.62) 32%,
-    hsl(var(--border) / 0.45) 75%,
+    hsl(var(--primary) / 0.82) 0%,
+    hsl(var(--accent-copper) / 0.72) 34%,
+    hsl(var(--rule-hairline) / 0.45) 76%,
     transparent 100%
   );
-  box-shadow: 0 -1px 0 rgb(255 255 255 / 0.12);
+  box-shadow: 0 -1px 0 rgb(255 255 255 / 0.14);
   pointer-events: none;
 }
 
-.cover-hero--homepage::after {
+.cover-hero::after {
   content: "";
   position: absolute;
   inset-inline: 0;
   bottom: 0;
   z-index: 2;
-  height: 3.5rem;
-  background: linear-gradient(to bottom, transparent, hsl(var(--background) / 0.16));
+  height: 3.25rem;
+  background: linear-gradient(to bottom, transparent, rgb(10 14 16 / 0.28));
   pointer-events: none;
 }
 

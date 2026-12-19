@@ -232,7 +232,7 @@
 .featured-lead-card {
   position: relative;
   display: flex;
-  min-height: 27rem;
+  min-height: 23rem;
   flex-direction: column;
   justify-content: flex-end;
   overflow: hidden;
@@ -333,19 +333,20 @@
   }
 }
 
-/* ── Dark Mineral Series Monograph Exhibition Band ─────────────────────── */
+/* ── Dark Mineral Series Monograph Exhibition Band (Tier 3 Obsidian Plate) ── */
 .series-exhibition-band {
   --ed-crop-stroke: rgb(255 255 255 / 0.28);
   --ed-crop-stroke-hover: rgb(167 243 208 / 0.65);
-  border: 1px solid rgb(255 255 255 / 0.12);
+  border: 1px solid rgb(255 255 255 / 0.13);
   background:
-    radial-gradient(ellipse 60% 80% at 92% 14%, rgb(156 107 72 / 0.18), transparent 64%),
-    radial-gradient(ellipse 55% 75% at 18% 92%, rgb(47 118 98 / 0.22), transparent 66%),
-    linear-gradient(135deg, #121a19 0%, #172321 54%, #101718 100%);
+    linear-gradient(118deg, transparent 48%, rgb(255 255 255 / 0.025) 48.2%, transparent 48.8%),
+    radial-gradient(ellipse 58% 76% at 92% 14%, rgb(176 122 82 / 0.2), transparent 64%),
+    radial-gradient(ellipse 55% 75% at 18% 92%, rgb(47 118 98 / 0.24), transparent 66%),
+    linear-gradient(135deg, #101716 0%, #162220 54%, #0e1416 100%);
   box-shadow:
-    0 2px 6px rgba(10, 15, 14, 0.22),
-    0 22px 44px -22px rgba(10, 15, 14, 0.45),
-    inset 0 1px 0 rgb(255 255 255 / 0.08);
+    0 2px 6px rgba(10, 15, 14, 0.24),
+    0 24px 48px -22px rgba(10, 15, 14, 0.5),
+    inset 0 1px 0 rgb(255 255 255 / 0.1);
   transition:
     transform 220ms var(--ease-out-quart),
     border-color 220ms var(--ease-out-quart),
@@ -355,19 +356,20 @@
 .dark .series-exhibition-band {
   border-color: rgb(255 255 255 / 0.14);
   background:
-    radial-gradient(ellipse 60% 80% at 92% 14%, rgb(176 124 86 / 0.16), transparent 64%),
-    radial-gradient(ellipse 55% 75% at 18% 92%, rgb(74 158 134 / 0.18), transparent 66%),
-    linear-gradient(135deg, #141d1c 0%, #192624 54%, #121a1c 100%);
+    linear-gradient(118deg, transparent 48%, rgb(255 255 255 / 0.028) 48.2%, transparent 48.8%),
+    radial-gradient(ellipse 58% 76% at 92% 14%, rgb(190 136 96 / 0.18), transparent 64%),
+    radial-gradient(ellipse 55% 75% at 18% 92%, rgb(74 158 134 / 0.2), transparent 66%),
+    linear-gradient(135deg, #111819 0%, #162221 54%, #0e1417 100%);
 }
 
 @media (hover: hover) {
   .series-exhibition-band:hover {
     transform: translateY(-2px);
-    border-color: rgb(167 243 208 / 0.34);
+    border-color: rgb(167 243 208 / 0.38);
     box-shadow:
-      0 4px 12px rgba(10, 15, 14, 0.28),
-      0 26px 50px -22px rgba(10, 15, 14, 0.54),
-      inset 0 1px 0 rgb(255 255 255 / 0.12);
+      0 4px 12px rgba(10, 15, 14, 0.3),
+      0 28px 52px -22px rgba(10, 15, 14, 0.58),
+      inset 0 1px 0 rgb(255 255 255 / 0.14);
   }
 }
 
@@ -436,33 +438,36 @@
   }
 }
 
-/* ── Right Editorial Companion Rail ────────────────────────────────────── */
+/* ── Right Editorial Companion Rail (Tier 2 Recessed Archival Ledger) ──── */
 .rail-card {
   display: flex;
   flex-direction: column;
   gap: 0.625rem;
-  border: 1px solid hsl(var(--border));
-  border-radius: 0.75rem;
-  background: hsl(var(--card));
-  padding: 0.875rem;
-  box-shadow: var(--ed-surface-shadow);
+  border: 1px solid hsl(var(--rule-hairline) / 0.88);
+  border-radius: 0.625rem;
+  background: hsl(var(--surface-ledger) / 0.58);
+  padding: 0.8125rem;
 }
 
 .dark .rail-card {
-  background: hsl(var(--card));
-  border-color: hsl(var(--border));
+  background: hsl(var(--surface-ledger) / 0.84);
+  border-color: hsl(var(--rule-hairline) / 0.9);
 }
 
-/* Unified multi-section editorial companion sheet (replaces stacked dashboard boxes) */
+/* Unified multi-section editorial companion sheet (calmer recessed tone vs center T1 paper) */
 .rail-panel {
   position: relative;
   display: flex;
   flex-direction: column;
-  border: 1px solid hsl(var(--border));
-  border-radius: 0.75rem;
-  background: hsl(var(--card));
-  box-shadow: var(--ed-surface-shadow);
+  border: 1px solid hsl(var(--rule-hairline) / 0.88);
+  border-radius: 0.625rem;
+  background: hsl(var(--surface-ledger) / 0.54);
   overflow: hidden;
+}
+
+.dark .rail-panel {
+  background: hsl(var(--surface-ledger) / 0.82);
+  border-color: hsl(var(--rule-hairline) / 0.9);
 }
 
 .rail-panel::before {
@@ -470,20 +475,26 @@
   position: absolute;
   top: 0;
   inset-inline: 1rem;
-  height: 1.5px;
-  background: linear-gradient(90deg, transparent, hsl(var(--primary) / 0.45) 28%, hsl(var(--celestial) / 0.4) 72%, transparent);
+  height: 1px;
+  background: linear-gradient(
+    90deg,
+    transparent,
+    hsl(var(--primary) / 0.42) 30%,
+    hsl(var(--accent-copper) / 0.38) 70%,
+    transparent
+  );
   pointer-events: none;
 }
 
 .rail-section {
   display: flex;
   flex-direction: column;
-  gap: 0.6875rem;
-  padding: 0.9375rem 1rem;
+  gap: 0.625rem;
+  padding: 0.875rem 0.9375rem;
 }
 
 .rail-section + .rail-section {
-  border-top: 1px solid hsl(var(--border) / 0.72);
+  border-top: 1px solid hsl(var(--rule-hairline) / 0.72);
 }
 
 .rail-card-title {
@@ -497,21 +508,27 @@
   letter-spacing: 0.025em;
 }
 
-/* ── Weighted Editorial Tags Band (Open Drafting-Grid Taxonomy) ────────── */
+/* ── Weighted Editorial Tags Band (Archival Typographic Specimen Tray) ─── */
 .editorial-tag-band {
   display: flex;
   flex-direction: column;
-  gap: 0.875rem;
-  border-top: 1.5px solid hsl(var(--foreground) / 0.14);
-  border-bottom: 1px solid hsl(var(--border));
-  padding: 1.25rem 0.875rem;
+  gap: 0.9375rem;
+  border-top: 1.5px solid hsl(var(--foreground) / 0.16);
+  border-bottom: 1px solid hsl(var(--rule-hairline));
+  border-radius: 0.5rem;
+  background-color: hsl(var(--surface-ledger) / 0.42);
+  padding: 1.25rem 1.125rem;
+}
+
+.dark .editorial-tag-band {
+  background-color: hsl(var(--surface-ledger) / 0.65);
 }
 
 .editorial-tag-cloud {
   display: flex;
   flex-wrap: wrap;
   align-items: baseline;
-  gap: 0.5rem 1rem;
+  gap: 0.55rem 1.15rem;
 }
 
 .editorial-tag-item {
@@ -580,8 +597,24 @@ a.editorial-tag-item:hover {
   display: flex;
   flex-direction: column;
   align-items: flex-start;
-  gap: 0.35rem;
+  gap: 0.4rem;
   padding-top: 0.15rem;
+}
+
+.timeline-volume-track {
+  display: block;
+  width: 4.75rem;
+  height: 2px;
+  border-radius: 1px;
+  background: hsl(var(--rule-hairline) / 0.75);
+  overflow: hidden;
+}
+
+.timeline-volume-fill {
+  display: block;
+  height: 100%;
+  border-radius: 1px;
+  background: linear-gradient(90deg, hsl(var(--primary)), hsl(var(--accent-copper)));
 }
 
 .editorial-timeline-list {
@@ -694,22 +727,35 @@ a.editorial-tag-item:hover {
 }
 
 .hero-action-btn[data-primary="true"] {
-  border-color: rgb(255 255 255 / 0.34);
+  border-color: rgb(255 255 255 / 0.38);
   background: hsl(164 41% 25% / 0.96);
   color: #f8f7f3;
   font-weight: 600;
+  box-shadow: 0 8px 22px -10px rgb(10 24 20 / 0.72);
+}
+
+.hero-action-btn[data-variant="ghost"] {
+  border-color: rgb(255 255 255 / 0.28);
+  background: rgb(11 16 17 / 0.42);
+}
+
+.hero-action-btn[data-variant="quiet"] {
+  border-color: rgb(255 255 255 / 0.2);
+  background: rgb(11 16 17 / 0.28);
+  color: rgb(255 255 255 / 0.88);
+  padding-inline: 0.9375rem;
 }
 
 @media (hover: hover) {
   .hero-action-btn:hover {
     border-color: rgb(255 255 255 / 0.62);
-    background: rgb(11 16 17 / 0.74);
+    background: rgb(11 16 17 / 0.72);
     transform: translateY(-1px);
   }
 
   .hero-action-btn[data-primary="true"]:hover {
     background: hsl(164 44% 21% / 0.98);
-    box-shadow: 0 8px 22px -8px rgb(22 66 54 / 0.55);
+    box-shadow: 0 10px 26px -8px rgb(22 66 54 / 0.62);
   }
 }
 
