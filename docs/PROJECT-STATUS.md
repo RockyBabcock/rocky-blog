@@ -108,7 +108,7 @@ Rocky Blog 是一个由外部 MuseAI 提供文章内容、以阅读和发现为�
 
 | 区域 | 当前实现 |
 | --- | --- |
-| 首页 | Featured Showcase、Latest Writing、Series & Weekly、Explore Topics、Editorial Timeline、卷首语与 About 入口、顶部搜索与阅读抽屉 |
+| 首页 | Featured Showcase、Latest Writing、Series & Weekly、Explore Topics、Editorial Timeline、卷首语与 About 入口、顶部搜索、按需打开的作者目录与跨页阅读抽屉 |
 | 内容页面 | 文章、分类、标签、归档、分页、周刊 / 系列、About |
 | 阅读 | 目录、阅读进度、专注模式、阅读设置、阅读历史、继续阅读、系列阅读进度 |
 | 个人书架 | Reading Shelf：收藏、待读 / 阅读中 / 已完成筛选、搜索、排序、网格 / 列表视图；数据保存在本地浏览器 |
@@ -140,6 +140,7 @@ Rocky Blog 是一个由外部 MuseAI 提供文章内容、以阅读和发现为�
 
 ## 5. 当前需要持续关注的事项
 
+- 2026-12-19 · [Phase 04 双侧栏与阅读交互](./PHASE-04-DRAWERS.md) 记录宽版首页、左右抽屉、续读位置与封面手势的验收。
 - 2026-12-19 · [Phase 04 首页内页重排](./PHASE-04-JOURNAL.md) 记录了宽幅版面、阅读抽屉、纯排版目录和跨语言检查。
 - 2026-12-19 · [Phase 04 个人视觉标识](./PHASE-04-IDENTITY.md) 记录了 RB 字标、首页摄影、图标与分享卡片导出、截图和交互检查。
 - 2026-12-19 · [Phase 03 内容整理](./PHASE-03-CONTENT.md) 记录了下线清单、恢复方式、四语言 About、分页一致性与构建验收。

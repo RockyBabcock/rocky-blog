@@ -4,8 +4,9 @@ import BrandMark from '@components/common/BrandMark';
 import { MobilePostHeader } from '@components/layout/MobilePostHeader';
 import { MenuIcon } from '@components/ui/MenuIcon';
 import { MAX_WIDTH } from '@constants/layout';
+import { Icon } from 'astro-icon/components';
 import { siteConfig } from 'constants/site-config';
-import { getLocaleFromUrl, localizedPath, t } from '@/i18n';
+import { getLocaleFromUrl, localizedPath, stripLocaleFromPath, t } from '@/i18n';
 import Navigator from './Navigator';
 
 interface Props {
@@ -27,6 +28,12 @@ const locale = getLocaleFromUrl(Astro.url.pathname);
   <div class={`header-inner mx-auto tablet:w-full px-6 tablet:pl-0 tablet:pr-3 ${MAX_WIDTH.content}`}>
     <div class="header-capsule" aria-hidden="true"></div>
     <div class="header-content tablet:grid tablet:grid-cols-[minmax(3rem,1fr)_auto_1fr] tablet:gap-x-3 flex items-center justify-between">
+      {stripLocaleFromPath(Astro.url.pathname) === '/' && (
+        <button type="button" data-index-trigger disabled aria-controls="mobile-drawer" aria-expanded="false" aria-haspopup="dialog"
+          aria-label={t(locale,'drawer.openIndex')} title={t(locale,'drawer.openIndex')}>
+          <Icon name="ri:menu-2-line" class="size-5" aria-hidden="true" />
+        </button>
+      )}
       <!-- Desktop: Always show bespoke RB monogram + wordmark -->
       <a
         transition:persist={`page-header-avatar-${locale}`}

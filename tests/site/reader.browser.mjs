@@ -12,6 +12,18 @@ for (const entry of readdirSync(root, { recursive: true, withFileTypes: true }))
   const file = join(entry.parentPath, entry.name);
   files.set(`/${relative(root, file).replaceAll('\\', '/')}`, file);
 }
+async function swipe(page, x, y, dx, dy = 0) {
+  const touch = await page.context().newCDPSession(page);
+  for (let i = 0; i <= 6; i++) {
+    await touch.send('Input.dispatchTouchEvent', {
+      type: i === 0 ? 'touchStart' : 'touchMove',
+      touchPoints: [{ x: x + (dx * i) / 6, y: y + (dy * i) / 6 }],
+    });
+  }
+  await touch.send('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] });
+  await touch.detach();
+}
+
 const browser = await chromium.launch({ executablePath: process.env.CHROMIUM_PATH });
 try {
   for (const width of [320, 390, 768, 993, 1440]) {
@@ -22,6 +34,9 @@ try {
       isMobile: touch,
       reducedMotion: width === 1440 ? 'no-preference' : 'reduce',
     });
+    page.setDefaultTimeout(9000);
+    const browserErrors = [];
+    page.on('pageerror', (error) => browserErrors.push(error.message));
     await page.route('**/*', (route) => {
       const url = new URL(route.request().url());
       if (url.origin !== origin) return route.abort();
@@ -92,12 +107,46 @@ try {
     await expect(page.locator('#reading-drawer [data-rail-reading-history]')).toBeVisible();
     await page.keyboard.press('Escape');
     await expect(shelf).toBeFocused();
-    if (touch) {
-      const menu = page.locator('#mobile-menu-container button');
+    const menu = page.locator(touch ? '#mobile-menu-container button' : '[data-index-trigger]');
+    await menu.focus();
+    await menu.press('Enter');
+    await expect(menu).toHaveAttribute('aria-expanded', 'true');
+    await expect(page.locator('#close-drawer')).toBeFocused();
+    await expect(page.locator('.journal-index a')).toHaveCount(5);
+    await page.keyboard.press('Shift+Tab');
+    expect(await page.evaluate(() => Boolean(document.activeElement.closest('#mobile-drawer')))).toBe(true);
+    await page.keyboard.press('Escape');
+    await expect(menu).toBeFocused();
+    if (width === 390) {
+      const source = page.locator('.plate-source:visible');
+      await swipe(page, 300, 110, -175);
+      await expect(source).toHaveAttribute('data-plate-id', 'sculpted-sea-of-dunes');
+      await swipe(page, 60, 110, 185);
+      await expect(source).toHaveAttribute('data-plate-id', 'matterhorn-alpenglow-clouds');
+      // Wait for native inertial scrolling to settle before checking the auto-hiding header.
+      await page.evaluate(() => {
+        document.addEventListener(
+          'scrollend',
+          () => {
+            document.body.dataset.swipeEnded = 'yes';
+          },
+          { once: true },
+        );
+      });
+      await swipe(page, 130, 260, 2, -155);
+      await expect(page.locator('body')).toHaveAttribute('data-swipe-ended', 'yes');
+      await expect(source).toHaveAttribute('data-plate-id', 'matterhorn-alpenglow-clouds');
+      await expect.poll(() => page.evaluate(() => window.scrollY)).toBeGreaterThan(0);
+      await page.evaluate(() => window.scrollTo({ top: 0, behavior: 'instant' }));
+      await expect(menu).toBeInViewport();
       await menu.tap();
-      await expect(menu).toHaveAttribute('aria-expanded', 'true');
-      await page.keyboard.press('Escape');
+      await expect(page.locator('#mobile-drawer')).toBeInViewport();
+      await swipe(page, 235, 220, -190);
       await expect(menu).toHaveAttribute('aria-expanded', 'false');
+      await shelf.tap();
+      await expect(page.locator('#reading-drawer')).toBeInViewport();
+      await swipe(page, 90, 220, 200);
+      await expect(shelf).toHaveAttribute('aria-expanded', 'false');
     }
     const trigger = page.locator('[data-header-search]');
     await trigger.click();
@@ -136,13 +185,29 @@ try {
       await expect(source).toContainText('Caleb White');
       await expect(source).toHaveAttribute('href', /unsplash.com/);
       await expect(page.locator('#banner-box img:not(.plate-inactive)')).toHaveJSProperty('complete', true);
+      await page.locator('.featured-lead-card [data-bookmark-btn]').click();
+      await expect(shelf.locator('.bookmark-total')).toHaveText('1');
       await page.locator('.featured-lead-card h3').click();
       await page.waitForURL('**/post/**');
       await expect(page.locator('#banner-box img')).toHaveCount(1);
       await expect(page.locator('#banner-box img')).not.toHaveAttribute('src', /glacier-night-sky/);
+      await shelf.click();
+      const saved = page.locator('#reading-drawer [data-rail-reading-shelf] li');
+      await expect(saved).toHaveCount(1);
+      await expect(page.locator('[data-rail-reading-history] li')).toHaveCount(1);
+      await page.locator('[data-clear-history]').click();
+      await expect(page.locator('.confirm-history')).toBeVisible();
+      await page.keyboard.press('Escape');
       await page.goBack();
       await expect(source).toContainText('Sam Ferrara');
     }
+    await menu.click();
+    await page.locator('.journal-index a[href="#home-topics-heading"]').click();
+    await expect(page.locator('#home-topics-heading')).toBeFocused();
+    await expect(page.locator('#home-topics-heading')).toBeInViewport();
+    await expect(page.locator('#mobile-drawer')).toHaveAttribute('data-state', 'closed');
+    await expect(page.locator('body')).not.toHaveCSS('overflow', 'hidden');
+    expect(browserErrors).toEqual([]);
     console.log(`Reader smoke test passed at ${width}px`);
     await page.close();
   }

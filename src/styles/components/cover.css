@@ -87,6 +87,7 @@
 
 /* A low sun joins the archive rule. The same copper dot finishes the masthead. */
 .cover-hero--homepage {
+  touch-action: pan-y pinch-zoom;
   --sun: #ffbd86;
 }
 
@@ -247,10 +248,6 @@
 }
 
 @media (prefers-reduced-motion: no-preference) {
-  html:is([data-motion="lively"], [data-motion="subtle"]) .cover-hero--homepage #banner-box img {
-    transition: opacity 400ms ease-in-out;
-  }
-
   html:is([data-motion="lively"], [data-motion="subtle"]) .plate-dial button {
     transition:
       color 180ms,

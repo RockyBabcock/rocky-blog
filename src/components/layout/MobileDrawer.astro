@@ -1,8 +1,9 @@
 ---
+import HomeRightRail from '@components/home/HomeRightRail.astro';
 import { HomeSiderType } from '@constants/enum';
 import { Icon } from 'astro-icon/components';
 import type { BlogPost } from 'types/blog';
-import { getAlternateUrl, getLocaleFromUrl, getLocaleLabel, localeEntries, t } from '@/i18n';
+import { getAlternateUrl, getLocaleFromUrl, getLocaleLabel, localeEntries, stripLocaleFromPath, t } from '@/i18n';
 import HomeSider from './HomeSider.astro';
 
 interface Props {
@@ -12,6 +13,7 @@ interface Props {
 
 const { type = HomeSiderType.HOME, post } = Astro.props;
 const locale = getLocaleFromUrl(Astro.url.pathname);
+const isHome = stripLocaleFromPath(Astro.url.pathname) === '/';
 // The shared 404.html has no per-locale mirror. Offer each locale's home instead.
 const languagePath = /^\/404(?:\.html)?\/?$/.test(Astro.url.pathname) ? '/' : Astro.url.pathname;
 ---
@@ -20,16 +22,17 @@ const languagePath = /^\/404(?:\.html)?\/?$/.test(Astro.url.pathname) ? '/' : As
 
 <div
   id="mobile-drawer"
-  class="drawer-sheet tablet:flex hidden"
+  class:list={['drawer-sheet', isHome ? 'journal-menu flex' : 'tablet:flex hidden']}
+  inert
   role="dialog"
-  aria-label={t(locale, 'drawer.navMenu')}
+  aria-label={t(locale, isHome ? 'drawer.openIndex' : 'drawer.navMenu')}
   aria-modal="true"
   data-state="closed"
   tabindex="-1"
 >
   {/* The close button sits exactly where the hamburger morphs into an X, so the hand-off reads as one control. */}
   <div class="drawer-head">
-    <button id="close-drawer" type="button" aria-label={t(locale, 'drawer.close')} class="drawer-close text-shoka">
+    <button id="close-drawer" type="button" aria-label={t(locale, 'drawer.close')} class="drawer-close">
       <svg viewBox="0 0 24 24" class="size-6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true">
         <line x1="5.64" y1="5.64" x2="18.36" y2="18.36" />
         <line x1="18.36" y1="5.64" x2="5.64" y2="18.36" />
@@ -38,7 +41,7 @@ const languagePath = /^\/404(?:\.html)?\/?$/.test(Astro.url.pathname) ? '/' : As
     {
       localeEntries.length > 1 && (
         <details class="drawer-locale group relative">
-          <summary aria-label={t(locale, 'common.language')}>
+          <summary aria-label={`${t(locale, 'common.language')} · ${getLocaleLabel(locale)}`}>
             <Icon name="ri:translate" class="size-4" />
             <span>{getLocaleLabel(locale)}</span>
             <Icon name="ri:arrow-down-s-line" class="size-4 transition-transform duration-200 group-open:rotate-180" />
@@ -60,13 +63,29 @@ const languagePath = /^\/404(?:\.html)?\/?$/.test(Astro.url.pathname) ? '/' : As
   <HomeSider isDrawer type={type} post={post} />
 </div>
 
+<div id="reading-overlay" class="drawer-overlay" aria-hidden="true"></div>
+<div id="reading-drawer" role="dialog" aria-modal="true" aria-labelledby="reading-title" tabindex="-1"
+  class="drawer-sheet reading-sheet flex" data-state="closed" inert>
+  <div class="drawer-head">
+    <h2 id="reading-title" class="editorial-display text-2xl">{t(locale, 'drawer.reading')}</h2>
+    <button id="close-reading" type="button" class="drawer-close" aria-label={t(locale,'common.close')}>
+      <Icon name="ri:close-line" class="size-6" aria-hidden="true" />
+    </button>
+  </div>
+  <div class="reading-scroll">
+    <HomeRightRail locale={locale} />
+  </div>
+</div>
+
 <script>
+  import type { ReadableAtom } from 'nanostores';
+  import { getScrollBehavior } from '@lib/motion-level';
   import { DRAWER_RELEASE_EASE, type DragSample, dragOffset, dragVelocity, resolveDragAxis, resolveDrawerRelease } from '@lib/drawer-gesture';
-  import { $isDrawerOpen, closeDrawer } from '@store/modal';
+  import { $isDrawerOpen, $isReadingOpen, closeDrawer, toggleDrawer } from '@store/modal';
 
   /** Rows that follow the sheet in on open, in reading order. */
   const ENTRANCE_ROWS =
-    '[data-home-profile] > *, [data-home-nav] > *, .sider-slot:not(.hidden) .toc-container > :not([data-toc-rail]), .sider-slot:not(.hidden) [data-series-list] > *, [data-sider-segmented]';
+    '.journal-index a, .rail-section, [data-home-profile] > *, [data-home-nav] > *, .sider-slot:not(.hidden) .toc-container > :not([data-toc-rail]), .sider-slot:not(.hidden) [data-series-list] > *, [data-sider-segmented]';
 
   let lastInputWasKeyboard = false;
   document.addEventListener('keydown', () => (lastInputWasKeyboard = true), true);
@@ -78,6 +97,8 @@ const languagePath = /^\/404(?:\.html)?\/?$/.test(Astro.url.pathname) ? '/' : As
     private closeBtn: HTMLElement;
     private unsubscribe: () => void;
     private inerted: HTMLElement[] = [];
+    private direction: 1 | -1;
+    private trigger: HTMLElement | null;
     private returnFocus: HTMLElement | null = null;
 
     private pointerId: number | null = null;
@@ -88,7 +109,14 @@ const languagePath = /^\/404(?:\.html)?\/?$/.test(Astro.url.pathname) ? '/' : As
     private width = 0;
     private suppressClick = false;
 
-    constructor(drawer: HTMLElement, overlay: HTMLElement, closeBtn: HTMLElement) {
+    constructor(drawer: HTMLElement, overlay: HTMLElement, closeBtn: HTMLElement, active: ReadableAtom<boolean>, direction: 1 | -1) {
+      this.direction = direction;
+      this.trigger = direction === 1 ? document.querySelector('[data-index-trigger]') : null;
+      if (this.trigger) {
+        this.trigger.removeAttribute('disabled');
+        this.trigger.addEventListener('click', toggleDrawer);
+      }
+      drawer.dataset.ready = 'true';
       this.drawer = drawer;
       this.overlay = overlay;
       this.closeBtn = closeBtn;
@@ -102,7 +130,7 @@ const languagePath = /^\/404(?:\.html)?\/?$/.test(Astro.url.pathname) ? '/' : As
       drawer.addEventListener('pointercancel', this.onPointerEnd);
       drawer.addEventListener('transitionend', this.onTransitionEnd);
       // The modal store owns scroll locking; an inactive drawer may coexist with another open modal.
-      this.unsubscribe = $isDrawerOpen.subscribe((isOpen) => (isOpen ? this.open() : this.close()));
+      this.unsubscribe = active.subscribe((isOpen) => (isOpen ? this.open() : this.close()));
     }
 
     destroy() {
@@ -115,32 +143,49 @@ const languagePath = /^\/404(?:\.html)?\/?$/.test(Astro.url.pathname) ? '/' : As
       this.drawer.removeEventListener('pointerup', this.onPointerEnd);
       this.drawer.removeEventListener('pointercancel', this.onPointerEnd);
       this.drawer.removeEventListener('transitionend', this.onTransitionEnd);
+      this.trigger?.removeEventListener('click', toggleDrawer);
       this.unsubscribe();
       this.releaseBackground();
     }
 
     private open() {
       if (this.drawer.dataset.state === 'open') return;
+      this.pointerId = null;
       this.clearRelease();
       const active = document.activeElement;
       this.returnFocus = active instanceof HTMLElement && active !== document.body ? active : null;
-      this.indexEntranceRows();
+      this.drawer.inert = false;
       this.drawer.dataset.state = 'open';
+      this.trigger?.setAttribute('aria-expanded','true');
+      this.markSection();
       this.overlay.classList.add('is-open');
       this.isolateBackground();
       // Keyboard users land on the close button; a tap or click focuses the sheet itself, so no focus
       // ring lights up on a pointer-opened drawer (and later taps don't inherit "keyboard" modality).
-      (lastInputWasKeyboard ? this.closeBtn : this.drawer).focus({ preventScroll: true });
+      const initial = lastInputWasKeyboard ? this.closeBtn : this.drawer;
+      this.indexEntranceRows();
+      initial.focus({ preventScroll: true });
     }
 
     private close() {
       if (this.drawer.dataset.state !== 'open') return;
+      const hadFocus = this.drawer.contains(document.activeElement) || document.activeElement === document.body;
       this.drawer.dataset.state = 'closed';
+      this.pointerId = null;
+      this.drawer.style.translate = '';
+      this.overlay.style.opacity = '';
+      delete this.drawer.dataset.dragging;
+      delete this.overlay.dataset.dragging;
       this.overlay.classList.remove('is-open');
       this.drawer.querySelector('details[open]')?.removeAttribute('open');
-      const hadFocus = this.drawer.contains(document.activeElement);
       this.releaseBackground();
-      if (hadFocus) (this.returnFocus ?? document.querySelector<HTMLElement>('#mobile-menu-container button'))?.focus({ preventScroll: true });
+      const fallback = this.direction === -1 ? '[data-reading-button]' : '#mobile-menu-container button';
+      if (hadFocus) {
+        const trigger = this.trigger?.getClientRects().length ? this.trigger : document.querySelector<HTMLElement>(fallback);
+        (this.returnFocus?.getClientRects().length ? this.returnFocus : trigger)?.focus({ preventScroll: true });
+      }
+      this.drawer.inert = true;
+      this.trigger?.setAttribute('aria-expanded','false');
       this.returnFocus = null;
     }
 
@@ -174,8 +219,29 @@ const languagePath = /^\/404(?:\.html)?\/?$/.test(Astro.url.pathname) ? '/' : As
       }
     }
 
+    private markSection() {
+      const entries = this.drawer.querySelectorAll<HTMLAnchorElement>('.journal-index a');
+      let current = entries[0];
+      for (const entry of entries) {
+        entry.removeAttribute('aria-current');
+        const heading = document.getElementById(entry.hash.slice(1));
+        if (heading && heading.getBoundingClientRect().top <= innerHeight * 0.35) current = entry;
+      }
+      current?.setAttribute('aria-current', 'location');
+    }
+
     private onKeyDown = (event: KeyboardEvent) => {
-      if (event.key === 'Escape' && $isDrawerOpen.get()) closeDrawer();
+      if (this.drawer.dataset.state !== 'open') return;
+      if (event.key === 'Escape') closeDrawer();
+      if (event.key !== 'Tab') return;
+      const focusable = Array.from(this.drawer.querySelectorAll<HTMLElement>('a[href],button,summary,input,[tabindex]'))
+        .filter(el => el.tabIndex >= 0 && !el.matches(':disabled') && el.getClientRects().length > 0);
+      const first = focusable[0];
+      const last = focusable.at(-1);
+      if (document.activeElement === this.drawer || document.activeElement === (event.shiftKey ? first : last)) {
+        event.preventDefault();
+        (event.shiftKey ? last : first)?.focus();
+      }
     };
 
     private onDrawerClick = (event: MouseEvent) => {
@@ -184,6 +250,21 @@ const languagePath = /^\/404(?:\.html)?\/?$/.test(Astro.url.pathname) ? '/' : As
         event.stopPropagation();
         this.suppressClick = false;
         return;
+      }
+      const link = event.target instanceof Element && event.target.closest<HTMLAnchorElement>('a[href]');
+      if (link && !event.ctrlKey && !event.metaKey && !event.shiftKey && !event.altKey) {
+        const url = new URL(link.href);
+        const target = url.origin === location.origin && url.pathname === location.pathname && url.hash
+          ? document.getElementById(url.hash.slice(1)) : null;
+        if (target && !this.drawer.contains(target)) {
+          closeDrawer();
+          if (link.closest('.journal-index')) {
+            event.preventDefault();
+            target.focus({preventScroll: true});
+            target.scrollIntoView({behavior:getScrollBehavior(),block:'start'});
+          }
+          return;
+        }
       }
       const details = this.drawer.querySelector('details[open]');
       if (details && !details.contains(event.target as Node)) details.removeAttribute('open');
@@ -217,8 +298,8 @@ const languagePath = /^\/404(?:\.html)?\/?$/.test(Astro.url.pathname) ? '/' : As
       }
       this.samples.push({ x: event.clientX, t: event.timeStamp });
       if (this.samples.length > 8) this.samples.shift();
-      this.offset = dragOffset(dx, this.width);
-      this.drawer.style.translate = `${this.offset}px 0`;
+      this.offset = dragOffset(dx * this.direction, this.width);
+      this.drawer.style.translate = `${this.offset * this.direction}px 0`;
       this.overlay.style.opacity = String(1 + this.offset / this.width);
     };
 
@@ -229,7 +310,7 @@ const languagePath = /^\/404(?:\.html)?\/?$/.test(Astro.url.pathname) ? '/' : As
       this.suppressClick = event.type === 'pointerup';
       // The release itself is a sample: a finger that stopped before lifting has no velocity left.
       this.samples.push({ x: event.clientX, t: event.timeStamp });
-      const { close, duration } = resolveDrawerRelease(this.offset, dragVelocity(this.samples), this.width);
+      const { close, duration } = resolveDrawerRelease(this.offset, dragVelocity(this.samples) * this.direction, this.width);
       // Hand the inline drag position to a CSS transition that starts at the finger's speed.
       this.drawer.style.setProperty('--drawer-dur', `${duration}ms`);
       this.drawer.style.setProperty('--drawer-ease', DRAWER_RELEASE_EASE);
@@ -238,7 +319,7 @@ const languagePath = /^\/404(?:\.html)?\/?$/.test(Astro.url.pathname) ? '/' : As
       delete this.overlay.dataset.dragging;
       this.drawer.style.translate = '';
       this.overlay.style.opacity = '';
-      if (close) closeDrawer();
+      if (close && event.type === 'pointerup') closeDrawer();
       // A drag that ends without a click (cancel, or released outside) must not swallow the next tap.
       setTimeout(() => (this.suppressClick = false), 0);
     };
@@ -256,19 +337,45 @@ const languagePath = /^\/404(?:\.html)?\/?$/.test(Astro.url.pathname) ? '/' : As
     };
   }
 
-  let controller: DrawerController | null = null;
+  // Match only sections that actually rendered, in their publication order.
+  function buildIndex() {
+    const index = document.querySelector<HTMLElement>('.journal-index');
+    if (!index?.hidden) return;
+    const headings = document.querySelectorAll<HTMLElement>('.journal-pages .editorial-section-title[id]');
+    for (const [position, heading] of headings.entries()) {
+      const link = document.createElement('a');
+      const number = document.createElement('span');
+      number.textContent = String(position + 1).padStart(2,'0');
+      number.ariaHidden = 'true';
+      heading.tabIndex = -1;
+      link.href = '#' + heading.id;
+      link.append(number, heading.textContent.trim());
+      index.append(link);
+    }
+    index.hidden = headings.length === 0;
+  }
 
+  let controllers: DrawerController[] = [];
+  function destroy() {
+    for (const controller of controllers) controller.destroy();
+    controllers = [];
+  }
   function init() {
-    controller?.destroy();
-    controller = null;
-    const drawer = document.getElementById('mobile-drawer');
-    const overlay = document.getElementById('drawer-overlay');
-    const closeBtn = document.getElementById('close-drawer');
-    if (drawer && overlay && closeBtn) controller = new DrawerController(drawer, overlay, closeBtn);
+    if (controllers.length || !document.getElementById('mobile-drawer') || !document.getElementById('reading-drawer')) return;
+    buildIndex();
+    controllers = [
+      new DrawerController(document.getElementById('mobile-drawer')!, document.getElementById('drawer-overlay')!, document.getElementById('close-drawer')!, $isDrawerOpen, 1),
+      new DrawerController(document.getElementById('reading-drawer')!, document.getElementById('reading-overlay')!, document.getElementById('close-reading')!, $isReadingOpen, -1),
+    ];
   }
 
   if (document.readyState !== 'loading') init();
   document.addEventListener('astro:page-load', init);
-  // Close before navigating so the drawer never rides along into the next page.
-  document.addEventListener('astro:before-preparation', () => closeDrawer());
+  document.addEventListener('astro:before-swap', destroy);
+  window.matchMedia('(max-width: 992px)').addEventListener('change', () => {
+    if ($isDrawerOpen.get()) closeDrawer();
+  });
+  document.addEventListener('astro:before-preparation', () => {
+    if ($isReadingOpen.get() || $isDrawerOpen.get()) closeDrawer();
+  });
 </script>

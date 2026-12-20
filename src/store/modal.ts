@@ -48,6 +48,7 @@ export interface ImageLightboxData {
 
 export type ModalType =
   | 'drawer'
+  | 'reading'
   | 'search'
   | 'command'
   | 'codeFullscreen'
@@ -71,6 +72,7 @@ export const $searchInitialQuery = atom<string>('');
 
 // Computed helpers for convenience
 export const $isDrawerOpen = computed($activeModal, (m) => m.type === 'drawer');
+export const $isReadingOpen = computed($activeModal, (m) => m.type === 'reading');
 export const $isSearchOpen = computed($activeModal, (m) => m.type === 'search');
 export const $isCommandOpen = computed($activeModal, (m) => m.type === 'command');
 export const $codeFullscreenData = computed($activeModal, (m) =>

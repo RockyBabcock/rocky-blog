@@ -80,6 +80,11 @@ const stats = [
     </div>
   </div>
 
+  {isDrawer && strippedPath === '/' && (
+    <nav class="journal-index" aria-label={t(locale,'drawer.index')} hidden>
+      <h2>{t(locale,'drawer.index')}</h2>
+    </nav>
+  )}
   <nav class="home-nav" data-home-nav aria-label={t(locale, 'drawer.navMenu')}>
     {
       internalRouters.map((item) => {

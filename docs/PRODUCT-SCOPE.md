@@ -37,7 +37,7 @@ Rocky Blog 是一个以内容创作、阅读和发现为中心的个人静态博
 
 ### 主要内容页面
 
-- 首页：Featured Showcase、Latest Writing、Series & Weekly、Explore Topics、Editorial Timeline，以及个人介绍 / 侧栏与桌面端工具栏。
+- 首页：Featured Showcase、Latest Writing、Series & Weekly、Explore Topics、Editorial Timeline，以及个人介绍和工具栏。首页保留宽版，左侧作者与目录、右侧阅读架按需展开，不挤压正文。交互改进应直接服务于找文章、阅读和摄影欣赏，避免在首页引入实验室、性能仪表盘或蓝图叠层。
 - 文章详情页、分类页、标签页、归档页、分页、周刊 / 系列页面与 About 页面。
 - 首页模块可重排和扩展，但不能为了简化而删除既有内容模块或减少其信息量；任何结构性调整都要确认原功能仍可访问。
 

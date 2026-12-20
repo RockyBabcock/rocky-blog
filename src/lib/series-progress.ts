@@ -88,7 +88,9 @@ export function computeSeriesProgress(
 
   let recommendedItem: SeriesRouteItem | null = null;
   if (latestInProgress) {
-    recommendedItem = latestInProgress.item;
+    const item = latestInProgress.item;
+    const position = historyBySlug.get(item.slug)?.scrollY ?? 0;
+    recommendedItem = position > 40 ? { ...item, href: `${item.href}?resume=1` } : item;
   } else {
     recommendedItem = orderedItems.find((item) => !completedSet.has(item.slug)) ?? orderedItems[0];
   }

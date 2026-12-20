@@ -14,6 +14,9 @@ import { useIsMounted } from '@hooks/useIsMounted';
 import { useIsTablet } from '@hooks/useMediaQuery';
 import { useScrollTrigger } from '@hooks/useScrollTrigger';
 import { filterNavItems, getValidExternalNavUrl } from '@lib/utils';
+import { useStore } from '@nanostores/react';
+import { $isReadingOpen, openModal } from '@store/modal';
+import { $savedArticles, initSavedArticles } from '@store/saved-articles';
 import { memo, useEffect, useRef, useState } from 'react';
 import { flushSync } from 'react-dom';
 import { defaultLocale, localizedPath, resolveNavName, stripLocaleFromPath, t } from '@/i18n';
@@ -85,6 +88,11 @@ const Navigator = memo(function Navigator({ currentPath, locale = defaultLocale 
   const firstScrollRef = useRef(true);
   const [intent, setIntent] = useState<string | null>(null);
   // Share one open menu across pointer and keyboard sessions. A nav dropdown also holds the pill on its trigger.
+  const readingOpen = useStore($isReadingOpen);
+  const saved = useStore($savedArticles);
+  useEffect(() => {
+    initSavedArticles();
+  }, []);
   const [openKey, setOpenKey] = useState<string | null>(null);
   const activeItem = internalRouters.find((item) =>
     item.children?.length
@@ -259,17 +267,36 @@ const Navigator = memo(function Navigator({ currentPath, locale = defaultLocale 
         <a
           href={localizedPath('/shelf', locale)}
           onClick={(event) => {
-            const drawer = document.querySelector<HTMLDialogElement>('#reading-drawer');
-            if (!drawer || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
+            if (
+              event.metaKey ||
+              event.ctrlKey ||
+              event.shiftKey ||
+              event.altKey ||
+              !document.querySelector('#reading-drawer[data-ready]')
+            )
+              return;
             event.preventDefault();
-            drawer.showModal();
+            setOpenKey(null);
+            openModal('reading');
           }}
+          aria-expanded={readingOpen}
+          aria-controls="reading-drawer"
+          aria-haspopup="dialog"
           data-reading-button
-          aria-label={t(locale, 'shelf.title')}
+          aria-label={
+            isMounted && saved.length
+              ? `${t(locale, 'shelf.title')} · ${t(locale, 'shelf.countLabel', { count: saved.length })}`
+              : t(locale, 'shelf.title')
+          }
           title={t(locale, 'shelf.title')}
           className="flex-center size-10 rounded-full hover:bg-current/15"
         >
           <Icon icon="ri:bookmark-3-line" className="size-5" aria-hidden="true" />
+          {isMounted && saved.length > 0 && (
+            <span key={saved.length} className="bookmark-total" aria-hidden="true">
+              {saved.length}
+            </span>
+          )}
         </a>
         <SearchTrigger locale={locale} />
         <div className="tablet:hidden flex-center">

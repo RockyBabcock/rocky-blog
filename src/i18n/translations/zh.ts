@@ -262,6 +262,9 @@ export const uiStrings = {
   'homeInfo.greetingNight': '夜深了，早点休息',
 
   // ── Drawer ──────────────────────────────────────────────────
+  'drawer.openIndex': '作者与本期目录',
+  'drawer.index': '本期目录',
+  'drawer.reading': '我的阅读',
   'drawer.navMenu': '导航菜单',
   'drawer.close': '关闭菜单',
   'drawer.openMenu': '打开菜单',

@@ -3,7 +3,6 @@ import EditorialKicker from '@components/common/EditorialKicker.astro';
 import EditorialTimeline from '@components/home/EditorialTimeline.astro';
 import ExploreTopics from '@components/home/ExploreTopics.astro';
 import FeaturedShowcase from '@components/home/FeaturedShowcase.astro';
-import HomeRightRail from '@components/home/HomeRightRail.astro';
 import SeriesShowcase from '@components/home/SeriesShowcase.astro';
 import Footer from '@components/layout/Footer.astro';
 import PostList from '@components/post/PostList.astro';
@@ -121,24 +120,5 @@ const timelineSectionNum = nextSectionNum();
     </div>
     <Footer />
     </div>
-    <dialog id="reading-drawer" aria-labelledby="drawer-title">
-      <form method="dialog" class="flex items-center justify-between">
-        <h2 id="drawer-title" class="editorial-display text-2xl">{t(locale,'shelf.title')}</h2>
-        <button aria-label={t(locale,'common.close')} class="flex-center size-10 cursor-pointer">
-          <Icon name="ri:close-line" class="size-6" aria-hidden="true" />
-        </button>
-      </form>
-      <HomeRightRail posts={allPosts} locale={locale} />
-    </dialog>
   </div>
 </Layout>
-
-<script>
-  document.addEventListener('click', (event) => {
-    const drawer = document.querySelector<HTMLDialogElement>('#reading-drawer');
-    if (!drawer || !(event.target instanceof Element)) return;
-    if (event.target.closest('#reading-drawer a')) drawer.close();
-    if (event.target === drawer && event.clientX < drawer.getBoundingClientRect().left) drawer.close();
-  });
-  document.addEventListener('astro:before-swap', () => document.querySelector<HTMLDialogElement>('#reading-drawer')?.close());
-</script>

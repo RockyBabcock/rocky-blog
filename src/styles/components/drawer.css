@@ -1,5 +1,5 @@
 /*
-  Mobile navigation drawer (MobileDrawer.astro).
+  Navigation and reading drawers (MobileDrawer.astro).
   The sheet slides in on an expo curve and its rows follow a beat later, like paper settling. While a
   finger drags it, [data-dragging] drops the transitions; on release the controller sets --drawer-dur
   and --drawer-ease so the settle starts at the finger's speed.
@@ -10,7 +10,7 @@
   inset: 0;
   z-index: 40;
   visibility: hidden;
-  background: rgb(24 12 30 / 0.46);
+  background: rgb(9 22 20 / 0.44);
   opacity: 0;
   transition:
     opacity var(--drawer-dur, 280ms) var(--ease-in-quart),
@@ -35,13 +35,13 @@
   height: 100dvh;
   flex-direction: column;
   padding-left: env(safe-area-inset-left);
-  border-radius: 0 1.5rem 1.5rem 0;
-  background: var(--gradient-bg-start);
+  color: hsl(var(--foreground));
+  background: var(--paper);
   box-shadow:
     inset -1px 0 0 hsl(var(--primary) / 0.12),
     1.5rem 0 3rem -1.5rem rgb(40 12 32 / 0.35);
   /* Past the edge by the shadow's reach, so nothing of it peeks in while closed. */
-  translate: calc(-100% - 3rem) 0;
+  translate: var(--drawer-away, calc(-100% - 3rem)) 0;
   visibility: hidden;
   content-visibility: hidden;
   transition:
@@ -54,10 +54,7 @@
   translate: 0 0;
   visibility: visible;
   content-visibility: visible;
-  transition:
-    translate var(--drawer-dur, 560ms) var(--drawer-ease, var(--ease-out-expo)),
-    visibility 0s,
-    content-visibility var(--drawer-dur, 560ms) allow-discrete;
+  transition: translate var(--drawer-dur, 560ms) var(--drawer-ease, var(--ease-out-expo));
 }
 
 /*
@@ -96,10 +93,7 @@ html:is([data-motion="reduced"], .motion-off) .drawer-sheet {
 
 html:is([data-motion="reduced"], .motion-off) .drawer-sheet[data-state="open"] {
   opacity: 1;
-  transition:
-    opacity 160ms linear,
-    visibility 0s,
-    content-visibility 160ms allow-discrete;
+  transition: opacity 160ms linear;
 }
 
 .drawer-head {
@@ -115,6 +109,8 @@ html:is([data-motion="reduced"], .motion-off) .drawer-sheet[data-state="open"] {
 
 .drawer-close {
   display: flex;
+  color: hsl(var(--foreground));
+  cursor: pointer;
   align-items: center;
   justify-content: center;
   width: 2.5rem;
@@ -197,14 +193,14 @@ html:is([data-motion="reduced"], .motion-off) .drawer-sheet[data-state="open"] {
 @keyframes drawer-row-in {
   from {
     opacity: 0;
-    translate: calc(-1.25rem * var(--motion-travel)) 0;
+    translate: calc(var(--drawer-from, -1.25rem) * var(--motion-travel)) 0;
   }
 }
 
 @media (prefers-reduced-motion: no-preference) {
   html:is([data-motion="lively"], [data-motion="subtle"]) .drawer-sheet[data-state="open"] [style*="--drawer-i"] {
-    animation: drawer-row-in 620ms var(--ease-out-expo) backwards;
-    animation-delay: calc(70ms + var(--drawer-i, 0) * 32ms);
+    animation: drawer-row-in 470ms var(--ease-out-expo) backwards;
+    animation-delay: calc(55ms + var(--drawer-i, 0) * 22ms);
   }
 
   html:is([data-motion="lively"], [data-motion="subtle"]) .drawer-locale[open] .drawer-locale-menu {
@@ -236,7 +232,7 @@ html:is([data-motion="reduced"], .motion-off) .drawer-sheet[data-state="open"] {
 }
 
 :root {
-  --drawer-handoff: 380ms;
+  --drawer-handoff: 300ms;
 }
 
 html:is([data-motion="reduced"], .motion-off) {
@@ -248,7 +244,198 @@ html:has(#mobile-drawer[data-state="open"]) #mobile-menu-container {
   transition: opacity 0s linear var(--drawer-handoff);
 }
 
+html:has(#reading-drawer[data-state="open"]) #mobile-menu-container {
+  visibility: hidden;
+}
+
 /* Night: the hamburger and the sheet's X share a quieter circle, still identical for the hand-off. */
 :root.dark :is(#mobile-menu-container button, .drawer-close) {
   background-color: rgb(255 255 255 / 0.08);
+}
+
+/* The wide journal keeps its page width while either margin opens. */
+.journal-menu,
+.reading-sheet {
+  width: min(92vw, 25.5rem);
+  padding-inline: max(0.6rem, env(safe-area-inset-left)) max(0.6rem, env(safe-area-inset-right));
+}
+.reading-sheet {
+  --drawer-from: 1.25rem;
+  --drawer-away: calc(100% + 3rem);
+  --drawer-handoff: 0ms;
+  left: auto;
+  right: 0;
+  box-shadow: -1rem 0 3rem -1.5rem rgb(8 20 16 / 0.32);
+}
+.reading-sheet .drawer-head {
+  margin-inline: 1rem;
+  border-bottom: var(--rule);
+  padding-inline: 0;
+  min-height: 4.75rem;
+}
+.reading-scroll {
+  min-height: 0;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  padding-bottom: max(1.25rem, env(safe-area-inset-bottom));
+}
+.reading-scroll .rail-panel {
+  border: none;
+  box-shadow: none;
+  border-radius: 0;
+  background: transparent;
+}
+.reading-scroll .rail-panel::before {
+  display: none;
+}
+.reading-scroll .rail-section {
+  padding-block: 1.2rem;
+}
+.reading-scroll .rail-card-title {
+  font-size: 0.95rem;
+}
+.reading-scroll :is([data-rail-reading-shelf], [data-rail-reading-history]) li {
+  border: none;
+  border-radius: 0;
+  background: transparent;
+  padding: 0.5rem 0;
+}
+.reading-scroll :where(li) a {
+  font-size: 0.87rem;
+  line-height: 1.55;
+}
+.reading-scroll li button {
+  cursor: pointer;
+}
+.reading-scroll .empty-state-plate {
+  background: none;
+  border: 0;
+  align-items: start;
+  text-align: left;
+}
+.confirm-history,
+.history-more {
+  color: var(--copper);
+  font-size: 0.85rem;
+  padding: 0.45rem 0.75rem;
+  cursor: pointer;
+  border: 1px solid hsl(var(--border));
+}
+.journal-menu .home-stats .home-stat {
+  border-radius: 2px;
+}
+.journal-index {
+  margin-top: 1.3rem;
+  padding-block: 1rem;
+  border-top: var(--rule);
+}
+.journal-index h2 {
+  padding: 0 0.6rem 0.4rem;
+  font: 600 1.18rem var(--font-editorial-display);
+}
+.journal-index a {
+  display: flex;
+  gap: 1.2rem;
+  align-items: center;
+  padding: 0.65rem;
+  font-size: 0.95rem;
+}
+.journal-index a span {
+  font: 0.78rem var(--font-editorial-mono);
+  color: var(--copper);
+}
+.journal-index a::after {
+  content: "";
+  width: 1.4rem;
+  margin-left: auto;
+  border-top: 1px solid currentColor;
+  transform-origin: right;
+  scale: 0 1;
+}
+.journal-index a[aria-current],
+.journal-index a:is(:focus-visible, :hover) {
+  background: hsl(var(--accent-copper) / 0.09);
+  color: var(--copper);
+}
+.journal-index a:is([aria-current], :focus-visible, :hover)::after {
+  scale: 1 1;
+}
+.reading-scroll .rail-card-title > a:last-child,
+.reading-scroll .rail-card-title button {
+  font-size: 0.8rem;
+  min-height: 2rem;
+  display: inline-flex;
+  align-items: center;
+  cursor: pointer;
+}
+.journal-pages .editorial-section-title {
+  scroll-margin-top: 6rem;
+}
+[data-index-trigger] {
+  display: none;
+}
+@media (min-width: 993px) {
+  [data-index-trigger] {
+    display: grid;
+    place-items: center;
+    width: 2.5rem;
+    height: 2.5rem;
+    flex-shrink: 0;
+    margin-right: 0.55rem;
+    border-radius: 50%;
+    cursor: pointer;
+  }
+  [data-index-trigger]:disabled {
+    visibility: hidden;
+  }
+  [data-index-trigger]:hover {
+    background: color-mix(in srgb, currentColor 14%, transparent);
+  }
+  .journal-menu {
+    --drawer-handoff: 0ms;
+  }
+}
+@media (992px < width <= 1200px) {
+  [data-index-trigger] + .site-logo .logo-text {
+    display: none;
+  }
+}
+[data-reading-button] {
+  position: relative;
+}
+.bookmark-total {
+  position: absolute;
+  top: 0;
+  right: 0;
+  padding: 0 0.2rem;
+  min-width: 1rem;
+  border-radius: 0.5rem;
+  font: 600 0.63rem / 1rem var(--font-editorial-mono);
+  text-align: center;
+  color: #fdfaf3;
+  background: #86482b;
+}
+@media (prefers-reduced-motion: no-preference) {
+  html[data-motion="lively"] .bookmark-total {
+    animation: saved-mark 340ms var(--ease-out-expo);
+  }
+  html[data-motion="lively"] .journal-index a::after {
+    transition: scale 260ms var(--ease-out-quart);
+  }
+  html[data-motion="subtle"] .drawer-sheet {
+    --drawer-dur: 240ms;
+    --drawer-handoff: 170ms;
+  }
+  html[data-motion="subtle"] .drawer-sheet[data-state="open"] [style*="--drawer-i"] {
+    animation: none;
+  }
+}
+@keyframes saved-mark {
+  from {
+    scale: 0.64;
+    opacity: 0.4;
+  }
+  60% {
+    scale: 1.12;
+  }
 }

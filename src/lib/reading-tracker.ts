@@ -77,12 +77,26 @@ function initTrackerForCurrentPost(): void {
     }
   };
 
+  // A quick navigation or opening the shelf must see the last scroll, even inside the throttle window.
+  const flushPending = () => {
+    if (!timer) return;
+    clearTimeout(timer);
+    timer = undefined;
+    saveSnapshot();
+  };
+  const onShelfOpen = (event: MouseEvent) => {
+    if (event.target instanceof Element && event.target.closest('[data-reading-button]')) flushPending();
+  };
+  document.addEventListener('astro:before-preparation', flushPending);
+  document.addEventListener('click', onShelfOpen, true);
   window.addEventListener('scroll', onScroll, { passive: true });
   document.addEventListener('visibilitychange', onVisibilityChange);
   window.addEventListener('pagehide', saveSnapshot);
 
   cleanupCurrent = () => {
     if (timer) clearTimeout(timer);
+    document.removeEventListener('astro:before-preparation', flushPending);
+    document.removeEventListener('click', onShelfOpen, true);
     window.removeEventListener('scroll', onScroll);
     document.removeEventListener('visibilitychange', onVisibilityChange);
     window.removeEventListener('pagehide', saveSnapshot);

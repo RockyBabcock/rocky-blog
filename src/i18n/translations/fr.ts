@@ -263,6 +263,9 @@ export const uiStrings: UIStrings = {
   'homeInfo.greetingNight': 'Bonne nuit, reposez-vous bien',
 
   // ── Drawer ──────────────────────────────────────────────────
+  'drawer.openIndex': 'Auteur et sommaire',
+  'drawer.index': 'Sommaire',
+  'drawer.reading': 'Mes lectures',
   'drawer.navMenu': 'Menu de navigation',
   'drawer.close': 'Fermer le menu',
   'drawer.openMenu': 'Ouvrir le menu',

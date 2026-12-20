@@ -60,6 +60,33 @@ const number = (value: number) => String(value).padStart(2, '0');
 </div>
 
 <script>
+  import { resolveLightboxSwipe } from '@lib/lightbox-gestures';
+  import { readMotionLevel, subscribeMotionLevel } from '@lib/motion-level';
+
+  // Keep the previous print opaque until the new photograph has fully settled.
+  // Animate transform separately from the scroll-driven translate on the hero.
+  function revealPlate(image: HTMLImageElement, previous: HTMLImageElement, caption: HTMLElement, step: number) {
+    const level = readMotionLevel();
+    if (level === 'reduced') return;
+    const travel = level === 'lively' ? step * 1.4 : 0;
+    const duration = level === 'lively' ? 620 : 240;
+    const easing = 'cubic-bezier(.22,.68,.18,1)';
+    const effects = [
+      previous.animate({ opacity: [1, 1] }, {duration}),
+      image.animate([
+        { opacity: 0, zIndex: 1, transform: `translateX(${travel}%) scale(${travel ? 1.045 : 1})` },
+        { opacity: 1, zIndex: 1, transform: 'none' },
+      ], { duration, easing }),
+      caption.animate({ opacity: [0, 1], transform: [`translateX(${travel*7}px)`, 'none'] }, {duration:duration * .75, easing}),
+    ];
+    const cancel = () => effects.forEach(effect => effect.cancel());
+    const unsubscribe = subscribeMotionLevel(() => {
+      if (readMotionLevel() === 'reduced') cancel();
+    });
+    void Promise.allSettled(effects.map(effect => effect.finished)).then(unsubscribe);
+    return cancel;
+  }
+
   function installPlates() {
     const panel = document.querySelector<HTMLElement>('.home-plates');
     const dial = panel?.querySelector<HTMLElement>('.plate-dial');
@@ -75,6 +102,7 @@ const number = (value: number) => String(value).padStart(2, '0');
     let current = 0;
     let requested = 0;
     let generation = 0;
+    let cancelTransition: (() => void) | undefined;
 
     const change = async (step: number) => {
       const target = (requested + step + links.length) % links.length;
@@ -101,10 +129,13 @@ const number = (value: number) => String(value).padStart(2, '0');
       try {
         await img.decode();
         if (ticket !== generation || !panel.isConnected) return;
-        banner.querySelector('img:not(.plate-inactive)')?.classList.add('plate-inactive');
+        cancelTransition?.();
+        const previous = banner.querySelector<HTMLImageElement>('img:not(.plate-inactive)')!;
+        previous.classList.add('plate-inactive');
         img.classList.remove('plate-inactive');
         links[current].hidden = true;
         links[target].hidden = false;
+        cancelTransition = revealPlate(img, previous, links[target], step);
         number.textContent = String(target + 1).padStart(2, '0');
         current = target;
       } catch {
@@ -121,6 +152,27 @@ const number = (value: number) => String(value).padStart(2, '0');
       }
     };
 
+    // Keep vertical page scrolling, pinch zoom and control taps native.
+    const hero = panel.closest<HTMLElement>('.cover-hero--homepage')!;
+    let start: {x:number; y:number; time:number; id:number} | null = null;
+    hero.addEventListener('pointerdown', (event) => {
+      if (event.pointerType !== 'touch' || !event.isPrimary || (event.target as Element).closest('a,button')) {
+        start = null;
+        return;
+      }
+      start = {x:event.clientX, y:event.clientY, time:event.timeStamp, id:event.pointerId};
+    });
+    hero.addEventListener('pointercancel', () => {start = null;});
+    hero.addEventListener('pointerup', (event) => {
+      if (!start || event.pointerId !== start.id) return;
+      const gesture = resolveLightboxSwipe(
+        {x:event.clientX - start.x, y:event.clientY - start.y},
+        event.timeStamp - start.time,
+        {width:hero.clientWidth, height:hero.clientHeight},
+      );
+      start = null;
+      if (gesture?.type === 'navigate') void change(gesture.direction);
+    });
     dial.hidden = false;
     dial.querySelectorAll('button').forEach((button) => {
       button.addEventListener('click', () => void change(Number(button.dataset.step)));

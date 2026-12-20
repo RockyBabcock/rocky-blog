@@ -141,7 +141,7 @@ You may reorganize layout, improve grouping, change visual hierarchy, refine car
 
 The current homepage data and section structure in `src/pages/index.astro` includes:
 
-1. Compact Search / Shelf / Command utility for viewports below the desktop right-rail breakpoint.
+1. A full-width journal, with the profile and reading tools available on demand at every viewport width.
 2. Featured Editorial Showcase, when real featured / pinned content exists.
 3. Latest Writing, using the existing paginated and mixed-rhythm post list.
 4. Series & Weekly Showcase, when enabled series have content.
@@ -151,9 +151,9 @@ The current homepage data and section structure in `src/pages/index.astro` inclu
 The surrounding shell also includes:
 
 - The cover / hero banner, title treatment, gallery-selected landscape image, crop frames, tonal overlays, and restrained geometric / material details.
-- The left profile / navigation sidebar, with avatar, biography, real article / category / tag counts, social links, navigation and search / command actions.
-- The desktop right utility rail at the existing desktop breakpoint, with quick search, command launcher, Reading Shelf summary, continue-reading history, series progress, top categories and archive-year summaries.
-- A compact utility replacement at narrower widths, so essential discovery actions do not disappear when the right rail is hidden.
+- The left menu opens the author profile, a numbered index of the sections on this page, site navigation and search / command actions.
+- The bookmark in the header opens the right reading drawer across routes. Keep the full shelf link, saved articles, reading history, series progress, category and archive shortcuts.
+- Keep the reading surface in place when a drawer opens. Preserve touch dismissal, Escape and keyboard focus return.
 
 The article, category, tag, archive, series / weekly, shelf, About, search, settings, navigation, language-switching, and reader experiences must remain accessible.
 
@@ -171,7 +171,7 @@ Inspect and reuse the existing implementation before creating new primitives.
 - `src/components/home/SeriesShowcase.astro` and `SeriesShowcaseProgress.tsx` — series cards and local reading progress.
 - `src/components/home/ExploreTopics.astro` — category discovery and weighted tag cloud.
 - `src/components/home/EditorialTimeline.astro` — archive timeline preview.
-- `src/components/home/HomeCompactUtility.tsx`, `HomeRightRail.astro`, and `RightRailWidgets.tsx` — search, shelf, recent reading, and utility rail.
+- `src/components/layout/MobileDrawer.astro`, `src/components/home/HomeRightRail.astro` and `RightRailWidgets.tsx` — both drawers and local reading state.
 - `src/components/layout/HomeInfo.astro` and `HomeSider.astro` — profile, statistics, navigation, and sidebar behavior.
 - `src/layouts/TwoColumnLayout.astro` and `src/layouts/Layout.astro` — page composition and shared shell.
 - `src/components/layout/Header.astro` and `Navigator.astro` — global header and navigation.
@@ -180,7 +180,7 @@ Inspect and reuse the existing implementation before creating new primitives.
 ### Styles and tokens
 
 - `src/styles/index.css` — CSS import entry and style-layer order.
-- `src/styles/components/home-editorial.css` — homepage editorial composition, featured bento, compact rows, and right rail.
+- `src/styles/components/journal.css`, `home-editorial.css` and `drawer.css` — wide spreads, writing index, typography and drawer motion.
 - `src/styles/theme/editorial-system.css` — editorial surfaces, kicker styles, fine rules, watermark details, and celestial / botanical primitives.
 - `src/styles/theme/index.css` and `src/styles/theme/shadcn.css` — existing theme variables and semantic color tokens.
 - `src/styles/global/motion.css`, `src/styles/global/animate.css`, and motion-related component styles — existing animation and reduced-motion behavior.
@@ -261,7 +261,7 @@ Improve both desktop and compact utility experiences.
 - Make profile, avatar, author name, description, social links, statistics, and navigation feel like one cohesive identity panel.
 - Improve active navigation state, nested navigation, section separators, icon alignment, and micro labels.
 - Present search, command palette, Reading Shelf, recent history, series progress, category summary, and archive summary in a clear, compact information hierarchy.
-- Preserve the desktop rail behavior at its current breakpoint and the compact search / shelf / command utility below it.
+- Keep the homepage wide. Open both sidebars on demand. Spend engineering effort on reading, navigation and motion. Avoid engineering demos, lab panels and diagnostics on the journal.
 - Do not make important functionality available only on hover.
 - Do not remove utilities to create visual calm; refine their density and grouping.
 
@@ -323,7 +323,7 @@ Design and inspect at representative widths, including:
 - Tablet and small laptop: around 768–1024px.
 - Mobile: 390px and 320px.
 
-Use existing breakpoints and layout rules where possible. The homepage's right utility rail appears only at its existing wide-screen breakpoint; below it, compact search / shelf / command controls provide access to those actions.
+Reuse the existing breakpoints. Keep the same drawer actions at small widths and preserve the article table of contents.
 
 Requirements:
 

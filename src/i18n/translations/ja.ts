@@ -263,6 +263,9 @@ export const uiStrings: UIStrings = {
   'homeInfo.greetingNight': '夜更かしはほどほどに',
 
   // ── ドロワー ──────────────────────────────────────────────────
+  'drawer.openIndex': '著者と今号の目次',
+  'drawer.index': '今号の目次',
+  'drawer.reading': '読書記録',
   'drawer.navMenu': 'ナビゲーションメニュー',
   'drawer.close': 'メニューを閉じる',
   'drawer.openMenu': 'メニューを開く',

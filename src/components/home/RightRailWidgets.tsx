@@ -7,6 +7,7 @@ import { computeSeriesProgress, type SeriesRouteItem } from '@lib/series-progres
 import { showToast } from '@lib/toast';
 import { cn } from '@lib/utils';
 import { useStore } from '@nanostores/react';
+import { $isReadingOpen } from '@store/modal';
 import { $readingHistory, clearAllReadingHistory, initReadingHistory, removeReadingItem } from '@store/reading-history';
 import { $savedArticles, initSavedArticles, removeSavedArticleItem } from '@store/saved-articles';
 import { useEffect, useMemo, useState } from 'react';
@@ -27,7 +28,13 @@ interface RightRailWidgetsProps {
 export default function RightRailWidgets({ locale, seriesList }: RightRailWidgetsProps) {
   const { t } = useTranslation(locale);
   const isMounted = useIsMounted();
+  const [showHistory, setShowHistory] = useState(false);
+  const [confirmClear, setConfirmClear] = useState(false);
+  const readingOpen = useStore($isReadingOpen);
   const history = useStore($readingHistory);
+  useEffect(() => {
+    if (!readingOpen) setConfirmClear(false);
+  }, [readingOpen]);
   const savedArticles = useStore($savedArticles);
   const [activeSeriesSlug, setActiveSeriesSlug] = useState(seriesList[0]?.slug ?? '');
 
@@ -36,7 +43,7 @@ export default function RightRailWidgets({ locale, seriesList }: RightRailWidget
     initSavedArticles();
   }, []);
 
-  const visibleHistory = isMounted ? history.slice(0, 2) : [];
+  const visibleHistory = isMounted ? history.slice(0, showHistory ? history.length : 3) : [];
   const enrichedSaved = useMemo(
     () => (isMounted ? enrichSavedArticles(savedArticles, history) : []),
     [savedArticles, history, isMounted],
@@ -55,13 +62,13 @@ export default function RightRailWidgets({ locale, seriesList }: RightRailWidget
   const shelfHref = localizedPath('/shelf', locale);
 
   const handleClearAll = async () => {
+    setConfirmClear(false);
     clearAllReadingHistory();
     await showToast('success', t('history.cleared'));
   };
 
   return (
     <div className="flex flex-col gap-3.5">
-      {/* 2. Unified Reading Companion Sheet (Shelf + Continue Reading + Series Progress) */}
       <div className="rail-panel">
         {/* Reading Shelf */}
         <section className="rail-section" aria-label={t('shelf.railTitle')} data-rail-reading-shelf>
@@ -108,7 +115,7 @@ export default function RightRailWidgets({ locale, seriesList }: RightRailWidget
                       type="button"
                       onClick={() => removeSavedArticleItem(item.slug, item.locale)}
                       aria-label={`${t('shelf.remove')}: ${item.title}`}
-                      className="text-muted-foreground/70 hover:text-foreground -mt-0.5 -mr-0.5 flex size-5 shrink-0 items-center justify-center rounded transition-colors"
+                      className="text-muted-foreground hover:text-foreground -mt-1 -mr-1 flex size-8 shrink-0 items-center justify-center rounded transition-colors"
                     >
                       <Icon icon="ri:close-line" className="size-3.5" aria-hidden="true" />
                     </button>
@@ -131,15 +138,20 @@ export default function RightRailWidgets({ locale, seriesList }: RightRailWidget
             {visibleHistory.length > 0 && (
               <button
                 type="button"
-                onClick={() => void handleClearAll()}
+                onClick={() => setConfirmClear(!confirmClear)}
                 data-clear-history
                 className="text-muted-foreground hover:text-primary text-[11px] font-normal transition-colors"
               >
-                {t('history.clearAll')}
+                {confirmClear ? t('shelf.clearCancel') : t('history.clearAll')}
               </button>
             )}
           </div>
 
+          {confirmClear && visibleHistory.length > 0 && (
+            <button type="button" className="confirm-history" onClick={() => void handleClearAll()}>
+              {t('shelf.clearConfirmAction')} · {t('history.title')}
+            </button>
+          )}
           {visibleHistory.length > 0 ? (
             <ul className="flex flex-col gap-2">
               {visibleHistory.map((item) => {
@@ -147,7 +159,7 @@ export default function RightRailWidgets({ locale, seriesList }: RightRailWidget
                 const timeToken = getRelativeTimeToken(item.lastReadAt);
                 const timeText =
                   timeToken.count !== undefined ? t(timeToken.key, { count: timeToken.count }) : t(timeToken.key);
-                const resumeHref = item.scrollY > 40 ? `${item.url}?resume=1` : item.url;
+                const resumeHref = !completed && item.scrollY > 40 ? `${item.url}?resume=1` : item.url;
 
                 return (
                   <li
@@ -165,7 +177,7 @@ export default function RightRailWidgets({ locale, seriesList }: RightRailWidget
                         type="button"
                         onClick={() => removeReadingItem(item.slug)}
                         aria-label={`${t('history.removeItem')}: ${item.title}`}
-                        className="text-muted-foreground/70 hover:text-foreground -mt-0.5 -mr-0.5 flex size-5 shrink-0 items-center justify-center rounded transition-colors"
+                        className="text-muted-foreground hover:text-foreground -mt-1 -mr-1 flex size-8 shrink-0 items-center justify-center rounded transition-colors"
                       >
                         <Icon icon="ri:close-line" className="size-3.5" aria-hidden="true" />
                       </button>
@@ -175,7 +187,7 @@ export default function RightRailWidgets({ locale, seriesList }: RightRailWidget
                         {completed ? t('history.completed') : t('history.progress', { percent: item.progress })} · {timeText}
                       </span>
                       <a href={resumeHref} className="text-primary shrink-0 font-medium hover:underline">
-                        {t('history.continueReading')}
+                        {completed ? t('shelf.readAgain') : t('history.continueReading')}
                       </a>
                     </div>
                     <div className="bg-muted h-1 w-full overflow-hidden rounded-full" aria-hidden="true">
@@ -192,13 +204,23 @@ export default function RightRailWidgets({ locale, seriesList }: RightRailWidget
             <div className="empty-state-plate !gap-1.5 !px-3 !py-2.5 text-xs">
               <p className="text-muted-foreground leading-relaxed">{t('home.railHistoryEmptyHint')}</p>
               <a
-                href="#home-content"
+                href={`${localizedPath('/', locale)}#home-content`}
                 className="text-primary inline-flex w-fit items-center gap-0.5 font-medium hover:underline"
               >
                 <span>{t('home.railStartExplore')}</span>
                 <Icon icon="ri:arrow-right-s-line" className="size-3.5" aria-hidden="true" />
               </a>
             </div>
+          )}
+          {isMounted && history.length > 3 && (
+            <button
+              type="button"
+              className="history-more"
+              aria-expanded={showHistory}
+              onClick={() => setShowHistory(!showHistory)}
+            >
+              {showHistory ? t('common.collapse') : `${t('series.viewAll')} (${history.length})`}
+            </button>
           )}
         </section>
 

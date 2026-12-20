@@ -1,13 +1,16 @@
 /* The cover and colophon frame one continuous sheet. */
-.journal-home {
+.journal-home,
+.drawer-sheet {
   --copper: #945638;
   --paper: #faf8f2;
   --rule: 1px solid hsl(var(--foreground) / 0.22);
+}
+.journal-home {
   --gutter: clamp(1rem, 2.6vw, 2.5rem);
   background: var(--paper);
   color: hsl(var(--foreground));
 }
-.dark .journal-home {
+.dark :is(.journal-home, .drawer-sheet) {
   --paper: #18201f;
   --copper: #efb88d;
 }
@@ -300,44 +303,6 @@
     display: none;
   }
 }
-html:has(#reading-drawer[open]) {
-  overflow: hidden;
-}
-#reading-drawer {
-  margin: 0 0 0 auto;
-  padding: 1.4rem;
-  width: min(100%, 27rem);
-  height: 100dvh;
-  max-height: none;
-  max-width: none;
-  background: var(--paper);
-  color: inherit;
-  overscroll-behavior: contain;
-}
-#reading-drawer::backdrop {
-  background: rgb(8 21 17 / 0.48);
-}
-#reading-drawer .rail-panel {
-  background: transparent;
-  border: none;
-  box-shadow: none;
-  padding: 0;
-}
-#reading-drawer form {
-  padding-bottom: 1rem;
-  border-bottom: var(--rule);
-}
-@media (prefers-reduced-motion: no-preference) {
-  #reading-drawer[open] {
-    animation: drawer-in 0.24s ease-out;
-  }
-  @keyframes drawer-in {
-    from {
-      transform: translateX(100%);
-    }
-  }
-}
-
 @media (min-width: 993px) {
   #site-header:not(.with-background) {
     background: linear-gradient(rgb(10 17 20 / 0.62), rgb(10 17 20 / 0.54) 76%, transparent);

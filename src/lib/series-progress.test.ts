@@ -54,6 +54,8 @@ describe('series-progress computation', () => {
     assert.equal(summary.inProgressCount, 1);
     assert.equal(summary.percent, 33);
     assert.equal(summary.hasStarted, true);
+    assert.equal(summary.recommendedItem?.href, '/post/weekly/issue-2?resume=1');
+    assert.equal(SERIES_ITEMS[1].href, '/post/weekly/issue-2');
     assert.deepEqual(summary.completedSlugs, ['weekly/issue-1']);
     assert.equal(summary.recommendedItem?.slug, 'weekly/issue-2');
   });

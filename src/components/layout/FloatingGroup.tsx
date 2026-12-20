@@ -17,7 +17,7 @@ import { useTranslation } from '@hooks/useTranslation';
 import { getScrollBehavior } from '@lib/motion-level';
 import { cn } from '@lib/utils';
 import { useStore } from '@nanostores/react';
-import { $isDrawerOpen, $isSettingsOpen, openModal, toggleSettings } from '@store/modal';
+import { $isDrawerOpen, $isReadingOpen, $isSettingsOpen, openModal, toggleSettings } from '@store/modal';
 import { initSettings, scrollProgressEnabled } from '@store/settings';
 import { AnimatePresence, type MotionValue, m, useScroll, useSpring, type Variants } from 'motion/react';
 import { useEffect, useState } from 'react';
@@ -134,6 +134,7 @@ export default function FloatingGroup() {
   const isMounted = useIsMounted();
   // Phones and tablets start folded so the stack does not cover the text being read.
   const [isExpanded, setIsExpanded] = useState(false);
+  const isReadingOpen = useStore($isReadingOpen);
   const isDrawerOpen = useStore($isDrawerOpen);
   const isSettingsOpen = useStore($isSettingsOpen);
   const showProgress = useStore(scrollProgressEnabled);
@@ -154,7 +155,7 @@ export default function FloatingGroup() {
   if (!isMounted) return null;
 
   // Hide when drawer is open
-  const isHidden = isDrawerOpen;
+  const isHidden = isDrawerOpen || isReadingOpen;
 
   return (
     <LazyMotionProvider>
