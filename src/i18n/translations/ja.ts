@@ -65,6 +65,8 @@ export const uiStrings: UIStrings = {
   'post.postList': '投稿',
   'post.featuredCategories': 'おすすめのカテゴリー',
   'post.yearPosts': '{count}件の投稿',
+  'post.timeLeft': '残り約{time}分',
+  'post.nextSection': '次の節',
   'post.readingTime': '{time}分で読み終えます',
   'post.wordCount': '{count}文字',
   'post.publishedAt': '公開日: {date}',
@@ -271,7 +273,7 @@ export const uiStrings: UIStrings = {
   'drawer.openMenu': 'メニューを開く',
 
   // ── 概要パネル ───────────────────────────────────────────
-  'summary.description': '概要',
+  'summary.description': 'はじめに',
 
   // ── 最新記事 ────────────────────────────────────────────
   'post.latestPosts': '最新記事',

@@ -7,7 +7,7 @@
  */
 
 import { getScrollBehavior } from '@lib/motion-level';
-import { calculateScrollProgress } from '@lib/reading-history';
+import { calculateScrollProgress, isEntryCompleted } from '@lib/reading-history';
 import { $readingHistory, initReadingHistory, recordReadingEntry } from '@store/reading-history';
 
 let cleanupCurrent: (() => void) | null = null;
@@ -28,25 +28,44 @@ function initTrackerForCurrentPost(): void {
 
   initReadingHistory();
 
-  // Restore saved scrollY when arriving via "Continue Reading" (?resume=1)
+  // Capture the return point before recording this visit. A normal visit offers
+  // a choice. Only explicit shelf links restore automatically.
   const currentUrl = new URL(window.location.href);
-  if (currentUrl.searchParams.get('resume') === '1') {
-    const existing = $readingHistory.get().find((entry) => entry.slug === slug);
+  const existing = $readingHistory.get().find((entry) => entry.slug === slug && entry.locale === locale);
+  const autoResume = currentUrl.searchParams.get('resume') === '1';
+  const resume = marker.querySelector<HTMLButtonElement>('[data-resume-here]');
+  const article = marker.querySelector('article.prose');
+  const controller = new AbortController();
+  const restore = () => {
+    if (existing && existing.scrollY > 40) window.scrollTo({ top: existing.scrollY, behavior: getScrollBehavior() });
+  };
+  if (autoResume) {
     currentUrl.searchParams.delete('resume');
     window.history.replaceState(window.history.state, '', `${currentUrl.pathname}${currentUrl.search}${currentUrl.hash}`);
-    if (existing && existing.scrollY > 40) {
-      requestAnimationFrame(() => {
-        window.scrollTo({ top: existing.scrollY, behavior: getScrollBehavior() });
-      });
-    }
+    requestAnimationFrame(() => {
+      if (marker.isConnected && !controller.signal.aborted) restore();
+    });
+  } else if (resume && existing && !isEntryCompleted(existing) && existing.scrollY > 40 && !currentUrl.hash) {
+    resume.hidden = false;
+    const percent = resume.querySelector('span');
+    if (percent) percent.textContent = `${existing.progress}%`;
+    resume.addEventListener(
+      'click',
+      () => {
+        restore();
+        resume.hidden = true;
+      },
+      { signal: controller.signal },
+    );
   }
 
   const cleanPathname = currentUrl.pathname;
 
   const saveSnapshot = () => {
     const scrollY = window.scrollY;
-    const docEl = document.documentElement;
-    const progress = calculateScrollProgress(scrollY, docEl.scrollHeight, window.innerHeight);
+    // Recommended posts and the footer are outside the reading surface.
+    const end = article ? article.getBoundingClientRect().bottom + scrollY : document.documentElement.scrollHeight;
+    const progress = calculateScrollProgress(scrollY, end, window.innerHeight);
     recordReadingEntry({
       slug,
       url: cleanPathname,
@@ -54,7 +73,8 @@ function initTrackerForCurrentPost(): void {
       locale,
       category,
       progress,
-      scrollY,
+      // A quick glance at the cover should not erase an unfinished reading position.
+      scrollY: scrollY <= 40 && existing && !isEntryCompleted(existing) ? existing.scrollY : scrollY,
       isEncrypted,
     });
   };
@@ -94,6 +114,7 @@ function initTrackerForCurrentPost(): void {
   window.addEventListener('pagehide', saveSnapshot);
 
   cleanupCurrent = () => {
+    controller.abort();
     if (timer) clearTimeout(timer);
     document.removeEventListener('astro:before-preparation', flushPending);
     document.removeEventListener('click', onShelfOpen, true);

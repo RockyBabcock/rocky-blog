@@ -67,7 +67,7 @@ const leadMeta = leadPost ? resolvePostMeta(leadPost) : null;
 
       <article class="featured-lead-card">
         <figure>
-          <a href={leadMeta.href} tabindex="-1" aria-hidden="true" style={leadMeta.lqip.style} class={leadMeta.lqip.class}>
+          <a href={leadMeta.href} data-photo-key={leadPost.slug} tabindex="-1" aria-hidden="true" style={leadMeta.lqip.style} class={leadMeta.lqip.class}>
             <ResponsiveImage src={leadMeta.cover} maxWidth={1440} sizes="(max-width: 800px) 92vw, (max-width: 1440px) 54vw, 740px" loading="eager" decoding="async" alt="" class="h-full w-full object-cover" />
           </a>
           {leadMeta.entry && <figcaption><a href={leadMeta.entry.sourceUrl}>Plate 01 — {leadMeta.entry.photographer} / {leadMeta.entry.provider}</a></figcaption>}

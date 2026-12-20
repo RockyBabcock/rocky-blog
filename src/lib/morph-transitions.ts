@@ -22,11 +22,49 @@ function morphElements(root: ParentNode): NodeListOf<HTMLElement> {
 
 function isOnScreen(element: Element): boolean {
   const rect = element.getBoundingClientRect();
-  return rect.bottom > 0 && rect.right > 0 && rect.top < window.innerHeight && rect.left < window.innerWidth;
+  return (
+    rect.width > 0 &&
+    rect.height > 0 &&
+    rect.bottom > 0 &&
+    rect.right > 0 &&
+    rect.top < window.innerHeight &&
+    rect.left < window.innerWidth
+  );
 }
 
 function unname(element: HTMLElement): void {
   element.style.viewTransitionName = 'none';
+}
+
+// Keep the framed photograph intact (including the cover scrim and its credit).
+// Never pair two cards or two headers, even when translations share a slug.
+const PHOTO = 'journal-photo';
+const PHOTO_SELECTOR = '[data-photo-key]';
+
+function visiblePlate(element: HTMLElement) {
+  return !element.closest('[hidden], [inert]') && isOnScreen(element);
+}
+
+function pairPhoto(incoming: Document, traverse: boolean): HTMLElement | undefined {
+  const current = document.querySelectorAll<HTMLElement>(PHOTO_SELECTOR);
+  for (const plate of current) unname(plate);
+  if (isMotionDisabled() || document.documentElement.classList.contains('focus-mode')) return;
+  const targets = Array.from(incoming.querySelectorAll<HTMLElement>(PHOTO_SELECTOR));
+  for (const plate of current) {
+    const key = plate.dataset.photoKey;
+    if (!key || !visiblePlate(plate) || !plate.querySelector('img')?.naturalWidth) continue;
+    const target = targets.find(
+      (other) =>
+        other.dataset.photoKey === key &&
+        other.classList.contains('cover-hero') !== plate.classList.contains('cover-hero') &&
+        // A history traversal restores an issue from the archive before the swap.
+        (!other.closest('[hidden], [inert]') || (traverse && other.closest('.issue-print'))),
+    );
+    if (!target) continue;
+    plate.style.viewTransitionName = PHOTO;
+    target.style.viewTransitionName = PHOTO;
+    return target;
+  }
 }
 
 /**
@@ -36,13 +74,16 @@ function unname(element: HTMLElement): void {
  * translates, and the image pair (laid out at the final width) scales from its top-left corner.
  * Old and new images are sized from the group width alone, so the result is pixel-identical.
  */
-function compositeGroupMorphs(): void {
+function compositeGroupMorphs(transition: ViewTransition): void {
+  const replacements: Animation[] = [];
   for (const animation of document.getAnimations()) {
     const effect = animation.effect;
     if (!(effect instanceof KeyframeEffect)) continue;
     const group = effect.pseudoElement;
     if (!group?.startsWith('::view-transition-group(') || group === '::view-transition-group(root)') continue;
 
+    // Photos change aspect ratio. Let the UA interpolate their crop in both axes.
+    if (group === `::view-transition-group(${PHOTO})`) continue;
     const [from, to] = effect.getKeyframes();
     const fromWidth = Number.parseFloat(String(from?.width));
     const toWidth = Number.parseFloat(String(to?.width));
@@ -52,22 +93,38 @@ function compositeGroupMorphs(): void {
     const timing: KeyframeAnimationOptions = { duration, delay, easing: from.easing ?? 'linear', fill: 'both' };
     const target = effect.target ?? document.documentElement;
     animation.cancel();
-    target.animate([{ transform: from.transform }, { transform: to.transform }], { ...timing, pseudoElement: group });
-    target.animate([{ transform: `scale(${fromWidth / toWidth})` }, { transform: 'none' }], {
-      ...timing,
-      pseudoElement: group.replace('-group(', '-image-pair('),
-    });
+    replacements.push(
+      target.animate([{ transform: from.transform }, { transform: to.transform }], { ...timing, pseudoElement: group }),
+    );
+    replacements.push(
+      target.animate([{ transform: `scale(${fromWidth / toWidth})` }, { transform: 'none' }], {
+        ...timing,
+        pseudoElement: group.replace('-group(', '-image-pair('),
+      }),
+    );
   }
+  // fill:both keeps animations alive even after the pseudo-elements disappear.
+  const release = () => {
+    for (const animation of replacements) animation.cancel();
+  };
+  void transition.finished.then(release, release);
 }
 
 export function setupMorphTransitions(): void {
   let pairs = new Set<string>();
+  let incomingPhoto: HTMLElement | undefined;
+  let traversing = false;
+  let generation = 0;
 
   document.addEventListener('astro:before-preparation', (event) => {
     const load = event.loader;
     // Decide the pairs once the next page is fetched but before the old-state snapshot.
     event.loader = async () => {
       await load();
+      if (event.signal.aborted) return;
+      generation++;
+      traversing = event.navigationType === 'traverse';
+      incomingPhoto = pairPhoto(event.newDocument, traversing);
       const incoming = new Set(Array.from(morphElements(event.newDocument), (element) => element.dataset.morph));
       pairs = new Set();
       for (const element of morphElements(document)) {
@@ -81,6 +138,12 @@ export function setupMorphTransitions(): void {
 
   document.addEventListener('astro:before-swap', (event) => {
     const transition = event.viewTransition;
+    const photo = incomingPhoto;
+    const current = generation;
+    const clearPhoto = () => {
+      if (photo && generation === current) unname(photo);
+    };
+    void transition.finished.then(clearPhoto, clearPhoto);
     const stopReducedTransition = () => {
       if (isMotionDisabled()) transition.skipTransition();
     };
@@ -89,7 +152,7 @@ export function setupMorphTransitions(): void {
     void transition.finished.then(unsubscribe, unsubscribe);
     transition.ready
       .then(() => {
-        if (!isMotionDisabled()) compositeGroupMorphs();
+        if (!isMotionDisabled()) compositeGroupMorphs(transition);
       })
       .catch(() => {});
     for (const element of morphElements(event.newDocument)) {
@@ -100,6 +163,13 @@ export function setupMorphTransitions(): void {
 
   // The new DOM is in place and scroll is restored; the new-state snapshot is still to come.
   document.addEventListener('astro:after-swap', () => {
+    // Astro restores history via scrollTo(x, y), which can inherit smooth CSS
+    // scrolling. Land at the stored position *before* measuring the returning plate.
+    if (traversing && Number.isFinite(history.state?.scrollY)) {
+      window.scrollTo({ top: history.state.scrollY, left: history.state.scrollX ?? 0, behavior: 'instant' });
+    }
+    if (incomingPhoto && !visiblePlate(incomingPhoto)) unname(incomingPhoto);
+    incomingPhoto = undefined;
     for (const element of morphElements(document)) {
       if (pairs.has(element.dataset.morph ?? '') && !isOnScreen(element)) unname(element);
     }

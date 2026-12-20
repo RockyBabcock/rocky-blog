@@ -53,7 +53,7 @@ export default function SeriesShowcaseProgress({
         <span
           className={
             isDarkPlate
-              ? 'font-mono text-[11px] font-semibold text-emerald-300 tabular-nums'
+              ? 'font-mono text-[11px] font-semibold text-[#f4c491] tabular-nums'
               : 'text-primary font-mono text-[11px] font-semibold tabular-nums'
           }
         >
@@ -71,7 +71,7 @@ export default function SeriesShowcaseProgress({
         <div
           className={
             isDarkPlate
-              ? 'h-full rounded-full bg-emerald-300 transition-[width] duration-300'
+              ? 'h-full rounded-full bg-[#efbb88] transition-[width] duration-300'
               : 'bg-primary h-full rounded-full transition-[width] duration-300'
           }
           style={{ width: `${summary.percent}%` }}
@@ -82,7 +82,7 @@ export default function SeriesShowcaseProgress({
           href={ctaHref}
           className={
             isDarkPlate
-              ? 'inline-flex items-center gap-1.5 rounded-md border border-emerald-300/35 bg-emerald-400/16 px-3.5 py-1.5 text-xs font-semibold text-emerald-100 transition-colors hover:border-emerald-300/60 hover:bg-emerald-400/24'
+              ? 'inline-flex items-center gap-1.5 rounded-md border border-white/35 bg-white/5 px-3.5 py-1.5 text-xs font-semibold text-[#fcf4e5] transition-colors hover:border-white/65 hover:bg-white/15'
               : 'border-primary/25 bg-primary/10 text-primary hover:border-primary/45 hover:bg-primary/16 inline-flex items-center gap-1.5 rounded-lg border px-3 py-1.5 text-xs font-semibold transition-colors'
           }
         >

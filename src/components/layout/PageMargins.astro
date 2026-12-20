@@ -1,0 +1,160 @@
+---
+import { Icon } from 'astro-icon/components';
+import { getLocaleFromUrl, localizedPath, t } from '@/i18n';
+import './page-margins.css';
+
+interface Props {
+  home?: boolean;
+  article?: boolean;
+}
+
+const { home = false, article = false } = Astro.props;
+const locale = getLocaleFromUrl(Astro.url.pathname);
+---
+
+<page-margins class:list={['page-margins', home && 'home-margins', article && 'article-margins']} data-focus-hide>
+  {home && (
+    <nav class="margin-index" aria-label={t(locale, 'drawer.index')}>
+      <button type="button" data-index-trigger disabled aria-controls="mobile-drawer" aria-expanded="false" aria-haspopup="dialog"
+        aria-label={t(locale, 'drawer.openIndex') + ' · Contents.'} title={t(locale, 'drawer.openIndex')}>
+        <Icon name="ri:menu-2-line" aria-hidden="true" />
+        <em lang="en">Contents.</em>
+      </button>
+      <div data-margin-links></div>
+    </nav>
+  )}
+  <aside class="margin-reading" aria-label={t(locale,'drawer.reading')}>
+    <a data-reading-button href={localizedPath('/shelf',locale)} aria-haspopup="dialog" aria-controls="reading-drawer"
+      aria-expanded="false" title={t(locale, 'shelf.title')} aria-label={t(locale, 'shelf.title') + ' · Reading.'}>
+      <Icon name="ri:bookmark-3-line" aria-hidden="true" />
+      <em lang="en">Reading.</em>
+      <span class="bookmark-total" hidden></span>
+    </a>
+    {article && (
+      <div class="margin-guide">
+        <div class="margin-time" hidden><span></span><i aria-hidden="true"></i></div>
+        <a hidden><span>{t(locale,'post.nextSection')} ↓</span><strong></strong></a>
+      </div>
+    )}
+    {home && (
+      <div class="margin-book">
+        <a href={localizedPath('/shelf',locale)}>{t(locale,'shelf.title')} ↗</a>
+        <svg viewBox="0 0 170 76" fill="none" aria-hidden="true">
+          <circle cx="114" cy="29" r="13" fill="var(--copper)" opacity=".82"/>
+          <g stroke="currentColor" stroke-width=".8" stroke-linejoin="round">
+            <path d="M1 59 22 48 28 49 52 32 57 34 71 26 80 11 89 26 95 27 108 44 121 41 131 45 148 39 169 51"/>
+            <path d="m25 58 23-12 8-9 8 1 16-27-5 22-12 9-13 12m28-33 7 9 9 5 9 13M1 65h168"/>
+            <path d="m6 62 32-6 6 3 33-12 9 4 29-7 10 5 20-7 23 13M18 69h95m6 0h28m-81 4h35" opacity=".6"/>
+            <path d="m64 57 27-3 8-3 24 1 20-4 25 11m-51-2 49 5m-153 0 31-1 30-6" opacity=".45"/>
+          </g>
+        </svg>
+        <a class="margin-resume" hidden>
+          <span>{t(locale,'history.continueReading')} <b></b></span>
+          <strong></strong>
+          <i aria-hidden="true"></i>
+        </a>
+      </div>
+    )}
+  </aside>
+</page-margins>
+
+<script>
+  import { isEntryCompleted } from '@lib/reading-history';
+  import { scrollProgressEnabled } from '@store/settings';
+  import { $isReadingOpen, openModal } from '@store/modal';
+  import { $readingHistory, initReadingHistory } from '@store/reading-history';
+  import { $savedArticles, initSavedArticles } from '@store/saved-articles';
+  import { getLocaleFromUrl, t } from '@/i18n';
+
+  class PageMargins extends HTMLElement {
+    private cleanups: (() => void)[] = [];
+
+    connectedCallback() {
+      const trigger = this.querySelector<HTMLAnchorElement>('[data-reading-button]')!;
+      const badge = trigger.querySelector<HTMLElement>('.bookmark-total')!;
+      const locale = getLocaleFromUrl(location.pathname);
+      const controller = new AbortController();
+      this.cleanups.push(() => controller.abort());
+      trigger.addEventListener('click', (event) => {
+        if (event.metaKey || event.ctrlKey || event.shiftKey || event.altKey || !document.querySelector('#reading-drawer[data-ready]')) return;
+        event.preventDefault();
+        openModal('reading');
+      }, {signal:controller.signal});
+
+      initSavedArticles();
+      this.cleanups.push(
+        $isReadingOpen.subscribe(open => trigger.setAttribute('aria-expanded', String(open))),
+        $savedArticles.subscribe(({length}) => {
+          badge.hidden = !length;
+          badge.textContent = String(length);
+          const name = t(locale, 'shelf.title') + ' · Reading.';
+          trigger.ariaLabel = length ? name + ' · ' + t(locale, 'shelf.countLabel', { count: length }) : name;
+        }),
+      );
+
+      const guide = this.querySelector<HTMLElement>('.margin-guide');
+      const post = document.querySelector<HTMLElement>('[data-reading-post]');
+      if (guide && post) {
+        const wide = matchMedia('(min-width: 1710px) and (min-height: 630px)');
+        const next = guide.querySelector<HTMLAnchorElement>('a')!;
+        const time = guide.querySelector<HTMLElement>('.margin-time')!;
+        const rail = this;
+        const cover = document.querySelector('.cover-hero');
+        const body = post.querySelector('article.prose')!;
+        const headings = [...body.querySelectorAll<HTMLHeadingElement>('.custom-content > h2[id]')];
+        const minutes = Number(post.dataset.minutes);
+        let frame = 0;
+        function update() {
+          frame = 0;
+          if (!wide.matches) return;
+          const top = Math.max(96, (cover?.getBoundingClientRect().bottom ?? 0) + 32);
+          const rect = body.getBoundingClientRect();
+          const fraction = Math.max(0, Math.min(1, (rect.bottom - innerHeight) / Math.max(1, rect.bottom + scrollY - innerHeight)));
+          const left = Math.ceil(fraction * minutes);
+          const heading = headings.find(item => item.getBoundingClientRect().top > 128);
+          rail.style.setProperty('--guide-top', top + 'px');
+          time.hidden = !scrollProgressEnabled.get() || !minutes;
+          time.style.setProperty('--read', (1 - fraction) * 100 + '%');
+          const label = left ? t(locale,'post.timeLeft',{time:left}) : t(locale,'series.statusRead');
+          const text = time.querySelector('span')!;
+          if (text.textContent !== label) text.textContent = label;
+          next.hidden = !heading;
+          if (heading && next.hash !== '#' + encodeURIComponent(heading.id)) {
+            next.href = '#' + encodeURIComponent(heading.id);
+            next.querySelector('strong')!.textContent = heading.textContent.trim();
+          }
+        }
+        const schedule = () => {
+          if (wide.matches && !frame) frame = requestAnimationFrame(update);
+        };
+        const observer = new ResizeObserver(schedule);
+        observer.observe(body);
+        const options = {passive:true, signal:controller.signal};
+        window.addEventListener('scroll',schedule,options);
+        window.addEventListener('resize',schedule,options);
+        this.cleanups.push(scrollProgressEnabled.subscribe(schedule), () => {
+          observer.disconnect();
+          cancelAnimationFrame(frame);
+        });
+      }
+
+      const resume = this.querySelector<HTMLAnchorElement>('.margin-resume');
+      if (!resume) return;
+      initReadingHistory();
+      this.cleanups.push($readingHistory.subscribe(entries => {
+        const last = entries.find(item => !isEntryCompleted(item) && item.scrollY > 40 && /^\/[^/\\]/.test(item.url));
+        resume.hidden = !last;
+        if (!last) return;
+        resume.href = last.url + '?resume=1';
+        resume.querySelector('b')!.textContent = last.progress + '%';
+        resume.querySelector('strong')!.textContent = last.title;
+        resume.style.setProperty('--read', last.progress + '%');
+      }));
+    }
+
+    disconnectedCallback() {
+      for (const stop of this.cleanups.splice(0)) stop();
+    }
+  }
+  customElements.define('page-margins', PageMargins);
+</script>

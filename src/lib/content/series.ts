@@ -13,13 +13,14 @@ import { getPostLastCategory, getPostsByCategory } from './posts';
  * 获取文章所属系列的所有文章（基于最深层分类）
  * @param post 当前文章
  * @param locale 可选 locale 过滤
- * @returns 系列文章列表（按日期排序，最新的在前）
+ * @returns 周刊等指定系列按阅读顺序排列，普通分类保留最新优先。
  */
 export async function getSeriesPosts(post: BlogPost, locale?: string): Promise<BlogPost[]> {
   const lastCategory = getPostLastCategory(post);
   if (!lastCategory.name) return [];
 
-  return await getPostsByCategory(lastCategory.name, locale);
+  const posts = await getPostsByCategory(lastCategory.name, locale);
+  return getEnabledSeries().some((series) => series.categoryName === lastCategory.name) ? [...posts].reverse() : posts;
 }
 
 /**

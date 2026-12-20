@@ -65,6 +65,8 @@ export const uiStrings: UIStrings = {
   'post.postList': 'Posts',
   'post.featuredCategories': 'Featured Categories',
   'post.yearPosts': '{count} posts',
+  'post.timeLeft': '~{time} min left',
+  'post.nextSection': 'Next section',
   'post.readingTime': '{time} min read',
   'post.wordCount': '{count} words',
   'post.publishedAt': 'Published {date}',
@@ -271,7 +273,7 @@ export const uiStrings: UIStrings = {
   'drawer.openMenu': 'Open menu',
 
   // ── Summary Panel ───────────────────────────────────────────
-  'summary.description': 'Summary',
+  'summary.description': 'Introduction',
 
   // ── Latest Posts ────────────────────────────────────────────
   'post.latestPosts': 'Latest Posts',

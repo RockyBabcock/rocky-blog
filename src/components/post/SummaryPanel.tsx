@@ -27,6 +27,7 @@ const SummaryPanelContent = memo(
     return (
       <div
         id="summary-panel-content"
+        aria-hidden={!isExpanded}
         className="grid transition-[grid-template-rows] duration-300 ease-out"
         style={{ gridTemplateRows: isExpanded ? '1fr' : '0fr' }}
       >
@@ -36,9 +37,12 @@ const SummaryPanelContent = memo(
             <span className="sr-only">{summary}</span>
 
             {/* 视觉展示 - 通过 ref 直接更新 DOM，避免频繁重渲染 */}
-            <p aria-hidden="true">
-              <span ref={textRef} />
-              {isTyping && <span className="typewriter-cursor" />}
+            <p aria-hidden="true" className="grid">
+              {isTyping && <span className="invisible col-start-1 row-start-1">{summary}</span>}
+              <span className="col-start-1 row-start-1">
+                <span ref={textRef}>{summary}</span>
+                {isTyping && <span className="typewriter-cursor" />}
+              </span>
             </p>
           </div>
         </div>
@@ -59,7 +63,7 @@ export interface SummaryPanelProps {
 }
 
 function SummaryPanel({ summary, typingSpeed = 25, className, locale }: SummaryPanelProps) {
-  const [isExpanded, setIsExpanded] = useState(false);
+  const [isExpanded, setIsExpanded] = useState(true);
   const [isTyping, setIsTyping] = useState(false);
   const hasAnimatedRef = useRef(false);
   const animationRef = useRef<number | null>(null);

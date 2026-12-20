@@ -64,6 +64,8 @@ export const uiStrings = {
   'post.postList': '文章列表',
   'post.featuredCategories': '精选分类',
   'post.yearPosts': '{count} 篇文章',
+  'post.timeLeft': '约剩 {time} 分钟',
+  'post.nextSection': '下一节',
   'post.readingTime': '{time} 分钟阅读',
   'post.wordCount': '{count} 字',
   'post.publishedAt': '发布于 {date}',
@@ -270,7 +272,7 @@ export const uiStrings = {
   'drawer.openMenu': '打开菜单',
 
   // ── Summary Panel ───────────────────────────────────────────
-  'summary.description': '人工摘要',
+  'summary.description': '导读',
 
   // ── Latest Posts ────────────────────────────────────────────
   'post.latestPosts': '最新文章',

@@ -220,14 +220,11 @@ const languagePath = /^\/404(?:\.html)?\/?$/.test(Astro.url.pathname) ? '/' : As
     }
 
     private markSection() {
-      const entries = this.drawer.querySelectorAll<HTMLAnchorElement>('.journal-index a');
-      let current = entries[0];
-      for (const entry of entries) {
-        entry.removeAttribute('aria-current');
-        const heading = document.getElementById(entry.hash.slice(1));
-        if (heading && heading.getBoundingClientRect().top <= innerHeight * 0.35) current = entry;
+      const current = document.querySelector('[data-margin-links] [aria-current]')?.getAttribute('href');
+      for (const entry of this.drawer.querySelectorAll<HTMLAnchorElement>('.journal-index a')) {
+        if (entry.hash === current) entry.setAttribute('aria-current','location');
+        else entry.removeAttribute('aria-current');
       }
-      current?.setAttribute('aria-current', 'location');
     }
 
     private onKeyDown = (event: KeyboardEvent) => {
@@ -351,18 +348,46 @@ const languagePath = /^\/404(?:\.html)?\/?$/.test(Astro.url.pathname) ? '/' : As
       link.href = '#' + heading.id;
       link.append(number, heading.textContent.trim());
       index.append(link);
+      const marginLink = link.cloneNode(true) as HTMLAnchorElement;
+      marginLink.dataset.label = heading.textContent.trim();
+      marginLink.setAttribute('aria-label', number.textContent + ' ' + marginLink.dataset.label);
+      document.querySelector('[data-margin-links]')?.append(marginLink);
     }
     index.hidden = headings.length === 0;
   }
 
+  function trackSection() {
+    const links = document.querySelectorAll<HTMLAnchorElement>('[data-margin-links] a');
+    if (!links.length) return;
+    const headings = Array.from(links, link => document.getElementById(link.hash.slice(1))!);
+    let active = -1;
+    function update() {
+      const next = Math.max(0, headings.findLastIndex(heading => heading.getBoundingClientRect().top <= innerHeight * 0.35));
+      if (next === active) return;
+      links[active]?.removeAttribute('aria-current');
+      links[next].setAttribute('aria-current','location');
+      active = next;
+    }
+    update();
+    window.addEventListener('scroll', update, { passive: true });
+    window.addEventListener('resize', update);
+    return () => {
+      window.removeEventListener('scroll', update);
+      window.removeEventListener('resize', update);
+    };
+  }
+
+  let stopTracking: (() => void) | undefined;
   let controllers: DrawerController[] = [];
   function destroy() {
     for (const controller of controllers) controller.destroy();
+    stopTracking?.();
     controllers = [];
   }
   function init() {
     if (controllers.length || !document.getElementById('mobile-drawer') || !document.getElementById('reading-drawer')) return;
     buildIndex();
+    stopTracking = trackSection();
     controllers = [
       new DrawerController(document.getElementById('mobile-drawer')!, document.getElementById('drawer-overlay')!, document.getElementById('close-drawer')!, $isDrawerOpen, 1),
       new DrawerController(document.getElementById('reading-drawer')!, document.getElementById('reading-overlay')!, document.getElementById('close-reading')!, $isReadingOpen, -1),

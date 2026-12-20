@@ -15,10 +15,12 @@ import CommandPalette from '@components/layout/CommandPalette';
 import FloatingGroup from '@components/layout/FloatingGroup';
 import Header from '@components/layout/Header.astro';
 import MobileDrawer from '@components/layout/MobileDrawer.astro';
+import PageMargins from '@components/layout/PageMargins.astro';
 import SearchDialog from '@components/layout/SearchDialog';
 import ArticleViewers from '@components/markdown/ArticleViewers';
 import SettingsPanel from '@components/settings/SettingsPanel';
 import { Toaster } from '@components/ui/sonner';
+import { stripLocaleFromPath } from '@/i18n';
 
 const { post, siderType, isPostPage, articleTools = true } = Astro.props;
 ---
@@ -28,6 +30,7 @@ const { post, siderType, isPostPage, articleTools = true } = Astro.props;
   <main class="relative z-[1] flex grow flex-col gap-4">
     {(<slot />)}
   </main>
+  {stripLocaleFromPath(Astro.url.pathname) !== '/' && <PageMargins article={isPostPage} />}
   <FloatingGroup client:idle />
   <SettingsPanel client:idle />
   <MobileDrawer type={siderType} post={post} />

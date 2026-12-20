@@ -156,3 +156,92 @@ html:is([data-motion="reduced"], .motion-off) :is(.post-pagination-card, .post-p
     display: none;
   }
 }
+
+/* Article opening: a signed lead-in on the same sheet as the prose. */
+.editorial-paper-surface[data-reading-post] {
+  --ink-copper: #925137;
+  border-radius: 2px;
+  box-shadow: none;
+  background: #faf8f2;
+}
+.dark .editorial-paper-surface[data-reading-post] {
+  --ink-copper: #efb88d;
+  background: #192220;
+}
+.reading-byline {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  column-gap: 1rem;
+  margin-top: 0.4rem;
+}
+.reading-byline a {
+  --sun: var(--ink-copper);
+  display: inline-flex;
+  align-items: baseline;
+  gap: 0.7rem;
+  font: 1.45rem / 1.5 var(--font-editorial-serif);
+}
+.reading-byline a:hover,
+.reading-byline button {
+  color: var(--ink-copper);
+}
+.reading-byline button {
+  min-height: 2.75rem;
+  cursor: pointer;
+  font-size: 0.875rem;
+  font-variant-numeric: tabular-nums;
+}
+.reading-byline button:hover {
+  text-decoration: underline;
+  text-underline-offset: 0.3em;
+}
+[data-reading-post] .article-deck {
+  border: none;
+  border-block: 1px solid hsl(var(--foreground) / 0.22);
+  border-radius: 0;
+  box-shadow: none;
+  background: none;
+}
+[data-reading-post] .article-deck > button {
+  border: none;
+  padding: 0.8rem 0;
+  color: var(--ink-copper);
+}
+.article-deck > button > div,
+.article-deck > button svg {
+  color: var(--ink-copper);
+}
+.article-deck #summary-panel-content > div > div {
+  padding: 0 0 1.3rem;
+}
+.article-deck p {
+  font: 500 clamp(1.15rem, 1.5vw, 1.4rem) / 1.75 var(--font-editorial-display);
+  text-wrap: pretty;
+}
+[data-reading-post] [data-series-context] {
+  background: transparent;
+  padding-inline: 0;
+  border-top: none;
+}
+[data-reading-post] .post-pagination-card {
+  border-radius: 2px;
+  background: none;
+  box-shadow: none;
+}
+[data-reading-post] .custom-content > h2:target {
+  text-decoration-color: var(--ink-copper);
+  border-bottom-color: var(--ink-copper);
+}
+[data-reading-post] .custom-content > :is(h2, h3) {
+  scroll-margin-top: 6rem;
+}
+@media (prefers-reduced-motion: no-preference) {
+  html:not(.motion-off) .reading-byline .sunrise-mark {
+    transition: transform 0.45s var(--ease-out-expo);
+  }
+  html:not(.motion-off) .reading-byline a:is(:hover, :focus-visible) .sunrise-mark {
+    transform: translateY(-3px);
+  }
+}

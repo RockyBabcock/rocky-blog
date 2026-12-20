@@ -9,6 +9,8 @@
   position: fixed;
   inset: 0;
   z-index: 40;
+  /* Release the page as soon as the dialog closes, including during the fade. */
+  pointer-events: none;
   visibility: hidden;
   background: rgb(9 22 20 / 0.44);
   opacity: 0;
@@ -19,6 +21,7 @@
 }
 
 .drawer-overlay.is-open {
+  pointer-events: auto;
   visibility: visible;
   opacity: 1;
   transition:
@@ -371,37 +374,10 @@ html:has(#reading-drawer[data-state="open"]) #mobile-menu-container {
 .journal-pages .editorial-section-title {
   scroll-margin-top: 6rem;
 }
-[data-index-trigger] {
-  display: none;
-}
 @media (min-width: 993px) {
-  [data-index-trigger] {
-    display: grid;
-    place-items: center;
-    width: 2.5rem;
-    height: 2.5rem;
-    flex-shrink: 0;
-    margin-right: 0.55rem;
-    border-radius: 50%;
-    cursor: pointer;
-  }
-  [data-index-trigger]:disabled {
-    visibility: hidden;
-  }
-  [data-index-trigger]:hover {
-    background: color-mix(in srgb, currentColor 14%, transparent);
-  }
   .journal-menu {
     --drawer-handoff: 0ms;
   }
-}
-@media (992px < width <= 1200px) {
-  [data-index-trigger] + .site-logo .logo-text {
-    display: none;
-  }
-}
-[data-reading-button] {
-  position: relative;
 }
 .bookmark-total {
   position: absolute;

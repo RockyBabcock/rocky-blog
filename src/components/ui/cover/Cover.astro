@@ -68,6 +68,7 @@ const archiveSpanLabel = years.length > 1 ? `${Math.min(...years)}–${Math.max(
 ---
 
 <div
+  data-photo-key={data ? bannerKey : undefined}
   class:list={[
     'cover-hero relative z-0 flex overflow-hidden',
     isHomepageHero && 'cover-hero--homepage',
@@ -206,7 +207,7 @@ const archiveSpanLabel = years.length > 1 ? `${Math.min(...years)}–${Math.max(
                   </span>
                   <span class="cover-meta-item">
                     <Icon name="fa6-solid:clock" aria-hidden="true" />
-                    {readState?.text}
+                    {t(locale,'post.readingTime',{time:Math.ceil(readState?.minutes ?? 0)})}
                   </span>
                 </p>
               )}

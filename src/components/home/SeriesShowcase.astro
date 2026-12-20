@@ -1,7 +1,7 @@
 ---
 /**
  * SeriesShowcase — Showcases all real enabled Featured Series on the homepage
- * with visual cover, translated title/description, issue count, latest issue preview,
+ * with visual cover, translated title/description, issue count, browsable issue previews,
  * and hydrated local reading progress (SeriesShowcaseProgress).
  */
 
@@ -11,6 +11,8 @@ import ResponsiveImage from '@components/common/ResponsiveImage.astro';
 import SeriesShowcaseProgress, { type SeriesShowcaseProgressProps } from '@components/home/SeriesShowcaseProgress';
 import { Routes } from '@constants/router';
 import { getEnabledSeries, getPostSlug, getPostsBySeriesSlug, translateSeriesField } from '@lib/content';
+import { parseIssueTitle } from '@lib/content/series-issue';
+import './series-showcase.css';
 import { formatLocalizedDate } from '@lib/date';
 import { getLqipProps } from '@lib/lqip';
 import { getCoverSelectionForKey } from '@lib/media/cover-gallery';
@@ -28,49 +30,41 @@ const enabledSeries = getEnabledSeries();
 
 const seriesCards = (
   await Promise.all(
-    enabledSeries.map(async (series, idx) => {
+    enabledSeries.map(async (series) => {
       const posts = await getPostsBySeriesSlug(series.slug, locale);
       if (posts.length === 0) return null;
-      const latestPost = posts[0];
-      const readingOrderItems: SeriesShowcaseProgressProps['items'] = [...posts].reverse().map((post) => ({
-        slug: getPostSlug(post),
-        title: post.data.title,
-        href: localizedPath(
-          routeBuilder(Routes.Post, { slug: getPostSlug(post), link: post.data.link, title: post.data.title }),
-          locale,
-        ),
-      }));
-      const coverSelection = getCoverSelectionForKey(series.slug);
-      const cover = coverSelection.file;
       const title =
         translateSeriesField(series.slug, 'fullName', series.fullName, locale) ||
         translateSeriesField(series.slug, 'label', series.label, locale) ||
         series.slug;
       const rawDesc = translateSeriesField(series.slug, 'description', series.description, locale);
       const plainDesc = rawDesc.replace(/\s+/g, ' ').trim();
-      const latestHref = localizedPath(
-        routeBuilder(Routes.Post, {
-          slug: getPostSlug(latestPost),
-          link: latestPost.data.link,
-          title: latestPost.data.title,
-        }),
-        locale,
-      );
-
+      const issues = posts.map((post, index) => {
+        const slug = getPostSlug(post);
+        const href = localizedPath(routeBuilder(Routes.Post, { slug, link: post.data.link, title: post.data.title }), locale);
+        const { file, entry } = getCoverSelectionForKey(slug);
+        const { number, headline } = parseIssueTitle(post.data.title);
+        return {
+          slug,
+          href,
+          headline,
+          number: (number ?? String(posts.length - index)).padStart(2, '0'),
+          title: post.data.title,
+          description: post.data.description,
+          date: formatLocalizedDate(post.data.date, locale),
+          cover: file,
+          credit: entry,
+          lqip: getLqipProps(file),
+        };
+      });
+      const readingOrderItems: SeriesShowcaseProgressProps['items'] = issues
+        .map(({ slug, title, href }) => ({ slug, title, href }))
+        .reverse();
       return {
-        slug: series.slug,
-        editionIndex: String(idx + 1).padStart(2, '0'),
-        icon: series.icon || 'ri:newspaper-line',
+        issues,
         title,
         description: plainDesc,
-        cover,
-        photoCredit: coverSelection.entry,
-        lqip: getLqipProps(cover),
         seriesHref: localizedPath(`/${series.slug}`, locale),
-        issueCount: posts.length,
-        latestPostTitle: latestPost.data.title,
-        latestPostDate: formatLocalizedDate(latestPost.data.date, locale),
-        latestHref,
         readingOrderItems,
       };
     }),
@@ -100,79 +94,59 @@ const seriesCards = (
                 <path transform={`translate(490 68) scale(${1+i*0.14})`} vector-effect="non-scaling-stroke" d="M-137 0C-142-42-63-88-12-69S30-35 66-14 122 35 56 54 15 116-59 98-128 57-137 0Z" />
               ))}
             </svg>
-            <a
-              href={series.seriesHref}
-              tabindex="-1"
-              aria-hidden="true"
-              style={series.lqip.style}
-              class={`relative z-10 min-h-[17rem] w-[46%] shrink-0 overflow-hidden border-r border-white/12 md:h-48 md:min-h-0 md:w-full md:border-r-0 md:border-b ${series.lqip.class}`}
-            >
-              <ResponsiveImage
-                src={series.cover}
-                maxWidth={960}
-                sizes="(max-width: 768px) calc(100vw - 32px), 620px"
-                loading="lazy"
-                decoding="async"
-                alt=""
-                class="h-full w-full object-cover transition-transform duration-500 group-hover:scale-[1.035]"
-              />
-              <div class="absolute inset-0 bg-linear-to-t from-[#0b1110]/85 via-[#0e1514]/24 to-[#0b1110]/15" />
-              <span
-                class="pointer-events-none absolute top-3.5 left-3.5 rounded-xs border border-amber-200/35 bg-black/60 px-2 py-0.5 font-mono text-[10px] font-semibold tracking-[0.16em] text-amber-100 uppercase backdrop-blur-xs tabular-nums"
-                aria-hidden="true"
-              >
-                VOL. {series.editionIndex}
-              </span>
-              <div class="absolute bottom-3.5 left-3.5 flex items-center gap-1.5 rounded-xs border border-white/22 bg-black/58 px-2.5 py-1 font-mono text-[11px] font-medium text-white backdrop-blur-xs tabular-nums">
-                <Icon name={series.icon} class="size-3.5 text-emerald-300" aria-hidden="true" />
-                <span>{t(locale, 'series.postCount', { count: series.issueCount })}</span>
-              </div>
-              {series.photoCredit && (
-                <PhotoCredit
-                  photographer={series.photoCredit.photographer}
-                  provider={series.photoCredit.provider}
-                  sourceUrl={series.photoCredit.sourceUrl}
-                  compact
-                  className="absolute right-3 bottom-3.5 z-20 max-w-[calc(100%-8.5rem)]"
-                />
-              )}
-            </a>
-
-            <div class="relative z-10 flex min-w-0 flex-1 flex-col gap-4 p-6 text-white md:p-5">
-              <div class="flex flex-col gap-1.5">
-                <span class="font-mono text-[10px] font-semibold tracking-[0.18em] text-amber-200/80 uppercase">
-                  MONOGRAPH SERIES · {series.editionIndex}
-                </span>
-                <a href={series.seriesHref} class="outline-none">
-                  <h3 class="editorial-display line-clamp-2 text-2xl leading-tight font-bold tracking-[-0.018em] text-white transition-colors group-hover:text-emerald-200 md:text-xl">
-                    {series.title}
-                  </h3>
-                </a>
-                {series.description && (
-                  <p class="line-clamp-2 text-[0.8125rem] leading-relaxed text-white/74">{series.description}</p>
-                )}
-              </div>
-
-              <a
-                href={series.latestHref}
-                class="flex items-center justify-between gap-3 rounded-lg border border-white/12 bg-white/[0.045] px-3.5 py-3 text-xs transition-colors hover:border-emerald-300/40 hover:bg-white/[0.085]"
-              >
-                <div class="flex min-w-0 flex-col gap-0.5">
-                  <span class="font-mono text-[10px] font-semibold tracking-[0.15em] text-emerald-300 uppercase">
-                    {t(locale, 'series.latestIssue')}
-                  </span>
-                  <span class="truncate font-medium text-white/95">{series.latestPostTitle}</span>
+            <div class="issue-prints">
+              {series.issues.map((issue, index) => (
+                <div class="issue-print" inert={index !== 0}>
+                  <a href={issue.href} data-photo-key={issue.slug} tabindex="-1" aria-hidden="true"
+                    style={issue.lqip.style} class={issue.lqip.class}>
+                    <ResponsiveImage src={issue.cover} maxWidth={1120}
+                      sizes="(max-width: 768px) calc(100vw - 32px), 620px"
+                      loading="lazy" decoding="async" alt="" class="h-full w-full object-cover" />
+                  </a>
+                  <span class="issue-folio" aria-hidden="true">Vol. <i>{issue.number}</i></span>
+                  {issue.credit && (
+                    <PhotoCredit photographer={issue.credit.photographer} provider={issue.credit.provider}
+                      sourceUrl={issue.credit.sourceUrl} link compact className="absolute right-4 bottom-4 z-10" />
+                  )}
                 </div>
-                <span class="shrink-0 font-mono text-[11px] text-white/65 tabular-nums">{series.latestPostDate}</span>
-              </a>
-
-              <SeriesShowcaseProgress
-                client:visible
-                locale={locale}
-                items={series.readingOrderItems}
-                seriesHref={series.seriesHref}
-                variant="dark-plate"
-              />
+              ))}
+            </div>
+            <div class="issue-sheet">
+              <div class="issue-masthead">
+                <a href={series.seriesHref}><h3 class="editorial-display">{series.title}</h3></a>
+                <span>{t(locale, 'series.postCount', { count: series.issues.length })}</span>
+              </div>
+              {series.description && <p class="issue-intro">{series.description}</p>}
+              {series.issues.length > 1 && (
+                <div class="issue-picker" role="group" aria-label={t(locale, 'post.seriesNavigation')} hidden>
+                  <button type="button" data-issue-step="-1" aria-label={t(locale,'post.seriesPrev')}>
+                    <Icon name="ri:arrow-left-line" aria-hidden="true" />
+                  </button>
+                  <div class="issue-numbers">
+                    {[...series.issues].reverse().map((issue, index) => (
+                      <button type="button" aria-label={issue.number + ' · ' + issue.title} title={issue.title}
+                        data-issue={series.issues.length - index - 1} aria-pressed={index === series.issues.length - 1}>
+                        {issue.number}
+                      </button>
+                    ))}
+                  </div>
+                  <button type="button" data-issue-step="1" aria-label={t(locale,'post.seriesNext')}>
+                    <Icon name="ri:arrow-right-line" aria-hidden="true" />
+                  </button>
+                </div>
+              )}
+              <div class="issue-proofs" aria-live="polite" aria-atomic="true">
+                {series.issues.map((issue,index) => (
+                  <a href={issue.href} class="issue-proof" inert={index !== 0}>
+                    <span class="issue-imprint">Vol. {issue.number} · {issue.date} {index === 0 && ' · ' + t(locale,'series.latestIssue')}</span>
+                    <strong>{issue.headline}</strong>
+                    {issue.description && <p>{issue.description}</p>}
+                    <span class="issue-open">{t(locale,'series.readIssue')} <span aria-hidden="true">↗</span></span>
+                  </a>
+                ))}
+              </div>
+              <SeriesShowcaseProgress client:visible locale={locale} items={series.readingOrderItems}
+                seriesHref={series.seriesHref} variant="dark-plate" />
             </div>
           </article>
         ))}
@@ -180,3 +154,82 @@ const seriesCards = (
     </section>
   )
 }
+
+<script>
+  import { resolveLightboxSwipe } from '@lib/lightbox-gestures';
+  import { isMotionDisabled } from '@lib/motion-level';
+
+  function selectIssue(band: HTMLElement, index: number) {
+    for (const selector of ['.issue-proof', '.issue-print']) {
+      band.querySelectorAll<HTMLElement>(selector).forEach((item, i) => {item.inert = i !== index;});
+    }
+    for (const button of band.querySelectorAll<HTMLElement>('[data-issue]')) {
+      button.setAttribute('aria-pressed', String(Number(button.dataset.issue) === index));
+    }
+  }
+
+  function bindSeries(band: HTMLElement) {
+    const picker = band.querySelector<HTMLElement>('.issue-picker');
+    if (!picker || !picker.hidden) return;
+    const buttons = [...picker.querySelectorAll<HTMLButtonElement>('[data-issue]')].reverse();
+    const prints = band.querySelectorAll<HTMLElement>('.issue-print');
+    const proofs = band.querySelectorAll<HTMLElement>('.issue-proof');
+    let current = buttons.findIndex(button => button.getAttribute('aria-pressed') === 'true');
+    function turn(index: number, direction: number, focus = false) {
+      const next = (index + buttons.length) % buttons.length;
+      if (next === current) return;
+      current = next;
+      selectIssue(band, next);
+      const button = buttons[next];
+      if (focus) button.focus({preventScroll:true});
+      const strip = button.parentElement!;
+      strip.scrollLeft = button.offsetLeft - (strip.clientWidth - button.offsetWidth) / 2;
+      for (const item of [...prints, ...proofs]) {
+        for (const animation of item.getAnimations()) animation.cancel();
+      }
+      if (isMotionDisabled()) return;
+      const side = Math.sign(direction);
+      const inset = side > 0 ? 'inset(0 0 0 12%)' : 'inset(0 12% 0 0)';
+      const timing = {duration: 410, easing: 'cubic-bezier(.2,.65,.22,1)'};
+      prints[next].animate([{clipPath:inset,opacity:.45},
+        {clipPath:'inset(0)', opacity:1}], timing);
+      proofs[next].animate([{opacity:.25, transform:'translateX(' + side * 12 + 'px)'},{opacity:1,transform:'none'}],timing);
+    }
+    picker.hidden = false;
+    picker.addEventListener('click', event => {
+      const button = (event.target as Element).closest('button');
+      if (!button) return;
+      const index = Number(button.dataset.issue ?? current - Number(button.dataset.issueStep));
+      turn(index, current - index);
+    });
+    picker.addEventListener('keydown', event => {
+      if (event.key !== 'ArrowRight' && event.key !== 'ArrowLeft') return;
+      event.preventDefault();
+      const step = event.key === 'ArrowRight' ? 1 : -1;
+      turn(current - step, step, true);
+    });
+    let start: PointerEvent | null = null;
+    band.addEventListener('pointerdown', event => {
+      start = event.isPrimary && event.pointerType === 'touch' && !(event.target as Element).closest('.issue-picker') ? event : null;
+    });
+    band.addEventListener('pointercancel', () => {start = null;});
+    band.addEventListener('pointerup', event => {
+      if (!start || start.pointerId !== event.pointerId) return;
+      const gesture = resolveLightboxSwipe({x:event.clientX - start.clientX, y:event.clientY - start.clientY},
+        event.timeStamp - start.timeStamp, {width:band.clientWidth, height:band.clientHeight});
+      start = null;
+      if (gesture?.type === 'navigate') turn(current - gesture.direction, gesture.direction);
+    });
+  }
+
+  // Returning from an issue should reopen the same spread before the new screenshot.
+  document.addEventListener('astro:before-swap', event => {
+    if (event.navigationType !== 'traverse') return;
+    for (const band of event.newDocument.querySelectorAll<HTMLElement>('.series-exhibition-band')) {
+      const index = [...band.querySelectorAll<HTMLAnchorElement>('.issue-proof')].findIndex(
+        link => link.pathname.replace(/\/$/,'') === event.from.pathname.replace(/\/$/,''));
+      if (index >= 0) selectIssue(band,index);
+    }
+  });
+  document.addEventListener('astro:page-load', () => document.querySelectorAll<HTMLElement>('.series-exhibition-band').forEach(bindSeries));
+</script>

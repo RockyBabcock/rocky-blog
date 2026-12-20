@@ -25,6 +25,7 @@ import {
   getPostDescription,
   getPostLastCategory,
   getPostLocale,
+  getPostReadingTime,
   getPostSlug,
   translateCategoryName,
   translateSeriesField,
@@ -44,7 +45,6 @@ import { getCoverForKey } from '@lib/media/cover-gallery';
 import { encodeSlug } from '@lib/route';
 import { getOgImageUrl } from '@lib/seo/og-image';
 import { Icon } from 'astro-icon/components';
-import readingTime from 'reading-time';
 import { defaultLocale, getLocaleLabel, localizedPath, t } from '@/i18n';
 import { postRoute } from '../_shared/routes';
 
@@ -139,7 +139,8 @@ const summaryText = post.data.description?.trim() || null;
 const isEncryptedPost = Boolean(post.data.password);
 const seoDate = formatForSeo(date);
 const publishedDateLabel = formatLocalizedDate(date, locale);
-const readStats = readingTime(post.body ?? '');
+const readMinutes = Math.ceil(getPostReadingTime(post).minutes);
+const readingLabel = t(locale, 'post.readingTime', { time: readMinutes });
 ---
 
 <Layout
@@ -162,6 +163,7 @@ const readStats = readingTime(post.body ?? '');
     <div
       data-reading-surface
       data-reading-post
+      data-minutes={readMinutes}
       data-post-slug={postSlug}
       data-post-title={title}
       data-post-url={currentPostUrl}
@@ -170,7 +172,7 @@ const readStats = readingTime(post.body ?? '');
       data-post-description={finalDescription}
       data-post-cover={resolvedPostCover}
       data-post-date={publishedDateLabel}
-      data-post-reading-time={readStats.text}
+      data-post-reading-time={readingLabel}
       data-post-encrypted={isEncryptedPost ? 'true' : 'false'}
       data-available-locales={availableLocales.join(',')}
       class={`editorial-paper-surface shadow-box bg-gradient-start flex min-w-0 w-full max-w-full flex-col gap-2 overflow-x-clip ${CONTENT_PADDING.standard}`}
@@ -215,7 +217,7 @@ const readStats = readingTime(post.body ?? '');
             description={finalDescription}
             cover={resolvedPostCover}
             publishedAt={publishedDateLabel}
-            readingTime={readStats.text}
+            readingTime={readingLabel}
           />
           <FocusModeToggle client:idle locale={locale} />
           <PostShareActions client:idle locale={locale} title={title} description={finalDescription} />
@@ -250,9 +252,18 @@ const readStats = readingTime(post.body ?? '');
             />
           )
         }
+        <div class="reading-byline">
+          <a href={localizedPath('/about',locale)}>
+            <span class="sunrise-mark" aria-hidden="true"></span>
+            <span>{siteConfig.name.split(' ')[0]} <em>{siteConfig.name.split(' ').slice(1).join(' ')}.</em></span>
+          </a>
+          <button type="button" data-resume-here hidden>
+            {t(locale,'history.continueReading')} <span></span> ↓
+          </button>
+        </div>
         {
           !isEncryptedPost && summaryText && (
-            <SummaryPanel client:visible summary={summaryText} locale={locale} />
+            <SummaryPanel client:visible summary={summaryText} locale={locale} className="article-deck" />
           )
         }
         <article

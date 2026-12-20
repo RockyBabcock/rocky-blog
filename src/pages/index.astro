@@ -5,6 +5,7 @@ import ExploreTopics from '@components/home/ExploreTopics.astro';
 import FeaturedShowcase from '@components/home/FeaturedShowcase.astro';
 import SeriesShowcase from '@components/home/SeriesShowcase.astro';
 import Footer from '@components/layout/Footer.astro';
+import PageMargins from '@components/layout/PageMargins.astro';
 import PostList from '@components/post/PostList.astro';
 import Cover from '@components/ui/cover/Cover.astro';
 import { PAGINATION } from '@constants/layout';
@@ -79,6 +80,7 @@ const timelineSectionNum = nextSectionNum();
   <div class="journal-home">
     <Cover />
     <div id="main-content" tabindex="-1" class="scroll-mt-20">
+    <PageMargins home />
     <div id="home-content" class="journal-pages scroll-mt-20">
       {hasFeaturedSection && <FeaturedShowcase posts={stickyPosts} locale={locale} sectionNumber={featuredSectionNum} />}
       <aside class="editors-note">

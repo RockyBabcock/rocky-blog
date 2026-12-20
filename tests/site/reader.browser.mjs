@@ -207,6 +207,88 @@ try {
     await expect(page.locator('#home-topics-heading')).toBeInViewport();
     await expect(page.locator('#mobile-drawer')).toHaveAttribute('data-state', 'closed');
     await expect(page.locator('body')).not.toHaveCSS('overflow', 'hidden');
+    // The wide page retains its measure. Both drawers start outside the navigation.
+    await expect(page.locator('#site-header [data-index-trigger], #site-header [data-reading-button]')).toHaveCount(0);
+    if (width === 390 || width === 1440) {
+      if (!touch) {
+        await page.setViewportSize({ width: 2048, height: 1152 });
+        const sheet = await page.locator('.journal-pages').boundingBox();
+        const left = await page.locator('.margin-index').boundingBox();
+        const right = await page.locator('.margin-reading').boundingBox();
+        expect(left.x + left.width).toBeLessThan(sheet.x);
+        expect(right.x).toBeGreaterThan(sheet.x + sheet.width);
+        await page.locator('[data-margin-links] a[href="#home-series-heading"]').click();
+        await expect(page.locator('[data-margin-links] [aria-current]')).toHaveAttribute('href', '#home-series-heading');
+      }
+      const band = page.locator('.series-exhibition-band').first();
+      await band.evaluate((node) => node.scrollIntoView({ block: 'center', behavior: 'instant' }));
+      const issue = band.locator('.issue-proof:not([inert])');
+      const count = await band.locator('[data-issue]').count();
+      const latest = await issue.getAttribute('href');
+      const print = band.locator('.issue-print:not([inert]) [data-photo-key]');
+      const firstHeight = (await band.boundingBox()).height;
+      if (touch) {
+        const box = await print.boundingBox();
+        await swipe(page, 90, box.y + 60, 185);
+      } else {
+        await band.locator('[data-issue="0"]').press('ArrowLeft');
+        await expect(band.locator('[data-issue="1"]')).toBeFocused();
+      }
+      await expect(issue).not.toHaveAttribute('href', latest);
+      await expect(band.locator('[data-issue="1"]')).toHaveAttribute('aria-pressed', 'true');
+      expect((await band.boundingBox()).height).toBe(firstHeight);
+      const href = await issue.getAttribute('href');
+      const key = await print.getAttribute('data-photo-key');
+      await expect.poll(() => print.locator('img').evaluate((img) => img.naturalWidth)).toBeGreaterThan(0);
+      await page.evaluate(() => {
+        document.addEventListener('astro:after-swap', () => {
+          const matches = [...document.querySelectorAll('[data-photo-key]')].filter(
+            (node) => node.style.viewTransitionName === 'journal-photo',
+          );
+          document.body.dataset.matchedPhoto = matches.map((node) => node.dataset.photoKey).join(',');
+        });
+      });
+      await issue.click();
+      await page.waitForURL('**/post/**');
+      await expect(page.locator('body')).toHaveAttribute('data-matched-photo', touch ? '' : key);
+      await expect(page.locator('.cover-hero')).toHaveAttribute('data-photo-key', key);
+      await expect(page.locator('[data-series-context]')).toContainText(`第 ${count - 1} / ${count} 篇`);
+      await expect(
+        page.locator('[data-reading-post] astro-island[ssr]').filter({ has: page.locator('.article-deck') }),
+      ).toHaveCount(0);
+      await expect
+        .poll(() =>
+          page
+            .locator('.cover-hero img')
+            .first()
+            .evaluate((img) => img.naturalWidth),
+        )
+        .toBeGreaterThan(0);
+      await page.goBack();
+      await expect(issue).toHaveAttribute('href', href);
+      await expect(page.locator('body')).toHaveAttribute('data-matched-photo', touch ? '' : key);
+      if (!touch) {
+        await page.goto(`${origin}/post/getting-started`);
+        await expect(page.locator('.margin-guide a')).toBeVisible();
+        await expect(page.locator('.article-deck button')).toHaveAttribute('aria-expanded', 'true');
+        await page.evaluate(() => window.scrollTo({ top: 820, behavior: 'instant' }));
+        await shelf.click();
+        await page.keyboard.press('Escape');
+        await page.goto(`${origin}/`);
+        await expect(page.locator('.margin-resume')).toHaveAttribute('href', /getting-started\?resume=1/);
+        await page.locator('.margin-resume').click();
+        await expect.poll(() => page.evaluate(() => Math.round(scrollY))).toBe(820);
+        await page.evaluate(() =>
+          document.querySelector('article.prose').scrollIntoView({ block: 'end', behavior: 'instant' }),
+        );
+        await shelf.click();
+        await expect
+          .poll(() =>
+            page.evaluate(() => JSON.parse(localStorage.getItem('rocky-blog:reading-history:v1')).entries[0].progress),
+          )
+          .toBe(100);
+      }
+    }
     expect(browserErrors).toEqual([]);
     console.log(`Reader smoke test passed at ${width}px`);
     await page.close();
