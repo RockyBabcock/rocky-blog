@@ -1,6 +1,7 @@
 /* The cover and colophon frame one continuous sheet. */
 .journal-home,
-.drawer-sheet {
+.drawer-sheet,
+.finder {
   --copper: #945638;
   --paper: #faf8f2;
   --rule: 1px solid hsl(var(--foreground) / 0.22);
@@ -10,7 +11,7 @@
   background: var(--paper);
   color: hsl(var(--foreground));
 }
-.dark :is(.journal-home, .drawer-sheet) {
+.dark :is(.journal-home, .drawer-sheet, .finder) {
   --paper: #18201f;
   --copper: #efb88d;
 }

@@ -44,11 +44,11 @@ const locale = getLocaleFromUrl(Astro.url.pathname);
           </>
         )}
       </a>
-      <!-- Mobile: MobilePostHeader (shows heading on post pages, logo otherwise) -->
+      <!-- The mobile-only wrapper controls visibility. Cancel pending TOC work on a quick Back. -->
       <div class="tablet:col-start-2 tablet:flex hidden items-center justify-center">
         {isPostPage ? (
           <MobilePostHeader
-            client:media="(max-width: 992px)"
+            client:content=":scope"
             isPostPage={isPostPage}
             enableNumbering={tocNumbering}
             logoElement={showLogo ? 'svg' : 'text'}

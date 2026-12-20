@@ -1,6 +1,7 @@
 import { chromium, devices, expect, webkit } from '@playwright/test';
 
-const origin = process.env.SEARCH_TEST_ORIGIN || 'http://127.0.0.1:4321';
+const preview = process.env.SEARCH_TEST_DIST ? await import('../site/static-preview.mjs') : null;
+const origin = preview?.origin ?? process.env.SEARCH_TEST_ORIGIN ?? 'http://127.0.0.1:4321';
 const runtime = '**/pagefind/pagefind.js';
 
 async function openSearch(page) {
@@ -35,11 +36,13 @@ for (const profile of [
   { name: 'Android Chromium emulation', engine: chromium, options: devices['Pixel 7'] },
   { name: 'iPhone WebKit emulation', engine: webkit, options: devices['iPhone 13'] },
 ]) {
-  const browser = await profile.engine.launch();
+  if (process.env.SEARCH_TEST_ENGINE && profile.engine.name() !== process.env.SEARCH_TEST_ENGINE) continue;
+  const browser = await profile.engine.launch(profile.engine === chromium ? { executablePath: process.env.CHROMIUM_PATH } : {});
   try {
     for (const scenario of ['navigation', 'failure']) {
       const context = await browser.newContext(profile.options);
       const page = await context.newPage();
+      if (preview) await preview.serveDist(page);
       page.setDefaultTimeout(15000);
       const timer = setTimeout(() => {
         void context.close();

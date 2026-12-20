@@ -3,6 +3,7 @@ import { describe, it } from 'node:test';
 import {
   buildPagefindFilters,
   countActiveFilters,
+  matchingSections,
   parseHighlightedExcerpt,
   parseMetaList,
   sortFacetEntries,
@@ -43,4 +44,15 @@ describe('search-helpers pure logic', () => {
       ['CSS', 2],
     ]);
   });
+});
+
+it('keeps one deep link per matching heading on this page, excluding the lead and other pages', () => {
+  const url = '/en/post/container-queries/';
+  const section = { url: `${url}#%E6%A0%87%E9%A2%98`, title: '标题', excerpt: '<mark>CSS</mark>' };
+  const hits = [url, `${url}#`, section.url, '/post/other/#heading', 'https://example.org/', section.url].map((href) => ({
+    ...section,
+    url: href,
+  }));
+  assert.deepEqual(matchingSections(url, hits), [section]);
+  assert.deepEqual(matchingSections(url), []);
 });

@@ -1,0 +1,141 @@
+// Production Pagefind indexes, including the actual results and section anchors.
+import { chromium, expect } from '@playwright/test';
+import { origin, serveDist } from '../site/static-preview.mjs';
+
+const browser = await chromium.launch({ executablePath: process.env.CHROMIUM_PATH });
+try {
+  for (const width of [1440, 390]) {
+    const touch = width === 390;
+    const page = await browser.newPage({
+      viewport: { width, height: 850 },
+      isMobile: touch,
+      hasTouch: touch,
+      reducedMotion: touch ? 'reduce' : 'no-preference',
+    });
+    await serveDist(page);
+    page.setDefaultTimeout(8500);
+    const errors = [];
+    page.on('pageerror', (e) => errors.push(e.message));
+    await page.goto(origin);
+    const dialog = page.locator('[data-search-dialog]');
+    const input = page.locator('[data-search-input]');
+    const rows = page.locator('[data-search-result]');
+    const more = page.locator('[data-search-more]');
+    if (!touch) await page.route('**/pagefind/pagefind.js', (route) => route.abort(), { times: 1 });
+    await page.locator('[data-header-search]').click();
+    if (!touch) await page.locator('.finder-empty button').click();
+    await expect(rows.first()).toBeVisible();
+    await input.fill('zzzzz-no-match');
+    await expect(rows).toHaveCount(0);
+    await page.locator('.finder-empty button').click();
+    await expect(input).toHaveValue('');
+    await expect(rows.first()).toBeVisible();
+    await input.fill('Astro');
+    await expect(rows.first().locator('mark').first()).toBeVisible();
+    const total = Number((await page.locator('[data-search-count]').textContent())?.match(/\d+/)?.[0]);
+    expect(total).toBeGreaterThan(0);
+    while ((await rows.count()) < total) {
+      const before = await rows.count();
+      await more.click();
+      await expect.poll(() => rows.count()).toBeGreaterThan(before);
+    }
+    await expect(rows).toHaveCount(total);
+    await expect(more).toHaveCount(0);
+    await input.fill('容器');
+    await expect(rows.first()).toHaveAttribute('href', /container-queries/);
+    if (touch) await page.locator('.finder-toggle').first().tap();
+    else {
+      await input.press('ArrowDown');
+      await expect(rows.nth(1)).toHaveAttribute('aria-current', 'true');
+      await input.press('ArrowUp');
+      await expect(rows.first()).toHaveAttribute('aria-current', 'true');
+    }
+    const section = dialog.locator('[data-search-section]').first();
+    const href = await section.getAttribute('href');
+    const id = decodeURIComponent(href.split('#')[1]);
+    const stamp = await page.evaluate(() => performance.timeOrigin);
+    if (touch) await section.tap();
+    else await section.click();
+    await page.waitForURL((url) => decodeURIComponent(url.hash) === `#${id}`);
+    await expect
+      .poll(() =>
+        page.evaluate((heading) => {
+          const el = document.getElementById(heading);
+          if (!el) return false;
+          const y = el.getBoundingClientRect().top;
+          return y >= 0 && y < innerHeight;
+        }, id),
+      )
+      .toBe(true);
+    expect(await page.evaluate(() => performance.timeOrigin)).toBe(stamp);
+    await page.goBack();
+    await expect(input).toHaveValue('容器');
+    await expect(section).toHaveAttribute('href', href);
+    await dialog.locator('[data-search-filter-toggle]').click();
+    await expect.poll(() => dialog.locator('[data-search-facet="tag"] option').count()).toBeGreaterThan(12);
+    const lang = dialog.locator('[data-search-facet="language"]');
+    const initial = await page.locator('html').getAttribute('lang');
+    for (const locale of ['fr', 'ja', 'en']) await lang.selectOption(locale);
+    await expect(rows.first()).toHaveAttribute('href', /^\/en\//);
+    await expect(rows.first()).toContainText('正文为中文');
+    await expect(page.locator('html')).toHaveAttribute('lang', initial);
+    await page.keyboard.press('Escape');
+    await expect(dialog).toHaveCount(0);
+    await page.goto(`${origin}/archives/`);
+    const within = page.locator('[data-collection-search]');
+    const matches = page.locator('.post-row:visible');
+    const fullCount = await matches.count();
+    await within.fill('#CSS');
+    await expect.poll(() => matches.count()).toBeLessThan(fullCount);
+    expect(await matches.count()).toBeGreaterThan(0);
+    expect(
+      await page.locator('.archive-month-cell[href]').evaluateAll((links) =>
+        links.every((link) => {
+          const month = document.getElementById(link.hash.slice(1));
+          return (
+            month && !month.hidden && Number(link.textContent) === month.querySelectorAll('.post-row:not([hidden])').length
+          );
+        }),
+      ),
+    ).toBe(true);
+    await within.fill('Astro');
+    await page.locator('[data-collection-sort="oldest"]').click();
+    await page.locator('[data-collection-fulltext]').click();
+    await expect(input).toHaveValue('Astro');
+    await expect(rows.first()).toBeVisible();
+    await page.keyboard.press('Escape');
+    await expect(dialog).toHaveCount(0);
+    const article = matches.first().locator('.post-row-title');
+    const first = await article.getAttribute('href');
+    await article.click();
+    await page.waitForURL('**/post/**');
+    await page.goBack();
+    await expect(within).toHaveValue('Astro');
+    await expect(article).toHaveAttribute('href', first);
+    await expect(page.locator('[data-collection-sort="oldest"]')).toHaveAttribute('aria-pressed', 'true');
+    await within.fill('');
+    await page.locator('[data-collection-quick]').click();
+    expect(await matches.evaluateAll((rows) => rows.length > 0 && rows.every((row) => Number(row.dataset.minutes) <= 5))).toBe(
+      true,
+    );
+    await within.fill('zzzzz-no-match');
+    await expect(matches).toHaveCount(0);
+    await expect(page.locator('.archive-calendar-grid a[href]')).toHaveCount(0);
+    await page.locator('[data-collection-reset]').click();
+    await expect(matches).toHaveCount(fullCount);
+    await page.goto(`${origin}/categories/note/`);
+    const sub = page.locator('[data-category-filter="前端"]');
+    await sub.click();
+    await expect(sub).toHaveAttribute('aria-pressed', 'true');
+    expect(await matches.evaluateAll((rows) => rows.length > 0 && rows.every((row) => row.dataset.filterKey === '前端'))).toBe(
+      true,
+    );
+    await within.fill('ＣＳＳ');
+    await expect(matches.first()).toBeVisible();
+    expect(errors).toEqual([]);
+    console.log('Discovery passed', width, total, id);
+    await page.close();
+  }
+} finally {
+  await browser.close();
+}

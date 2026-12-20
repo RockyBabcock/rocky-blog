@@ -47,15 +47,15 @@ const coverTitle = t(locale, 'archives.title');
             {t(locale, 'archives.legendMany')}
           </div>
         </div>
-        <div class="archive-calendar-grid">
+        <div class="archive-calendar-grid" data-tiers={Array.from({ length: peak + 1 }, (_,i) => monthIntensity(i, peak)).join('')}>
           <div class="archive-calendar-row archive-month-labels" aria-hidden="true"><span></span>{Array.from({ length: 12 }, (_, i) => <span>{i + 1}</span>)}</div>
           {years.map(({ year }) => <div class="archive-calendar-row">
-            <a class="archive-calendar-year" href={`#year-${year}`} aria-label={t(locale, 'archives.jumpToYear', { year })}><span class="calendar-full-year">{year}</span><span class="calendar-short-year">'{String(year).slice(-2)}</span></a>
+            <a class="archive-calendar-year" data-period-target={`year-${year}`} href={`#year-${year}`} aria-label={t(locale, 'archives.jumpToYear', { year })}>{year}</a>
             {Array.from({ length: 12 }, (_, i) => {
               const key = `${year}-${String(i + 1).padStart(2, '0')}`;
               const count = monthMap.get(key)?.posts.length ?? 0;
               const label = t(locale, 'archives.monthLabel', { year, month: i + 1, count });
-              if (count) return <a class="archive-month-cell" data-tier={monthIntensity(count, peak)} href={`#month-${key}`} title={label} aria-label={label}></a>;
+              if (count) return <a class="archive-month-cell" data-tier={monthIntensity(count, peak)} data-period-target={`month-${key}`} href={`#month-${key}`} title={label} aria-label={label}>{count}</a>;
               return <span class="archive-month-cell" data-tier={key > currentMonth ? 'future' : '0'} title={key > currentMonth ? undefined : label}></span>;
             })}
           </div>)}
@@ -78,7 +78,5 @@ const coverTitle = t(locale, 'archives.title');
 </Layout>
 <script>
   import { setupArchiveNavigation } from '@lib/archive-navigation';
-  import { setupCategoryFilter } from '@lib/category-filter';
   setupArchiveNavigation();
-  setupCategoryFilter();
 </script>

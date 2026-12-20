@@ -1,5 +1,6 @@
 import { type CollectionSortDirection, compareCollectionKeys, matchesCollectionFilter } from '@lib/collection-controls';
 import { readMotionLevel } from '@lib/motion-level';
+import { openSearchWithQuery } from '@store/modal';
 
 function formatCountLabel(template: string | undefined, count: number, locale: string): string {
   if (!template) return String(count);
@@ -45,9 +46,17 @@ export function setupCategoryFilter(): void {
 
       if (!tabs.length && !searchInput && !sortButtons.length) continue;
 
-      let activeCategory = '';
-      let query = '';
-      let sortDir: CollectionSortDirection = 'newest';
+      const toolbar = root.querySelector<HTMLElement>('.collection-toolbar');
+      const quick = root.querySelector<HTMLButtonElement>('[data-collection-quick]');
+      const fullText = root.querySelector<HTMLButtonElement>('[data-collection-fulltext]');
+      const calendar = root.querySelector<HTMLElement>('.archive-calendar-grid');
+      const prior = history.state?.collection;
+      let activeCategory = tabs.find((tab) => tab.dataset.categoryFilter === prior?.category)?.dataset.categoryFilter ?? '';
+      let query = typeof prior?.query === 'string' ? prior.query : '';
+      let quickOnly = prior?.quick === true;
+      let sortDir: CollectionSortDirection = prior?.sort === 'oldest' ? 'oldest' : 'newest';
+      if (toolbar) toolbar.hidden = false;
+      if (searchInput) searchInput.value = query;
       let appliedSortDir: CollectionSortDirection = 'newest';
 
       const totalRows = root.querySelectorAll<HTMLElement>('.post-row').length;
@@ -89,7 +98,29 @@ export function setupCategoryFilter(): void {
         }
       };
 
-      const apply = (animateList = false) => {
+      const matchRow = (row: HTMLElement) => {
+        const matched = matchesCollectionFilter(
+          {
+            filterKey: row.dataset.filterKey,
+            searchText: row.dataset.searchText ?? row.textContent ?? '',
+            minutes: Number(row.dataset.minutes),
+          },
+          activeCategory,
+          query,
+          quickOnly,
+        );
+        row.hidden = !matched;
+        return matched;
+      };
+      const apply = (animateList = false, save = true) => {
+        if (save) {
+          history.replaceState(
+            { ...history.state, collection: { category: activeCategory, query, quick: quickOnly, sort: sortDir } },
+            '',
+          );
+        }
+        if (fullText) fullText.hidden = !query.trim();
+        quick?.setAttribute('aria-pressed', String(quickOnly));
         for (const tab of tabs) {
           tab.setAttribute('aria-pressed', String(tab.dataset.categoryFilter === activeCategory));
         }
@@ -116,16 +147,7 @@ export function setupCategoryFilter(): void {
             for (const monthEl of months) {
               let monthVisible = 0;
               for (const row of monthEl.querySelectorAll<HTMLElement>('.post-row')) {
-                const matched = matchesCollectionFilter(
-                  {
-                    filterKey: row.dataset.filterKey,
-                    searchText: row.dataset.searchText ?? row.textContent ?? '',
-                  },
-                  activeCategory,
-                  query,
-                );
-                row.hidden = !matched;
-                if (matched) monthVisible++;
+                if (matchRow(row)) monthVisible++;
               }
               monthEl.hidden = monthVisible === 0;
               const monthCount = monthEl.querySelector<HTMLElement>('.timeline-month-heading [data-count-template]');
@@ -136,16 +158,7 @@ export function setupCategoryFilter(): void {
             }
           } else {
             for (const row of yearEl.querySelectorAll<HTMLElement>('.post-row')) {
-              const matched = matchesCollectionFilter(
-                {
-                  filterKey: row.dataset.filterKey,
-                  searchText: row.dataset.searchText ?? row.textContent ?? '',
-                },
-                activeCategory,
-                query,
-              );
-              row.hidden = !matched;
-              if (matched) yearVisible++;
+              if (matchRow(row)) yearVisible++;
             }
           }
 
@@ -168,6 +181,27 @@ export function setupCategoryFilter(): void {
           totalVisible += yearVisible;
         }
 
+        if (calendar) {
+          for (const link of calendar.querySelectorAll<HTMLAnchorElement>('[data-period-target]')) {
+            const id = link.dataset.periodTarget;
+            if (!id) continue;
+            const group = document.getElementById(id);
+            const count = group?.querySelectorAll('.post-row:not([hidden])').length ?? 0;
+            if (count) link.href = `#${id}`;
+            else link.removeAttribute('href');
+            link.setAttribute('aria-disabled', String(!count));
+            if (id.startsWith('month-')) {
+              link.dataset.tier = calendar.dataset.tiers?.[count] ?? '0';
+              link.textContent = count ? String(count) : '';
+              const heading = group?.querySelector('.timeline-month-heading');
+              const label = Array.from(heading?.children ?? [])
+                .map((el) => el.textContent)
+                .join(' · ');
+              link.title = label;
+              link.setAttribute('aria-label', label);
+            }
+          }
+        }
         if (countEl) {
           const template = countEl.dataset.template ?? '{visible} / {total}';
           const total = countEl.dataset.total ?? String(totalRows);
@@ -183,6 +217,16 @@ export function setupCategoryFilter(): void {
         }
       };
 
+      apply(false, false);
+      quick?.addEventListener(
+        'click',
+        () => {
+          quickOnly = !quickOnly;
+          apply(true);
+        },
+        { signal: controller.signal },
+      );
+      fullText?.addEventListener('click', () => openSearchWithQuery(query.trim()), { signal: controller.signal });
       root.addEventListener(
         'click',
         (event) => {
@@ -218,7 +262,11 @@ export function setupCategoryFilter(): void {
           if (resetBtn && event.target.closest('[data-collection-reset]')) {
             activeCategory = '';
             query = '';
-            if (searchInput) searchInput.value = '';
+            quickOnly = false;
+            if (searchInput) {
+              searchInput.value = '';
+              searchInput.focus();
+            }
             apply(true);
           }
         },

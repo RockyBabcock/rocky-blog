@@ -28,11 +28,11 @@
 ## 全局交互
 
 - 主题切换和阅读偏好设置。
-- Pagefind 静态搜索。
+- Pagefind 搜索按需加载 `SearchDialogContent`。桌面显示结果与 `SearchPreview` 两栏，手机在当前行下展开预览。输入框支持方向键和回车，Esc 关闭。
 - Command Palette。
 - Recent Reading / Continue Reading。
 - Reading Shelf：文章收藏、状态筛选、搜索、排序，以及网格 / 列表视图。
-- 分类和归档文章列表的集合内搜索 / 排序工具栏。
+- 分类与归档共用 `CollectionToolbar`。脚本可用时启用短读、排序和列表内筛选。输入关键词可直接转入全文搜索。
 - Reading History 与 Series Progress。
 - 目录定位、阅读进度和 Focus Mode。
 - 页面过渡、悬停反馈与受控动效；不使用樱花花瓣循环效果。默认封面统一由本地授权摄影图库按稳定 key 选择。

@@ -1,17 +1,6 @@
-// Production-only smoke test. Fulfil from dist so missing icon/CDN fallbacks stay visible.
-import { readdirSync, readFileSync } from 'node:fs';
-import { join, relative, resolve } from 'node:path';
 import { chromium, expect } from '@playwright/test';
-import { parse } from 'yaml';
+import { origin, serveDist } from './static-preview.mjs';
 
-const root = resolve('dist');
-const origin = new URL(parse(readFileSync('config/site.yaml', 'utf8')).site.url).origin;
-const files = new Map();
-for (const entry of readdirSync(root, { recursive: true, withFileTypes: true })) {
-  if (!entry.isFile()) continue;
-  const file = join(entry.parentPath, entry.name);
-  files.set(`/${relative(root, file).replaceAll('\\', '/')}`, file);
-}
 async function swipe(page, x, y, dx, dy = 0) {
   const touch = await page.context().newCDPSession(page);
   for (let i = 0; i <= 6; i++) {
@@ -37,13 +26,7 @@ try {
     page.setDefaultTimeout(9000);
     const browserErrors = [];
     page.on('pageerror', (error) => browserErrors.push(error.message));
-    await page.route('**/*', (route) => {
-      const url = new URL(route.request().url());
-      if (url.origin !== origin) return route.abort();
-      const path = decodeURIComponent(url.pathname);
-      const file = files.get(path) ?? files.get(`${path.replace(/\/$/, '')}/index.html`);
-      return file ? route.fulfill({ path: file }) : route.fulfill({ status: 404, body: '' });
-    });
+    await serveDist(page);
     if (width === 320) {
       await page.setViewportSize({ width, height: 568 });
       await page.goto(`${origin}/ja/`);

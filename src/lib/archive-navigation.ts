@@ -25,7 +25,7 @@ export function setupArchiveNavigation(): void {
         if (!link || !target) return;
         event.preventDefault();
         // The ClientRouter owns history indices and scroll restoration across pages.
-        await navigate(link.hash, { sourceElement: link });
+        await navigate(link.hash, { sourceElement: link, state: { collection: history.state?.collection } });
         if (controller.signal.aborted || !target.isConnected) return;
         target.scrollIntoView({ behavior: getScrollBehavior(), block: 'start' });
         target.focus({ preventScroll: true });

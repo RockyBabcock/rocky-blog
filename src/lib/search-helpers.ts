@@ -90,3 +90,19 @@ export function sortFacetEntries(facet: Record<string, number> | undefined, limi
     .sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0]))
     .slice(0, limit);
 }
+
+export interface SearchSection {
+  url: string;
+  title: string;
+  excerpt: string;
+}
+
+/** Pagefind includes the lead as a sub-result, even when it has no heading. */
+export function matchingSections(article: string, hits: SearchSection[] = []): SearchSection[] {
+  const seen = new Set<string>();
+  return hits.filter(({ url, title }) => {
+    if (!title?.trim() || !url.startsWith(`${article}#`) || url.endsWith('#') || seen.has(url)) return false;
+    seen.add(url);
+    return true;
+  });
+}

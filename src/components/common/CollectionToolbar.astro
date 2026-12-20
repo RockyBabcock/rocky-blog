@@ -18,7 +18,7 @@ const initialCount = t(locale, 'browse.showingCount', { visible: total, total })
 ---
 
 {total > 1 && (
-  <div class="collection-toolbar">
+  <div class="collection-toolbar" hidden>
     <div class="collection-search-wrap">
       <Icon name="ri:search-line" class="collection-search-icon" aria-hidden="true" />
       <input
@@ -40,7 +40,12 @@ const initialCount = t(locale, 'browse.showingCount', { visible: total, total })
       </button>
     </div>
 
+    <button type="button" data-collection-fulltext hidden>{t(locale,'browse.fullText')} ↗</button>
     <div class="collection-toolbar-right">
+      <button type="button" class="collection-quick" data-collection-quick aria-pressed="false">
+        <Icon name="ri:time-line" class="size-4" aria-hidden="true" />
+        {t(locale,'browse.quick')}
+      </button>
       <span
         class="collection-count"
         data-collection-count
@@ -64,3 +69,8 @@ const initialCount = t(locale, 'browse.showingCount', { visible: total, total })
     </div>
   </div>
 )}
+
+<script>
+  import { setupCategoryFilter } from '@lib/category-filter';
+  setupCategoryFilter();
+</script>

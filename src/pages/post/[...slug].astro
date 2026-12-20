@@ -1,4 +1,5 @@
 ---
+import { getImage } from 'astro:assets';
 import { render } from 'astro:content';
 import BrandMark from '@components/common/BrandMark';
 import CustomContent from '@components/common/CustomContent.astro';
@@ -41,7 +42,8 @@ import { getAdjacentSeriesPosts, getEnabledSeries, getSeriesPosts } from '@lib/c
 import { displayTag } from '@lib/content/tags';
 import { toPostRef } from '@lib/content/transforms';
 import { formatForSeo, formatLocalizedDate } from '@lib/date';
-import { getCoverForKey } from '@lib/media/cover-gallery';
+import { getCoverSelectionForKey } from '@lib/media/cover-gallery';
+import { resolveResponsiveImage, responsiveImageQuality } from '@lib/responsive-image';
 import { encodeSlug } from '@lib/route';
 import { getOgImageUrl } from '@lib/seo/og-image';
 import { Icon } from 'astro-icon/components';
@@ -93,7 +95,7 @@ const seriesBannerHref = matchedFeaturedSeries
 
 const hasMath = hasMathSyntax(defaultContentConfig.enableMath, postMath, post.body);
 const finalDescription = getPostDescription(post, locale);
-const resolvedPostCover = getCoverForKey(postSlug);
+const { file: resolvedPostCover, entry: plate } = getCoverSelectionForKey(postSlug);
 const ogImage = getOgImageUrl(resolvedPostCover, Astro.site);
 
 const keywords = buildPostKeywords({
@@ -137,6 +139,10 @@ const breadcrumbJsonLd = buildBreadcrumbJsonLd({
 const currentPostUrl = localizedPath(`/post/${encodeSlug(postSlug)}`, locale);
 const summaryText = post.data.description?.trim() || null;
 const isEncryptedPost = Boolean(post.data.password);
+// Only the selected search preview requests this local rendition.
+const proof = !isEncryptedPost && plate ? await resolveResponsiveImage(resolvedPostCover, 800) : undefined;
+const preview =
+  proof && (await getImage({ src: proof.src, width: proof.width, format: 'webp', quality: responsiveImageQuality }));
 const seoDate = formatForSeo(date);
 const publishedDateLabel = formatLocalizedDate(date, locale);
 const readMinutes = Math.ceil(getPostReadingTime(post).minutes);
@@ -274,7 +280,15 @@ const readingLabel = t(locale, 'post.readingTime', { time: readMinutes });
           {!isEncryptedPost && (
             <div class="hidden" aria-hidden="true">
               <span data-pagefind-meta={`title:${title}`} />
-              <span data-pagefind-meta={`date:${seoDate}`} />
+              <span data-pagefind-meta={`date:${seoDate}`} data-pagefind-sort={`published:${seoDate}`} />
+              <span data-pagefind-meta={`original:${originalLocale}`} />
+              <span data-pagefind-meta={`minutes:${readMinutes}`} />
+              {summaryText && <span data-pagefind-meta={`description:${summaryText}`} />}
+              {preview && plate && (<>
+                <span data-pagefind-meta={`plate:${preview.src}`} />
+                <span data-pagefind-meta={`photographer:${plate.photographer}`} />
+                <span data-pagefind-meta={`source:${plate.sourceUrl}`} />
+              </>)}
               <span data-pagefind-meta={`locale:${locale}`} data-pagefind-filter={`language:${locale}`} />
               {primaryCategoryLabel && <span data-pagefind-meta={`category:${primaryCategoryLabel}`} />}
               {translatedCategories.map((cat) => (

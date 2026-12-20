@@ -23,3 +23,10 @@ test('compareCollectionKeys sorts year and ISO date strings newest-first and old
     ['2024', '2025', '2026'],
   );
 });
+
+test('matches normalized tags and short reads together, excluding unknown durations', () => {
+  const row = { searchText: 'CSS 2026' };
+  assert.ok(matchesCollectionFilter({ ...row, minutes: 5 }, '', '＃ＣＳＳ 2026', true));
+  assert.equal(matchesCollectionFilter({ ...row, minutes: 6 }, '', '#css', true), false);
+  assert.equal(matchesCollectionFilter(row, '', '', true), false);
+});

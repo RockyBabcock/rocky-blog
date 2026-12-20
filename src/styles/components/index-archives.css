@@ -40,6 +40,13 @@
   width: 12px;
   height: 12px;
 }
+.archive-calendar-grid .archive-month-cell {
+  display: grid;
+  place-items: center;
+  height: 2rem;
+  font: 500 0.82rem var(--font-editorial-mono);
+  color: hsl(var(--foreground));
+}
 .archive-calendar-legend .archive-month-cell:first-of-type {
   margin-left: 2px;
 }
@@ -70,9 +77,6 @@
 .archive-calendar-year:is(:hover, :focus-visible) {
   color: var(--index-ink);
 }
-.calendar-short-year {
-  display: none;
-}
 .archive-month-cell[data-tier="future"] {
   background: none;
   box-shadow: inset 0 0 0 1px hsl(var(--border));
@@ -90,19 +94,11 @@
 .archive-month-cell[data-tier="4"] {
   --month-color: hsl(var(--primary));
 }
-/* Peak months carry a clean geometric square indicator. */
-.archive-calendar-grid .archive-month-cell[data-tier="4"] {
-  position: relative;
+.archive-calendar-grid .archive-month-cell:is([data-tier="3"], [data-tier="4"]) {
+  color: hsl(var(--primary-foreground));
 }
-.archive-calendar-grid .archive-month-cell[data-tier="4"]::after {
-  content: "";
-  position: absolute;
-  inset: 50% auto auto 50%;
-  width: 5px;
-  height: 5px;
-  border-radius: 1px;
-  background: hsl(var(--primary-foreground) / 0.9);
-  transform: translate(-50%, -50%);
+.archive-calendar-grid [aria-disabled="true"] {
+  opacity: 0.5;
 }
 a.archive-month-cell {
   transition: transform 160ms var(--ease-out-quart, ease-out);
@@ -112,8 +108,8 @@ a.archive-month-cell:focus-visible {
   outline-offset: 2px;
 }
 @media (hover: hover) and (pointer: fine) {
-  a.archive-month-cell:hover {
-    transform: scale(1.18);
+  html:not([data-motion="reduced"]) a.archive-month-cell[href]:hover {
+    transform: scale(1.08);
     box-shadow: 0 2px 8px -2px hsl(var(--primary) / 0.5);
   }
 }
@@ -123,20 +119,12 @@ a.archive-month-cell:focus-visible {
     gap: 4px;
   }
   .archive-calendar-row {
-    grid-template-columns: 1.75rem repeat(12, minmax(0, 1fr));
+    grid-template-columns: 2.2rem repeat(12, minmax(0, 1fr));
+  }
+  .archive-calendar {
+    padding-inline: 0.5rem;
   }
   .archive-calendar-grid .archive-month-cell {
-    height: auto;
-    aspect-ratio: 1;
-  }
-  .archive-calendar-grid .archive-month-cell[data-tier="4"]::after {
-    width: 4px;
-    height: 4px;
-  }
-  .calendar-full-year {
-    display: none;
-  }
-  .calendar-short-year {
-    display: inline;
+    font-size: 0.72rem;
   }
 }

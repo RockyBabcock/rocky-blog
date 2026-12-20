@@ -1,0 +1,24 @@
+import type { SearchFiltersState } from './search-helpers';
+
+export interface SearchPosition {
+  query: string;
+  filters: SearchFiltersState;
+  active: number;
+  limit: number;
+  scroll: number;
+  expanded: boolean;
+}
+
+// Only keep the last departure in memory. Neither the URL nor persisted reader
+// preferences should contain a visitor's full-text query.
+let departure: { url: string; index: number; position: SearchPosition } | undefined;
+export function rememberSearch(position: SearchPosition) {
+  departure = { url: location.href, index: history.state?.index, position };
+}
+
+export function takeSearchPosition() {
+  if (departure?.url !== location.href || departure.index !== history.state?.index) return;
+  const { position } = departure;
+  departure = undefined;
+  return position;
+}

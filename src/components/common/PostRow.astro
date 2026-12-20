@@ -1,10 +1,10 @@
 ---
 import TagReference from '@components/tag/TagReference.astro';
-import { getPostLastCategory, getPostSlug, translateCategoryName } from '@lib/content';
+import { getPostLastCategory, getPostReadingTime, getPostSlug, translateCategoryName } from '@lib/content';
 import { displayDate, formatLocalizedMonthDay } from '@lib/date';
 import { encodeSlug } from '@lib/route';
 import type { BlogPost } from 'types/blog';
-import { localizedPath } from '@/i18n';
+import { localizedPath, t } from '@/i18n';
 
 interface Props {
   post: BlogPost;
@@ -17,6 +17,7 @@ interface Props {
 }
 const { post, locale, showCategory = true, showTags = false, id, filterKey } = Astro.props;
 const isoDate = displayDate.date(post.data.date);
+const minutes = Math.ceil(getPostReadingTime(post).minutes);
 const sortDate = new Date(post.data.date).toISOString();
 const shortDate = formatLocalizedMonthDay(post.data.date, locale);
 const category = getPostLastCategory(post);
@@ -29,14 +30,16 @@ const searchText = [post.data.title, categoryLabel, ...(post.data.tags ?? []), i
   id={id}
   tabindex={id ? -1 : undefined}
   data-filter-key={filterKey}
+  data-minutes={minutes}
   data-search-text={searchText}
   data-sort-date={sortDate}
 >
   <time datetime={isoDate}>{shortDate}</time>
   <div class="post-row-body">
     <a class="post-row-title" href={localizedPath(`/post/${encodeSlug(getPostSlug(post))}`, locale)}>{post.data.title}</a>
-    {tags.length > 0 && (
+    {showTags && (
       <div class="post-row-tags">
+        <span class="post-row-duration">{t(locale, 'post.readingTime', { time: minutes })}</span>
         {tags.map((tag) => (
           <TagReference class="post-row-tag" tag={tag} locale={locale}>#{tag}</TagReference>
         ))}

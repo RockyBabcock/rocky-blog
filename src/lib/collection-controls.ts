@@ -8,14 +8,26 @@ export type CollectionSortDirection = 'newest' | 'oldest';
 export interface FilterableRowMeta {
   filterKey?: string;
   searchText: string;
+  minutes?: number;
 }
 
 /** Check whether a row matches both the optional category sub-filter and multi-token search query. */
-export function matchesCollectionFilter(row: FilterableRowMeta, categoryKey: string, query: string): boolean {
+export function matchesCollectionFilter(
+  row: FilterableRowMeta,
+  categoryKey: string,
+  query: string,
+  quickOnly = false,
+): boolean {
+  if (quickOnly && (!row.minutes || row.minutes > 5)) return false;
   if (categoryKey !== '' && row.filterKey !== categoryKey) return false;
-  const tokens = query.trim().toLowerCase().split(/\s+/).filter(Boolean);
+  const tokens = query
+    .normalize('NFKC')
+    .toLowerCase()
+    .split(/\s+/)
+    .map((word) => word.replace(/^#/, ''))
+    .filter(Boolean);
   if (tokens.length === 0) return true;
-  const haystack = row.searchText.toLowerCase();
+  const haystack = row.searchText.normalize('NFKC').toLowerCase();
   return tokens.every((token) => haystack.includes(token));
 }
 
