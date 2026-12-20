@@ -72,7 +72,7 @@ const seriesName = post && type === HomeSiderType.POST ? translateCategoryName(g
       ))}
     </div>
     <div slot="series" class="sider-slot" data-slot-type="series">
-      {type === HomeSiderType.POST && <SeriesPostList client:idle posts={seriesPosts} currentPostSlug={currentSlug || undefined} locale={locale} />}
+      {type === HomeSiderType.POST && <SeriesPostList client:content=":scope" posts={seriesPosts} currentPostSlug={currentSlug || undefined} locale={locale} />}
     </div>
   </sider-content>
 

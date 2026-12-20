@@ -1,0 +1,117 @@
+.writing-proof {
+  min-width: 0;
+  border-top: var(--rule);
+  padding: 1.1rem 0;
+  overflow-wrap: anywhere;
+}
+.writing-proof [data-photo-key] {
+  display: block;
+  overflow: hidden;
+  position: relative;
+  aspect-ratio: 1.6;
+  background: hsl(var(--foreground) / 0.07);
+}
+.writing-proof img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+.writing-proof [data-photo-key] span {
+  position: absolute;
+  inset: auto auto 0.9rem 1rem;
+  font: italic 3rem / 1 var(--font-editorial-serif);
+  color: #fffdf7;
+  text-shadow: 0 1px 7px #000b;
+}
+.writing-proof figcaption {
+  font: 0.68rem / 1.6 var(--font-editorial-mono);
+  letter-spacing: 0.07em;
+  margin: 0.55rem 0 1.1rem;
+  text-transform: uppercase;
+  color: hsl(var(--muted-foreground));
+}
+.proof-title {
+  font: 600 clamp(1.3rem, 1.8vw, 1.7rem) / 1.35 var(--font-editorial-display);
+  text-wrap: balance;
+}
+.proof-summary {
+  margin: 0.7rem 0;
+  color: hsl(var(--muted-foreground));
+  font-size: 0.92rem;
+  line-height: 1.8;
+}
+.proof-read {
+  display: inline-block;
+  padding-block: 0.6rem;
+  color: var(--copper);
+  font-size: 0.86rem;
+}
+.proof-toggle {
+  cursor: pointer;
+  width: 40px;
+  min-height: 44px;
+  color: hsl(var(--primary));
+}
+.proof-toggle svg {
+  margin: auto;
+  width: 1.15rem;
+  height: 1.15rem;
+}
+.proof-toggle[aria-expanded="true"] {
+  color: var(--copper);
+  border-bottom: 2px solid;
+}
+.journal-pages [data-proof-row][data-previewing] {
+  background: color-mix(in srgb, var(--copper) 6%, transparent);
+  box-shadow: inset 2px 0 var(--copper);
+}
+.journal-pages [data-proof-row] > span {
+  text-align: center;
+}
+@media (min-width: 901px) {
+  .compact-post-list[data-proof-desk] {
+    display: grid;
+    grid-template-columns: minmax(0, 4fr) minmax(0, 8fr);
+    column-gap: var(--gutter);
+  }
+  [data-proof-desk] .compact-post-row {
+    grid-column: 2;
+    min-width: 0;
+    gap: 0.65rem;
+  }
+  [data-proof-desk] .row-copy {
+    display: flex;
+    gap: 0.32rem;
+  }
+  [data-proof-desk] .row-meta {
+    align-self: start;
+    font-size: 0.72rem;
+  }
+  [data-proof-desk] .row-copy h3 {
+    -webkit-line-clamp: 2;
+  }
+  [data-proof-desk] .writing-proof {
+    grid-column: 1;
+    grid-row: 1 / span var(--rows);
+    position: sticky;
+    top: 5.3rem;
+    align-self: start;
+  }
+  @media (hover: hover) and (pointer: fine) {
+    [data-proof-desk] .proof-toggle {
+      display: none;
+    }
+  }
+}
+@media (max-width: 900px) {
+  .compact-post-list .proof-title,
+  .compact-post-list .compact-post-row > div:last-child > a {
+    display: none;
+  }
+  .compact-post-list .compact-post-row > div:last-child {
+    gap: 0;
+  }
+  .compact-post-list .compact-post-row > span {
+    min-width: 1.55rem;
+  }
+}

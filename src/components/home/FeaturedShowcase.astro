@@ -12,7 +12,7 @@ import { routeBuilder } from '@lib/route';
 import { Icon } from 'astro-icon/components';
 import { defaultLocale, getLocaleLabel, localizedPath, t } from '@/i18n';
 import type { PostCardData } from '@/types/blog';
-import CompactPostRow from './CompactPostRow.astro';
+import './featured-showcase.css';
 
 interface Props {
   posts: PostCardData[];
@@ -21,8 +21,6 @@ interface Props {
 }
 
 const { posts, locale, sectionNumber = '01' } = Astro.props;
-const leadPost = posts[0];
-const secondaryPosts = posts.slice(1, 4);
 
 function resolvePostMeta(post: PostCardData) {
   const selection = getCoverSelectionForKey(post.slug);
@@ -44,11 +42,11 @@ function resolvePostMeta(post: PostCardData) {
   };
 }
 
-const leadMeta = leadPost ? resolvePostMeta(leadPost) : null;
+const stories = posts.slice(0, 4).map((post) => ({ post, meta: resolvePostMeta(post) }));
 ---
 
 {
-  leadPost && leadMeta && (
+  stories.length > 0 && (
     <section aria-labelledby="home-featured-heading" class="flex flex-col gap-4" data-home-featured>
       <div class="editorial-section-head">
         <div class="editorial-section-title-group">
@@ -65,31 +63,112 @@ const leadMeta = leadPost ? resolvePostMeta(leadPost) : null;
         </a>
       </div>
 
-      <article class="featured-lead-card">
+      <div class="feature-spreads" aria-live="polite">
+      {stories.map(({post, meta}, index) => (
+      <article class="featured-lead-card" id={`story-${index}`} inert={index !== 0}>
+
         <figure>
-          <a href={leadMeta.href} data-photo-key={leadPost.slug} tabindex="-1" aria-hidden="true" style={leadMeta.lqip.style} class={leadMeta.lqip.class}>
-            <ResponsiveImage src={leadMeta.cover} maxWidth={1440} sizes="(max-width: 800px) 92vw, (max-width: 1440px) 54vw, 740px" loading="eager" decoding="async" alt="" class="h-full w-full object-cover" />
+          <a href={meta.href} data-photo-key={post.slug} tabindex="-1" aria-hidden="true" style={meta.lqip.style} class={meta.lqip.class}>
+            <ResponsiveImage src={meta.cover} maxWidth={1440} sizes="(max-width: 800px) 92vw, (max-width: 1440px) 54vw, 740px" loading={index === 0 ? 'eager' : 'lazy'} decoding="async" alt="" class="h-full w-full object-cover" />
           </a>
-          {leadMeta.entry && <figcaption><a href={leadMeta.entry.sourceUrl}>Plate 01 — {leadMeta.entry.photographer} / {leadMeta.entry.provider}</a></figcaption>}
+          {meta.entry && <figcaption><a href={meta.entry.sourceUrl}>Plate {String(index+1).padStart(2,'0')} — {meta.entry.photographer} / {meta.entry.provider}</a></figcaption>}
         </figure>
         <div class="feature-text">
           <div class="flex items-center gap-3 text-sm">
-            {leadMeta.categoryLabel && <a href={leadMeta.categoryLink}>{leadMeta.categoryLabel}</a>}
-            {leadMeta.isFallback && <span>{getLocaleLabel(leadPost.postLocale ?? defaultLocale)}</span>}
-            <BookmarkToggleButton variant="subtle" slug={leadPost.slug} title={leadPost.title} url={leadMeta.href} locale={locale}
-              category={leadMeta.categoryLabel || undefined} description={leadPost.description} cover={leadMeta.cover}
-              publishedAt={formatLocalizedDate(leadPost.date,locale)} readingTime={leadPost.readingTime} />
+            {meta.categoryLabel && <a href={meta.categoryLink}>{meta.categoryLabel}</a>}
+            {meta.isFallback && <span>{getLocaleLabel(post.postLocale ?? defaultLocale)}</span>}
+            <BookmarkToggleButton variant="subtle" slug={post.slug} title={post.title} url={meta.href} locale={locale}
+              category={meta.categoryLabel || undefined} description={post.description} cover={meta.cover}
+              publishedAt={formatLocalizedDate(post.date,locale)} readingTime={post.readingTime} />
           </div>
-          <a href={leadMeta.href}><h3 class="editorial-display" transition:name={leadMeta.titleMorph} transition:animate="initial" data-morph={leadMeta.titleMorph}>{leadPost.title}</h3></a>
-          <p>{leadPost.description}</p>
+          <a href={meta.href}><h3 class="editorial-display" transition:name={meta.titleMorph} transition:animate="initial" data-morph={meta.titleMorph}>{post.title}</h3></a>
+          <p>{post.description}</p>
           <div class="flex flex-wrap items-center gap-3 text-xs">
-            <time datetime={leadPost.date.toISOString()}>{formatLocalizedDate(leadPost.date,locale)}</time>
-            {leadPost.readingTime}
-            <a href={leadMeta.href} class="ml-auto">{t(locale,'post.readMore')} ↗</a>
+            <time datetime={post.date.toISOString()}>{formatLocalizedDate(post.date,locale)}</time>
+            {post.readingTime}
+            <a data-reading-state={post.slug} href={meta.href} hidden></a>
+            <a href={meta.href} class="ml-auto">{t(locale,'post.readMore')} ↗</a>
           </div>
         </div>
       </article>
-      {secondaryPosts.map((post,i) => <CompactPostRow data={post} index={i+2} locale={locale} coverImage={getCoverSelectionForKey(post.slug).file} />)}
+      ))}
+      </div>
+      {stories.length > 1 && (
+        <div class="feature-editions" role="group" aria-label={t(locale,'home.featuredSection')}>
+          {stories.map(({post,meta},index) => (
+            <div class="feature-choice">
+              <button type="button" data-story={index} aria-pressed={index === 0} aria-controls={`story-${index}`} hidden>
+                <ResponsiveImage src={meta.cover} maxWidth={200} sizes="88px" loading="lazy" alt="" />
+                <span>{String(index+1).padStart(2,'0')}</span>
+                <strong>{post.title}</strong>
+              </button>
+              <a href={meta.href} aria-label={post.title}><span>{post.title}</span> ↗</a>
+            </div>
+          ))}
+        </div>
+      )}
     </section>
   )
 }
+
+<script>
+  import { journalMotion, revealStory } from '@lib/journal-motion';
+  import { resolveLightboxSwipe } from '@lib/lightbox-gestures';
+
+  function selectStory(section: Element, index: number) {
+    section.querySelectorAll<HTMLElement>('.featured-lead-card').forEach((card,i) => { card.inert = i !== index; });
+    section.querySelectorAll('[data-story]').forEach((button,i) => button.setAttribute('aria-pressed',String(i === index)));
+  }
+  document.addEventListener('astro:before-swap', (event) => {
+    if (event.navigationType !== 'traverse') return;
+    const section = event.newDocument.querySelector('[data-home-featured]');
+    if (!section) return;
+    const links = [...section.querySelectorAll<HTMLAnchorElement>('.feature-choice a')];
+    const target = links.findIndex(
+      link => link.pathname.replace(/\/$/,'') === event.from.pathname.replace(/\/$/,''));
+    const index = target >= 0 ? target : links.findIndex(link => link.pathname === history.state?.featuredPath);
+    if (index >= 0) selectStory(section, index);
+  });
+  document.addEventListener('astro:page-load', () => {
+    const section = document.querySelector('[data-home-featured]');
+    if (!section) return;
+    const choices = [...section.querySelectorAll<HTMLButtonElement>('[data-story]')];
+    if (!choices[0]?.hidden) return;
+    const cards = section.querySelectorAll<HTMLElement>('.featured-lead-card');
+    const motion = journalMotion();
+    let current = choices.findIndex(button => button.getAttribute('aria-pressed') === 'true');
+    function show(index: number, focus = false) {
+      const next = (index + cards.length) % cards.length;
+      if (focus) choices[next].focus({preventScroll:true});
+      if (next === current) return;
+      const side = Math.sign(index - current);
+      current = next;
+      selectStory(section!, next);
+      const featuredPath = cards[next].querySelector<HTMLAnchorElement>('[data-photo-key]')!.pathname;
+      history.replaceState({ ...history.state, featuredPath }, '');
+      motion(full => revealStory(cards[next],side,full));
+    }
+    choices.forEach((button,i) => {
+      button.hidden = false;
+      button.addEventListener('click', () => show(i));
+      button.addEventListener('keydown', event => {
+        if (event.key !== 'ArrowRight' && event.key !== 'ArrowLeft') return;
+        event.preventDefault();
+        show(i + (event.key === 'ArrowRight' ? 1 : -1),true);
+      });
+    });
+    const spreads = section.querySelector<HTMLElement>('.feature-spreads')!;
+    let start: PointerEvent | undefined;
+    spreads.addEventListener('pointerdown', event => {
+      start = event.isPrimary && event.pointerType === 'touch' ? event : undefined;
+    });
+    spreads.addEventListener('pointercancel', () => { start = undefined; });
+    spreads.addEventListener('pointerup', event => {
+      if (!start || event.pointerId !== start.pointerId) return;
+      const gesture = resolveLightboxSwipe({x:event.clientX-start.clientX, y:event.clientY-start.clientY},
+        event.timeStamp-start.timeStamp,{width:spreads.clientWidth,height:spreads.clientHeight});
+      start = undefined;
+      if (gesture?.type === 'navigate') show(current+gesture.direction);
+    });
+  });
+</script>

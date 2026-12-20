@@ -1,0 +1,97 @@
+.feature-spreads {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  touch-action: pan-y pinch-zoom;
+}
+.feature-spreads .featured-lead-card {
+  grid-area: 1 / 1;
+}
+.feature-spreads .featured-lead-card[inert] {
+  visibility: hidden;
+}
+.feature-editions {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 22rem), 1fr));
+  gap: 0 var(--gutter);
+}
+.feature-choice {
+  position: relative;
+  display: flex;
+  border-block: var(--rule);
+}
+.feature-choice button:not([hidden]) {
+  display: flex;
+  flex: 1;
+  align-items: center;
+  padding-block: 0.95rem;
+  gap: 1rem;
+  min-width: 0;
+  text-align: start;
+  cursor: pointer;
+}
+.feature-choice button::after {
+  content: "";
+  position: absolute;
+  bottom: -1px;
+  left: 0;
+  width: 100%;
+  height: 2px;
+  background: var(--copper);
+  transform-origin: left;
+  scale: 0 1;
+}
+.feature-choice button[aria-pressed="true"]::after {
+  scale: 1 1;
+}
+.feature-choice img {
+  width: clamp(3.75rem, 6vw, 5.5rem);
+  aspect-ratio: 1.6;
+  object-fit: cover;
+}
+.feature-choice button span {
+  white-space: nowrap;
+  flex-shrink: 0;
+  color: var(--copper);
+  font: italic 1.75rem / 1 var(--font-editorial-serif);
+}
+.feature-choice strong {
+  font: 550 1rem / 1.55 var(--font-editorial-display);
+  overflow-wrap: anywhere;
+}
+.feature-choice a {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 44px;
+  min-height: 44px;
+  color: hsl(var(--primary));
+}
+.feature-choice button:not([hidden]) + a span {
+  display: none;
+}
+.feature-choice:has(button[aria-pressed="true"]) strong {
+  color: var(--copper);
+}
+@media (max-width: 800px) {
+  .feature-spreads .featured-lead-card {
+    justify-content: start;
+  }
+  .feature-choice button:not([hidden]) {
+    padding-block: 0.65rem;
+    gap: 0.7rem;
+  }
+  .feature-choice strong {
+    font-size: 0.89rem;
+  }
+}
+@media (prefers-reduced-motion: no-preference) {
+  html[data-motion="lively"] .feature-choice button::after {
+    transition: scale 520ms var(--ease-out-expo);
+  }
+  html[data-motion="lively"] .feature-choice img {
+    transition: transform 420ms var(--ease-out-quart);
+  }
+  html[data-motion="lively"] .feature-choice:is(:hover, :focus-within) img {
+    transform: rotate(-3deg) scale(1.08);
+  }
+}

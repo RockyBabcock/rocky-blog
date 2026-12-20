@@ -350,7 +350,7 @@ const languagePath = /^\/404(?:\.html)?\/?$/.test(Astro.url.pathname) ? '/' : As
       index.append(link);
       const marginLink = link.cloneNode(true) as HTMLAnchorElement;
       marginLink.dataset.label = heading.textContent.trim();
-      marginLink.setAttribute('aria-label', number.textContent + ' ' + marginLink.dataset.label);
+      marginLink.setAttribute('aria-label', marginLink.textContent);
       document.querySelector('[data-margin-links]')?.append(marginLink);
     }
     index.hidden = headings.length === 0;
@@ -362,7 +362,12 @@ const languagePath = /^\/404(?:\.html)?\/?$/.test(Astro.url.pathname) ? '/' : As
     const headings = Array.from(links, link => document.getElementById(link.hash.slice(1))!);
     let active = -1;
     function update() {
-      const next = Math.max(0, headings.findLastIndex(heading => heading.getBoundingClientRect().top <= innerHeight * 0.35));
+      const line = innerHeight * 0.35;
+      const points = headings.map(heading => heading.getBoundingClientRect().top);
+      const next = Math.max(0, points.findLastIndex(point => point <= line));
+      const end = points[next+1] ?? document.querySelector('.journal-pages')!.getBoundingClientRect().bottom;
+      const fraction = (line - points[next]) / Math.max(1,end - points[next]);
+      links[next].style.setProperty('--section-progress', String(Math.max(0,Math.min(1,fraction))));
       if (next === active) return;
       links[active]?.removeAttribute('aria-current');
       links[next].setAttribute('aria-current','location');

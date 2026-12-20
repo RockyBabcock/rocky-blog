@@ -208,7 +208,7 @@ const readingLabel = t(locale, 'post.readingTime', { time: readMinutes });
         </div>
         <div class="flex flex-wrap items-center gap-1.5">
           <SaveArticleButton
-            client:idle
+            client:content=":scope"
             slug={postSlug}
             title={title}
             url={currentPostUrl}
@@ -219,8 +219,8 @@ const readingLabel = t(locale, 'post.readingTime', { time: readMinutes });
             publishedAt={publishedDateLabel}
             readingTime={readingLabel}
           />
-          <FocusModeToggle client:idle locale={locale} />
-          <PostShareActions client:idle locale={locale} title={title} description={finalDescription} />
+          <FocusModeToggle client:content=":scope" locale={locale} />
+          <PostShareActions client:content=":scope" locale={locale} title={title} description={finalDescription} />
         </div>
       </nav>
       <div class="mx-auto flex w-full max-w-[min(100%,var(--reader-measure,78ch))] flex-col gap-3">

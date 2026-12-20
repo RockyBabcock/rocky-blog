@@ -57,8 +57,9 @@ function pairPhoto(incoming: Document, traverse: boolean): HTMLElement | undefin
       (other) =>
         other.dataset.photoKey === key &&
         other.classList.contains('cover-hero') !== plate.classList.contains('cover-hero') &&
-        // A history traversal restores an issue from the archive before the swap.
-        (!other.closest('[hidden], [inert]') || (traverse && other.closest('.issue-print'))),
+        // A history traversal restores the selected spread before the swap.
+        (!other.closest('[hidden], [inert]') ||
+          (traverse && other.closest('.issue-print, .featured-lead-card, .writing-proof'))),
     );
     if (!target) continue;
     plate.style.viewTransitionName = PHOTO;
@@ -113,17 +114,24 @@ function compositeGroupMorphs(transition: ViewTransition): void {
 export function setupMorphTransitions(): void {
   let pairs = new Set<string>();
   let incomingPhoto: HTMLElement | undefined;
-  let traversing = false;
+  let destination: { scrollY: number; scrollX: number } | undefined;
   let generation = 0;
 
   document.addEventListener('astro:before-preparation', (event) => {
+    // scrollend from the outgoing article can fire after popstate, while the
+    // previous page is being fetched. Take the entry's position before that race.
+    const traversing = event.navigationType === 'traverse';
+    const position =
+      traversing && Number.isFinite(history.state?.scrollY)
+        ? { scrollY: history.state.scrollY, scrollX: history.state.scrollX ?? 0 }
+        : undefined;
     const load = event.loader;
     // Decide the pairs once the next page is fetched but before the old-state snapshot.
     event.loader = async () => {
       await load();
       if (event.signal.aborted) return;
       generation++;
-      traversing = event.navigationType === 'traverse';
+      destination = position;
       incomingPhoto = pairPhoto(event.newDocument, traversing);
       const incoming = new Set(Array.from(morphElements(event.newDocument), (element) => element.dataset.morph));
       pairs = new Set();
@@ -165,8 +173,12 @@ export function setupMorphTransitions(): void {
   document.addEventListener('astro:after-swap', () => {
     // Astro restores history via scrollTo(x, y), which can inherit smooth CSS
     // scrolling. Land at the stored position *before* measuring the returning plate.
-    if (traversing && Number.isFinite(history.state?.scrollY)) {
-      window.scrollTo({ top: history.state.scrollY, left: history.state.scrollX ?? 0, behavior: 'instant' });
+    if (destination) {
+      if (history.state?.scrollY !== destination.scrollY || history.state?.scrollX !== destination.scrollX) {
+        history.replaceState({ ...history.state, ...destination }, '');
+      }
+      window.scrollTo({ top: destination.scrollY, left: destination.scrollX, behavior: 'instant' });
+      destination = undefined;
     }
     if (incomingPhoto && !visiblePlate(incomingPhoto)) unname(incomingPhoto);
     incomingPhoto = undefined;

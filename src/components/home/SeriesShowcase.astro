@@ -5,6 +5,7 @@
  * and hydrated local reading progress (SeriesShowcaseProgress).
  */
 
+import { render } from 'astro:content';
 import EditorialKicker from '@components/common/EditorialKicker.astro';
 import PhotoCredit from '@components/common/PhotoCredit.astro';
 import ResponsiveImage from '@components/common/ResponsiveImage.astro';
@@ -39,24 +40,28 @@ const seriesCards = (
         series.slug;
       const rawDesc = translateSeriesField(series.slug, 'description', series.description, locale);
       const plainDesc = rawDesc.replace(/\s+/g, ' ').trim();
-      const issues = posts.map((post, index) => {
-        const slug = getPostSlug(post);
-        const href = localizedPath(routeBuilder(Routes.Post, { slug, link: post.data.link, title: post.data.title }), locale);
-        const { file, entry } = getCoverSelectionForKey(slug);
-        const { number, headline } = parseIssueTitle(post.data.title);
-        return {
-          slug,
-          href,
-          headline,
-          number: (number ?? String(posts.length - index)).padStart(2, '0'),
-          title: post.data.title,
-          description: post.data.description,
-          date: formatLocalizedDate(post.data.date, locale),
-          cover: file,
-          credit: entry,
-          lqip: getLqipProps(file),
-        };
-      });
+      const issues = await Promise.all(
+        posts.map(async (post, index) => {
+          const slug = getPostSlug(post);
+          const href = localizedPath(routeBuilder(Routes.Post, { slug, link: post.data.link, title: post.data.title }), locale);
+          const { file, entry } = getCoverSelectionForKey(slug);
+          const { number, headline } = parseIssueTitle(post.data.title);
+          const headings = post.data.password ? [] : (await render(post)).headings.filter((h) => h.depth === 2).slice(0, 3);
+          return {
+            headings,
+            slug,
+            href,
+            headline,
+            number: (number ?? String(posts.length - index)).padStart(2, '0'),
+            title: post.data.title,
+            description: post.data.description,
+            date: formatLocalizedDate(post.data.date, locale),
+            cover: file,
+            credit: entry,
+            lqip: getLqipProps(file),
+          };
+        }),
+      );
       const readingOrderItems: SeriesShowcaseProgressProps['items'] = issues
         .map(({ slug, title, href }) => ({ slug, title, href }))
         .reverse();
@@ -119,7 +124,7 @@ const seriesCards = (
               {series.description && <p class="issue-intro">{series.description}</p>}
               {series.issues.length > 1 && (
                 <div class="issue-picker" role="group" aria-label={t(locale, 'post.seriesNavigation')} hidden>
-                  <button type="button" data-issue-step="-1" aria-label={t(locale,'post.seriesPrev')}>
+                  <button type="button" data-issue-step="-1" aria-label={t(locale,'home.olderIssue')}>
                     <Icon name="ri:arrow-left-line" aria-hidden="true" />
                   </button>
                   <div class="issue-numbers">
@@ -130,7 +135,7 @@ const seriesCards = (
                       </button>
                     ))}
                   </div>
-                  <button type="button" data-issue-step="1" aria-label={t(locale,'post.seriesNext')}>
+                  <button type="button" data-issue-step="1" aria-label={t(locale,'home.newerIssue')}>
                     <Icon name="ri:arrow-right-line" aria-hidden="true" />
                   </button>
                 </div>
@@ -145,6 +150,18 @@ const seriesCards = (
                   </a>
                 ))}
               </div>
+              <div class="issue-contents">
+                {series.issues.map((issue,index) => (
+                  <nav inert={index !== 0} aria-label={t(locale,'home.issueContents')}>
+                    {issue.headings.length > 0 && <span class="contents-label">{t(locale,'home.issueContents')}</span>}
+                    {issue.headings.map((heading,i) => (
+                      <a class="contents-link" href={`${issue.href}#${encodeURIComponent(heading.slug)}`}>
+                        <i aria-hidden="true">{String(i+1).padStart(2,'0')}</i>{heading.text}
+                      </a>
+                    ))}
+                  </nav>
+                ))}
+              </div>
               <SeriesShowcaseProgress client:visible locale={locale} items={series.readingOrderItems}
                 seriesHref={series.seriesHref} variant="dark-plate" />
             </div>
@@ -157,10 +174,11 @@ const seriesCards = (
 
 <script>
   import { resolveLightboxSwipe } from '@lib/lightbox-gestures';
-  import { isMotionDisabled } from '@lib/motion-level';
+  import { journalMotion } from '@lib/journal-motion';
+  import { readMotionLevel } from '@lib/motion-level';
 
   function selectIssue(band: HTMLElement, index: number) {
-    for (const selector of ['.issue-proof', '.issue-print']) {
+    for (const selector of ['.issue-proof', '.issue-print', '.issue-contents nav']) {
       band.querySelectorAll<HTMLElement>(selector).forEach((item, i) => {item.inert = i !== index;});
     }
     for (const button of band.querySelectorAll<HTMLElement>('[data-issue]')) {
@@ -174,26 +192,45 @@ const seriesCards = (
     const buttons = [...picker.querySelectorAll<HTMLButtonElement>('[data-issue]')].reverse();
     const prints = band.querySelectorAll<HTMLElement>('.issue-print');
     const proofs = band.querySelectorAll<HTMLElement>('.issue-proof');
+    const contents = band.querySelectorAll<HTMLElement>('.issue-contents nav');
+    const motion = journalMotion();
+    let tilt = 0;
     let current = buttons.findIndex(button => button.getAttribute('aria-pressed') === 'true');
     function turn(index: number, direction: number, focus = false) {
       const next = (index + buttons.length) % buttons.length;
       if (next === current) return;
+      const outgoing = prints[current];
       current = next;
       selectIssue(band, next);
       const button = buttons[next];
       if (focus) button.focus({preventScroll:true});
       const strip = button.parentElement!;
       strip.scrollLeft = button.offsetLeft - (strip.clientWidth - button.offsetWidth) / 2;
-      for (const item of [...prints, ...proofs]) {
-        for (const animation of item.getAnimations()) animation.cancel();
-      }
-      if (isMotionDisabled()) return;
-      const side = Math.sign(direction);
-      const inset = side > 0 ? 'inset(0 0 0 12%)' : 'inset(0 12% 0 0)';
-      const timing = {duration: 410, easing: 'cubic-bezier(.2,.65,.22,1)'};
-      prints[next].animate([{clipPath:inset,opacity:.45},
-        {clipPath:'inset(0)', opacity:1}], timing);
-      proofs[next].animate([{opacity:.25, transform:'translateX(' + side * 12 + 'px)'},{opacity:1,transform:'none'}],timing);
+      motion(full => {
+        const side = Math.sign(direction);
+        const easing = 'cubic-bezier(.23,.68,.15,1)';
+        const fade = (element: Element) => element.animate({opacity:[0,1]},{duration:190});
+        if (!full) return [fade(prints[next]),fade(proofs[next]),fade(contents[next])];
+        const effects = [
+          // Expose the next page under the old leaf while it lifts at the binding.
+          outgoing.animate([
+            {visibility:'visible',zIndex:2, transform:`perspective(1450px) rotateY(${tilt}deg)`,filter:'brightness(1)'},
+            {visibility:'visible',zIndex:2, transform:`perspective(1450px) rotateY(${side*88}deg)`, filter:'brightness(.5)'},
+          ],{duration:590,easing:'cubic-bezier(.4,.02,.22,1)'}),
+          prints[next].animate([
+            {transform:'scale(.968)',filter:'brightness(.58)'},
+            {transform:'none',filter:'brightness(1)'},
+          ], {duration:710,easing}),
+          contents[next].animate({opacity:[0,1],transform:['translateY(7px)','none']},
+            {duration:370,delay:195,easing,fill:'backwards'}),
+        ];
+        outgoing.style.transformOrigin = side > 0 ? 'right center' : 'left center';
+        Array.from(proofs[next].children).forEach((line,i) => {
+          effects.push(line.animate({opacity:[0,1],transform:[`translateX(${side * 16}px)`,'none']},
+            {duration:390, delay:i*48, easing,fill:'backwards'}));
+        });
+        return effects;
+      });
     }
     picker.hidden = false;
     picker.addEventListener('click', event => {
@@ -209,16 +246,47 @@ const seriesCards = (
       turn(current - step, step, true);
     });
     let start: PointerEvent | null = null;
+    let dragged = false;
+    const cover = band.querySelector<HTMLElement>('.issue-prints')!;
+    cover.addEventListener('dragstart', event => event.preventDefault());
     band.addEventListener('pointerdown', event => {
-      start = event.isPrimary && event.pointerType === 'touch' && !(event.target as Element).closest('.issue-picker') ? event : null;
+      dragged = false;
+      const target = event.target as Element;
+      if (!event.isPrimary || event.button !== 0 || target.closest('.issue-picker, .issue-contents, .photo-credit-chip')) return;
+      start = event.pointerType === 'touch' || cover.contains(target) ? event : null;
     });
-    band.addEventListener('pointercancel', () => {start = null;});
+    band.addEventListener('pointermove',event => {
+      if (!start || event.pointerId !== start.pointerId) return;
+      const dx = start.clientX - event.clientX;
+      if (!dragged) {
+        if (Math.abs(dx) <= 9 || Math.abs(dx) < Math.abs(event.clientY - start.clientY)) return;
+        dragged = true;
+        if (event.pointerType === 'mouse' && event.buttons) band.setPointerCapture(event.pointerId);
+      }
+      if (readMotionLevel() !== 'lively') return;
+      tilt = Math.max(-40,Math.min(40,dx * 90 / cover.clientWidth));
+      prints[current].style.transformOrigin = dx > 0 ? 'right center' : 'left center';
+      prints[current].style.transform = `perspective(1450px) rotateY(${tilt}deg)`;
+    });
+    band.addEventListener('click',event => {
+      if (dragged && event.detail) { event.preventDefault(); event.stopPropagation(); }
+    },true);
+    function release(direction?:number) {
+      start = null;
+      const sheet = prints[current];
+      const lifted = sheet.style.transform;
+      sheet.style.removeProperty('transform');
+      if (direction) turn(current - direction, direction);
+      else if (tilt) motion(full => full ? [sheet.animate({transform:[lifted,'none']},{duration:260,easing:'ease-out'})] : []);
+      tilt = 0;
+    }
+    band.addEventListener('pointercancel', () => release());
+    band.addEventListener('lostpointercapture', event => {if (event.target === band && start) release();});
     band.addEventListener('pointerup', event => {
       if (!start || start.pointerId !== event.pointerId) return;
       const gesture = resolveLightboxSwipe({x:event.clientX - start.clientX, y:event.clientY - start.clientY},
         event.timeStamp - start.timeStamp, {width:band.clientWidth, height:band.clientHeight});
-      start = null;
-      if (gesture?.type === 'navigate') turn(current - gesture.direction, gesture.direction);
+      release(gesture?.type === 'navigate' ? gesture.direction : undefined);
     });
   }
 

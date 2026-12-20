@@ -21,6 +21,7 @@ const locale = getLocaleFromUrl(Astro.url.pathname);
         <em lang="en">Contents.</em>
       </button>
       <div data-margin-links></div>
+      <a class="margin-archive" href={localizedPath('/archives',locale)}>{t(locale,'home.viewFullArchives')} ↗</a>
     </nav>
   )}
   <aside class="margin-reading" aria-label={t(locale,'drawer.reading')}>
@@ -48,11 +49,13 @@ const locale = getLocaleFromUrl(Astro.url.pathname);
             <path d="m64 57 27-3 8-3 24 1 20-4 25 11m-51-2 49 5m-153 0 31-1 30-6" opacity=".45"/>
           </g>
         </svg>
+        <p class="margin-hint">{t(locale,'shelf.emptyHint')}</p>
         <a class="margin-resume" hidden>
           <span>{t(locale,'history.continueReading')} <b></b></span>
           <strong></strong>
           <i aria-hidden="true"></i>
         </a>
+        <div class="margin-saved"></div>
       </div>
     )}
   </aside>
@@ -81,10 +84,33 @@ const locale = getLocaleFromUrl(Astro.url.pathname);
         openModal('reading');
       }, {signal:controller.signal});
 
+      for (const rail of this.querySelectorAll<HTMLElement>('.home-margins > *')) {
+        const reset = () => {rail.removeAttribute('data-dismissed');};
+        rail.addEventListener('pointerleave',reset,{signal:controller.signal});
+        rail.addEventListener('focusout',event => {
+          if (!rail.contains(event.relatedTarget as Node)) reset();
+        },{signal:controller.signal});
+        rail.addEventListener('keydown',event=>{
+          if(event.key !== 'Escape') return;
+          rail.querySelector<HTMLElement>('[data-index-trigger],[data-reading-button]')?.focus({preventScroll:true});
+          rail.setAttribute('data-dismissed','');
+        },{signal:controller.signal});
+      }
+      const saved = this.querySelector<HTMLElement>('.margin-saved');
       initSavedArticles();
       this.cleanups.push(
         $isReadingOpen.subscribe(open => trigger.setAttribute('aria-expanded', String(open))),
-        $savedArticles.subscribe(({length}) => {
+        $savedArticles.subscribe(articles => {
+          const {length} = articles;
+          if (saved) {
+            const links = articles.filter(item=>/^\/[^/\\]/.test(item.url)).slice(0,2).map(item=>{
+              const link = document.createElement('a');
+              link.href = item.url;
+              link.textContent = item.title;
+              return link;
+            });
+            saved.replaceChildren(...links);
+          }
           badge.hidden = !length;
           badge.textContent = String(length);
           const name = t(locale, 'shelf.title') + ' · Reading.';
@@ -142,6 +168,16 @@ const locale = getLocaleFromUrl(Astro.url.pathname);
       if (!resume) return;
       initReadingHistory();
       this.cleanups.push($readingHistory.subscribe(entries => {
+        const progress = new Map(entries.filter(item => item.locale === locale).map(item=>[item.slug,item]));
+        for (const link of document.querySelectorAll<HTMLAnchorElement>('.journal-pages [data-reading-state]')) {
+          const item = progress.get(link.dataset.readingState!);
+          link.hidden = !item || (item.scrollY <= 40 && !isEntryCompleted(item));
+          if (!item || link.hidden) continue;
+          const done = isEntryCompleted(item);
+          link.textContent = done ? '✓ ' + t(locale,'series.statusRead') : t(locale,'history.continueReading') + ' · ' + item.progress + '%';
+          link.search = done ? '' : '?resume=1';
+          link.style.setProperty('--progress',item.progress+'%');
+        }
         const last = entries.find(item => !isEntryCompleted(item) && item.scrollY > 40 && /^\/[^/\\]/.test(item.url));
         resume.hidden = !last;
         if (!last) return;

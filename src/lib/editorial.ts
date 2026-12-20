@@ -98,3 +98,17 @@ export function selectTopicPosts<T extends { id: string }>(
   }
   return picks;
 }
+
+/** The path uses a 1200 × 100 grid. Samples fall at month centres. Horizontal
+ * tangents keep the interpolated curve between consecutive counts, including zero. */
+export function outputRidge(counts: readonly number[], peak: number) {
+  const heights = counts.map((value) => Math.round((80 * value) / Math.max(1, peak)));
+  const values = [0, ...heights, 0];
+  const x = (i: number) => Math.max(0, Math.min(counts.length * 100, i * 100 - 50));
+  let path = 'M0 90';
+  for (let i = 1; i < values.length; i++) {
+    const mid = (x(i - 1) + x(i)) / 2;
+    path += ` C${mid} ${90 - values[i - 1]} ${mid} ${90 - values[i]} ${x(i)} ${90 - values[i]}`;
+  }
+  return { heights, path };
+}

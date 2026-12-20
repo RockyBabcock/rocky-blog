@@ -26,16 +26,9 @@ export function mountTopicPrints(section: HTMLElement) {
     const toggle = print.querySelector<HTMLButtonElement>('.topic-turn');
     const back = print.querySelector<HTMLElement>('.topic-back');
     if (!stage || !toggle || !back) throw new Error('Incomplete topic print');
-    let timer: number | undefined;
     let preview = false;
-    let canPreview = true;
-    const stopTimer = () => {
-      window.clearTimeout(timer);
-      timer = undefined;
-    };
 
     function render(open: boolean, delay = 0) {
-      stopTimer();
       print.style.setProperty('--turn-delay', `${delay}ms`);
       print.toggleAttribute('data-open', open);
       back?.toggleAttribute('inert', !open);
@@ -43,7 +36,6 @@ export function mountTopicPrints(section: HTMLElement) {
     }
     function turn(open: boolean, delay = 0) {
       preview = false;
-      canPreview = !stage?.matches(':hover');
       if (open) pinned.add(id);
       else pinned.delete(id);
       render(open, delay);
@@ -81,41 +73,28 @@ export function mountTopicPrints(section: HTMLElement) {
     back.addEventListener('focusin', keepPreview, { signal });
     back.addEventListener('click', keepPreview, { capture: true, signal });
 
-    // Wait for real mouse movement and intent. Scrolling past a print, tapping it
-    // or exploring with a keyboard should never start a delayed flip.
+    // Enter is synchronous, even on a stationary trackpad. A touch pointer
+    // synthesizes pointerenter on contact and must remain tap-controlled.
     stage.addEventListener(
-      'pointermove',
+      'pointerenter',
       (event) => {
-        if (
-          event.pointerType !== 'mouse' ||
-          !canPreview ||
-          pinned.has(id) ||
-          preview ||
-          event.buttons ||
-          readMotionLevel() !== 'lively'
-        )
-          return;
-        if (toggle.contains(event.target as Node)) {
-          stopTimer();
-          return;
-        }
-        const rect = stage.getBoundingClientRect();
-        const x = (event.clientX - rect.left) / rect.width;
-        const y = (event.clientY - rect.top) / rect.height;
-        stage.style.setProperty('--light-x', `${Math.round(x * 100)}%`);
-        stage.style.setProperty('--light-y', `${Math.round(y * 100)}%`);
-        if (timer !== undefined) return;
-        timer = window.setTimeout(() => {
-          timer = undefined;
-          if (readMotionLevel() !== 'lively' || !stage.matches(':hover') || stage.matches(':focus-within')) return;
-          preview = true;
-          render(true);
-          syncAll();
-        }, 520);
+        if (event.pointerType !== 'mouse' || event.buttons || pinned.has(id) || stage.querySelector(':focus-visible')) return;
+        preview = true;
+        render(true);
+        syncAll();
       },
       { signal },
     );
-    stage.addEventListener('pointerdown', stopTimer, { signal });
+    stage.addEventListener(
+      'pointermove',
+      (event) => {
+        if (event.pointerType !== 'mouse' || readMotionLevel() !== 'lively') return;
+        const bounds = stage.getBoundingClientRect();
+        stage.style.setProperty('--light-x', `${Math.round(event.clientX - bounds.left)}px`);
+        stage.style.setProperty('--light-y', `${Math.round(event.clientY - bounds.top)}px`);
+      },
+      { signal },
+    );
     stage.addEventListener(
       'click',
       (event) => {
@@ -126,8 +105,6 @@ export function mountTopicPrints(section: HTMLElement) {
     stage.addEventListener(
       'pointerleave',
       () => {
-        stopTimer();
-        canPreview = true;
         if (preview) {
           preview = false;
           render(false);
@@ -136,8 +113,6 @@ export function mountTopicPrints(section: HTMLElement) {
       },
       { signal },
     );
-    window.addEventListener('scroll', stopTimer, { passive: true, signal });
-    signal.addEventListener('abort', stopTimer, { once: true });
     return turn;
   });
 

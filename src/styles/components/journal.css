@@ -345,3 +345,11 @@
     translate: 0 -6px;
   }
 }
+
+.journal-pages a[data-reading-state]:not([hidden]) {
+  display: inline-block;
+  font: 500 0.76rem / 1.8 var(--font-editorial-display);
+  color: var(--copper);
+  background:
+    linear-gradient(to right, currentColor var(--progress), hsl(var(--foreground) / 0.13) 0) no-repeat bottom / 100% 1px;
+}

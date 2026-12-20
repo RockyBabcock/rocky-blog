@@ -3,7 +3,7 @@ import CompactPostRow from '@components/home/CompactPostRow.astro';
 import EmptySvg from '@components/svg/EmptySvg';
 import { contentConfig } from '@constants/site-config';
 import { splitLatestPosts } from '@lib/editorial';
-import { getCoverForKey, getCoverSelectionForKey } from '@lib/media/cover-gallery';
+import { getCoverSelectionForKey } from '@lib/media/cover-gallery';
 import type { Page } from 'astro';
 import type { BlogPost, PostCardData } from 'types/blog';
 import { getLocaleFromUrl, t } from '@/i18n';
@@ -105,11 +105,10 @@ const leadCoverSelection = leadPost ? getCoverSelectionForKey(leadPost.slug) : n
         </div>
       )}
       {compactRows.length > 0 && (
-        <div class="compact-post-list mt-1">
+        <div class="compact-post-list mt-1" style={`--rows: ${compactRows.length}`}>
           {compactRows.map((post, idx) => (
             <CompactPostRow
               data={post}
-              coverImage={getCoverForKey(post.slug)}
               locale={locale}
               index={idx + featuredCards.length + 1}
             />

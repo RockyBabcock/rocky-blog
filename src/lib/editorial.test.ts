@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
-import { buildTimelinePreview, computeTagTiers, selectTopicPosts, splitLatestPosts } from './editorial';
+import { buildTimelinePreview, computeTagTiers, outputRidge, selectTopicPosts, splitLatestPosts } from './editorial';
 
 describe('computeTagTiers', () => {
   it('sorts by frequency descending, breaks ties alphabetically, and assigns normalized tiers', () => {
@@ -114,5 +114,18 @@ describe('selectTopicPosts', () => {
     ]);
     assert.deepEqual(picks.get('notes'), [posts[3]]);
     assert.deepEqual(picks.get('notes/web'), posts.slice(0, 3));
+  });
+});
+
+describe('outputRidge', () => {
+  it('keeps a common scale across years with exact positions for quiet months', () => {
+    const counts = Array.from({ length: 12 }, (_, i) => (i === 0 ? 2 : i === 11 ? 4 : 0));
+    const { heights, path } = outputRidge(counts, 4);
+    assert.equal(heights[0], 40);
+    assert.equal(heights[1], 0);
+    assert.equal(heights[11], 80);
+    assert.match(path, / 50 50 C/);
+    assert.match(path, / 1150 10 C.*1200 90$/);
+    assert.doesNotMatch(outputRidge([0], 0).path, /NaN|Infinity/);
   });
 });

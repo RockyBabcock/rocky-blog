@@ -5,26 +5,30 @@
  * than repeating identical large cards endlessly.
  */
 
+import ResponsiveImage from '@components/common/ResponsiveImage.astro';
 import BookmarkToggleButton from '@components/post/BookmarkToggleButton.astro';
 import { Routes } from '@constants/router';
 import { buildCategoryPath, getCategoryArr, translateCategoryName } from '@lib/content';
 import { formatLocalizedDate } from '@lib/date';
+import { getLqipProps } from '@lib/lqip';
+import { getCoverSelectionForKey } from '@lib/media/cover-gallery';
 import { postTitleMorphName } from '@lib/morph-transitions';
 import { routeBuilder } from '@lib/route';
 import { Icon } from 'astro-icon/components';
 import { defaultLocale, getLocaleLabel, localizedPath, t } from '@/i18n';
 import type { PostCardData } from '@/types/blog';
+import './writing-proofs.css';
 
 interface Props {
   data: PostCardData;
-  coverImage: string;
   locale: string;
   index?: number;
 }
 
-const { data, coverImage, locale, index } = Astro.props;
+const { data, locale, index } = Astro.props;
 const folioNumber = typeof index === 'number' ? String(index).padStart(2, '0') : null;
-const cover = coverImage;
+const { file: cover, entry } = getCoverSelectionForKey(data.slug);
+const placeholder = getLqipProps(cover);
 const href = localizedPath(routeBuilder(Routes.Post, { slug: data.slug, link: data.link, title: data.title }), locale);
 const categoryArr = getCategoryArr(data.categories?.[0]);
 const categoryLink = localizedPath(buildCategoryPath(categoryArr), locale);
@@ -33,7 +37,7 @@ const isFallback = data.postLocale != null && locale !== defaultLocale && data.p
 const titleMorph = postTitleMorphName(data.slug);
 ---
 
-<article class="compact-post-row compact-editorial-row group">
+<article data-proof-row class="compact-post-row compact-editorial-row group">
   {folioNumber && (
     <span
       class="text-muted-foreground/70 group-hover:text-primary w-7 shrink-0 font-mono text-xs font-semibold tracking-[0.08em] tabular-nums transition-colors select-none"
@@ -59,6 +63,7 @@ const titleMorph = postTitleMorphName(data.slug);
         <Icon name="fa6-solid:clock" class="size-3" aria-hidden="true" />
         {data.readingTime}
       </span>
+      <a data-reading-state={data.slug} href={href} hidden></a>
       {isFallback && (
         <span class="text-amber-700 dark:text-amber-400 inline-flex items-center gap-0.5">
           <Icon name="ri:translate-2" class="size-3" aria-hidden="true" />
@@ -84,6 +89,10 @@ const titleMorph = postTitleMorphName(data.slug);
   </div>
 
   <div class="flex shrink-0 items-center gap-1.5">
+    <button class="proof-toggle" aria-expanded="false" aria-controls={`proof-${index}`} type="button" hidden
+      aria-label={t(locale,'home.previewPost') + ' · ' + data.title}>
+      <Icon name="ri:image-line" aria-hidden="true" />
+    </button>
     <BookmarkToggleButton
       variant="subtle"
       slug={data.slug}
@@ -105,3 +114,80 @@ const titleMorph = postTitleMorphName(data.slug);
     </a>
   </div>
 </article>
+
+<figure class="writing-proof" id={`proof-${index}`} hidden>
+  <a href={href} data-photo-key={data.slug} style={placeholder.style} class={placeholder.class} aria-label={folioNumber + " · " + data.title}>
+    <ResponsiveImage src={cover} maxWidth={880} sizes="(max-width: 900px) 88vw, 400px" loading="lazy" alt="" />
+    <span aria-hidden="true">{folioNumber}</span>
+  </a>
+  {entry && <figcaption><a href={entry.sourceUrl} target="_blank" rel="noopener noreferrer">Plate {folioNumber} — {entry.photographer} ↗</a></figcaption>}
+  <a href={href} class="proof-title">{data.title}</a>
+  {data.description && <p class="proof-summary">{data.description}</p>}
+  <a href={href} class="proof-read">{t(locale,'post.readMore')} ↗</a>
+</figure>
+
+<script>
+  import { journalMotion, revealStory } from '@lib/journal-motion';
+  // Reserve the correct spread height before the router restores scroll.
+  document.addEventListener('astro:before-swap',event => {
+    const list = event.newDocument.querySelector<HTMLElement>('[data-home-latest] .compact-post-list');
+    if (!list) return;
+    const wide = matchMedia('(min-width: 901px)').matches;
+    list.toggleAttribute('data-proof-desk', wide);
+    const proofs = list.querySelectorAll<HTMLElement>('.writing-proof');
+    const chosen = event.navigationType === 'traverse' ? proofs[history.state?.writingProof] : undefined;
+    if (chosen && history.state?.inlineProof) chosen.hidden = false;
+    else if (wide && proofs.length) (chosen ?? proofs[0]).hidden = false;
+  });
+  document.addEventListener('astro:page-load', () => {
+    const list = document.querySelector<HTMLElement>('[data-home-latest] .compact-post-list');
+    if (!list) return;
+    const rows = list.querySelectorAll<HTMLElement>('[data-proof-row]');
+    const proofs = list.querySelectorAll<HTMLElement>('.writing-proof');
+    const toggles = list.querySelectorAll<HTMLButtonElement>('.proof-toggle');
+    const wide = matchMedia('(min-width: 901px)');
+    const motion = journalMotion();
+    let active = -1;
+    function show(next: number, animate=true) {
+      if (next === active) return;
+      const old = active;
+      active = next;
+      rows.forEach((row,i) => {
+        row.toggleAttribute('data-previewing',i === next);
+        proofs[i].hidden = i !== next;
+        toggles[i].setAttribute('aria-expanded', String(i === next));
+      });
+      if (animate && next >= 0) motion(full => revealStory(proofs[next],Math.sign(next-old),full));
+    }
+    const resize = () => {
+      list.toggleAttribute('data-proof-desk',wide.matches);
+      const saved = history.state?.writingProof;
+      const index = Number.isInteger(saved) && rows[saved] ? saved : 0;
+      show(wide.matches || (rows[saved] && history.state?.inlineProof) ? index : -1, false);
+    };
+    rows.forEach((row,i) => {
+      toggles[i].hidden = false;
+      row.addEventListener('pointerenter', event => {
+        if (wide.matches && event.pointerType === 'mouse' && !list.querySelector('.writing-proof:focus-within')) show(i);
+      });
+      row.addEventListener('focusin', () => { if (wide.matches) show(i); });
+      toggles[i].addEventListener('click',() => show(i === active && !wide.matches ? -1 : i));
+      for (const target of [row,proofs[i]]) {
+        target.addEventListener('keydown',event => {
+          if (event.key === 'Escape' && !wide.matches && i === active) {
+            show(-1);
+            toggles[i].focus({preventScroll:true});
+          }
+        });
+        target.addEventListener('click',event => {
+          if (!(event.target as Element).closest('a')) return;
+          const inlineProof = !wide.matches && active === i;
+          history.replaceState({ ...history.state, writingProof: i, inlineProof }, '');
+        });
+      }
+    });
+    resize();
+    wide.addEventListener('change',resize);
+    document.addEventListener('astro:before-swap',() => wide.removeEventListener('change',resize),{once:true});
+  });
+</script>

@@ -158,6 +158,7 @@ const imageOnLeft = isLead ? true : isUniformPosition ? true : leftClip;
               {categoryStr}
             </a>
           )}
+          {folioIndex && <a data-reading-state={slug} href={href} hidden></a>}
           {categoryStr && date && (
             <span class="text-muted-foreground/45 select-none" aria-hidden="true">·</span>
           )}

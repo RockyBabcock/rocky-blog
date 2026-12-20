@@ -532,3 +532,59 @@
     line-height: 1.75;
   }
 }
+
+/* Contact prints share the existing previous/next control. */
+.plate-frames {
+  display: none;
+}
+@media (min-width: 769px) {
+  .home-plates .plate-dial {
+    position: relative;
+    border-radius: 2px;
+    padding: 0.12rem;
+    background: rgb(15 20 20 / 0.44);
+  }
+  .plate-frames {
+    display: flex;
+    gap: 2px;
+  }
+  .plate-dial .plate-position {
+    position: absolute;
+    bottom: calc(100% + 0.65rem);
+    left: 0;
+    text-shadow: 0 1px 5px #04070e;
+  }
+  .plate-frames button[data-frame] {
+    width: clamp(44px, 4vw, 58px);
+    padding: 4px 1px;
+    border-radius: 0;
+    position: relative;
+  }
+  .plate-frames img {
+    height: 36px;
+    width: 100%;
+    object-fit: cover;
+    opacity: 0.62;
+  }
+  .plate-frames button[aria-pressed="true"] img {
+    outline: 1px solid var(--sun);
+    outline-offset: -1px;
+    opacity: 1;
+  }
+  .plate-frames button:is(:hover, :focus-visible) img {
+    opacity: 1;
+  }
+  .home-plates .plate-caption {
+    max-width: calc(100% - 4.3rem);
+  }
+}
+@media (prefers-reduced-motion: no-preference) {
+  html[data-motion="lively"] .plate-frames img {
+    transition:
+      opacity 200ms,
+      translate 340ms var(--ease-out-expo);
+  }
+  html[data-motion="lively"] .plate-frames button:is(:hover, :focus-visible) img {
+    translate: 0 -3px;
+  }
+}

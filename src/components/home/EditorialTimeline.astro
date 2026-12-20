@@ -1,22 +1,16 @@
 ---
-/**
- * EditorialTimeline — Open 2-column architectural archive spine grouped by year on the homepage.
- *
- * Reuses `groupPostsByYear` (same source of truth as `/archives`) and `buildTimelinePreview`
- * so zero duplicate data structures are created.
- */
-
 import EditorialKicker from '@components/common/EditorialKicker.astro';
 import { Routes } from '@constants/router';
 import { siteTimezone } from '@lib/config/site';
-import { getPostLastCategory, getPostSlug, translateCategoryName } from '@lib/content';
-import { groupPostsByYear } from '@lib/content/index-groups';
-import { formatLocalizedMonthDay } from '@lib/date';
-import { buildTimelinePreview } from '@lib/editorial';
+import { getPostLastCategory, getPostReadingTime, getPostSlug, translateCategoryName } from '@lib/content';
+import { bucketPostsByMonth, groupPostsByYear } from '@lib/content/index-groups';
+import { formatLocalizedMonthDay, formatLocalizedMonthYear } from '@lib/date';
+import { buildTimelinePreview, outputRidge } from '@lib/editorial';
 import { routeBuilder } from '@lib/route';
 import { Icon } from 'astro-icon/components';
 import type { BlogPost } from 'types/blog';
 import { localizedPath, t } from '@/i18n';
+import './writing-ridge.css';
 
 interface Props {
   posts: BlogPost[];
@@ -28,7 +22,36 @@ interface Props {
 const { posts, locale, maxItems = 7, sectionNumber = '05' } = Astro.props;
 const yearGroups = groupPostsByYear(posts, siteTimezone);
 const timelinePreview = buildTimelinePreview(yearGroups, maxItems);
-const maxYearCount = Math.max(1, ...timelinePreview.map((group) => group.totalInYear));
+const preview = new Set(timelinePreview.flatMap((group) => group.posts));
+const months = bucketPostsByMonth(posts, siteTimezone);
+const monthByPost = new Map(months.flatMap((bucket) => bucket.posts.map((post) => [post, bucket.month] as const)));
+const totals = months.map((bucket) => ({
+  ...bucket,
+  words: bucket.posts.reduce((sum, post) => sum + getPostReadingTime(post).words, 0),
+}));
+const peak = Math.max(1, ...totals.map((bucket) => bucket.words));
+const summary = (title: string, count: number, words: number) =>
+  `${title} · ${t(locale, 'post.yearPosts', { count })} · ${t(locale, 'post.wordCount', { count: words })}`;
+const years = yearGroups.map(({ year, posts }) => {
+  const counts = Array<number>(12).fill(0);
+  const words = Array<number>(12).fill(0);
+  for (const bucket of totals) {
+    if (bucket.year !== year) continue;
+    counts[bucket.month - 1] = bucket.posts.length;
+    words[bucket.month - 1] = bucket.words;
+  }
+  return {
+    year,
+    counts,
+    words,
+    ...outputRidge(words, peak),
+    summary: summary(
+      String(year),
+      posts.length,
+      words.reduce((a, b) => a + b, 0),
+    ),
+  };
+});
 const archivesHref = localizedPath('/archives', locale);
 ---
 
@@ -50,11 +73,45 @@ const archivesHref = localizedPath('/archives', locale);
         </a>
       </div>
 
+      <div class="writing-ridge" hidden>
+        <div class="ridge-controls">
+          <div role="group" aria-label={t(locale,'home.byMonth')}>
+            <button type="button" data-year="" aria-pressed="true">{t(locale,'home.recentWriting')}</button>
+            {years.map(group => (
+              <button type="button" data-year={group.year} aria-pressed="false">{group.year}</button>
+            ))}
+          </div>
+          <div class="ridge-caption"><span>{t(locale,'home.monthlyOutput')}</span><output>{years[0].summary}</output></div>
+        </div>
+        {years.map((group,index) => (
+          <div class="ridge-plot" data-plot={group.year} data-summary={group.summary} hidden={index!==0}
+            role="group" aria-label={group.year+' · '+t(locale,'home.monthlyOutput')}>
+            <svg viewBox="0 0 1200 100" preserveAspectRatio="none" aria-hidden="true">
+              <path d={group.path + ' L1200 90 L0 90Z'} fill="currentColor" opacity=".075" />
+              <g stroke="currentColor" fill="none" stroke-width=".9">
+                <path d={group.path} stroke-width="1.6" vector-effect="non-scaling-stroke"/>
+                {Array.from({length:9},(_,i) => (
+                  <use href={`#ridge-${group.year}`} transform={`translate(0 ${9*(i+1)}) scale(1 ${1-(i+1)*.1})`} opacity=".48"/>
+                ))}
+              </g>
+              <defs><path id={`ridge-${group.year}`} d={group.path} vector-effect="non-scaling-stroke"/></defs>
+            </svg>
+            {group.counts.map((count,i) => (
+              <button type="button" data-month={i+1} disabled={!count} aria-pressed="false"
+                data-caption={summary(formatLocalizedMonthYear(group.year,i+1,locale),count,group.words[i])}
+                aria-label={String(i+1).padStart(2,'0')+' · '+summary(formatLocalizedMonthYear(group.year,i+1,locale),count,group.words[i])}
+                style={`--summit: ${90-group.heights[i]}%`}>
+                <span>{String(i+1).padStart(2,'0')}</span>
+              </button>
+            ))}
+          </div>
+        ))}
+      </div>
       <div class="editorial-timeline-band editorial-grid-surface">
-        {timelinePreview.map((group) => {
-          const volumePct = Math.max(14, Math.round((group.totalInYear / maxYearCount) * 100));
+        {yearGroups.map((group) => {
+          const initial = group.posts.filter(post => preview.has(post)).length;
           return (
-          <div class="editorial-timeline-year-group">
+          <div class="editorial-timeline-year-group" data-period={group.year} hidden={!initial}>
             <div class="editorial-timeline-year-rail">
               <a
                 href={`${archivesHref}#year-${group.year}`}
@@ -63,10 +120,7 @@ const archivesHref = localizedPath('/archives', locale);
                 {group.year}
               </a>
               <span class="text-muted-foreground font-mono text-[11px] tracking-[0.06em] tabular-nums">
-                {t(locale, 'post.yearPosts', { count: group.totalInYear })}
-              </span>
-              <span class="timeline-volume-track md:hidden" aria-hidden="true">
-                <span class="timeline-volume-fill" style={`width: ${volumePct}%`} />
+                {t(locale, 'post.yearPosts', { count: group.posts.length })}
               </span>
             </div>
 
@@ -81,7 +135,7 @@ const archivesHref = localizedPath('/archives', locale);
                 const catLabel = cat.name ? translateCategoryName(cat.name, locale) : '';
 
                 return (
-                  <a href={href} class="editorial-timeline-entry group">
+                  <a href={href} data-month-post={monthByPost.get(post)} data-initial={preview.has(post) ? 'yes' : 'no'} hidden={!preview.has(post)} class="editorial-timeline-entry group">
                     <div class="flex min-w-0 items-baseline gap-3.5">
                       <time
                         datetime={post.data.date.toISOString()}
@@ -101,7 +155,7 @@ const archivesHref = localizedPath('/archives', locale);
                   </a>
                 );
               })}
-              {group.totalInYear > group.posts.length && (
+              {initial > 0 && initial < group.posts.length && (
                 <a class="year-tail" href={`${archivesHref}#year-${group.year}`}>{t(locale,'home.yearArchive',{year:group.year})} →</a>
               )}
             </div>
@@ -112,3 +166,85 @@ const archivesHref = localizedPath('/archives', locale);
     </section>
   )
 }
+
+<script>
+  import { journalMotion } from '@lib/journal-motion';
+
+  document.addEventListener('astro:page-load', () => {
+    const chart = document.querySelector<HTMLElement>('.writing-ridge');
+    if (!chart?.hidden) return;
+    const filters = [...chart.querySelectorAll<HTMLButtonElement>('[data-year]')];
+    const plots = [...chart.querySelectorAll<HTMLElement>('[data-plot]')];
+    const output = chart.querySelector('output')!;
+    const groups = [...document.querySelectorAll<HTMLElement>('[data-period]')];
+    const motion = journalMotion();
+    let year = '';
+    let month = '';
+    let label = output.textContent;
+    function choose(nextYear: string, nextMonth = '', remember = true) {
+      const newPlot = plots.find(plot=>plot.dataset.plot === nextYear) ?? plots[0];
+      const changed = newPlot.hidden;
+      year = nextYear;
+      month = nextMonth;
+      label = newPlot.dataset.summary!;
+      for (const plot of plots) {
+        plot.hidden = plot !== newPlot;
+        for (const button of plot.querySelectorAll<HTMLButtonElement>('[data-month]')) {
+          const selected = plot === newPlot && button.dataset.month === month;
+          if (selected) label = button.dataset.caption!;
+          button.setAttribute('aria-pressed',String(selected));
+        }
+      }
+      output.textContent = label;
+      for (const filter of filters) filter.setAttribute('aria-pressed',String(filter.dataset.year === year));
+      for (const group of groups) {
+        const items = group.querySelectorAll<HTMLElement>('[data-month-post]');
+        let visible = 0;
+        for (const item of items) {
+          item.hidden = year ? group.dataset.period !== year || (!!month && item.dataset.monthPost !== month) : item.dataset.initial !== 'yes';
+          if (!item.hidden) visible++;
+        }
+        group.hidden = !visible;
+        const tail = group.querySelector<HTMLElement>('.year-tail');
+        if (tail) tail.hidden = !!year;
+      }
+      if (!remember) return;
+      history.replaceState({ ...history.state, writingPeriod: { year, month } }, '');
+      motion(full => {
+        const effects: Animation[] = [];
+        if (full && changed) effects.push(newPlot.querySelector('svg')!.animate(
+          {clipPath:['inset(0 100% 0 0)','inset(0 0 0 0)']},{duration:550,easing:'cubic-bezier(.2,.7,.1,1)'}));
+        for (const group of groups) if (!group.hidden) effects.push(group.animate(
+          {opacity:[.35,1],transform:[full ? 'translateY(8px)' : 'none','none']},{duration:270}));
+        return effects;
+      });
+    }
+    for (const filter of filters) filter.addEventListener('click',()=>choose(filter.dataset.year!));
+    for (const plot of plots) {
+      const buttons = [...plot.querySelectorAll<HTMLButtonElement>('button:enabled')];
+      buttons.forEach((button,index) => {
+        const show = () => {output.textContent=button.dataset.caption!;};
+        const reset = () => {output.textContent=label;};
+        button.addEventListener('pointerenter',show);
+        button.addEventListener('pointerleave',reset);
+        button.addEventListener('focus',show);
+        button.addEventListener('blur',reset);
+        button.addEventListener('click',()=>choose(plot.dataset.plot!,button.dataset.month === month ? '' : button.dataset.month));
+        button.addEventListener('keydown',event=>{
+          if (event.key !== 'ArrowLeft' && event.key !== 'ArrowRight') return;
+          event.preventDefault();
+          const step = event.key === 'ArrowLeft' ? -1 : 1;
+          buttons[(index+step+buttons.length)%buttons.length].focus({preventScroll:true});
+        });
+      });
+    }
+    const saved = history.state?.writingPeriod;
+    const previous = plots.find(plot => plot.dataset.plot === saved?.year);
+    if (previous) {
+      const validMonth = [...previous.querySelectorAll<HTMLButtonElement>('button:enabled')]
+        .some(button => button.dataset.month === saved.month);
+      choose(saved.year, validMonth ? saved.month : '', false);
+    }
+    chart.hidden = false;
+  });
+</script>

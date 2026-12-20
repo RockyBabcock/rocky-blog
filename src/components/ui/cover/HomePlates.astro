@@ -1,4 +1,5 @@
 ---
+import ResponsiveImage from '@components/common/ResponsiveImage.astro';
 import { homePlates } from '@lib/media/cover-gallery';
 import type { CoverGalleryEntry } from '@lib/media/cover-gallery-core';
 import { Icon } from 'astro-icon/components';
@@ -46,6 +47,14 @@ const number = (value: number) => String(value).padStart(2, '0');
         <Icon name="ri:arrow-left-s-line" aria-hidden="true" class="size-5" />
       </button>
       <span class="plate-position" aria-hidden="true"><b>01</b><span>/</span>{number(plates.length)}</span>
+      <div class="plate-frames">
+        {plates.map((plate, i) => (
+          <button type="button" data-frame={i} aria-pressed={i === 0}
+            aria-label={titles.get(plate.id) ?? plate.title} title={titles.get(plate.id) ?? plate.title}>
+            <ResponsiveImage src={plate.file} alt="" maxWidth={144} sizes="56px" decoding="async" fetchpriority="low" />
+          </button>
+        ))}
+      </div>
       <button type="button" data-step="1" aria-label={t(locale, 'plate.next')}>
         <Icon name="ri:arrow-right-s-line" aria-hidden="true" class="size-5" />
       </button>
@@ -68,17 +77,28 @@ const number = (value: number) => String(value).padStart(2, '0');
   function revealPlate(image: HTMLImageElement, previous: HTMLImageElement, caption: HTMLElement, step: number) {
     const level = readMotionLevel();
     if (level === 'reduced') return;
-    const travel = level === 'lively' ? step * 1.4 : 0;
-    const duration = level === 'lively' ? 620 : 240;
-    const easing = 'cubic-bezier(.22,.68,.18,1)';
+    const full = level === 'lively';
+    const side = Math.sign(step);
+    const duration = full ? 900 : 220;
+    const easing = 'cubic-bezier(.24,.7,.15,1)';
+    // The overlap is deliberate: the outgoing landscape never exposes the page.
+    // Keep the image's independent CSS scroll translation intact.
+    const from = side > 0 ? 'inset(0 0 0 99.9%)' : 'inset(0 99.9% 0 0)';
     const effects = [
-      previous.animate({ opacity: [1, 1] }, {duration}),
+      previous.animate([
+        { opacity: 1, transform: 'none' },
+        { opacity: 1, transform: full ? `translateX(${-side*3}%) scale(1.07)` : 'none' },
+      ], {duration,easing}),
       image.animate([
-        { opacity: 0, zIndex: 1, transform: `translateX(${travel}%) scale(${travel ? 1.045 : 1})` },
-        { opacity: 1, zIndex: 1, transform: 'none' },
+        { opacity: full ? 1 : 0, zIndex: 1, clipPath: full ? from : 'inset(0 0 0 0)',
+          transform: full ? `translateX(${side*3}%) scale(1.13)` : 'none' },
+        { opacity: 1, zIndex: 1, clipPath: 'inset(0 0 0 0)', transform: 'none' },
       ], { duration, easing }),
-      caption.animate({ opacity: [0, 1], transform: [`translateX(${travel*7}px)`, 'none'] }, {duration:duration * .75, easing}),
     ];
+    for (const [i,line] of Array.from(caption.children).entries()) {
+      effects.push(line.animate({opacity:[0,1], transform:[full ? 'translateY(12px)' : 'none','none']},
+        {duration:duration * .65, delay:full ? 105+i*75 : 0, fill:'backwards', easing}));
+    }
     const cancel = () => effects.forEach(effect => effect.cancel());
     const unsubscribe = subscribeMotionLevel(() => {
       if (readMotionLevel() === 'reduced') cancel();
@@ -96,6 +116,7 @@ const number = (value: number) => String(value).padStart(2, '0');
     const links = panel.querySelectorAll<HTMLAnchorElement>('.plate-source');
     const status = panel.querySelector<HTMLElement>('[role="status"]');
     const number = dial.querySelector('b');
+    const picks = dial.querySelectorAll<HTMLButtonElement>('[data-frame]');
     if (!status || !number) return;
     const templates = panel.querySelectorAll('template');
     const frames = new Map<number, Element>([[0, banner.firstElementChild]]);
@@ -137,6 +158,7 @@ const number = (value: number) => String(value).padStart(2, '0');
         links[target].hidden = false;
         cancelTransition = revealPlate(img, previous, links[target], step);
         number.textContent = String(target + 1).padStart(2, '0');
+        picks.forEach((button,i) => button.setAttribute('aria-pressed',String(i === target)));
         current = target;
       } catch {
         if (ticket !== generation) return;
@@ -174,8 +196,15 @@ const number = (value: number) => String(value).padStart(2, '0');
       if (gesture?.type === 'navigate') void change(gesture.direction);
     });
     dial.hidden = false;
+    document.addEventListener('astro:before-swap', () => {
+      generation++;
+      cancelTransition?.();
+    }, {once:true});
     dial.querySelectorAll('button').forEach((button) => {
-      button.addEventListener('click', () => void change(Number(button.dataset.step)));
+      button.addEventListener('click', () => {
+        const frame = button.dataset.frame;
+        void change(frame === undefined ? Number(button.dataset.step) : Number(frame) - requested);
+      });
     });
     dial.addEventListener('keydown', (event) => {
       if (event.key !== 'ArrowLeft' && event.key !== 'ArrowRight') return;

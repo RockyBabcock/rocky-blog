@@ -250,18 +250,22 @@
 
 @media (prefers-reduced-motion: no-preference) {
   html[data-motion="lively"] .topic-rotor {
-    transition: transform 620ms cubic-bezier(0.58, 0.03, 0.22, 1) var(--turn-delay, 0ms);
+    transition: transform 510ms cubic-bezier(0.32, 0.05, 0.18, 1) var(--turn-delay, 0ms);
   }
-  html[data-motion="lively"] .topic-stage::after {
+  html[data-motion="lively"] .topic-back::after {
     content: "";
     position: absolute;
     inset: 0;
     pointer-events: none;
-    background: radial-gradient(ellipse 55% 70% at var(--light-x, 70%) var(--light-y, 20%), #fff7da30, transparent);
+    background: radial-gradient(
+      ellipse 55% 70% at var(--light-x, 70%) var(--light-y, 20%),
+      color-mix(in srgb, var(--copper) 8%, transparent),
+      transparent
+    );
     opacity: 0;
     transition: opacity 0.35s;
   }
-  html[data-motion="lively"] .topic-print:not([data-open]) .topic-stage:hover::after {
+  html[data-motion="lively"] .topic-stage:hover .topic-back::after {
     opacity: 1;
   }
   html[data-motion="lively"] .topic-front img {

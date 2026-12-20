@@ -90,7 +90,7 @@ try {
       await page.setViewportSize(laptop ? { width: 1280, height: 720 } : { width, height: 568 });
       await expect.poll(() => archive.evaluate((el) => el.getBoundingClientRect().top)).toBeGreaterThanOrEqual(64);
       if (laptop) {
-        const headline = page.locator('.featured-lead-card h3');
+        const headline = page.locator('.featured-lead-card:not([inert]) h3');
         await expect(headline).toBeInViewport({ ratio: 1 });
       }
       await page.setViewportSize({ width, height: 900 });
@@ -185,9 +185,9 @@ try {
       await expect(source).toContainText('Caleb White');
       await expect(source).toHaveAttribute('href', /unsplash.com/);
       await expect(page.locator('#banner-box img:not(.plate-inactive)')).toHaveJSProperty('complete', true);
-      await page.locator('.featured-lead-card [data-bookmark-btn]').click();
+      await page.locator('.featured-lead-card:not([inert]) [data-bookmark-btn]').click();
       await expect(shelf.locator('.bookmark-total')).toHaveText('1');
-      await page.locator('.featured-lead-card h3').click();
+      await page.locator('.featured-lead-card:not([inert]) h3').click();
       await page.waitForURL('**/post/**');
       await expect(page.locator('#banner-box img')).toHaveCount(1);
       await expect(page.locator('#banner-box img')).not.toHaveAttribute('src', /glacier-night-sky/);
@@ -207,8 +207,10 @@ try {
     await expect(page.locator('#home-topics-heading')).toBeInViewport();
     await expect(page.locator('#mobile-drawer')).toHaveAttribute('data-state', 'closed');
     await expect(page.locator('body')).not.toHaveCSS('overflow', 'hidden');
-    if (width === 390 || width === 1440) {
+    if (width === 390 || width === 993 || width === 1440) {
       const topics = page.locator('[data-home-topics]');
+      // Menu clicks use Playwright's mouse even in a touch-enabled context.
+      await page.mouse.move(1, 1);
       const stage = topics.locator('.topic-stage').first();
       const turn = stage.locator('.topic-turn');
       const back = stage.locator('.topic-back');
@@ -221,10 +223,20 @@ try {
         await expect(turn).toHaveAttribute('aria-expanded', 'true');
         await turn.tap();
       } else {
-        // Wait for the index jump to finish. A scroll intentionally cancels a pending preview.
+        // Check the state in the pointerenter event itself so a delayed flip fails.
         await stage.evaluate((node) => node.scrollIntoView({ block: 'center', behavior: 'instant' }));
         await page.mouse.move(1, 1);
+        await stage.evaluate((el) =>
+          el.addEventListener(
+            'pointerenter',
+            () => {
+              el.dataset.immediate = el.querySelector('.topic-turn').getAttribute('aria-expanded');
+            },
+            { once: true },
+          ),
+        );
         await stage.hover();
+        await expect(stage).toHaveAttribute('data-immediate', 'true');
         await expect(turn).toHaveAttribute('aria-expanded', 'true');
         await page.mouse.move(1, 1);
       }
@@ -273,6 +285,8 @@ try {
       await expect(band.locator('[data-issue="1"]')).toHaveAttribute('aria-pressed', 'true');
       expect((await band.boundingBox()).height).toBe(firstHeight);
       const href = await issue.getAttribute('href');
+      const chapter = band.locator('.issue-contents nav:not([inert]) a').first();
+      expect(await chapter.getAttribute('href')).toContain(`${href}#`);
       const key = await print.getAttribute('data-photo-key');
       await expect.poll(() => print.locator('img').evaluate((img) => img.naturalWidth)).toBeGreaterThan(0);
       await page.evaluate(() => {
@@ -328,6 +342,95 @@ try {
           )
           .toBe(100);
       }
+    }
+    if (width === 1440 || width === 390) {
+      await page.setViewportSize({ width, height: 900 });
+      if (!touch) {
+        await page.goto(`${origin}/post/container-queries`);
+        await page.locator('article.prose').evaluate((node) => node.scrollIntoView({ block: 'end', behavior: 'instant' }));
+        await expect
+          .poll(() =>
+            page.evaluate(() => JSON.parse(localStorage.getItem('rocky-blog:reading-history:v1')).entries[0].progress),
+          )
+          .toBe(100);
+      }
+      await page.goto(origin);
+      await page.evaluate(() => document.fonts.ready);
+      if (!touch) {
+        const frames = page.locator('[data-frame]');
+        await frames.nth(2).click();
+        await expect(frames.nth(2)).toHaveAttribute('aria-pressed', 'true');
+        await expect(page.locator('.plate-source:visible')).toHaveAttribute('data-plate-id', 'glacier-night-sky');
+        await page.locator('.margin-reading').hover();
+        await expect(page.locator('.margin-book')).toBeVisible();
+        await page.mouse.move(720, 430);
+        await expect(page.locator('.margin-book')).toBeHidden();
+        await expect(page.locator('[data-reading-state="container-queries"]')).toContainText('已读');
+      }
+      const choices = page.locator('[data-story]');
+      const featured = page.locator('.featured-lead-card:not([inert])');
+      const first = await featured.locator('h3').textContent();
+      if (touch) await choices.nth(1).tap();
+      else await choices.first().press('ArrowRight');
+      await expect(choices.nth(1)).toHaveAttribute('aria-pressed', 'true');
+      await expect(featured.locator('h3')).not.toHaveText(first);
+      await expect(featured.locator('h3')).toHaveText(await choices.nth(1).locator('strong').textContent());
+      const row = page.locator('[data-proof-row]').nth(1);
+      const proof = page.locator('.writing-proof:not([hidden])');
+      if (touch) await row.locator('.proof-toggle').tap();
+      else await row.hover();
+      await expect(proof.locator('[data-photo-key]')).toHaveAttribute(
+        'href',
+        await row.locator('.row-copy > a').getAttribute('href'),
+      );
+      if (touch) {
+        const preview = proof.locator('.proof-read');
+        const article = await preview.getAttribute('href');
+        await preview.tap();
+        await page.waitForURL('**/post/**');
+        await page.goBack();
+        await expect(preview).toHaveAttribute('href', article);
+        await expect(choices.nth(1)).toHaveAttribute('aria-pressed', 'true');
+        await row.locator('.proof-toggle').tap();
+        await expect(proof).toHaveCount(0);
+      }
+      const year = page.locator('.ridge-controls button[data-year]').nth(2);
+      const selected = await year.getAttribute('data-year');
+      const timeline = page.locator('[data-home-timeline]');
+      const list = timeline.locator('[data-month-post]:not([hidden])');
+      const recent = await list.count();
+      await year.click();
+      await expect(timeline.locator('[data-period]:not([hidden])')).toHaveAttribute('data-period', selected);
+      const months = timeline.locator('.ridge-plot:not([hidden]) button:enabled');
+      const month = months.first();
+      await month.click();
+      await expect(month).toHaveAttribute('aria-pressed', 'true');
+      await expect(timeline.locator('output')).toHaveText(await month.getAttribute('data-caption'));
+      expect(await list.count()).toBeGreaterThan(0);
+      expect(
+        await list.evaluateAll((items) => items.every((item) => item.dataset.monthPost === items[0].dataset.monthPost)),
+      ).toBe(true);
+      await month.press('ArrowRight');
+      await expect(months.nth(1)).toBeFocused();
+      if (!touch) {
+        const story = await list.first().getAttribute('href');
+        await list.first().click();
+        await page.waitForURL('**/post/**');
+        await page.goBack();
+        await expect(year).toHaveAttribute('aria-pressed', 'true');
+        await expect(month).toHaveAttribute('aria-pressed', 'true');
+        await expect(list.first()).toHaveAttribute('href', story);
+      }
+      await timeline.locator('[data-year=""]').click();
+      await expect(list).toHaveCount(recent);
+      if (touch) {
+        const cover = featured.locator('figure');
+        await cover.evaluate((node) => node.scrollIntoView({ block: 'center', behavior: 'instant' }));
+        const bounds = await cover.boundingBox();
+        await swipe(page, 90, bounds.y + 55, 185);
+        await expect(choices.first()).toHaveAttribute('aria-pressed', 'true');
+      }
+      await expect.poll(() => page.evaluate(() => document.documentElement.scrollWidth)).toBe(width);
     }
     expect(browserErrors).toEqual([]);
     console.log(`Reader smoke test passed at ${width}px`);
