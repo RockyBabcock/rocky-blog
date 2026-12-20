@@ -100,7 +100,7 @@ try {
     await toolbar.click();
     await expect(toolbar).toHaveAttribute('aria-expanded', 'true');
     await toolbar.click();
-    await expect(page.locator('.topic-directory a')).toHaveCount(4);
+    await expect(page.locator('.topic-directory .topic-direct')).toHaveCount(4);
     await expect(page.locator('.year-tail')).toHaveAttribute('href', /archives#year-\d{4}$/);
     const shelf = page.locator('[data-reading-button]');
     await shelf.click();
@@ -207,6 +207,41 @@ try {
     await expect(page.locator('#home-topics-heading')).toBeInViewport();
     await expect(page.locator('#mobile-drawer')).toHaveAttribute('data-state', 'closed');
     await expect(page.locator('body')).not.toHaveCSS('overflow', 'hidden');
+    if (width === 390 || width === 1440) {
+      const topics = page.locator('[data-home-topics]');
+      const stage = topics.locator('.topic-stage').first();
+      const turn = stage.locator('.topic-turn');
+      const back = stage.locator('.topic-back');
+      const all = topics.locator('[data-turn-all]');
+      await expect.poll(() => stage.locator('img').evaluate((image) => image.naturalWidth)).toBeGreaterThan(0);
+      await expect(back).toHaveJSProperty('inert', true);
+      const height = (await topics.boundingBox()).height;
+      if (touch) {
+        await stage.tap({ position: { x: 60, y: 60 } });
+        await expect(turn).toHaveAttribute('aria-expanded', 'true');
+        await turn.tap();
+      } else {
+        // Wait for the index jump to finish. A scroll intentionally cancels a pending preview.
+        await stage.evaluate((node) => node.scrollIntoView({ block: 'center', behavior: 'instant' }));
+        await page.mouse.move(1, 1);
+        await stage.hover();
+        await expect(turn).toHaveAttribute('aria-expanded', 'true');
+        await page.mouse.move(1, 1);
+      }
+      await expect(turn).toHaveAttribute('aria-expanded', 'false');
+      await turn.press('Enter');
+      await expect(back).toHaveJSProperty('inert', false);
+      await page.keyboard.press('Tab');
+      await expect(back.locator('li a').first()).toBeFocused();
+      await page.keyboard.press('Escape');
+      await expect(turn).toBeFocused();
+      await expect(back).toHaveJSProperty('inert', true);
+      await all.click();
+      await expect(topics.locator('.topic-back:not([inert])')).toHaveCount(4);
+      expect((await topics.boundingBox()).height).toBe(height);
+      await all.click();
+      await expect(topics.locator('.topic-back[inert]')).toHaveCount(4);
+    }
     // The wide page retains its measure. Both drawers start outside the navigation.
     await expect(page.locator('#site-header [data-index-trigger], #site-header [data-reading-button]')).toHaveCount(0);
     if (width === 390 || width === 1440) {

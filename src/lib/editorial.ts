@@ -81,3 +81,20 @@ export function buildTimelinePreview<T>(
 
   return result;
 }
+
+/** Let a nested subject pick first, then fill its parent's index with other writing.
+ * A small subject with no unique stories still needs a usable reverse side. */
+export function selectTopicPosts<T extends { id: string }>(
+  topics: readonly { link: string; posts: readonly T[] }[],
+): Map<string, T[]> {
+  const used = new Set<string>();
+  const picks = new Map<string, T[]>();
+  const byDepth = [...topics].sort((a, b) => b.link.split('/').length - a.link.split('/').length);
+  for (const { link, posts } of byDepth) {
+    const fresh = posts.filter((post) => !used.has(post.id));
+    const selection = (fresh.length ? fresh : posts).slice(0, 3);
+    for (const post of selection) used.add(post.id);
+    picks.set(link, selection);
+  }
+  return picks;
+}

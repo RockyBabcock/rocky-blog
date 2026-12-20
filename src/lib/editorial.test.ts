@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
-import { buildTimelinePreview, computeTagTiers, splitLatestPosts } from './editorial';
+import { buildTimelinePreview, computeTagTiers, selectTopicPosts, splitLatestPosts } from './editorial';
 
 describe('computeTagTiers', () => {
   it('sorts by frequency descending, breaks ties alphabetically, and assigns normalized tiers', () => {
@@ -89,5 +89,30 @@ describe('buildTimelinePreview', () => {
       [{ year: 2025, totalInYear: 1, posts: ['x'] }],
     );
     assert.deepEqual(buildTimelinePreview([{ year: 2026, posts: ['x'] }], 0), []);
+  });
+});
+
+describe('selectTopicPosts', () => {
+  const posts = ['a', 'b', 'c', 'd', 'e', 'f'].map((id) => ({ id }));
+  it('gives a child its latest articles without repeating them on the parent or reordering the input', () => {
+    const topics = [
+      { link: 'note', posts },
+      { link: 'note/css', posts: posts.slice(0, 4) },
+    ];
+    const picks = selectTopicPosts(topics);
+    assert.deepEqual(picks.get('note/css'), posts.slice(0, 3));
+    assert.deepEqual(picks.get('note'), posts.slice(3));
+    assert.equal(topics[0].link, 'note');
+    assert.equal(posts.length, 6);
+  });
+
+  it('prefers a shorter unique list but keeps a fully overlapping subject usable', () => {
+    const picks = selectTopicPosts([
+      { link: 'notes', posts: posts.slice(0, 4) },
+      { link: 'notes/web', posts: posts.slice(0, 3) },
+      { link: 'notes/web/css', posts: posts.slice(0, 3) },
+    ]);
+    assert.deepEqual(picks.get('notes'), [posts[3]]);
+    assert.deepEqual(picks.get('notes/web'), posts.slice(0, 3));
   });
 });

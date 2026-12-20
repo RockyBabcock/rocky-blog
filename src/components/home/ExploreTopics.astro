@@ -38,10 +38,19 @@ const hasFeaturedCategories = Boolean(siteConfig?.featuredCategories?.length);
           </h2>
           <p class="editorial-section-subtitle">{t(locale, 'home.exploreSubtitle')}</p>
         </div>
-        <a href={localizedPath('/categories', locale)} class="editorial-section-link">
-          <span>{t(locale, 'home.allCategories')}</span>
-          <Icon name="ri:arrow-right-s-line" class="size-4" aria-hidden="true" />
-        </a>
+        <div class="topic-actions">
+          {hasFeaturedCategories && (
+            <button type="button" data-turn-all hidden>
+              <Icon name="ri:book-open-line" aria-hidden="true" />
+              <span>{t(locale, 'home.flipAll')}</span>
+              <span>{t(locale, 'home.showPhotos')}</span>
+            </button>
+          )}
+          <a href={localizedPath('/categories', locale)} class="editorial-section-link">
+            <span>{t(locale, 'home.allCategories')}</span>
+            <Icon name="ri:arrow-right-s-line" class="size-4" aria-hidden="true" />
+          </a>
+        </div>
       </div>
 
       {hasFeaturedCategories && <CategoryCards />}

@@ -1,32 +1,140 @@
 ---
+import ResponsiveImage from '@components/common/ResponsiveImage.astro';
+import { Routes } from '@constants/router';
 import { siteConfig } from '@constants/site-config';
-import { getCategoryByLink, getCategoryList, translateCategoryName } from '@lib/content';
+import { categoryMap } from '@lib/config/site';
+import { getCategoryByLink, getCategoryList, getParentCategory, getPostsByCategory, translateCategoryName } from '@lib/content';
 import { translateFeaturedCategoryField } from '@lib/content/categories';
+import { toPostRef } from '@lib/content/transforms';
+import { displayDate, formatLocalizedMonthDay } from '@lib/date';
+import { selectTopicPosts } from '@lib/editorial';
+import { getLqipStyle } from '@lib/lqip';
+import { coverGallery, getCoverSelectionForKey } from '@lib/media/cover-gallery';
+import { routeBuilder } from '@lib/route';
+import { encodeSlug } from '@lib/url';
+import { Icon } from 'astro-icon/components';
 import { getLocaleFromUrl, localizedPath, t } from '@/i18n';
+import './topic-prints.css';
 
+// A sequence of warm light, open water, a facade and a winding road.
+// Unknown topics and missing photographs still use the verified gallery.
+const photographs = new Map([
+  ['life', 'wilderness-alpine-ridge'],
+  ['note', 'ocean-bay-cliffs'],
+  ['note/front-end', 'geneva-modern-facade'],
+  ['tools', 'iceland-mountain-road'],
+]);
 const locale = getLocaleFromUrl(Astro.url.pathname);
-const { categories, countMap } = await getCategoryList(locale);
-const topics = (siteConfig.featuredCategories ?? []).flatMap(({ link, label, description }) => {
-  const category = getCategoryByLink(categories, link);
-  if (!category || !countMap[category.name]) return [];
-  const fallback = translateCategoryName(label ?? category.name, locale);
-  return [
-    {
-      href: localizedPath(`/categories/${link}`, locale),
-      name: translateFeaturedCategoryField(link, 'label', fallback, locale) || fallback,
-      description: translateFeaturedCategoryField(link, 'description', description, locale),
-      count: countMap[category.name],
-    },
-  ];
-});
+const { categories } = await getCategoryList(locale);
+const topics = (
+  await Promise.all(
+    (siteConfig.featuredCategories ?? []).map(async ({ link, label, description }) => {
+      const category = getCategoryByLink(categories, link);
+      if (!category) return null;
+      const posts = await getPostsByCategory(category.name, locale);
+      if (!posts.length) return null;
+      const fallback = translateCategoryName(label ?? category.name, locale);
+      const parent = getParentCategory(category, categories);
+      const credit = coverGallery.find((photo) => photo.id === photographs.get(link)) ?? getCoverSelectionForKey(link).entry;
+      return {
+        link,
+        credit,
+        image: credit?.file ?? getCoverSelectionForKey(link).file,
+        href: localizedPath(`/categories/${link}`, locale),
+        name: translateFeaturedCategoryField(link, 'label', fallback, locale) || fallback,
+        description: translateFeaturedCategoryField(link, 'description', description, locale),
+        count: posts.length,
+        parent: parent && {
+          label: translateCategoryName(parent.name, locale),
+          href: localizedPath(`/categories/${link.split('/').slice(0, -1).join('/')}`, locale),
+        },
+        children: (category.children ?? []).map((child) => ({
+          label: translateCategoryName(child.name, locale),
+          href: localizedPath(`/categories/${link}/${encodeSlug(categoryMap[child.name])}`, locale),
+        })),
+        posts,
+      };
+    }),
+  )
+).filter((topic) => topic !== null);
+const selections = selectTopicPosts(topics);
 ---
-<div class="topic-directory">
-  {topics.map((topic,i) => (
-    <a href={topic.href}>
-      <span aria-hidden="true">{String(i+1).padStart(2,'0')}</span>
-      <h3 class="editorial-display">{topic.name}</h3>
-      <p>{topic.description}</p>
-      <small>{t(locale,'post.yearPosts',{count:topic.count})} ↗</small>
-    </a>
-  ))}
-</div>
+{topics.length > 0 && (
+  <div class="topic-directory">
+    {topics.map((topic, index) => {
+      const number = String(index + 1).padStart(2, '0');
+      const wide = index % 4 === 0 || index % 4 === 3;
+      const panel = `topic-articles-${number}`;
+      return (
+        <article class="topic-print" data-topic={topic.link} aria-label={topic.name}>
+          <div class="topic-stage">
+            <button class="topic-turn" type="button" aria-controls={panel} aria-expanded="false" hidden>
+              <span class="topic-open">{t(locale, 'home.flipTopic')}</span>
+              <span class="topic-close">{t(locale, 'home.topicPhoto')}</span>
+              <span class="sr-only">{topic.name}</span>
+              <Icon name="ri:arrow-go-back-line" aria-hidden="true" />
+            </button>
+            <div class="topic-rotor">
+              <div class="topic-front" style={getLqipStyle(topic.image)}>
+                <ResponsiveImage
+                  src={topic.image}
+                  alt=""
+                  maxWidth={wide ? 1440 : 1080}
+                  sizes={wide
+                    ? '(max-width: 700px) 92vw, (max-width: 1380px) 54vw, 720px'
+                    : '(max-width: 700px) 92vw, (max-width: 1380px) 42vw, 520px'}
+                  decoding="async"
+                  loading="lazy"
+                  class="topic-negative"
+                />
+                <div class="topic-caption">
+                  <span aria-hidden="true">{number}</span>
+                  <div>
+                    <h3 class="editorial-display">{topic.name}</h3>
+                    {topic.description && <p>{topic.description}</p>}
+                  </div>
+                </div>
+              </div>
+              <div class="topic-back" id={panel} inert>
+                <div class="topic-heading">
+                  <span aria-hidden="true">{number}</span>
+                  <strong>{topic.name}</strong>
+                </div>
+                <ol aria-label={topic.name}>
+                  {selections.get(topic.link)?.map((post) => (
+                    <li>
+                      <a href={localizedPath(routeBuilder(Routes.Post, toPostRef(post)), locale)}>
+                        <time datetime={displayDate.date(post.data.date)}>{formatLocalizedMonthDay(post.data.date, locale)}</time>
+                        <span class="topic-title">{post.data.title}</span>
+                        <span aria-hidden="true">↗</span>
+                      </a>
+                    </li>
+                  ))}
+                </ol>
+                <div class="topic-relations">
+                  {topic.parent && <a href={topic.parent.href}>↑ {topic.parent.label}</a>}
+                  {topic.children.map(child => <a href={child.href}>↳ {child.label}</a>)}
+                  <a href={topic.href}>{t(locale, 'series.viewAll')} →</a>
+                </div>
+              </div>
+            </div>
+          </div>
+          <div class="topic-imprint">
+            {topic.credit && <a class="topic-source" href={topic.credit.sourceUrl} target="_blank" rel="noopener noreferrer">
+              <span>Plate {number} —</span> {topic.credit.photographer}
+            </a>}
+            <a class="topic-direct" href={topic.href}>{topic.name} · {t(locale, 'category.postCount', { count: topic.count })} ↗</a>
+          </div>
+        </article>
+      );
+    })}
+  </div>
+)}
+
+<script>
+  import { mountTopicPrints } from '@lib/topic-prints';
+  document.addEventListener('astro:page-load', () => {
+    const section = document.querySelector<HTMLElement>('[data-home-topics]');
+    if (section) mountTopicPrints(section);
+  });
+</script>
