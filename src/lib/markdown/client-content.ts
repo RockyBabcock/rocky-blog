@@ -9,54 +9,80 @@ declare module 'astro' {
 const DEFAULT_CONTENT_SELECTOR =
   'pre, .note-block:not(.no-icon), .encrypted-post[data-cipher], .encrypted-block[data-cipher], details.collapse-block';
 
-/** Hydrate the portal owner when any of its content needs controls, including anchor jumps. */
+/** Hydrate a visible introduction or a portal owner near the first block that needs controls. */
 const contentDirective: ClientDirective = (load, options, island) => {
+  const self = options.value === ':scope';
   let container = island.previousElementSibling;
   // Astro emits directive, renderer scripts, and sibling content islands between the content and this island.
   while (container?.matches('script, style, astro-island')) container = container.previousElementSibling;
+  const selector = typeof options.value === 'string' && options.value.trim() ? options.value : DEFAULT_CONTENT_SELECTOR;
+  const targets = self ? island.children : container?.matches('.custom-content') ? container.querySelectorAll(selector) : null;
+  if (targets?.length === 0) return;
+
   let observer: IntersectionObserver | undefined;
-  let disposed = false;
-  let started = false;
-  const cleanup = () => {
-    disposed = true;
+  const lifecycle = new AbortController();
+  const { signal } = lifecycle;
+  let pending: AbortSignal | undefined;
+  let requested = false;
+  let loading = false;
+  function cleanup() {
+    lifecycle.abort();
     observer?.disconnect();
-    document.removeEventListener('astro:before-swap', cleanup);
-  };
-  const hydrate = async () => {
-    if (started || disposed) return;
-    started = true;
-    observer?.disconnect();
-    const start = await load();
-    if (!disposed && island.isConnected) await start();
-    cleanup();
-  };
-  const start = () => {
-    void hydrate().catch((error: unknown) => {
+  }
+  async function hydrate() {
+    if (loading || signal.aborted || pending) return;
+    loading = true;
+    try {
+      const start = await load();
+      // An immediate Back can start another navigation while the chunk is in flight.
+      // Mounting now would unmount a partially hydrated React root at the swap.
+      if (signal.aborted || pending || !island.isConnected) return;
+      await start();
+      cleanup();
+    } catch (error) {
       cleanup();
       console.error('Content enhancement failed to load:', error);
-    });
-  };
+    } finally {
+      loading = false;
+    }
+  }
+  function requestHydration() {
+    requested = true;
+    observer?.disconnect();
+    void hydrate();
+  }
 
-  if (
-    !(container instanceof HTMLElement) ||
-    !container.classList.contains('custom-content') ||
-    !('IntersectionObserver' in window)
-  ) {
-    start();
+  document.addEventListener(
+    'astro:before-preparation',
+    (event) => {
+      const navigation = event.signal;
+      pending = navigation;
+      const resume = () => {
+        if (pending !== navigation || signal.aborted) return;
+        pending = undefined;
+        if (requested) void hydrate();
+      };
+      // If the reader stays on this page the same controls must remain usable.
+      navigation.addEventListener('abort', () => queueMicrotask(resume), { once: true, signal });
+      queueMicrotask(() => {
+        if (event.defaultPrevented || navigation.aborted) resume();
+      });
+    },
+    { signal },
+  );
+  document.addEventListener('astro:before-swap', cleanup, { signal });
+
+  if (!targets || !('IntersectionObserver' in window)) {
+    requestHydration();
     return;
   }
-  const selector = typeof options.value === 'string' && options.value.trim() ? options.value : DEFAULT_CONTENT_SELECTOR;
-  const targets = container.querySelectorAll(selector);
-  if (targets.length === 0) return;
-
   observer = new IntersectionObserver(
     (entries) => {
-      if (entries.some((entry) => entry.isIntersecting)) start();
+      if (entries.some((entry) => entry.isIntersecting)) requestHydration();
     },
-    { rootMargin: '800px' },
+    { rootMargin: self ? '0px' : '800px' },
   );
   for (const target of targets) observer.observe(target);
-  document.addEventListener('astro:before-swap', cleanup);
 };
 
 export default contentDirective;

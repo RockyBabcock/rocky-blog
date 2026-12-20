@@ -263,7 +263,7 @@ const readingLabel = t(locale, 'post.readingTime', { time: readMinutes });
         </div>
         {
           !isEncryptedPost && summaryText && (
-            <SummaryPanel client:visible summary={summaryText} locale={locale} className="article-deck" />
+            <SummaryPanel client:content=":scope" summary={summaryText} locale={locale} className="article-deck" />
           )
         }
         <article

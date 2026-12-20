@@ -37,3 +37,7 @@
 - 本地运行 pnpm check、pnpm lint、pnpm knip:strict、pnpm build、pnpm audit:links、pnpm audit:content。用 node --import tsx --test 运行全部源代码测试及链接测试，228 项通过。保留原有 6 个 lint 警告与 1 个剪贴板 API 类型提示。
 - 构建后运行 node tests/site/reader.browser.mjs。覆盖两个抽屉、焦点返回、手势、切期与原期返回、摄影配对、减弱动效、续读和正文末尾进度。另用 Chromium 抽查封面中间帧、深浅色、四语言和 320–2048px 布局。手机为浏览器模拟，未覆盖实体设备与读屏软件。
 - 核心实现位于 PageMargins.astro、MobileDrawer.astro、SeriesShowcase.astro、morph-transitions.ts、reading-tracker.ts 和文章路由。没有修改文章源文件或增加依赖。
+
+### 快速返回回归
+
+在移动视口连续打开周刊并立即返回时，导读和正文工具有时在离开页面之后才开始初始化。两者现在复用 client:content 指令，加载过程中一旦发生跳转就暂停挂载，取消跳转时可继续。并行运行三个 Chromium 会话，每个会话在三期之间轮换 12 次。相同操作下，修正前出现 5 次 React #424 报错，修正后的 36 次往返均恢复原期，未再观察到该报错。另测导读展开、收起和代码块工具栏。

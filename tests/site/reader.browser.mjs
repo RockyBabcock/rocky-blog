@@ -253,24 +253,29 @@ try {
       await expect(page.locator('body')).toHaveAttribute('data-matched-photo', touch ? '' : key);
       await expect(page.locator('.cover-hero')).toHaveAttribute('data-photo-key', key);
       await expect(page.locator('[data-series-context]')).toContainText(`第 ${count - 1} / ${count} 篇`);
-      await expect(
-        page.locator('[data-reading-post] astro-island[ssr]').filter({ has: page.locator('.article-deck') }),
-      ).toHaveCount(0);
-      await expect
-        .poll(() =>
-          page
-            .locator('.cover-hero img')
-            .first()
-            .evaluate((img) => img.naturalWidth),
-        )
-        .toBeGreaterThan(0);
+      // Go back immediately on touch, including while the article islands are loading.
+      if (!touch) {
+        await expect
+          .poll(() =>
+            page
+              .locator('.cover-hero img')
+              .first()
+              .evaluate((img) => img.naturalWidth),
+          )
+          .toBeGreaterThan(0);
+      }
       await page.goBack();
       await expect(issue).toHaveAttribute('href', href);
       await expect(page.locator('body')).toHaveAttribute('data-matched-photo', touch ? '' : key);
       if (!touch) {
         await page.goto(`${origin}/post/getting-started`);
         await expect(page.locator('.margin-guide a')).toBeVisible();
-        await expect(page.locator('.article-deck button')).toHaveAttribute('aria-expanded', 'true');
+        const summary = page.locator('.article-deck button');
+        await expect(summary).toHaveAttribute('aria-expanded', 'true');
+        await summary.click();
+        await expect(summary).toHaveAttribute('aria-expanded', 'false');
+        await summary.click();
+        await expect(summary).toHaveAttribute('aria-expanded', 'true');
         await page.evaluate(() => window.scrollTo({ top: 820, behavior: 'instant' }));
         await shelf.click();
         await page.keyboard.press('Escape');
