@@ -71,6 +71,21 @@ try {
     await page.goBack();
     await expect(input).toHaveValue('容器');
     await expect(section).toHaveAttribute('href', href);
+    if (touch) {
+      // Also return after the article header finishes hydrating, several times
+      // in a row. The outgoing search host must not consume the return state.
+      for (let i = 0; i < 3; i++) {
+        await section.tap();
+        await page.waitForURL((url) => decodeURIComponent(url.hash) === `#${id}`);
+        if (i === 2) {
+          const header = page.locator('astro-island[component-export="MobilePostHeader"]');
+          await expect(header.locator('button').first()).toBeAttached();
+        }
+        await page.goBack();
+        await expect(section).toHaveAttribute('href', href);
+        await expect(input).toHaveValue('容器');
+      }
+    }
     await dialog.locator('[data-search-filter-toggle]').click();
     await expect.poll(() => dialog.locator('[data-search-facet="tag"] option').count()).toBeGreaterThan(12);
     const lang = dialog.locator('[data-search-facet="language"]');
@@ -81,6 +96,13 @@ try {
     await expect(page.locator('html')).toHaveAttribute('lang', initial);
     await page.keyboard.press('Escape');
     await expect(dialog).toHaveCount(0);
+    if (touch) {
+      const menu = page.locator('#mobile-menu-container button');
+      await menu.tap();
+      await expect(menu).toHaveAttribute('aria-expanded', 'true');
+      await page.keyboard.press('Escape');
+      await expect(menu).toHaveAttribute('aria-expanded', 'false');
+    }
     await page.goto(`${origin}/archives/`);
     const within = page.locator('[data-collection-search]');
     const matches = page.locator('.post-row:visible');

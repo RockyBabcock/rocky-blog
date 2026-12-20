@@ -1,6 +1,5 @@
 import { useEscapeKey, useKeyboardShortcut } from '@hooks/useKeyboardShortcut';
 import { useTranslation } from '@hooks/useTranslation';
-import { type SearchPosition, takeSearchPosition } from '@lib/search-position';
 import { showToast } from '@lib/toast';
 import { useStore } from '@nanostores/react';
 import { $isAnyModalOpen, $isSearchOpen, closeModal, openModal } from '@store/modal';
@@ -18,23 +17,6 @@ export default function SearchDialog() {
   const open = useStore($isSearchOpen);
   const anyModalOpen = useStore($isAnyModalOpen);
   const [Content, setContent] = useState<typeof import('./SearchDialogContent').default | null>(null);
-
-  const [position, setPosition] = useState<SearchPosition>();
-  useEffect(() => {
-    if (!open) setPosition(undefined);
-  }, [open]);
-  useEffect(() => {
-    const restore = () => {
-      const saved = takeSearchPosition();
-      if (saved) {
-        setPosition(saved);
-        openModal('search');
-      }
-    };
-    restore();
-    document.addEventListener('astro:page-load', restore);
-    return () => document.removeEventListener('astro:page-load', restore);
-  }, []);
 
   // `/` opens full-text search directly when no modal is open and focus is outside editable inputs.
   useKeyboardShortcut({
@@ -69,5 +51,5 @@ export default function SearchDialog() {
     return () => document.removeEventListener('astro:before-preparation', closeForNavigation);
   }, []);
 
-  return Content ? <Content position={position} /> : null;
+  return Content ? <Content /> : null;
 }

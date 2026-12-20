@@ -10,9 +10,9 @@ import { nextActiveIndex } from '@lib/commands';
 import { batchSize, type SearchResult } from '@lib/pagefind';
 import { isEntryCompleted } from '@lib/reading-history';
 import { countActiveFilters, type SearchFiltersState, sortFacetEntries } from '@lib/search-helpers';
-import { rememberSearch, type SearchPosition } from '@lib/search-position';
+import { rememberSearch } from '@lib/search-position';
 import { useStore } from '@nanostores/react';
-import { $isAnyModalOpen, $isSearchOpen, $searchInitialQuery, closeModal, openModal } from '@store/modal';
+import { $isAnyModalOpen, $isSearchOpen, $searchRequest, closeModal, openModal } from '@store/modal';
 import { $readingHistory, initReadingHistory } from '@store/reading-history';
 import { AnimatePresence, m } from 'motion/react';
 import { useEffect, useRef, useState } from 'react';
@@ -21,9 +21,8 @@ import { Excerpt, ResultDetails, SearchPreview } from './SearchPreview';
 import './search-dialog.css';
 
 const emptyFilters: SearchFiltersState = { category: null, tag: null, language: null };
-type Props = { position?: SearchPosition };
 
-export default function SearchDialogContent(props: Props) {
+export default function SearchDialogContent() {
   const reduced = useMotionLevel() === 'reduced';
   const open = useStore($isSearchOpen);
   return (
@@ -47,7 +46,7 @@ export default function SearchDialogContent(props: Props) {
                   if (e.target === e.currentTarget) closeModal();
                 }}
               >
-                <Finder {...props} />
+                <Finder />
               </m.div>
             )}
           </AnimatePresence>
@@ -57,12 +56,14 @@ export default function SearchDialogContent(props: Props) {
   );
 }
 
-function Finder({ position }: Props) {
+function Finder() {
+  const [request] = useState(() => $searchRequest.get());
+  const position = request?.position;
   const { locale, t } = useTranslation();
   const level = useMotionLevel();
   const narrow = useMediaQuery('(max-width: 760px)');
   const entries = useStore($readingHistory);
-  const [query, setQuery] = useState(position?.query ?? $searchInitialQuery.get());
+  const [query, setQuery] = useState(request?.query ?? '');
   const [filters, setFilters] = useState(position?.filters ?? emptyFilters);
   const [openFilters, setOpenFilters] = useState(false);
   const [active, setActive] = useState(position?.active ?? 0);
@@ -85,7 +86,6 @@ function Finder({ position }: Props) {
   useEffect(() => {
     const trigger = document.activeElement;
     initReadingHistory();
-    $searchInitialQuery.set('');
     input.current?.focus({ preventScroll: true });
     return () => {
       if (trigger instanceof HTMLElement && trigger.isConnected && !$isAnyModalOpen.get())

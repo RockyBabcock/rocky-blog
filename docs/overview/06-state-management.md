@@ -22,6 +22,12 @@
 4. 处理浏览器环境缺失和异常 storage。
 5. 增加 node:test 覆盖。
 
+## 搜索返回位置
+
+命令面板与归档工具栏通过 `openSearchWithQuery` 传递初始关键词。搜索结果跳转前，`src/lib/search-position.ts` 在内存里记下来源地址、历史条目编号、关键词、筛选条件、选中项、已加载条数和列表位置。只有 `astro:after-swap` 事件对应的地址和条目都匹配时，才通过 `$activeModal` 一起传递打开状态和恢复数据。这样，即使文章页组件在浏览器返回期间才完成加载，也不会提前取走上页的搜索状态。
+
+归档与分类页的列表筛选和排序保存在各自的 `history.state.collection` 中。两类状态都不写入阅读历史或 localStorage。
+
 ## 本地阅读历史
 
 阅读历史保存在浏览器 localStorage，当前 key 为 `rocky-blog:reading-history:v1`，并支持跨标签页 storage 事件同步。

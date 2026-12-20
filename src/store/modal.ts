@@ -12,6 +12,7 @@
  */
 
 import type { LightboxOrigin } from '@lib/lightbox-flip';
+import type { SearchPosition } from '@lib/search-position';
 import { atom, computed } from 'nanostores';
 
 /**
@@ -57,9 +58,14 @@ export type ModalType =
   | 'settings'
   | null;
 
+interface SearchRequest {
+  query: string;
+  position?: SearchPosition;
+}
+
 export interface ModalState {
   type: ModalType;
-  data?: CodeBlockData | DiagramFullscreenData | ImageLightboxData | null;
+  data?: CodeBlockData | DiagramFullscreenData | ImageLightboxData | SearchRequest | null;
 }
 
 /**
@@ -67,8 +73,10 @@ export interface ModalState {
  */
 export const $activeModal = atom<ModalState>({ type: null });
 
-/** Optional pre-filled query passed when jumping from Command Palette into Search. */
-export const $searchInitialQuery = atom<string>('');
+/** Open state and initial search data travel together, even across a page swap. */
+export const $searchRequest = computed($activeModal, (m) =>
+  m.type === 'search' ? (m.data as SearchRequest | undefined) : undefined,
+);
 
 // Computed helpers for convenience
 export const $isDrawerOpen = computed($activeModal, (m) => m.type === 'drawer');
@@ -89,8 +97,7 @@ export const $isSettingsOpen = computed($activeModal, (m) => m.type === 'setting
 
 /** Open the search modal optionally pre-seeded with a query string. */
 export function openSearchWithQuery(query = ''): void {
-  $searchInitialQuery.set(query);
-  openModal('search');
+  openModal('search', { query });
 }
 
 /**
@@ -98,13 +105,15 @@ export function openSearchWithQuery(query = ''): void {
  */
 export function openModal<T extends ModalType>(
   type: T,
-  data?: T extends 'codeFullscreen'
-    ? CodeBlockData
-    : T extends 'diagramFullscreen'
-      ? DiagramFullscreenData
-      : T extends 'imageLightbox'
-        ? ImageLightboxData
-        : never,
+  data?: T extends 'search'
+    ? SearchRequest
+    : T extends 'codeFullscreen'
+      ? CodeBlockData
+      : T extends 'diagramFullscreen'
+        ? DiagramFullscreenData
+        : T extends 'imageLightbox'
+          ? ImageLightboxData
+          : never,
 ): void {
   $activeModal.set({ type, data });
   // Settings stays non-modal, so switching from another modal must release its scroll lock.
