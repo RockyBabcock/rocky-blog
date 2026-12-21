@@ -56,7 +56,7 @@ const stats = [
     <HomeSider slot="sider" />
     <div class="index-surface shadow-box">
       <PageIntro stats={stats} />
-      <SeriesRouteBar client:idle locale={locale} items={routeItems} />
+      <SeriesRouteBar client:content=":idle" locale={locale} items={routeItems} />
       <SeriesIssues posts={seriesPosts} locale={locale} />
     </div>
   </TwoColumnLayout>

@@ -250,7 +250,7 @@ const imageOnLeft = isLead ? true : isUniformPosition ? true : leftClip;
     <div class="border-border/60 mt-1 flex items-center justify-between gap-3 border-t pt-2.5">
       <div class="min-w-0 flex-1">
         {tags?.length ? (
-          <ScrollableRow client:visible className="w-full" innerClassName="gap-2.5 items-center" fadeWidth={14}>
+          <ScrollableRow client:content=":scope" className="w-full" innerClassName="gap-2.5 items-center" fadeWidth={14}>
             {tags.slice(0, isGrid ? 3 : 4).map((tag: string) => (
               <TagReference
                 tag={tag} locale={locale}

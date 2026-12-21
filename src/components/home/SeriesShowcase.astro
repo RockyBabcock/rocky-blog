@@ -162,7 +162,7 @@ const seriesCards = (
                   </nav>
                 ))}
               </div>
-              <SeriesShowcaseProgress client:visible locale={locale} items={series.readingOrderItems}
+              <SeriesShowcaseProgress client:content=":scope" locale={locale} items={series.readingOrderItems}
                 seriesHref={series.seriesHref} variant="dark-plate" />
             </div>
           </article>
