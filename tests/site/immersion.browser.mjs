@@ -30,6 +30,22 @@ async function exercise(width, height) {
   await page.goto(`${origin}/post/container-queries`, { waitUntil: 'networkidle' });
   await page.evaluate(() => document.fonts.ready);
 
+  // A saved position toggles this control after the first paint and hides it on resume.
+  const shift = await page.locator('[data-resume-here]').evaluate((button) => {
+    const article = document.querySelector('article.prose');
+    const percent = button.querySelector('span');
+    const initial = article.getBoundingClientRect().top;
+    const previous = percent.textContent;
+    const hidden = button.hidden;
+    percent.textContent = '86%';
+    button.hidden = false;
+    const withProgress = article.getBoundingClientRect().top;
+    percent.textContent = previous;
+    button.hidden = hidden;
+    return Math.abs(initial - withProgress);
+  });
+  expect(shift).toBeLessThanOrEqual(1);
+
   const opener = page.locator('[data-cover-album]');
   const album = page.locator('[data-album]');
   const entries = JSON.parse(await opener.getAttribute('data-cover-album'));
@@ -139,6 +155,7 @@ async function exercise(width, height) {
 try {
   await exercise(1440, 960);
   await exercise(390, 844);
+  await exercise(320, 720);
   expect(errors).toEqual([]);
 } finally {
   await browser.close();

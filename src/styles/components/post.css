@@ -172,11 +172,12 @@ html:is([data-motion="reduced"], .motion-off) :is(.post-pagination-card, .post-p
   background: #192220;
 }
 .reading-byline {
+  /* The resume action can appear after hydration. Keep the same reading line when it does. */
+  min-block-size: 2.75rem;
   display: flex;
   align-items: center;
   justify-content: space-between;
-  flex-wrap: wrap;
-  column-gap: 1rem;
+  column-gap: clamp(0.5rem, 2vw, 1rem);
   margin-top: 0.4rem;
 }
 .reading-byline a {
@@ -184,7 +185,9 @@ html:is([data-motion="reduced"], .motion-off) :is(.post-pagination-card, .post-p
   display: inline-flex;
   align-items: baseline;
   gap: 0.7rem;
-  font: 1.45rem / 1.5 var(--font-editorial-serif);
+  flex: none;
+  white-space: nowrap;
+  font: clamp(1.12rem, 5.8vw, 1.45rem) / 1.5 var(--font-editorial-serif);
 }
 .reading-byline a:hover,
 .reading-byline button {
@@ -192,6 +195,10 @@ html:is([data-motion="reduced"], .motion-off) :is(.post-pagination-card, .post-p
 }
 .reading-byline button {
   min-height: 2.75rem;
+  min-width: 0;
+  line-height: 1.35;
+  text-align: end;
+  text-wrap: balance;
   cursor: pointer;
   font-size: 0.875rem;
   font-variant-numeric: tabular-nums;

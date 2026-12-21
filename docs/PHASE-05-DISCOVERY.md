@@ -140,7 +140,7 @@ node tests/site/reader.browser.mjs
 
 ### 验证
 
-先执行 `pnpm build`。使用 Chromium 运行 `pnpm test:immersion:browser`，复测影集换片与来源链接、焦点归还、反向选行、键盘扩选、折行与复制、目录定位和 Esc 退出。用 `pnpm test:continuity:browser` 检查返回阅读架与跨宽度续读。
+先执行 `pnpm build`。使用 Chromium 运行 `pnpm test:immersion:browser`，复测续读入口出现前后的正文位置、影集换片与来源链接、焦点归还、反向选行、键盘扩选、折行与复制、目录定位和 Esc 退出。用 `pnpm test:continuity:browser` 检查返回阅读架与跨宽度续读。
 
 - 本次构建的 68 个文章页覆盖中文、英文、日文和法文。逐页核对了影集与文末选文的对应关系、来源字段、文章链接和本地文件。每页恰好四幅不同照片。以后选文少、照片重复时，影集会相应缩短。
 - 在 320、390、820、1024、1440 和 1920 像素宽度抽查明暗主题及正文布局。在其中 320、390、1024、1440 像素宽度用 axe 检查影集、首个代码块、全屏代码和专注目录，WCAG 2.0 / 2.1 A、AA 规则未报告违规。检查范围限于这些组件与状态，未覆盖真机、WebKit 和人工读屏。

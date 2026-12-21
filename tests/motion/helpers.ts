@@ -24,3 +24,14 @@ export async function gotoReady(page: Page, pathname = '/') {
   await page.goto(pathname, { waitUntil: 'domcontentloaded' });
   await waitForToolbar(page);
 }
+
+export async function waitForArticleViewer(page: Page) {
+  // Exercise the same touch surface as production, without Astro's development-only bottom bar.
+  await page.addStyleTag({ content: 'astro-dev-toolbar { display: none !important; }' });
+  await page.waitForFunction(() => {
+    const island = document.querySelector('astro-island[component-url*="ArticleViewers"]');
+    return island && !island.hasAttribute('ssr');
+  });
+  // Take the scroll baseline after the article fonts have settled.
+  await page.evaluate(() => document.fonts.ready);
+}

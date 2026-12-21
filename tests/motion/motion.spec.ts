@@ -1,5 +1,5 @@
 import { expect, type Page, test } from '@playwright/test';
-import { activateToolbarButton, gotoReady, waitForToolbar } from './helpers';
+import { activateToolbarButton, gotoReady, waitForArticleViewer, waitForToolbar } from './helpers';
 
 async function openMotionSetting(page: Page) {
   await activateToolbarButton(page, page.locator('[data-settings-toggle]'));
@@ -284,10 +284,7 @@ test('reduced-motion spoiler fallback supports pointer and keyboard without load
 test('reduced-motion lightbox navigation, zoom and rotation work without bouncing arrows', async ({ page }) => {
   await page.emulateMedia({ reducedMotion: 'reduce' });
   await gotoReady(page, '/post/container-queries');
-  await page.waitForFunction(() => {
-    const island = document.querySelector('astro-island[component-url*="ArticleViewers"]');
-    return island && !island.hasAttribute('ssr');
-  });
+  await waitForArticleViewer(page);
   await page.evaluate(async () => {
     const fixture = document.createElement('div');
     fixture.className = 'custom-content';

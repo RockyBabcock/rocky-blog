@@ -1,18 +1,12 @@
 import { writeFile } from 'node:fs/promises';
 import { expect, type Locator, type Page, test } from '@playwright/test';
+import { waitForArticleViewer } from './helpers';
 
 const codePanel = '[role="dialog"]:has(pre.astro-code)';
 
 async function articleReady(page: Page) {
   await page.goto('/post/note/shoka-features', { waitUntil: 'domcontentloaded' });
-  // Exercise the same touch surface as production, without Astro's development-only bottom bar.
-  await page.addStyleTag({ content: 'astro-dev-toolbar { display: none !important; }' });
-  await page.waitForFunction(() => {
-    const island = document.querySelector('astro-island[component-url*="ArticleViewers"]');
-    return island && !island.hasAttribute('ssr');
-  });
-  // Take the scroll baseline after the article fonts have settled.
-  await page.evaluate(() => document.fonts.ready);
+  await waitForArticleViewer(page);
 }
 
 async function noPageOverflow(page: Page) {
@@ -91,6 +85,15 @@ async function swipe(page: Page, element: Locator, axis: 'x' | 'y') {
   } finally {
     await session.detach();
   }
+  // A tap during inertial scrolling stops the fling instead of activating the next control.
+  await element.evaluate(async (node) => {
+    let stable = 0;
+    while (stable < 3) {
+      const { scrollTop, scrollLeft } = node;
+      await new Promise(requestAnimationFrame);
+      stable = scrollTop === node.scrollTop && scrollLeft === node.scrollLeft ? stable + 1 : 0;
+    }
+  });
 }
 
 test.beforeEach(async ({ isMobile }) => {
