@@ -8,7 +8,8 @@ import { useTranslation } from '@hooks/useTranslation';
 import { cn } from '@lib/utils';
 import { useStore } from '@nanostores/react';
 import { $codeFullscreenData, closeModal } from '@store/modal';
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
+import { useCodeLines } from './shared/useCodeLines';
 
 function parseInlineStyles(styleString: string): React.CSSProperties {
   if (!styleString) return {};
@@ -37,17 +38,32 @@ export default function CodeBlockFullscreen() {
   const { t } = useTranslation();
   const isTablet = useIsTablet();
   const [wrapLines, setWrapLines] = useState(false);
-  const preRef = useRef<HTMLPreElement>(null);
+  const [pre, setPre] = useState<HTMLPreElement | null>(null);
+  const lines = useCodeLines(pre, data?.code ?? '');
+  const content = useMemo(
+    () =>
+      data && (
+        // biome-ignore lint/security/noDangerouslySetInnerHtml: Shiki output captured before the inline buttons mount.
+        <code className={data.codeClassName} dangerouslySetInnerHTML={{ __html: data.codeHTML }} />
+      ),
+    [data],
+  );
 
   useEffect(() => {
-    if (liveData) preRef.current?.scrollTo(0, 0);
-  }, [liveData]);
+    if (liveData) pre?.scrollTo(0, 0);
+  }, [liveData, pre]);
 
   if (!data) return null;
 
   return (
     <ModalLayer open={liveData !== null} onClose={closeModal} variant="sheet" ariaLabel={t('code.fullscreen')}>
-      <MacToolbar language={data.language} onClose={isTablet ? undefined : closeModal} className="tablet:rounded-none">
+      <MacToolbar
+        lineCount={lines.count}
+        selection={lines.heading}
+        language={data.language}
+        onClose={isTablet ? undefined : closeModal}
+        className="tablet:rounded-none"
+      >
         <button
           type="button"
           className="text-muted-foreground hover:bg-accent hover:text-accent-foreground aria-pressed:bg-accent aria-pressed:text-accent-foreground flex size-11 shrink-0 items-center justify-center rounded-md transition-colors"
@@ -56,23 +72,22 @@ export default function CodeBlockFullscreen() {
           aria-pressed={wrapLines}
           onClick={() => {
             setWrapLines((value) => !value);
-            if (preRef.current) preRef.current.scrollLeft = 0;
+            if (pre) pre.scrollLeft = 0;
           }}
         >
           <Icon icon="ri:text-wrap" className="size-5" />
         </button>
-        <CopyButton text={data.code} showLabel />
+        <CopyButton key={lines.label} text={lines.text} labelOverride={lines.copyLabel} showLabel={!lines.range} />
       </MacToolbar>
       <pre
-        ref={preRef}
+        ref={setPre}
         className={cn(data.preClassName, 'code-fullscreen-content')}
         data-wrap={wrapLines || undefined}
         style={parseInlineStyles(data.preStyle)}
         // biome-ignore lint/a11y/noNoninteractiveTabindex: Keyboard users need to focus and scroll the code surface.
         tabIndex={0}
       >
-        {/* biome-ignore lint/security/noDangerouslySetInnerHtml: Safe - codeHTML comes from Shiki syntax highlighter output only */}
-        <code className={data.codeClassName} dangerouslySetInnerHTML={{ __html: data.codeHTML }} />
+        {content}
       </pre>
       <div className="tablet:block border-border hidden shrink-0 border-t p-3">
         <button

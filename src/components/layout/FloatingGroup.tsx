@@ -160,6 +160,7 @@ export default function FloatingGroup() {
   return (
     <LazyMotionProvider>
       <m.div
+        data-focus-hide
         className="text-primary fixed right-4 bottom-[max(1rem,env(safe-area-inset-bottom))] z-50 flex flex-col items-center gap-2"
         animate={{
           transform: isHidden ? 'translateX(200px)' : 'translateX(0px)',

@@ -5,10 +5,14 @@ const codePanel = '[role="dialog"]:has(pre.astro-code)';
 
 async function articleReady(page: Page) {
   await page.goto('/post/note/shoka-features', { waitUntil: 'domcontentloaded' });
+  // Exercise the same touch surface as production, without Astro's development-only bottom bar.
+  await page.addStyleTag({ content: 'astro-dev-toolbar { display: none !important; }' });
   await page.waitForFunction(() => {
     const island = document.querySelector('astro-island[component-url*="ArticleViewers"]');
     return island && !island.hasAttribute('ssr');
   });
+  // Take the scroll baseline after the article fonts have settled.
+  await page.evaluate(() => document.fonts.ready);
 }
 
 async function noPageOverflow(page: Page) {

@@ -2,7 +2,7 @@ import { getImage } from 'astro:assets';
 import { Routes } from '@constants/router';
 import { formatLocalizedDate } from '@lib/date';
 import { getCoverSelectionForKey } from '@lib/media/cover-gallery';
-import type { ReadingTopic } from '@lib/reading-path';
+import { type ReadingTopic, readingPath } from '@lib/reading-path';
 import { resolveResponsiveImage, responsiveImageQuality } from '@lib/responsive-image';
 import { routeBuilder } from '@lib/route';
 import { localizedPath, t } from '@/i18n';
@@ -18,7 +18,7 @@ import {
 } from '../content';
 import { memoize } from './cache';
 
-export function topicOf(entry: BlogPost): ReadingTopic & { entry: BlogPost } {
+function topicOf(entry: BlogPost): ReadingTopic & { entry: BlogPost } {
   return {
     entry,
     slug: getPostSlug(entry),
@@ -68,3 +68,26 @@ export function readingPlate(post: BlogPost, locale: string) {
   });
 }
 export type ReadingPlate = Awaited<ReturnType<typeof readingPlate>>;
+
+export function readingChoices(post: BlogPost, posts: BlogPost[]) {
+  return post.data.password ? [] : readingPath(topicOf(post), posts.map(topicOf));
+}
+
+/** Keep the cover first and reuse the same selections as the article footer, once per photograph. */
+export async function coverAlbum(post: BlogPost, posts: BlogPost[], locale: string) {
+  const sequence = [post, ...readingChoices(post, posts).map((choice) => choice.post.entry)];
+  const seen = new Set<string>();
+  const photos = [];
+  for (const candidate of sequence) {
+    const { file, entry } = getCoverSelectionForKey(getPostSlug(candidate));
+    if (!entry || seen.has(file)) continue;
+    seen.add(file);
+    const { thumb, url, title } = await readingPlate(candidate, locale);
+    photos.push({
+      src: file,
+      alt: entry.alt,
+      plate: { thumb, title, url, photographer: entry.photographer, source: entry.sourceUrl },
+    });
+  }
+  return photos;
+}

@@ -1,6 +1,6 @@
 /**
  * Code block toolbar rendered via portal into a wrapper created by ContentEnhancer.
- * Provides Mac-style toolbar with copy and fullscreen buttons.
+ * Supports range copy, wrapping and fullscreen, without changing the original source.
  */
 
 import { CopyButton } from '@components/markdown/shared/CopyButton';
@@ -12,6 +12,7 @@ import { extractCode, extractCodeClassName, extractCodeHTML, extractLanguage } f
 import { cn } from '@lib/utils';
 import { openModal } from '@store/modal';
 import { useEffect, useLayoutEffect, useMemo, useState } from 'react';
+import { useCodeLines } from './shared/useCodeLines';
 
 interface CodeBlockToolbarProps {
   preElement: HTMLElement;
@@ -44,6 +45,13 @@ function RenderedCodeBlockToolbar({ preElement, enableCopy = true, enableFullscr
   // The build-time transformer owns the collapsibility decision; the wrapper class is its output.
   const collapsible = useMemo(() => preElement.parentElement?.classList.contains('code-collapsible') ?? false, [preElement]);
   const [collapsed, setCollapsed] = useState(collapsible);
+  const [wrap, setWrap] = useState(false);
+  const lines = useCodeLines(preElement, info.code, enableCopy, collapsed);
+  useLayoutEffect(() => {
+    preElement.toggleAttribute('data-wrap', wrap);
+    if (wrap) preElement.querySelector('code')?.scrollTo(0, 0);
+    return () => preElement.removeAttribute('data-wrap');
+  }, [preElement, wrap]);
 
   useLayoutEffect(() => {
     const wrapper = preElement.parentElement;
@@ -74,6 +82,8 @@ function RenderedCodeBlockToolbar({ preElement, enableCopy = true, enableFullscr
     <>
       <MacToolbar
         language={info.language}
+        lineCount={lines.count}
+        selection={lines.heading}
         title={info.title}
         url={info.url}
         linkText={info.linkText}
@@ -94,6 +104,16 @@ function RenderedCodeBlockToolbar({ preElement, enableCopy = true, enableFullscr
             />
           </button>
         )}
+        <button
+          type="button"
+          aria-pressed={wrap}
+          data-code-wrap
+          aria-label={t('code.wrapLines')}
+          title={t('code.wrapLines')}
+          onClick={() => setWrap(!wrap)}
+        >
+          <Icon icon="ri:text-wrap" aria-hidden="true" />
+        </button>
         {enableFullscreen && (
           <button
             type="button"
@@ -109,7 +129,7 @@ function RenderedCodeBlockToolbar({ preElement, enableCopy = true, enableFullscr
             <Icon icon="ri:fullscreen-line" className="size-4" />
           </button>
         )}
-        {enableCopy && <CopyButton text={info.code} />}
+        {enableCopy && <CopyButton key={lines.label} text={lines.text} labelOverride={lines.copyLabel} />}
       </MacToolbar>
       {collapsible && collapsed && (
         <button

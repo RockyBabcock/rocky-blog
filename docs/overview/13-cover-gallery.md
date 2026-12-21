@@ -55,6 +55,8 @@ Rocky Blog 的默认封面使用本地摄影图库。图库是维护者管理的
 
 ## 组件边界
 
+公开文章通过 `coverAlbum` 复用 `readingChoices` 和 `readingPlate`，按本文、文末选文的顺序用本地文件路径去重。封面左侧保留直达本地图像的链接，脚本可用时以 `ImageLightbox` 翻阅。缩略图在打开时挂载，大图随当前选择加载。右侧摄影来源链接保持独立。整篇加密的文章不开启影集。
+
 - `Cover.astro`：站点首页、工具索引页与文章 Hero，通过 `getCoverSelectionForKey()` 同时取得图片路径与来源信息；`Layout.astro` 与 `HeadMeta.astro` 使用相同 key 推导首屏 `<link rel="preload">`。
 - `SeriesCover.astro`：系列页 Hero，使用相同 API。
 - `FeaturedShowcase.astro`：精选主卡和次级卡，按文章 slug 选择。

@@ -14,6 +14,7 @@ This repository is maintained as Rocky Blog. Upstream code and design references
 - **Reading experience:** light/dark themes, reader preferences, reading progress, table of contents, focus mode, local reading history, and continue-reading entry points.
 - **Discovery:** static full-text search powered by Pagefind, command palette, and site navigation.
 - [Further reading](./PHASE-05-DISCOVERY.md#phase-052) pairs photographs with related articles and explains each selection. The shelf can reopen the last section of an unfinished article, even without a bookmark. Filter for five-minute reads or sort by recent activity.
+- [Reading an article](./PHASE-05-DISCOVERY.md#phase-053) starts with a gallery of covers from related stories. Press `Shift+F` to browse chapters in focus mode. Select two line numbers to copy a passage of code.
 - **Personal Reading Shelf:** save posts locally, filter by To Read / In Progress / Completed, search and sort saved items, and switch between grid and list views. Category and archive lists also support in-collection search and sorting.
 - **Markdown:** GFM, Shiki, KaTeX, Mermaid, Infographic, and Shoka-style containers, tabs, collapsible sections, ruby annotations, and text effects.
 - **Protected content:** build-time AES-256-GCM encryption for full posts or selected blocks. This is not server-side access control; see [security boundaries](./PRODUCT-SCOPE.md).

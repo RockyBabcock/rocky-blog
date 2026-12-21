@@ -8,65 +8,220 @@
  *   (--reader-measure, --reader-font-size, --reader-line-height)
  * ========================================================================== */
 
-html.focus-mode #site-header,
-html.focus-mode #mobile-menu-container {
-  opacity: 0;
-  pointer-events: none;
-  transform: translateY(-100%);
-  transition:
-    opacity 220ms var(--ease-out-quart, ease-out),
-    transform 260ms var(--ease-out-quart, ease-out);
+html.focus-mode
+  :is(
+    #site-header,
+    #mobile-menu-container,
+    .page-home-sider,
+    .page-home-aside,
+    [data-focus-hide],
+    .cover-album,
+    .cover-photo-credit
+  ) {
+  display: none;
 }
-
-html.focus-mode .cover-hero {
-  height: auto !important;
-  min-height: 11.5rem !important;
-  max-height: 18rem !important;
-  padding-top: 3.5rem;
-  padding-bottom: 2.5rem;
+html.focus-mode .cover-hero[data-photo-key] {
+  height: auto;
+  min-height: 0;
+  max-height: none;
+  padding-top: calc(3.6rem + env(safe-area-inset-top));
+  background: #193932;
 }
-
 html.focus-mode .cover-hero .cover-copy {
   position: relative;
-  bottom: auto;
-  padding-inline: 1.25rem;
+  width: 100%;
+  padding: 2rem 1.25rem;
 }
-
-html.focus-mode .cover-hero #banner-box,
-html.focus-mode .cover-hero .sakura-petals,
-html.focus-mode .cover-hero svg {
-  opacity: 0.16;
-  transition: opacity 300ms ease;
+html.focus-mode .cover-hero #banner-box {
+  opacity: 0.33;
 }
-
-html.focus-mode .page-home-sider,
-html.focus-mode .page-home-aside,
-html.focus-mode [data-focus-hide] {
-  display: none !important;
-}
-
 html.focus-mode .two-column-main,
 html.focus-mode [data-reading-surface] {
   margin-inline: auto;
   width: 100%;
   max-width: min(100%, calc(var(--reader-measure, 68ch) + 6rem));
 }
-
-html.focus-mode [data-reading-surface] {
-  border-radius: 1rem;
-  box-shadow: 0 0.75rem 2.5rem -1.25rem rgb(20 10 28 / 0.12);
+[data-focus-bar] {
+  --focus-accent: #935638;
+  --focus-paper: #faf8f2;
+  position: fixed;
+  inset: 0 0 auto;
+  padding: env(safe-area-inset-top) 0.75rem 0;
+  z-index: 45;
+  background: var(--focus-paper);
+  color: hsl(var(--foreground));
+  border-bottom: 1px solid hsl(var(--foreground) / 0.18);
+  font: 500 0.96rem / 1.45 var(--font-editorial-display);
 }
-
-@media (prefers-reduced-motion: reduce) {
-  html.focus-mode #site-header,
-  html.focus-mode #mobile-menu-container,
-  html.focus-mode .cover-hero #banner-box {
-    transition: none;
+.dark [data-focus-bar] {
+  --focus-paper: #192220;
+  --focus-accent: #efb88d;
+}
+.focus-line {
+  display: flex;
+  align-items: center;
+  max-width: 62rem;
+  margin: auto;
+  position: relative;
+  min-height: 3.6rem;
+}
+.focus-line i {
+  position: absolute;
+  inset: auto 0 -1px;
+  background: var(--focus-accent);
+  height: 2px;
+  transform-origin: left;
+}
+.focus-line button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.6rem;
+  min-height: 44px;
+  min-width: 44px;
+  cursor: pointer;
+}
+.focus-line button:is(:hover, [aria-expanded="true"], [aria-current]) {
+  color: var(--focus-accent);
+  background: color-mix(in srgb, var(--focus-accent) 9%, transparent);
+}
+.focus-line button:focus-visible {
+  outline: 2px solid var(--focus-accent);
+  outline-offset: -2px;
+}
+.focus-line button:disabled {
+  opacity: 0.35;
+  cursor: default;
+}
+.focus-line button svg {
+  flex: none;
+  width: 1.15rem;
+  height: 1.15rem;
+}
+.focus-line [data-focus-index] {
+  justify-content: flex-start;
+  min-width: 0;
+  flex: 1;
+  gap: 0.75rem;
+  padding-inline: 0.5rem;
+}
+[data-focus-index] .sunrise-mark {
+  --sun: var(--focus-accent);
+}
+[data-focus-index][aria-expanded="true"] svg {
+  transform: rotate(180deg);
+}
+.focus-current {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  min-width: 0;
+}
+.focus-line small,
+.focus-time {
+  color: var(--focus-accent);
+  font: 0.76rem var(--font-editorial-mono);
+  white-space: nowrap;
+}
+.focus-time {
+  color: hsl(var(--muted-foreground));
+  margin-left: auto;
+  padding-inline: 0.8rem;
+}
+.focus-percent {
+  margin-inline: 0.6rem;
+  text-align: end;
+  min-width: 4ch;
+}
+.focus-line [data-focus-exit] {
+  padding-inline: 0.8rem;
+  margin-left: 0.5rem;
+  color: hsl(var(--primary));
+  border-left: 1px solid hsl(var(--foreground) / 0.2);
+}
+#focus-index {
+  position: absolute;
+  top: 100%;
+  left: 0;
+  background-color: var(--focus-paper);
+  border: 1px solid hsl(var(--foreground) / 0.22);
+  box-shadow: 0 12px 30px #1329201f;
+  width: min(100%, 34rem);
+  padding: 0.8rem;
+  max-height: 65dvh;
+  overflow: auto;
+  overscroll-behavior: contain;
+}
+.focus-horizon {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0.25rem 0.6rem 0.7rem 0;
+}
+#focus-index .focus-horizon svg {
+  flex: none;
+  width: 53%;
+  color: hsl(var(--primary));
+}
+@media (prefers-reduced-motion: no-preference) {
+  html:not(.motion-off) .focus-horizon circle {
+    transition: transform 0.48s var(--ease-out-quart);
   }
 }
-
-html[data-motion="reduced"].focus-mode #site-header,
-html[data-motion="reduced"].focus-mode #mobile-menu-container,
-html[data-motion="reduced"].focus-mode .cover-hero #banner-box {
-  transition: none;
+#focus-index strong {
+  display: block;
+  padding: 0.7rem;
+  font-size: 1.25rem;
+}
+#focus-index button {
+  width: 100%;
+  justify-content: flex-start;
+  text-align: left;
+  gap: 1.2rem;
+  border-top: 1px solid hsl(var(--foreground) / 0.16);
+  padding: 0.55rem 0.7rem;
+  overflow-wrap: anywhere;
+}
+@media (width < 760px) {
+  .focus-time,
+  .focus-line [data-focus-exit] span,
+  [data-focus-index] .sunrise-mark {
+    display: none;
+  }
+  [data-focus-bar] {
+    padding-inline: 0.25rem;
+  }
+  .focus-line [data-focus-exit] {
+    margin: 0;
+    padding: 0;
+  }
+  .focus-line [data-focus-index] {
+    gap: 0.35rem;
+    padding-inline: 0.25rem;
+  }
+  .focus-line > .focus-current {
+    flex: 1;
+  }
+  .focus-percent {
+    margin-inline: 0.2rem;
+  }
+}
+@media (width < 520px) {
+  .focus-line [data-focus-index] small {
+    display: none;
+  }
+}
+@media (prefers-reduced-motion: no-preference) {
+  html:not(.motion-off) .focus-line i {
+    transition: transform 0.18s var(--ease-out-quart);
+  }
+  html:not(.motion-off) #focus-index:not([hidden]) {
+    animation: focus-index-enter 0.28s var(--ease-out-quart);
+  }
+}
+@keyframes focus-index-enter {
+  from {
+    opacity: 0;
+    translate: 0 -6px;
+  }
 }

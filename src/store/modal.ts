@@ -43,7 +43,12 @@ export interface ImageLightboxData {
   src: string;
   alt: string;
   /** `origin` is the on-page geometry captured at open time, used to zoom in and back out. */
-  images: { src: string; alt: string; origin?: LightboxOrigin }[];
+  images: {
+    src: string;
+    alt: string;
+    origin?: LightboxOrigin;
+    plate?: { thumb: string; title: string; url: string; photographer: string; source: string };
+  }[];
   currentIndex: number;
 }
 
@@ -153,12 +158,12 @@ export const toggleSettings = () => toggleModal('settings');
  * Navigate between images in the lightbox without re-triggering scroll lock.
  * Directly mutates the atom to avoid openModal/closeModal side effects.
  */
-export function navigateImage(direction: 1 | -1): boolean {
+export function navigateImage(direction: number): boolean {
   const modal = $activeModal.get();
   if (modal.type !== 'imageLightbox') return false;
   const data = modal.data as ImageLightboxData;
   const newIndex = data.currentIndex + direction;
-  if (newIndex < 0 || newIndex >= data.images.length) return false;
+  if (!direction || !Number.isInteger(newIndex) || newIndex < 0 || newIndex >= data.images.length) return false;
   const target = data.images[newIndex];
   $activeModal.set({
     type: 'imageLightbox',

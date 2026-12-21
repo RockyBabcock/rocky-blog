@@ -3,12 +3,13 @@
  * Encapsulates the copy-to-clipboard logic and manages the "copied" state timer.
  */
 
+import { copyText } from '@lib/clipboard';
 import { useCallback, useEffect, useRef, useState } from 'react';
 
 const FEEDBACK_DURATION = 2000;
 
 export function useCopyToClipboard() {
-  const [copied, setCopied] = useState(false);
+  const [result, setResult] = useState<boolean | null>(null);
   const timeoutRef = useRef<ReturnType<typeof setTimeout>>(undefined);
 
   // Clear pending timeout on unmount to prevent setState on unmounted component
@@ -19,15 +20,11 @@ export function useCopyToClipboard() {
   }, []);
 
   const copy = useCallback(async (text: string) => {
-    try {
-      await navigator.clipboard.writeText(text);
-      setCopied(true);
-      if (timeoutRef.current) clearTimeout(timeoutRef.current);
-      timeoutRef.current = setTimeout(() => setCopied(false), FEEDBACK_DURATION);
-    } catch {
-      console.warn('Clipboard write failed — clipboard API may not be available in this context');
-    }
+    const success = await copyText(text);
+    if (timeoutRef.current) clearTimeout(timeoutRef.current);
+    setResult(success);
+    timeoutRef.current = setTimeout(() => setResult(null), FEEDBACK_DURATION);
   }, []);
 
-  return { copied, copy };
+  return { copied: result === true, failed: result === false, copy };
 }

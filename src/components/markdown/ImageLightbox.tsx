@@ -1,3 +1,4 @@
+import './album.css';
 import { Icon } from '@components/ui/icon';
 import { ModalLayer } from '@components/ui/ModalLayer';
 import { animation } from '@constants/design-tokens';
@@ -11,7 +12,7 @@ import { flipFromOrigin, intersectsViewport } from '@lib/lightbox-flip';
 import { useStore } from '@nanostores/react';
 import { $imageLightboxData, closeModal, navigateImage } from '@store/modal';
 import { m } from 'motion/react';
-import { useCallback, useEffect, useLayoutEffect, useState } from 'react';
+import { type CSSProperties, useCallback, useEffect, useLayoutEffect, useState } from 'react';
 
 export default function ImageLightbox() {
   const { t } = useTranslation();
@@ -108,7 +109,7 @@ export default function ImageLightbox() {
 
   if (!data) return null;
 
-  const origin = data.images[data.currentIndex]?.origin;
+  const { origin, plate } = data.images[data.currentIndex];
   const loaded = image.src === data.src && image.width > 0;
   const failed = image.src === data.src && image.failed;
   const naturalWidth = loaded ? image.width : (origin?.naturalWidth ?? 0);
@@ -143,10 +144,16 @@ export default function ImageLightbox() {
       ariaLabel={t('image.preview')}
       layerClassName="z-[60]"
       className="touch-none overflow-hidden overscroll-none"
-      backdropClassName="bg-[rgb(12_6_18/0.92)]"
+      backdropClassName={plate ? 'bg-[#102420]/98' : 'bg-[rgb(12_6_18/0.92)]'}
     >
       <m.div
         data-no-petals=""
+        data-album={plate ? true : undefined}
+        style={
+          plate && fit
+            ? ({ '--print-half': `${((quarterTurn ? naturalWidth : naturalHeight) * fit) / 2}px` } as CSSProperties)
+            : undefined
+        }
         className="absolute inset-0"
         initial={false}
         animate={{ opacity: 1 }}
@@ -154,6 +161,7 @@ export default function ImageLightbox() {
       >
         <div
           ref={measureFitArea}
+          data-album-fit=""
           aria-hidden="true"
           className="pointer-events-none absolute inset-x-4 inset-y-[calc(96px+max(env(safe-area-inset-top),env(safe-area-inset-bottom)))] mx-auto max-w-[90vw] [@media(max-height:520px)]:inset-y-[calc(72px+max(env(safe-area-inset-top),env(safe-area-inset-bottom)))]"
         />
@@ -182,6 +190,7 @@ export default function ImageLightbox() {
                 key={`${data.currentIndex}:${data.src}:${retry}`}
                 ref={setImageRef}
                 data-lightbox-image=""
+                data-print={plate && loaded && !motionDisabled ? '' : undefined}
                 src={data.src}
                 alt={data.alt}
                 draggable={false}
@@ -284,7 +293,7 @@ export default function ImageLightbox() {
             onClick={handleReset}
             className="flex h-11 min-w-16 items-center justify-center rounded-full px-2 text-sm text-white/80 tabular-nums transition-colors hover:bg-white/15 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white"
             whileTap={motionDisabled ? undefined : { scale: 0.96 }}
-            aria-label={t('image.resetZoomRotate')}
+            aria-label={`${zoomLevel} · ${t('image.resetZoomRotate')}`}
             title={t('image.resetZoomRotate')}
           >
             {zoomLevel}
@@ -298,7 +307,36 @@ export default function ImageLightbox() {
           <div className="mx-1 h-5 w-px bg-white/20" aria-hidden="true" />
           <ToolbarButton icon="ri:clockwise-line" label={t('image.rotate')} onClick={handleRotate} disabled={!loaded} />
         </m.div>
-        <ZoomHint key={isOpen ? 'open' : 'closed'} multiple={data.images.length > 1} />
+        {plate && (
+          <>
+            <a className="album-credit" href={plate.source} target="_blank" rel="noopener noreferrer">
+              <span>© {plate.photographer} ↗</span>
+            </a>
+            <div className="album-caption" aria-live="polite">
+              <span className="sunrise-mark" aria-hidden="true" />
+              {data.currentIndex === 0 ? <span>{plate.title}</span> : <a href={plate.url}>{plate.title} ↗</a>}
+            </div>
+            {data.images.length > 1 && (
+              <div className="album-strip">
+                {data.images.map(
+                  (frame, i) =>
+                    frame.plate && (
+                      <button
+                        key={frame.src}
+                        type="button"
+                        aria-pressed={data.currentIndex === i}
+                        aria-label={t('folio.select', { title: frame.plate.title })}
+                        onClick={() => navigateImage(i - data.currentIndex)}
+                      >
+                        <img src={frame.plate.thumb} alt="" width="64" height="44" />
+                      </button>
+                    ),
+                )}
+              </div>
+            )}
+          </>
+        )}
+        {!plate && <ZoomHint key={isOpen ? 'open' : 'closed'} multiple={data.images.length > 1} />}
       </m.div>
     </ModalLayer>
   );

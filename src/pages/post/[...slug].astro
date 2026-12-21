@@ -228,7 +228,7 @@ const readingLabel = t(locale, 'post.readingTime', { time: readMinutes });
             publishedAt={publishedDateLabel}
             readingTime={readingLabel}
           />
-          <FocusModeToggle client:content=":scope" locale={locale} />
+          <FocusModeToggle client:content=":idle" locale={locale} />
           <PostShareActions client:content=":scope" locale={locale} title={title} description={finalDescription} />
         </div>
       </nav>

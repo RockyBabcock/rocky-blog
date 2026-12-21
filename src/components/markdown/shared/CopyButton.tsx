@@ -11,15 +11,16 @@ import { CheckIcon } from './icons';
 
 interface CopyButtonProps {
   text: string;
+  labelOverride?: string;
   className?: string;
   showLabel?: boolean;
 }
 
-export function CopyButton({ text, className, showLabel }: CopyButtonProps) {
-  const { copied, copy } = useCopyToClipboard();
+export function CopyButton({ text, className, showLabel, labelOverride }: CopyButtonProps) {
+  const { copied, failed, copy } = useCopyToClipboard();
   const { t } = useTranslation();
 
-  const label = copied ? t('common.copied') : t('common.copy');
+  const label = failed ? t('common.copyFailed') : copied ? t('common.copied') : (labelOverride ?? t('common.copy'));
 
   return (
     <button
@@ -33,9 +34,10 @@ export function CopyButton({ text, className, showLabel }: CopyButtonProps) {
         className,
       )}
       aria-label={label}
+      aria-live="polite"
       title={label}
     >
-      {copied ? <CheckIcon /> : <Icon icon="ri:file-copy-line" className="size-4" />}
+      {copied ? <CheckIcon /> : <Icon icon={failed ? 'ri:error-warning-line' : 'ri:file-copy-line'} className="size-4" />}
       {showLabel && <span className="tablet:hidden text-sm">{label}</span>}
     </button>
   );

@@ -114,6 +114,14 @@ export const uiStrings: UIStrings = {
   'search.dialogOpen': 'Open',
 
   // ── Code Block ──────────────────────────────────────────────
+  'image.album': 'Cover gallery',
+  'focus.prev': 'Previous section',
+  'focus.next': 'Next section',
+  'code.pick': 'Select line {n}',
+  'code.hint': 'Pick the first and last line numbers to select a range',
+  'code.clear': 'Clear selection',
+  'code.copyLines': 'Copy lines {lines}',
+  'code.lines': '{n} lines',
   'code.copy': 'Copy code',
   'code.copied': 'Copied!',
   'code.fullscreen': 'Full screen',

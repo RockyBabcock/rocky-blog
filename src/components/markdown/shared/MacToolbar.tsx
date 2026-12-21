@@ -10,6 +10,8 @@ import { TrafficLights } from './TrafficLights';
 
 interface MacToolbarProps {
   language: string;
+  lineCount?: number;
+  selection?: React.ReactNode;
   title?: string;
   url?: string;
   linkText?: string;
@@ -19,7 +21,18 @@ interface MacToolbarProps {
   onFullscreen?: () => void;
 }
 
-export function MacToolbar({ language, title, url, linkText, className, children, onClose, onFullscreen }: MacToolbarProps) {
+export function MacToolbar({
+  language,
+  lineCount,
+  selection,
+  title,
+  url,
+  linkText,
+  className,
+  children,
+  onClose,
+  onFullscreen,
+}: MacToolbarProps) {
   const { t } = useTranslation();
 
   return (
@@ -31,17 +44,28 @@ export function MacToolbar({ language, title, url, linkText, className, children
       )}
     >
       <div className="tablet:pl-3 flex min-h-13 min-w-0 items-center justify-between pr-2 pl-4">
-        <div className="flex min-w-0 items-center gap-3 py-2">
-          <div className="tablet:hidden shrink-0">
-            <TrafficLights onFullscreen={onFullscreen} />
+        {lineCount !== undefined ? (
+          <div className="code-index" aria-live="polite">
+            {selection ?? (
+              <>
+                <strong title={language}>{language}</strong>
+                {lineCount > 1 && <small>{t('code.lines', { n: lineCount })}</small>}
+              </>
+            )}
           </div>
-          <span
-            className="text-muted-foreground/80 truncate font-mono text-[0.6875rem] tracking-[0.08em] uppercase"
-            title={language}
-          >
-            {language}
-          </span>
-        </div>
+        ) : (
+          <div className="flex min-w-0 items-center gap-3 py-2">
+            <div className="tablet:hidden shrink-0">
+              <TrafficLights onFullscreen={onFullscreen} />
+            </div>
+            <span
+              className="text-muted-foreground/80 truncate font-mono text-[0.6875rem] tracking-[0.08em] uppercase"
+              title={language}
+            >
+              {language}
+            </span>
+          </div>
+        )}
         {(children || onClose) && (
           <div className="tablet:[&_button]:min-h-11 tablet:[&_button]:min-w-11 ml-auto flex shrink-0 items-center py-1">
             {children}

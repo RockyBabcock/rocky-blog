@@ -113,6 +113,14 @@ export const uiStrings = {
   'search.dialogOpen': '打开',
 
   // ── Code Block ──────────────────────────────────────────────
+  'image.album': '封面影集',
+  'focus.prev': '上一节',
+  'focus.next': '下一节',
+  'code.pick': '选择第 {n} 行',
+  'code.hint': '点行号选中这一行，再点另一行选中整段',
+  'code.clear': '取消选行',
+  'code.copyLines': '复制第 {lines} 行',
+  'code.lines': '{n} 行',
   'code.copy': '复制代码',
   'code.copied': '已复制！',
   'code.fullscreen': '全屏查看',

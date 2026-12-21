@@ -283,7 +283,7 @@ test('reduced-motion spoiler fallback supports pointer and keyboard without load
 
 test('reduced-motion lightbox navigation, zoom and rotation work without bouncing arrows', async ({ page }) => {
   await page.emulateMedia({ reducedMotion: 'reduce' });
-  await gotoReady(page);
+  await gotoReady(page, '/post/container-queries');
   await page.waitForFunction(() => {
     const island = document.querySelector('astro-island[component-url*="ArticleViewers"]');
     return island && !island.hasAttribute('ssr');
@@ -322,12 +322,12 @@ test('reduced-motion lightbox navigation, zoom and rotation work without bouncin
   await dialog.getByRole('button', { name: '下一张', exact: true }).click();
   await expect(image).toHaveAttribute('alt', 'Motion image 2');
   await dialog.getByRole('button', { name: '放大', exact: true }).click();
-  await expect(dialog.getByRole('button', { name: '重置缩放和旋转', exact: true })).toHaveText('150%');
+  await expect(dialog.getByRole('button', { name: '150% · 重置缩放和旋转', exact: true })).toHaveText('150%');
   await expect(image).toHaveCSS('transform', 'matrix(1.5, 0, 0, 1.5, 0, 0)');
   await dialog.getByRole('button', { name: '旋转 90°', exact: true }).click();
-  await expect(dialog.getByRole('button', { name: '重置缩放和旋转', exact: true })).toHaveText('100%');
+  await expect(dialog.getByRole('button', { name: '100% · 重置缩放和旋转', exact: true })).toHaveText('100%');
   await expect(image).toHaveCSS('transform', 'matrix(0, 1, -1, 0, 0, 0)');
-  await dialog.getByRole('button', { name: '重置缩放和旋转', exact: true }).click();
+  await dialog.getByRole('button', { name: '100% · 重置缩放和旋转', exact: true }).click();
   await expect(image).toHaveCSS('transform', 'none');
   await page.keyboard.press('Escape');
   await expect(dialog).toBeHidden();

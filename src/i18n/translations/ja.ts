@@ -114,6 +114,14 @@ export const uiStrings: UIStrings = {
   'search.dialogOpen': '開く',
 
   // ── コードブロック ──────────────────────────────────────────────
+  'image.album': '表紙写真',
+  'focus.prev': '前の節',
+  'focus.next': '次の節',
+  'code.pick': '{n} 行目を選択',
+  'code.hint': '最初と最後の行番号を押して範囲を選択',
+  'code.clear': '選択を解除',
+  'code.copyLines': '{lines} 行目をコピー',
+  'code.lines': '{n} 行',
   'code.copy': 'コードをコピー',
   'code.copied': 'コピーしました!',
   'code.fullscreen': 'フルスクリーン',

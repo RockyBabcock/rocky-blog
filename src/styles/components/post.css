@@ -248,3 +248,61 @@ html:is([data-motion="reduced"], .motion-off) :is(.post-pagination-card, .post-p
     transform: translateY(-3px);
   }
 }
+
+/* A chapter number in the margin of the title, with a sun over the baseline. */
+[data-post-encrypted="false"] article.prose > .custom-content {
+  counter-reset: chapter;
+}
+[data-post-encrypted="false"] article.prose > .custom-content > h2[id] {
+  counter-increment: chapter;
+  padding-inline-start: 2.24em;
+  padding-block: 0.22em 0.57em;
+  margin-block: 2.35em 0.84em;
+  font: 600 clamp(1.55rem, 1.48em, 2.5rem) / 1.4 var(--reader-font-heading, var(--font-editorial-display));
+  border-color: hsl(var(--foreground) / 0.22);
+  overflow-wrap: anywhere;
+}
+[data-post-encrypted="false"] article.prose > .custom-content > h2[id]::before {
+  display: block;
+  content: counter(chapter, decimal-leading-zero) / "";
+  font: italic 400 1.27em / 1.1 var(--font-editorial-serif);
+  font-variant-numeric: tabular-nums;
+  color: var(--ink-copper);
+  opacity: 1;
+  background: none;
+  letter-spacing: -0.045em;
+  inset: 0.15em auto auto 0;
+  width: auto;
+  height: auto;
+}
+[data-post-encrypted="false"] article.prose > .custom-content > h2[id]::after {
+  content: "";
+  position: absolute;
+  bottom: -1px;
+  left: 0;
+  width: 1.63em;
+  height: 0.3em;
+  border-bottom: 1px solid var(--ink-copper);
+  background: radial-gradient(circle at 50% 100%, var(--ink-copper) 0.205em, transparent 0.23em);
+}
+[data-reading-post] .custom-content > h3 {
+  font: 600 1.14em / 1.53 var(--reader-font-heading, var(--font-editorial-display));
+  padding-left: 0.98em;
+}
+[data-reading-post] .custom-content > h3::before {
+  color: var(--ink-copper);
+  background: currentColor;
+  opacity: 1;
+  top: 0.61em;
+}
+[data-reading-post] .custom-content > p {
+  text-wrap: pretty;
+}
+@media (width <= 540px) {
+  [data-post-encrypted="false"] article.prose > .custom-content > h2[id] {
+    font-size: 1.28em;
+    padding-inline-start: 1.96em;
+    text-wrap: pretty;
+    margin-block-start: 1.7em;
+  }
+}

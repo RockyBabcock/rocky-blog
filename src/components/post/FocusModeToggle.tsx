@@ -2,7 +2,7 @@
  * FocusModeToggle — Toggles distraction-free Focus Reading Mode on post pages.
  *
  * - Renders a compact button in the article toolbar
- * - When active, renders a subtle floating bar at top-right for 1-click exit or opening reader settings
+ * - When active, renders a chapter bar with progress, navigation and reading controls
  * - Supports `Shift+F` toggle (outside editable inputs) and `Esc` exit (when no modal is open)
  * - Resets automatically when navigating off a post page
  */
@@ -14,9 +14,10 @@ import { isEditableTarget } from '@lib/commands';
 import { cn } from '@lib/utils';
 import { useStore } from '@nanostores/react';
 import { $isFocusMode, exitFocusMode, toggleFocusMode } from '@store/focus-mode';
-import { $isAnyModalOpen, toggleSettings } from '@store/modal';
+import { $isAnyModalOpen } from '@store/modal';
 import { useEffect } from 'react';
 import { createPortal } from 'react-dom';
+import { FocusBar } from './FocusBar';
 
 interface FocusModeToggleProps {
   locale: string;
@@ -29,6 +30,7 @@ export default function FocusModeToggle({ locale }: FocusModeToggleProps) {
 
   useEffect(() => {
     const onKeyDown = (event: KeyboardEvent) => {
+      if (event.defaultPrevented || event.repeat) return;
       if (event.key === 'Escape' && $isFocusMode.get() && !$isAnyModalOpen.get()) {
         event.preventDefault();
         exitFocusMode();
@@ -85,37 +87,7 @@ export default function FocusModeToggle({ locale }: FocusModeToggleProps) {
         <span className="hidden sm:inline">{label}</span>
       </button>
 
-      {isMounted &&
-        isFocusMode &&
-        createPortal(
-          <div
-            role="toolbar"
-            aria-label={t('focus.active')}
-            data-focus-bar
-            className="bg-background/92 border-border shadow-sakura-md fixed top-4 right-4 z-40 flex items-center gap-1.5 rounded-lg border px-2 py-1.5 backdrop-blur-md"
-          >
-            <button
-              type="button"
-              onClick={toggleSettings}
-              aria-label={t('floating.settings')}
-              title={t('floating.settings')}
-              className="text-muted-foreground hover:bg-primary/10 hover:text-primary flex size-8 cursor-pointer items-center justify-center rounded-md transition-colors"
-            >
-              <Icon icon="ri:font-size-2" className="size-4" aria-hidden="true" />
-            </button>
-            <button
-              type="button"
-              onClick={exitFocusMode}
-              title={t('focus.shortcutHint')}
-              data-focus-exit
-              className="bg-primary/12 text-primary hover:bg-primary/20 flex cursor-pointer items-center gap-1.5 rounded-md px-3 py-1.5 text-xs font-medium transition-colors"
-            >
-              <Icon icon="ri:fullscreen-exit-line" className="size-3.5" aria-hidden="true" />
-              <span>{t('focus.exit')}</span>
-            </button>
-          </div>,
-          document.body,
-        )}
+      {isMounted && isFocusMode && createPortal(<FocusBar locale={locale} />, document.body)}
     </>
   );
 }

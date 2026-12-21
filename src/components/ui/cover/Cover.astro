@@ -6,6 +6,7 @@ import { getPostLastCategory, getSortedPosts, translateCategoryName, translateSe
 import { groupPostsByYear } from '@lib/content/index-groups';
 import { getPostSlug } from '@lib/content/locale';
 import { getPostReadingTime } from '@lib/content/posts';
+import { coverAlbum } from '@lib/content/reading-plate';
 import { getEnabledSeries } from '@lib/content/series';
 import { formatLocalizedDateTime } from '@lib/date';
 import { getLqipStyle } from '@lib/lqip';
@@ -40,6 +41,7 @@ const bannerImage = bannerSelection.file;
 const bannerLqipStyle = compact ? undefined : getLqipStyle(bannerImage);
 
 const locale = getLocaleFromUrl(Astro.url.pathname);
+const album = data && bannerEntry && !data.data.password ? await coverAlbum(data, await getSortedPosts(locale), locale) : [];
 const titleMorph = data ? postTitleMorphName(getPostSlug(data)) : undefined;
 const copyLinkLabel = t(locale, 'cover.copyLink');
 const copiedLabel = t(locale, 'common.copied');
@@ -235,6 +237,13 @@ const archiveSpanLabel = years.length > 1 ? `${Math.min(...years)}–${Math.max(
     /> : <img src={bannerImage} alt="" class="h-full w-full object-cover" width="1920" height="1080" sizes="100vw" loading="eager" fetchpriority="high" decoding="async" />}
   </div>
 
+  {album.length > 0 && (
+    <a class="cover-album" href={bannerImage} data-astro-reload data-cover-album={JSON.stringify(album)} aria-haspopup="dialog">
+      <Icon name="ri:gallery-line" aria-hidden="true" />
+      <span>{t(locale,'image.album')}</span>
+      <span aria-hidden="true">{String(album.length).padStart(2,'0')}</span>
+    </a>
+  )}
   {
     !isHomepageHero && bannerEntry && (
       <a
@@ -257,6 +266,19 @@ const archiveSpanLabel = years.length > 1 ? `${Math.min(...years)}–${Math.max(
 
 <script>
   import { readMotionLevel, subscribeMotionLevel } from '@lib/motion-level';
+  import { type ImageLightboxData, openModal } from '@store/modal';
+
+  // Keep the direct image link usable before the custom viewer is available.
+  document.addEventListener('click', (event) => {
+    if (event.defaultPrevented || event.button !== 0 || event.ctrlKey || event.metaKey || event.shiftKey || event.altKey) return;
+    const link = event.target instanceof Element && event.target.closest<HTMLAnchorElement>('[data-cover-album]');
+    if (!link || !link.dataset.coverAlbum) return;
+    const images: ImageLightboxData['images'] = JSON.parse(link.dataset.coverAlbum);
+    if (!images.length) return;
+    event.preventDefault();
+    link.focus({ preventScroll: true });
+    openModal('imageLightbox', { src: images[0].src, alt: images[0].alt, images, currentIndex: 0 });
+  });
 
   /**
    * First visit only: the banner settles from a slight zoom without hiding its first paint.
