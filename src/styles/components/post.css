@@ -35,6 +35,13 @@
   padding-top: 1.75rem;
 }
 
+.post-pagination:has(> span[aria-hidden]) {
+  grid-template-columns: minmax(0, 1fr);
+}
+.post-pagination > span[aria-hidden] {
+  display: none;
+}
+
 /* Opens with the sider's fading silk thread rather than a hard rule. */
 .post-pagination::before {
   content: "";
@@ -150,10 +157,6 @@ html:is([data-motion="reduced"], .motion-off) :is(.post-pagination-card, .post-p
     grid-template-columns: minmax(0, 1fr);
     gap: 0.5rem;
     margin-top: 2rem;
-  }
-
-  .post-pagination > span[aria-hidden] {
-    display: none;
   }
 }
 

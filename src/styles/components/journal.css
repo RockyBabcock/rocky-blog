@@ -2,6 +2,8 @@
 .journal-home,
 .drawer-sheet,
 .search-trail,
+.reading-folio,
+.reading-collection,
 .finder {
   --copper: #945638;
   --paper: #faf8f2;
@@ -12,7 +14,7 @@
   background: var(--paper);
   color: hsl(var(--foreground));
 }
-.dark :is(.journal-home, .drawer-sheet, .search-trail, .finder) {
+.dark :is(.journal-home, .drawer-sheet, .search-trail, .reading-folio, .reading-collection, .finder) {
   --paper: #18201f;
   --copper: #efb88d;
 }

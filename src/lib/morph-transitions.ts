@@ -45,14 +45,17 @@ function visiblePlate(element: HTMLElement) {
   return !element.closest('[hidden], [inert]') && isOnScreen(element);
 }
 
-function pairPhoto(incoming: Document, traverse: boolean): HTMLElement | undefined {
+function pairPhoto(incoming: Document, traverse: boolean, source?: Element): HTMLElement | undefined {
   const current = document.querySelectorAll<HTMLElement>(PHOTO_SELECTOR);
   for (const plate of current) unname(plate);
   if (isMotionDisabled() || document.documentElement.classList.contains('focus-mode')) return;
+  // A saved article may appear in both the reading spread and the grid.
+  const origin = source?.closest('[data-shelf-card], [data-folio]');
   const targets = Array.from(incoming.querySelectorAll<HTMLElement>(PHOTO_SELECTOR));
   for (const plate of current) {
     const key = plate.dataset.photoKey;
-    if (!key || !visiblePlate(plate) || !plate.querySelector('img')?.naturalWidth) continue;
+    if (!key || (origin && !origin.contains(plate)) || !visiblePlate(plate)) continue;
+    if (!plate.querySelector<HTMLImageElement>('img:not([data-current=false])')?.naturalWidth) continue;
     const target = targets.find(
       (other) =>
         other.dataset.photoKey === key &&
@@ -132,7 +135,7 @@ export function setupMorphTransitions(): void {
       if (event.signal.aborted) return;
       generation++;
       destination = position;
-      incomingPhoto = pairPhoto(event.newDocument, traversing);
+      incomingPhoto = pairPhoto(event.newDocument, traversing, event.sourceElement);
       const incoming = new Set(Array.from(morphElements(event.newDocument), (element) => element.dataset.morph));
       pairs = new Set();
       for (const element of morphElements(document)) {

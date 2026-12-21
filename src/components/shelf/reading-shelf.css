@@ -1,0 +1,368 @@
+.reading-collection {
+  container: collection / inline-size;
+  --space: clamp(0.9rem, 3.2cqi, 2.25rem);
+  overflow-wrap: anywhere;
+  padding-bottom: 1rem;
+}
+.reading-collection :is(a, button, select, input):focus-visible {
+  outline: 2px solid currentColor;
+  outline-offset: 2px;
+}
+.reading-collection :is(button, select) {
+  cursor: pointer;
+}
+.collection-heading,
+.collection-tabs,
+.collection-meta,
+.collection-actions,
+.collection-status,
+.collection-bottom,
+.collection-bottom > fieldset {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5rem 1rem;
+}
+.collection-heading {
+  border-bottom: var(--rule);
+  padding-bottom: 1.4rem;
+  margin-bottom: 1.5rem;
+  gap: 0.85rem 1.75rem;
+}
+.collection-heading h1 {
+  margin: 0.35rem 0 0;
+  font: 600 clamp(2rem, 4.6cqi, 3.35rem) / 1.2 var(--font-editorial-display);
+}
+.collection-heading p {
+  font-size: 0.87rem;
+  line-height: 1.8;
+  flex: 1 1 17rem;
+  max-width: 35rem;
+  color: hsl(var(--muted-foreground));
+}
+.collection-heading small,
+.collection-heading b,
+.collection-tabs small {
+  font: 0.75rem var(--font-editorial-mono);
+  letter-spacing: 0.07em;
+  color: var(--copper);
+  font-variant-numeric: tabular-nums;
+}
+.collection-heading b {
+  margin-inline-start: auto;
+}
+.collection-loading {
+  min-height: 18rem;
+  background: var(--paper);
+  display: grid;
+  place-items: center;
+}
+.shelf-message {
+  padding: var(--space);
+  margin-block: 1.5rem;
+  border-block: var(--rule);
+  text-align: center;
+  background: var(--paper);
+}
+.shelf-message h2 {
+  font: 600 1.4rem var(--font-editorial-display);
+}
+.shelf-message p {
+  font-size: 0.9rem;
+  line-height: 1.75;
+  margin-block: 0.75rem;
+}
+.shelf-message :is(button, a),
+.collection-actions :is(a, button),
+.collection-bottom :is(a, button),
+.collection-tools :is(button, select),
+.collection-query {
+  min-height: 44px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+  font-size: 0.84rem;
+  line-height: 1.45;
+}
+.shelf-message :is(button, a) {
+  margin-inline: 0.75rem;
+  color: var(--copper);
+}
+.collection-actions a {
+  font-weight: 600;
+  color: hsl(var(--primary));
+}
+.collection-actions button,
+.collection-bottom button {
+  color: hsl(var(--muted-foreground));
+}
+.collection-tools {
+  margin: 2.1rem 0 1.4rem;
+}
+.collection-tabs {
+  gap: 0.35rem 1.45rem;
+  border-bottom: var(--rule);
+  margin-bottom: 1rem;
+}
+.collection-tabs button {
+  position: relative;
+  font: 500 1rem / 1.6 var(--font-editorial-display);
+  padding-block: 0.55rem;
+}
+.collection-tabs button::after {
+  position: absolute;
+  content: "";
+  inset: auto 0 -1px;
+  height: 2px;
+  background: var(--copper);
+  scale: 0 1;
+  transform-origin: left;
+  transition: scale 0.35s ease;
+}
+.collection-tabs [aria-pressed="true"]::after {
+  scale: 1;
+}
+.collection-tabs [aria-pressed="true"] {
+  color: var(--copper);
+}
+.collection-controls {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.75rem;
+  min-width: 0;
+}
+.collection-controls > *,
+.collection-layout button {
+  background: var(--paper);
+  border: var(--rule);
+  border-radius: 2px;
+  max-width: 100%;
+}
+.collection-controls > button,
+.collection-controls select,
+.collection-query {
+  padding-inline: 0.85rem;
+}
+.collection-controls select {
+  color: inherit;
+  min-width: 0;
+  text-overflow: ellipsis;
+}
+.collection-query {
+  flex: 1 1 14rem;
+}
+.collection-query input {
+  min-width: 0;
+  width: 100%;
+  min-height: 42px;
+}
+.collection-query input::placeholder {
+  color: hsl(var(--muted-foreground));
+}
+.collection-controls [aria-pressed="true"] {
+  background: #21453b;
+  color: #faf8f2;
+}
+.collection-layout {
+  display: flex;
+  border: 0;
+}
+.collection-layout button {
+  width: 44px;
+}
+.collection-layout button + button {
+  border-left: 0;
+}
+.reading-collection [data-shelf-list] {
+  display: grid;
+  gap: var(--space);
+  grid-template-columns: minmax(0, 1fr);
+}
+.reading-collection [data-layout="grid"] {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+.reading-collection [data-shelf-card] {
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 0.9rem;
+}
+.reading-collection [data-layout="list"] li {
+  display: grid;
+  grid-template-columns: 30% minmax(0, 1fr);
+  gap: var(--space);
+  border-bottom: var(--rule);
+  padding-bottom: 0.55rem;
+}
+.reading-collection [data-shelf-card] figure {
+  position: relative;
+  isolation: isolate;
+  margin: 0;
+  inline-size: 100%;
+}
+.reading-collection [data-shelf-card] [data-photo-key] {
+  display: block;
+  position: relative;
+  aspect-ratio: 1.98;
+  overflow: hidden;
+  background: #193932;
+}
+.reading-collection [data-layout="list"] [data-photo-key] {
+  aspect-ratio: 1.36;
+}
+.reading-collection [data-shelf-card] img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  transition: scale 0.7s cubic-bezier(0.2, 0.7, 0.25, 1);
+}
+.reading-collection [data-shelf-card] figcaption {
+  contain: none;
+  position: absolute;
+  bottom: 0.35rem;
+  right: 0.35rem;
+  max-width: 95%;
+}
+.reading-collection [data-shelf-card] figcaption a,
+.reading-collection [data-shelf-card] b {
+  display: block;
+  color: #faf8f2;
+  background: #12271fde;
+  padding: 0.43rem 0.55rem;
+  font: 0.69rem / 1.38 var(--font-editorial-mono);
+}
+.reading-collection [data-shelf-card] b {
+  position: absolute;
+  top: 0.65rem;
+  left: 0.65rem;
+}
+.collection-copy {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  min-width: 0;
+}
+.collection-meta,
+.collection-status {
+  font: 0.76rem / 1.65 var(--font-editorial-mono);
+  color: hsl(var(--muted-foreground));
+  gap: 0.3rem 0.9rem;
+}
+.collection-meta span:first-child,
+.collection-status span:first-child {
+  color: var(--copper);
+}
+.collection-copy h2 {
+  margin: 0.5rem 0;
+  font: 550 clamp(1.2rem, 2.3cqi, 1.65rem) / 1.42 var(--font-editorial-display);
+  text-wrap: balance;
+}
+.collection-copy p {
+  font-size: 0.88rem;
+  line-height: 1.75;
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  overflow: hidden;
+  color: hsl(var(--muted-foreground));
+}
+.collection-status {
+  margin-top: auto;
+  padding-top: 1rem;
+  justify-content: space-between;
+}
+.collection-rule {
+  margin-top: 0.55rem;
+  background: hsl(var(--foreground) / 0.18);
+  height: 2px;
+}
+.collection-rule i {
+  display: block;
+  background: var(--copper);
+  height: 100%;
+}
+.collection-actions,
+.collection-bottom {
+  justify-content: space-between;
+  gap: 0.55rem;
+}
+.collection-bottom {
+  border-top: var(--rule);
+  margin-top: 1.5rem;
+  padding-top: 1rem;
+  font-size: 0.88rem;
+}
+.collection-bottom [data-shelf-clear-confirm] {
+  color: var(--copper);
+  font-weight: 600;
+}
+@media (hover: hover) and (prefers-reduced-motion: no-preference) {
+  html:not(.motion-off, [data-motion="reduced"]) .reading-collection [data-shelf-card]:hover img {
+    scale: 1.045;
+  }
+  .collection-copy a:hover,
+  .collection-actions button:hover,
+  .collection-bottom :is(a, button):hover,
+  .collection-tabs button:hover {
+    color: var(--copper);
+  }
+}
+@container collection (width < 730px) {
+  .collection-controls {
+    display: grid;
+    grid-template-columns: 1fr auto;
+    gap: 0.5rem;
+  }
+  .collection-controls > * {
+    min-width: 0;
+  }
+  .collection-controls > button,
+  .collection-layout {
+    min-width: 88px;
+    justify-self: stretch;
+  }
+  .collection-layout button {
+    flex: 1;
+  }
+  .collection-tabs {
+    gap: 0.25rem 0.85rem;
+  }
+  .collection-heading b {
+    margin-inline-start: 0;
+  }
+}
+@container collection (width < 610px) {
+  .reading-collection [data-layout="grid"] {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .reading-collection [data-layout="list"] li {
+    grid-template-columns: 26% 1fr;
+    gap: 0.75rem;
+  }
+  .reading-collection [data-layout="list"] [data-photo-key] {
+    aspect-ratio: 0.78;
+  }
+  .reading-collection [data-layout="list"] figcaption {
+    position: static;
+    max-width: 100%;
+  }
+  .reading-collection [data-layout="list"] figcaption a {
+    background: none;
+    padding: 0.3rem 0;
+    color: var(--copper);
+    font-size: 0.65rem;
+  }
+  .reading-collection [data-layout="list"] .collection-copy p {
+    display: none;
+  }
+  .collection-query {
+    padding-inline: 0.55rem;
+  }
+  .collection-query input {
+    font-size: 1rem;
+  }
+  .collection-controls select {
+    padding-inline: 0.5rem;
+  }
+}

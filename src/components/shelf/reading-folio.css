@@ -1,0 +1,465 @@
+.post-folio {
+  scroll-margin-top: 5.5rem;
+  background: var(--editorial-paper, hsl(var(--background)));
+  margin-bottom: 1.25rem;
+  padding: clamp(0.75rem, 2.2vw, 2rem);
+  border-block: 1px solid hsl(var(--foreground) / 0.18);
+}
+.reading-folio {
+  --pine: #183b34;
+  --parchment: #faf8f2;
+  --brass: #efc599;
+  --turn: 1;
+  container: folio / inline-size;
+  min-width: 0;
+  color: hsl(var(--foreground));
+}
+.dark .reading-folio {
+  --pine: #122f2b;
+}
+.reading-folio[data-direction="prev"] {
+  --turn: -1;
+}
+.reading-folio :is(a, button):focus-visible {
+  outline: 2px solid currentColor;
+  outline-offset: 3px;
+}
+.folio-head,
+.folio-caption,
+.folio-foot,
+.folio-meta,
+.folio-strip,
+.folio-head h2 {
+  display: flex;
+  align-items: center;
+  gap: 0.65rem;
+}
+.folio-head {
+  padding-bottom: 0.9rem;
+  flex-wrap: wrap;
+}
+.folio-head h2 {
+  font: 600 clamp(1.3rem, 3.1cqi, 1.95rem) / 1.32 var(--font-editorial-display);
+  flex: 1;
+  margin: 0;
+  min-width: 7em;
+}
+.folio-head h2 svg {
+  color: var(--copper);
+  flex-shrink: 0;
+}
+.folio-head a {
+  font-size: 0.86rem;
+  padding: 0.65rem 0.3rem;
+}
+.folio-count {
+  font: 0.78rem var(--font-editorial-mono);
+  color: var(--copper);
+  letter-spacing: 0.08em;
+  padding-left: 0.65rem;
+  border-left: var(--rule);
+}
+.folio-count i {
+  margin-inline: 0.18rem;
+  opacity: 0.75;
+}
+.folio-stage {
+  display: grid;
+  grid-template-columns: 1.09fr 1fr;
+  background: var(--pine);
+  color: var(--parchment);
+  position: relative;
+  isolation: isolate;
+  touch-action: pan-y pinch-zoom;
+  --inset: clamp(1.15rem, 3.4cqi, 2.2rem);
+}
+.folio-print {
+  position: relative;
+  margin: var(--inset) 0 var(--inset) var(--inset);
+  min-height: clamp(15rem, 29cqi, 21rem);
+  z-index: 1;
+}
+.folio-print::before {
+  content: "";
+  position: absolute;
+  inset: 2% 1% 0;
+  transform: rotate(-2deg) translateY(3px);
+  background: #c4bbae;
+  box-shadow: 0 6px 14px #07161263;
+  transition: transform 0.58s cubic-bezier(0.18, 0.8, 0.31, 1);
+}
+.folio-print [data-photo-key] {
+  position: absolute;
+  inset: 0;
+  display: block;
+  overflow: hidden;
+  border: clamp(5px, 0.78cqi, 9px) solid var(--parchment);
+  background: #263e34;
+  box-shadow: 0 4px 10px #0716124d;
+  isolation: isolate;
+}
+.folio-print img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  scale: 1.04;
+  opacity: 0;
+  transition:
+    opacity 0.62s ease,
+    scale 1.05s cubic-bezier(0.22, 0.65, 0.24, 1);
+}
+.folio-print img[data-current="true"] {
+  opacity: 1;
+  z-index: 1;
+  scale: 1;
+}
+/* Initial paint stays still, including when arriving directly at the footer. */
+:where(.reading-folio[data-turned="true"]) .folio-print img[data-current="true"] {
+  animation: folio-expose 0.68s cubic-bezier(0.25, 0.7, 0.22, 1);
+}
+.folio-print [data-photo-key]::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+  background: linear-gradient(117deg, transparent 30%, #fff9e829 51%, transparent 65%);
+  translate: -115% 0;
+  pointer-events: none;
+}
+.folio-print .folio-credit {
+  position: absolute;
+  right: 0.35rem;
+  bottom: 0.35rem;
+  z-index: 2;
+  max-width: 94%;
+  font: 0.68rem / 1.25 var(--font-editorial-mono);
+  background: #101e1bc9;
+  color: #fffaf1;
+  padding: 0.55rem 0.65rem;
+  overflow-wrap: anywhere;
+}
+.folio-leaf {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  min-width: 0;
+  padding: calc(var(--inset) * 0.76) var(--inset) var(--inset);
+  overflow: hidden;
+  isolation: isolate;
+}
+.folio-relief {
+  fill: none;
+  position: absolute;
+  width: 120%;
+  right: -16%;
+  bottom: -2%;
+  color: var(--brass);
+  opacity: 0.12;
+  z-index: -1;
+  pointer-events: none;
+}
+.folio-caption,
+.folio-foot {
+  justify-content: space-between;
+  color: var(--brass);
+  font: 0.78rem / 1.5 var(--font-editorial-mono);
+  overflow-wrap: anywhere;
+}
+.folio-caption [data-save-article-btn] {
+  background: transparent;
+  color: var(--parchment);
+  border: 1px solid #f9f4e15e;
+  border-radius: 2px;
+  min-width: 44px;
+  min-height: 44px;
+  justify-content: center;
+}
+.folio-caption [data-save-article-btn] svg {
+  width: 1.1rem;
+  height: 1.1rem;
+}
+.folio-caption [data-save-article-btn][aria-pressed="true"] {
+  color: #172b25;
+  background: var(--brass);
+}
+.folio-type {
+  display: grid;
+  align-items: center;
+  grid-template-columns: minmax(0, 1fr);
+  margin-block: auto;
+  padding: 1.1rem 0;
+  overflow-wrap: anywhere;
+}
+.folio-type > div {
+  grid-area: 1 / 1;
+  visibility: hidden;
+}
+.folio-type > div[data-current="true"] {
+  visibility: visible;
+}
+:where(.reading-folio[data-turned="true"]) .folio-type > div[data-current="true"] {
+  animation: folio-ink 0.52s ease-out;
+}
+.folio-type h3 {
+  margin: 0;
+  font: 550 clamp(1.38rem, 3.15cqi, 2.05rem) / 1.35 var(--font-editorial-display);
+  text-wrap: balance;
+  color: inherit;
+}
+.folio-type p {
+  font-size: 0.9rem;
+  line-height: 1.78;
+  color: #e3ebe3;
+  margin-block: 0.85rem;
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 3;
+  overflow: hidden;
+}
+.folio-meta {
+  font: 0.76rem / 1.65 var(--font-editorial-mono);
+  color: #d1ddd4;
+  flex-wrap: wrap;
+  row-gap: 0.25rem;
+}
+.folio-meta span + span::before {
+  content: "·";
+  margin-right: 0.65rem;
+  color: var(--brass);
+}
+.folio-section {
+  font: 0.9rem / 1.6 var(--font-editorial-display);
+  margin-top: 0.8rem;
+  overflow-wrap: anywhere;
+}
+.folio-foot {
+  border-top: 1px solid #faf8f251;
+  padding-top: 0.5rem;
+  font-size: 0.86rem;
+}
+.folio-foot a {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.8rem;
+  min-height: 44px;
+  color: var(--parchment);
+  font-family: var(--font-editorial-display);
+  font-size: 1rem;
+}
+.folio-head a:hover {
+  color: var(--copper);
+}
+.folio-foot a span {
+  transition: translate 0.35s;
+}
+.folio-foot a:hover span {
+  translate: 3px -3px;
+}
+.folio-gauge {
+  position: absolute;
+  left: 0;
+  bottom: 0;
+  height: 3px;
+  background: var(--brass);
+  transition: width 0.6s ease;
+}
+.folio-strip {
+  gap: 0;
+  border-bottom: var(--rule);
+}
+.folio-strip button {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 4.85rem;
+  gap: 0.8rem;
+  cursor: pointer;
+  min-width: 0;
+  transition: background 0.3s;
+}
+.folio-strip [data-folio-step] {
+  width: 44px;
+  flex-shrink: 0;
+  font-size: 1.3rem;
+}
+.folio-strip [data-plate-select] {
+  flex: 1;
+  padding: 0.6rem clamp(0.5rem, 1.4cqi, 1rem);
+  border-inline-start: var(--rule);
+}
+.folio-strip [data-plate-select]:nth-last-child(2) {
+  border-inline-end: var(--rule);
+}
+.folio-strip button::after {
+  content: "";
+  height: 2px;
+  background: var(--copper);
+  position: absolute;
+  inset: auto 0 -1px;
+  scale: 0 1;
+  transition: scale 0.48s cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+.folio-strip button[aria-pressed="true"]::after {
+  scale: 1;
+}
+.folio-strip button[aria-pressed="true"] {
+  background: color-mix(in srgb, var(--copper) 8%, transparent);
+}
+.folio-strip img {
+  width: clamp(3rem, 6cqi, 5rem);
+  height: 2.85rem;
+  object-fit: cover;
+  filter: saturate(0.5);
+  transition:
+    filter 0.45s,
+    transform 0.45s;
+}
+.folio-strip [data-number]::before {
+  content: attr(data-number);
+}
+.folio-strip [data-number] {
+  font: 0.72rem var(--font-editorial-mono);
+  color: var(--copper);
+}
+.folio-strip strong {
+  text-align: left;
+  font: 500 0.85rem / 1.55 var(--font-editorial-display);
+  flex: 1;
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+  overflow-wrap: anywhere;
+}
+.folio-strip [aria-pressed="true"] img {
+  filter: none;
+  transform: rotate(-3deg);
+}
+@media (hover: hover) and (prefers-reduced-motion: no-preference) {
+  .folio-print:hover::before {
+    transform: rotate(-3.4deg) translateY(3px);
+  }
+  .folio-print:hover img[data-current="true"] {
+    scale: 1.045;
+  }
+  .folio-print:hover [data-photo-key]::after {
+    transition: translate 0.95s ease;
+    translate: 110% 0;
+  }
+  .folio-type a:hover,
+  .folio-credit:hover,
+  .folio-foot a:hover {
+    color: var(--brass);
+  }
+  .folio-strip button:hover {
+    color: var(--copper);
+    background: color-mix(in srgb, var(--copper) 6%, transparent);
+  }
+}
+@keyframes folio-ink {
+  from {
+    opacity: 0.22;
+    translate: calc(12px * var(--turn)) 5px;
+  }
+}
+@keyframes folio-expose {
+  from {
+    clip-path: inset(0 47%);
+    translate: calc(8px * var(--turn)) 0;
+  }
+  to {
+    clip-path: inset(0);
+    translate: 0;
+  }
+}
+@container folio (width < 820px) {
+  .folio-strip [data-number] {
+    display: none;
+  }
+  .folio-strip button {
+    gap: 0.5rem;
+  }
+}
+@container folio (width < 650px) {
+  .folio-stage {
+    grid-template-columns: 100%;
+    --inset: clamp(0.9rem, 4cqi, 1.45rem);
+  }
+  .folio-print {
+    min-height: 0;
+    aspect-ratio: 1.85;
+    margin: var(--inset) var(--inset) 0.25rem;
+  }
+  .folio-leaf {
+    padding-block: 0.65rem;
+  }
+  .folio-caption [data-save-article-btn] {
+    min-height: 44px;
+  }
+  .folio-type {
+    padding-block: 0.4rem 0.85rem;
+  }
+  .folio-type p {
+    font-size: 0.86rem;
+    margin: 0.6rem 0;
+    -webkit-line-clamp: 2;
+  }
+  .folio-strip strong {
+    display: none;
+  }
+  .folio-strip button {
+    min-height: 4rem;
+  }
+  .folio-strip [data-plate-select] {
+    padding: 0.45rem 0.26rem;
+  }
+  .folio-strip img {
+    width: 100%;
+    max-width: 5rem;
+    height: 2.65rem;
+  }
+  .folio-head h2 {
+    min-width: 0;
+    flex: 1 1 auto;
+  }
+  .folio-head {
+    gap: 0.35rem 0.55rem;
+  }
+}
+@container folio (width < 380px) {
+  .folio-head {
+    padding-bottom: 0.6rem;
+  }
+  .folio-count {
+    display: none;
+  }
+  .folio-credit {
+    font-size: 0.64rem;
+  }
+}
+html:is([data-motion="reduced"], .motion-off) .reading-folio * {
+  animation: none;
+  transition: none;
+  transform: none;
+  scale: 1;
+  translate: none;
+}
+html:is([data-motion="reduced"], .motion-off) .folio-print [data-photo-key]::after {
+  display: none;
+}
+html:is([data-motion="reduced"], .motion-off) .reading-folio *::before,
+html:is([data-motion="reduced"], .motion-off) .reading-folio *::after {
+  transition: none;
+}
+@media (prefers-reduced-motion: reduce) {
+  .reading-folio *,
+  .reading-folio *::after,
+  .reading-folio *::before {
+    animation: none;
+    transition: none;
+  }
+}

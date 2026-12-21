@@ -119,3 +119,23 @@ describe('reading-history pure logic', () => {
     assert.deepEqual(getRelativeTimeToken(now - 2 * 86_400_000, now), { key: 'history.daysAgo', count: 2 });
   });
 });
+
+describe('reading anchors', () => {
+  const input = { slug: 'post', url: '/post/post', title: 'Post', locale: 'zh', scrollY: 741, progress: 32 };
+  const anchor = { id: '基本用法', fraction: 0.275 };
+  it('round trips public heading positions in v1 while retaining the pixel fallback', () => {
+    const entries = upsertReadingHistory([], { ...input, anchor: { ...anchor, ...{ extra: 'ignore' } } });
+    const [entry] = parseReadingHistory(serializeReadingHistory(entries));
+    assert.deepEqual(entry.anchor, anchor);
+    assert.equal(entry.scrollY, input.scrollY);
+    assert.equal(upsertReadingHistory(entries, { ...input, locale: 'en', scrollY: 0 })[0].anchor, undefined);
+  });
+  it('discards invalid anchors and never saves them for protected articles', () => {
+    for (const bad of [undefined, { ...anchor, id: '' }, { ...anchor, fraction: -1 }, { ...anchor, fraction: 1.2 }]) {
+      const [entry] = parseReadingHistory(JSON.stringify({ version: 1, entries: [{ ...input, lastReadAt: 1, anchor: bad }] }));
+      assert.equal(entry.anchor, undefined);
+      assert.equal(entry.scrollY, 741);
+    }
+    assert.equal(upsertReadingHistory([], { ...input, isEncrypted: true, anchor })[0].anchor, undefined);
+  });
+});

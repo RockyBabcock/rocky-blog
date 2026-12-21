@@ -11,6 +11,25 @@ export const READING_HISTORY_MAX_ITEMS = 30;
 /** Minimum reading progress (%) required to consider an article completed. */
 export const READING_COMPLETED_THRESHOLD = 85;
 
+/** An existing public heading fragment, plus a relative position below it. Never store body text. */
+export interface ReadingAnchor {
+  id: string;
+  fraction: number;
+}
+
+function validAnchor(value: unknown): value is ReadingAnchor {
+  if (!value || typeof value !== 'object') return false;
+  const { id, fraction } = value as ReadingAnchor;
+  return (
+    typeof id === 'string' &&
+    id.length > 0 &&
+    id.length <= 240 &&
+    typeof fraction === 'number' &&
+    fraction >= 0 &&
+    fraction <= 1
+  );
+}
+
 export interface ReadingHistoryEntry {
   /** Locale-free canonical post slug (e.g., 'tools/getting-started' or 'getting-started') */
   slug: string;
@@ -30,6 +49,7 @@ export interface ReadingHistoryEntry {
   lastReadAt: number;
   /** Whether the post is password-encrypted (metadata only; body never stored) */
   isEncrypted?: boolean;
+  anchor?: ReadingAnchor;
 }
 
 export interface ReadingHistoryPayload {
@@ -46,6 +66,7 @@ export interface UpsertHistoryInput {
   progress?: number;
   scrollY?: number;
   isEncrypted?: boolean;
+  anchor?: ReadingAnchor;
   now?: number;
 }
 
@@ -108,6 +129,7 @@ function normalizeEntry(raw: ReadingHistoryEntry): ReadingHistoryEntry {
     scrollY: clampScrollY(raw.scrollY),
     lastReadAt: Math.round(raw.lastReadAt),
     ...(raw.isEncrypted ? { isEncrypted: true } : {}),
+    ...(!raw.isEncrypted && validAnchor(raw.anchor) ? { anchor: { id: raw.anchor.id, fraction: raw.anchor.fraction } } : {}),
   };
 }
 
@@ -174,6 +196,7 @@ export function upsertReadingHistory(
     scrollY: nextScrollY,
     lastReadAt: input.now ?? Date.now(),
     isEncrypted: input.isEncrypted ?? existing?.isEncrypted,
+    anchor: input.anchor,
   });
 
   const rest = entries.filter((item) => item.slug !== slug);

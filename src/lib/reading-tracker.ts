@@ -7,8 +7,34 @@
  */
 
 import { getScrollBehavior } from '@lib/motion-level';
-import { calculateScrollProgress, isEntryCompleted } from '@lib/reading-history';
+import { calculateScrollProgress, isEntryCompleted, type ReadingAnchor } from '@lib/reading-history';
 import { $readingHistory, initReadingHistory, recordReadingEntry } from '@store/reading-history';
+
+const READING_LINE = 112;
+
+// Only direct, public headings are eligible. Decrypted blocks and embedded tools are never inspected.
+function chapterPositions(article: Element) {
+  return Array.from(article.querySelectorAll<HTMLElement>(':scope > .custom-content > :is(h2,h3)[id]'))
+    .filter((heading) => heading.getClientRects().length)
+    .map((heading) => ({ id: heading.id, top: heading.getBoundingClientRect().top + window.scrollY }));
+}
+function anchorAt(article: Element, end: number, y: number) {
+  const line = y + READING_LINE;
+  const sections = chapterPositions(article);
+  const index = sections.findLastIndex((s) => s.top <= line);
+  if (index < 0 || line >= end) return;
+  const { id, top } = sections[index];
+  const height = (sections[index + 1]?.top ?? end) - top;
+  if (height > 0) return { id, fraction: (line - top) / height };
+}
+function resolveAnchor(article: Element, anchor: ReadingAnchor) {
+  const sections = chapterPositions(article);
+  const index = sections.findIndex((s) => s.id === anchor.id);
+  if (index < 0) return;
+  const start = sections[index].top;
+  const end = sections[index + 1]?.top ?? article.getBoundingClientRect().bottom + window.scrollY;
+  return Math.round(start + (end - start) * anchor.fraction - READING_LINE);
+}
 
 let cleanupCurrent: (() => void) | null = null;
 
@@ -37,7 +63,9 @@ function initTrackerForCurrentPost(): void {
   const article = marker.querySelector('article.prose');
   const controller = new AbortController();
   const restore = () => {
-    if (existing && existing.scrollY > 40) window.scrollTo({ top: existing.scrollY, behavior: getScrollBehavior() });
+    if (!existing || existing.scrollY <= 40) return;
+    const position = article && !isEncrypted && existing.anchor ? resolveAnchor(article, existing.anchor) : undefined;
+    window.scrollTo({ top: position ?? existing.scrollY, behavior: getScrollBehavior() });
   };
   if (autoResume) {
     currentUrl.searchParams.delete('resume');
@@ -66,6 +94,12 @@ function initTrackerForCurrentPost(): void {
     // Recommended posts and the footer are outside the reading surface.
     const end = article ? article.getBoundingClientRect().bottom + scrollY : document.documentElement.scrollHeight;
     const progress = calculateScrollProgress(scrollY, end, window.innerHeight);
+    const keep = scrollY <= 40 && existing && !isEntryCompleted(existing);
+    const anchor = keep
+      ? existing.anchor
+      : article && !isEncrypted && scrollY > 40
+        ? anchorAt(article, end, scrollY)
+        : undefined;
     recordReadingEntry({
       slug,
       url: cleanPathname,
@@ -74,7 +108,8 @@ function initTrackerForCurrentPost(): void {
       category,
       progress,
       // A quick glance at the cover should not erase an unfinished reading position.
-      scrollY: scrollY <= 40 && existing && !isEntryCompleted(existing) ? existing.scrollY : scrollY,
+      scrollY: keep ? existing.scrollY : scrollY,
+      anchor,
       isEncrypted,
     });
   };

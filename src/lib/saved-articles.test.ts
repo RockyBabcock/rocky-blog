@@ -121,3 +121,22 @@ test('deriveSavedArticleStatus & enrichSavedArticles derive statuses cleanly fro
     ['c', 'b', 'a'],
   );
 });
+
+test('shelf orders recent reading before untouched saves and never reuses a different edition’s offset', () => {
+  const saved = ['a', 'b', 'c'].map((slug, i) => ({
+    slug,
+    url: `/post/${slug}`,
+    title: slug === 'a' ? 'ＣＳＳ' : slug,
+    locale: 'zh',
+    savedAt: 100 + i,
+  }));
+  const list = enrichSavedArticles(saved, [{ ...saved[0], progress: 40, scrollY: 120, locale: 'fr', lastReadAt: 88 }]);
+  const options = { status: 'all', sort: 'read-desc', query: '' } as const;
+  assert.deepEqual(
+    filterAndSortSavedArticles(list, options).map((row) => row.slug),
+    ['a', 'c', 'b'],
+  );
+  assert.equal(list[0].scrollY, 0);
+  assert.equal(list[0].progress, 40);
+  assert.equal(filterAndSortSavedArticles(list, { ...options, query: 'ＣsS' })[0].slug, 'a');
+});

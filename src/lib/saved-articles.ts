@@ -14,7 +14,7 @@ export const SAVED_ARTICLES_MAX_ITEMS = 120;
 
 export type SavedReadingStatus = 'to-read' | 'in-progress' | 'completed';
 export type ShelfFilterStatus = 'all' | SavedReadingStatus;
-export type ShelfSortOrder = 'saved-desc' | 'saved-asc' | 'title-asc';
+export type ShelfSortOrder = 'saved-desc' | 'saved-asc' | 'title-asc' | 'read-desc';
 
 export interface SavedArticleEntry {
   /** Locale-free canonical post slug */
@@ -237,7 +237,7 @@ export function enrichSavedArticles(
       ...item,
       status: deriveSavedArticleStatus(record),
       progress: record?.progress ?? 0,
-      scrollY: record?.scrollY ?? 0,
+      scrollY: record?.locale === item.locale ? record.scrollY : 0,
       ...(record ? { lastReadAt: record.lastReadAt } : {}),
     };
   });
@@ -263,17 +263,21 @@ export function filterAndSortSavedArticles(
   options: { status: ShelfFilterStatus; query: string; sort: ShelfSortOrder; locale?: string },
 ): EnrichedSavedArticle[] {
   const { status, query, sort, locale = 'zh' } = options;
-  const tokens = query.trim().toLowerCase().split(/\s+/).filter(Boolean);
+  const tokens = query.normalize('NFKC').trim().toLowerCase().split(/\s+/).filter(Boolean);
 
   const filtered = items.filter((item) => {
     if (status !== 'all' && item.status !== status) return false;
     if (tokens.length === 0) return true;
-    const haystack = `${item.title} ${item.category ?? ''} ${item.description ?? ''} ${item.slug}`.toLowerCase();
+    const haystack = `${item.title} ${item.category ?? ''} ${item.description ?? ''} ${item.slug}`
+      .normalize('NFKC')
+      .toLowerCase();
     return tokens.every((token) => haystack.includes(token));
   });
 
   const sorted = [...filtered];
-  if (sort === 'saved-desc') {
+  if (sort === 'read-desc') {
+    sorted.sort((a, b) => (b.lastReadAt ?? 0) - (a.lastReadAt ?? 0) || b.savedAt - a.savedAt);
+  } else if (sort === 'saved-desc') {
     sorted.sort((a, b) => b.savedAt - a.savedAt);
   } else if (sort === 'saved-asc') {
     sorted.sort((a, b) => a.savedAt - b.savedAt);

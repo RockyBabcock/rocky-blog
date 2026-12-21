@@ -1,13 +1,13 @@
 ---
+import { render } from 'astro:content';
 import HomeSider from '@components/layout/HomeSider.astro';
-import ReadingShelfView, { type ShelfCatalogMeta } from '@components/shelf/ReadingShelfView';
+import ReadingShelfView from '@components/shelf/ReadingShelfView';
 import Cover from '@components/ui/cover/Cover.astro';
 import { CONTENT_PADDING } from '@constants/layout';
 import { Layout, TwoColumnLayout } from '@layouts/index';
 import { siteConfig } from '@lib/config/site';
-import { getPostDescription, getPostLastCategory, getPostSlug, getSortedPosts, translateCategoryName } from '@lib/content';
-import { formatLocalizedDate } from '@lib/date';
-import readingTime from 'reading-time';
+import { getSortedPosts } from '@lib/content';
+import { readingPlate } from '@lib/content/reading-plate';
 import { defaultLocale, t } from '@/i18n';
 
 interface Props {
@@ -17,21 +17,16 @@ interface Props {
 const { locale = defaultLocale } = Astro.props;
 const posts = await getSortedPosts(locale);
 
-// Build lightweight metadata lookup for real posts so saved items always show authentic publication dates,
-// reading times, and covers without inventing data or duplicating post bodies.
-const catalog: Record<string, ShelfCatalogMeta> = {};
-for (const post of posts) {
-  const slug = getPostSlug(post);
-  const category = getPostLastCategory(post);
-  const readStats = readingTime(post.body ?? '');
-  catalog[slug] = {
-    ...(post.data.cover ? { cover: post.data.cover } : {}),
-    ...(category.name ? { category: translateCategoryName(category.name, locale) } : {}),
-    description: getPostDescription(post, locale),
-    publishedAt: formatLocalizedDate(post.data.date, locale),
-    readingTime: readStats.text,
-  };
-}
+const catalog = await Promise.all(
+  posts.map(async (post) => {
+    const plate = await readingPlate(post, locale);
+    const headings = plate.protected ? [] : (await render(post)).headings;
+    const sections = Object.fromEntries(
+      headings.filter((heading) => heading.depth === 2 || heading.depth === 3).map((heading) => [heading.slug, heading.text]),
+    );
+    return { ...plate, sections };
+  }),
+);
 const coverTitle = t(locale, 'shelf.title');
 ---
 
