@@ -9,10 +9,11 @@ declare module 'astro' {
 const DEFAULT_CONTENT_SELECTOR =
   'pre, .note-block:not(.no-icon), .encrypted-post[data-cipher], .encrypted-block[data-cipher], details.collapse-block';
 
-/** Hydrate a visible introduction or a portal owner near the first block that needs controls. */
+/** Share the navigation guard between idle UI, visible introductions and nearby content tools. */
 const contentDirective: ClientDirective = (load, options, island) => {
   const self = options.value === ':scope';
-  let container = island.previousElementSibling;
+  const idle = options.value === ':idle';
+  let container = self || idle ? null : island.previousElementSibling;
   // Astro emits directive, renderer scripts, and sibling content islands between the content and this island.
   while (container?.matches('script, style, astro-island')) container = container.previousElementSibling;
   const selector = typeof options.value === 'string' && options.value.trim() ? options.value : DEFAULT_CONTENT_SELECTOR;
@@ -71,6 +72,19 @@ const contentDirective: ClientDirective = (load, options, island) => {
     { signal },
   );
   document.addEventListener('astro:before-swap', cleanup, { signal });
+
+  // A requestIdleCallback can fire between navigation start and swap, even on a fast local Back.
+  if (idle) {
+    if (typeof window.requestIdleCallback === 'function') {
+      // A busy page must still respond to a saved search or a click made before hydration.
+      const id = window.requestIdleCallback(requestHydration, { timeout: 500 });
+      signal.addEventListener('abort', () => window.cancelIdleCallback(id), { once: true });
+    } else {
+      const id = window.setTimeout(requestHydration, 200);
+      signal.addEventListener('abort', () => window.clearTimeout(id), { once: true });
+    }
+    return;
+  }
 
   if (!targets || !('IntersectionObserver' in window)) {
     requestHydration();

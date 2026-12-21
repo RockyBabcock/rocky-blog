@@ -16,13 +16,32 @@ try {
     page.setDefaultTimeout(8500);
     const errors = [];
     page.on('pageerror', (e) => errors.push(e.message));
+    // Hold back the navigation island to exercise the very first click on the server-rendered icon.
+    const { promise: pending, resolve: release } = Promise.withResolvers();
+    if (!touch) {
+      await page.route(
+        '**/_astro/Navigator.*.js',
+        async (route) => {
+          await pending;
+          await route.fallback();
+        },
+        { times: 1 },
+      );
+    }
     await page.goto(origin);
     const dialog = page.locator('[data-search-dialog]');
     const input = page.locator('[data-search-input]');
     const rows = page.locator('[data-search-result]');
     const more = page.locator('[data-search-more]');
     if (!touch) await page.route('**/pagefind/pagefind.js', (route) => route.abort(), { times: 1 });
-    await page.locator('[data-header-search]').click();
+    const trigger = page.locator('[data-header-search]');
+    try {
+      if (!touch) await expect(trigger).not.toHaveAttribute('title');
+      await trigger.click();
+    } finally {
+      release();
+    }
+    await expect(input).toBeFocused();
     if (!touch) await page.locator('.finder-empty button').click();
     await expect(rows.first()).toBeVisible();
     await input.fill('zzzzz-no-match');

@@ -28,6 +28,7 @@
 ## 全局交互
 
 - 主题切换和阅读偏好设置。
+- `AppShell.astro` 用页面级点击监听接收顶部搜索按钮的首次点击，导航组件尚未加载时也能把意图送到弹窗状态中。按钮组件只负责外观和预加载。全局工具用 `client:content=":idle"` 在浏览器空闲时加载，切页开始后暂停未挂载的工作，导航取消时恢复。
 - Pagefind 搜索按需加载 `SearchDialogContent`。桌面显示结果与 `SearchPreview` 两栏，手机在当前行下展开预览。预览与文章页复用 `SaveArticleButton`，收藏按目标文章的版本保存。输入框支持方向键和回车，Esc 关闭。
 - 从搜索进入公开文章时，`SearchTrail.astro` 提供上一个、下一个、返回结果和关闭操作。`src/lib/search-trail.ts` 使用 CSS 自定义高亮与固定文字端点，避免改写段落和代码块。
 - Command Palette。

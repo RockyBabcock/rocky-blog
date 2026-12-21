@@ -31,13 +31,13 @@ const { post, siderType, isPostPage, articleTools = true } = Astro.props;
     {(<slot />)}
   </main>
   {stripLocaleFromPath(Astro.url.pathname) !== '/' && <PageMargins article={isPostPage} />}
-  <FloatingGroup client:idle />
-  <SettingsPanel client:idle />
+  <FloatingGroup client:content=":idle" />
+  <SettingsPanel client:content=":idle" />
   <MobileDrawer type={siderType} post={post} />
-  <SearchDialog client:idle />
-  <CommandPalette client:idle />
-  {articleTools && <div data-article-viewers><ArticleViewers client:idle /></div>}
-  <Toaster client:idle />
+  <SearchDialog client:content=":idle" />
+  <CommandPalette client:content=":idle" />
+  {articleTools && <div data-article-viewers><ArticleViewers client:content=":idle" /></div>}
+  <Toaster client:content=":idle" />
 </div>
 
 <script>
@@ -50,6 +50,13 @@ const { post, siderType, isPostPage, articleTools = true } = Astro.props;
   import { setupScrollbarActivity } from '@lib/scrollbar-activity';
   import { setupTouchPrefetch } from '@lib/touch-prefetch';
   import { openModal, type ImageLightboxData } from '@store/modal';
+
+  // The server-rendered button is usable while Navigator and SearchDialog are still downloading.
+  document.addEventListener('click', (event) => {
+    if (!event.defaultPrevented && event.target instanceof Element && event.target.closest('[data-header-search]')) {
+      openModal('search');
+    }
+  });
 
   // Keep the legacy event bridge independent of React's asynchronous hydration.
   window.addEventListener('open-image-lightbox', (event) => {

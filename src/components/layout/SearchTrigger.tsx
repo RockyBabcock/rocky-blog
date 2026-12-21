@@ -1,7 +1,6 @@
 import { useIsMounted } from '@hooks/useIsMounted';
 import { useTranslation } from '@hooks/useTranslation';
 import { cn } from '@lib/utils';
-import { openModal } from '@store/modal';
 import { useMemo } from 'react';
 import { preloadSearchDialog } from './SearchDialog';
 
@@ -29,7 +28,6 @@ export function SearchTrigger({ className, locale }: { className?: string; local
     <button
       type="button"
       data-header-search
-      onClick={() => openModal('search')}
       onPointerEnter={preloadSearchDialog}
       onFocus={preloadSearchDialog}
       className={cn(
