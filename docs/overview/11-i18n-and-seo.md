@@ -53,7 +53,7 @@ RSS 与 sitemap 是不同功能。RSS 已列为产品非目标，并已从当前
 
 ## Pagefind
 
-Pagefind 在构建阶段生成静态搜索索引。`src/lib/pagefind.ts` 按 HTML 语言缓存独立实例。站点版本决定索引与目标路由，文章元数据 `locale` 表示路由版本，`original` 表示正文语言。回退文章在结果中注明原文语言。换版本后清空仅适用于原索引的分类和标签，保留关键词。
+Pagefind 在构建阶段生成静态搜索索引。`src/lib/pagefind.ts` 按 HTML 语言缓存独立实例。站点版本决定索引与目标路由，文章元数据 `locale` 表示路由版本，`original` 表示正文语言。回退文章在结果中注明原文语言。换版本后清空仅适用于原索引的分类和标签，保留关键词和短读条件。文章的公开元数据包含跨路由一致的 slug。收藏键由 slug 与目标路由的 locale 组成，按钮文案使用当前界面语言。索引的 `reading:short` 筛选与归档共用 `isShortRead` 判定。
 
 ## 验证清单
 

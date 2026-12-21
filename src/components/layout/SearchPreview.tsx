@@ -1,3 +1,4 @@
+import SaveArticleButton from '@components/post/SaveArticleButton';
 import { useTranslation } from '@hooks/useTranslation';
 import { formatLocalizedDate } from '@lib/date';
 import type { SearchResult } from '@lib/pagefind';
@@ -34,10 +35,12 @@ interface Props {
   item: SearchResult;
   entry?: ReadingHistoryEntry;
   query: string;
+  selectedTag: string | null;
+  onTag: (tag: string) => void;
 }
 
-export function SearchPreview({ item, entry, query }: Props) {
-  const { t } = useTranslation();
+export function SearchPreview({ item, entry, query, selectedTag, onTag }: Props) {
+  const { t, locale } = useTranslation();
   const { meta, url } = item;
   const sections = query ? matchingSections(url, item.sub_results) : [];
   const tags = parseMetaList(meta.tags);
@@ -63,7 +66,9 @@ export function SearchPreview({ item, entry, query }: Props) {
       {tags.length > 0 && (
         <div className="finder-tags">
           {tags.map((tag) => (
-            <span key={tag}>#{tag}</span>
+            <button key={tag} type="button" aria-pressed={selectedTag === tag} onClick={() => onTag(tag)}>
+              #{tag}
+            </button>
           ))}
         </div>
       )}
@@ -76,6 +81,20 @@ export function SearchPreview({ item, entry, query }: Props) {
       )}
       <div className="finder-read">
         <a href={url}>{t('post.readMore')} ↗</a>
+        {meta.slug && meta.locale && (
+          <SaveArticleButton
+            slug={meta.slug}
+            locale={meta.locale}
+            uiLocale={locale}
+            title={meta.title}
+            url={url}
+            category={meta.category}
+            description={meta.description}
+            cover={meta.plate}
+            publishedAt={meta.date}
+            readingTime={meta.minutes ? t('post.readingTime', { time: meta.minutes }) : undefined}
+          />
+        )}
         {resume && (
           <a href={`${url}?resume=1`}>
             {t('history.continueReading')} · {entry.progress}%

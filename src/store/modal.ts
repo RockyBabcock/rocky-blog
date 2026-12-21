@@ -59,6 +59,7 @@ export type ModalType =
   | null;
 
 interface SearchRequest {
+  quick?: boolean;
   query: string;
   position?: SearchPosition;
 }
@@ -96,8 +97,8 @@ export const $isAnyModalOpen = computed($activeModal, (m) => m.type !== null);
 export const $isSettingsOpen = computed($activeModal, (m) => m.type === 'settings');
 
 /** Open the search modal optionally pre-seeded with a query string. */
-export function openSearchWithQuery(query = ''): void {
-  openModal('search', { query });
+export function openSearchWithQuery(query = '', quick = false): void {
+  openModal('search', { query, quick });
 }
 
 /**

@@ -28,7 +28,8 @@
 ## 全局交互
 
 - 主题切换和阅读偏好设置。
-- Pagefind 搜索按需加载 `SearchDialogContent`。桌面显示结果与 `SearchPreview` 两栏，手机在当前行下展开预览。输入框支持方向键和回车，Esc 关闭。
+- Pagefind 搜索按需加载 `SearchDialogContent`。桌面显示结果与 `SearchPreview` 两栏，手机在当前行下展开预览。预览与文章页复用 `SaveArticleButton`，收藏按目标文章的版本保存。输入框支持方向键和回车，Esc 关闭。
+- 从搜索进入公开文章时，`SearchTrail.astro` 提供上一个、下一个、返回结果和关闭操作。`src/lib/search-trail.ts` 使用 CSS 自定义高亮与固定文字端点，避免改写段落和代码块。
 - Command Palette。
 - Recent Reading / Continue Reading。
 - Reading Shelf：文章收藏、状态筛选、搜索、排序，以及网格 / 列表视图。

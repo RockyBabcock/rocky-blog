@@ -226,7 +226,7 @@ export function setupCategoryFilter(): void {
         },
         { signal: controller.signal },
       );
-      fullText?.addEventListener('click', () => openSearchWithQuery(query.trim()), { signal: controller.signal });
+      fullText?.addEventListener('click', () => openSearchWithQuery(query.trim(), quickOnly), { signal: controller.signal });
       root.addEventListener(
         'click',
         (event) => {

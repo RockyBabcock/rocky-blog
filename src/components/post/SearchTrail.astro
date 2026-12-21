@@ -1,0 +1,155 @@
+---
+import { Icon } from 'astro-icon/components';
+import { t } from '@/i18n';
+
+interface Props {
+  locale: string;
+}
+const { locale } = Astro.props;
+---
+<nav class="search-trail" hidden data-search-trail data-pagefind-ignore="all" aria-label={t(locale, 'search.inArticle')}>
+  <button type="button" data-trail-back data-label={t(locale, 'search.back')}>
+    <Icon name="ri:search-line" aria-hidden="true" />
+    <bdi></bdi>
+  </button>
+  <div data-trail-controls>
+    <output data-total={t(locale, 'search.hitCount', { count: '#' })}></output>
+    <button type="button" data-step-hit="-1" aria-label={t(locale, 'search.previousHit')} title={t(locale, 'search.previousHit')}>
+      <Icon name="ri:arrow-up-s-line" aria-hidden="true" />
+    </button>
+    <button type="button" data-step-hit="1" aria-label={t(locale, 'search.nextHit')} title={t(locale, 'search.nextHit')}>
+      <Icon name="ri:arrow-down-s-line" aria-hidden="true" />
+    </button>
+  </div>
+  <button type="button" data-trail-close aria-label={t(locale, 'search.closeTrail')} title={t(locale, 'search.closeTrail')}>
+    <Icon name="ri:close-line" aria-hidden="true" />
+  </button>
+</nav>
+<style>
+  :global(::highlight(journal-match)) {
+    background-color: rgba(225, 162, 77, 0.37);
+    color: inherit;
+  }
+  :global(::highlight(journal-current)) {
+    background-color: #91492a;
+    color: #fffaf1;
+    text-decoration: underline;
+  }
+  :global(.dark ::highlight(journal-current)) {
+    background-color: #f7c383;
+    color: #222c29;
+  }
+  .search-trail:not([hidden]) {
+    position: fixed;
+    z-index: 28;
+    bottom: calc(1.25rem + env(safe-area-inset-bottom));
+    left: 50%;
+    translate: -50% 0;
+    display: flex;
+    align-items: center;
+    max-width: calc(100% - 8.5rem);
+    background: var(--paper);
+    color: hsl(var(--foreground));
+    border: var(--rule);
+    box-shadow: 0 6px 22px hsl(var(--foreground) / 0.12);
+    border-radius: 3px;
+    padding-inline: 0.25rem;
+    font-family: var(--font-editorial-display);
+  }
+  .search-trail::after {
+    content: "";
+    position: absolute;
+    inset: auto 0 -1px;
+    height: 2px;
+    background: var(--copper);
+    transform: scaleX(var(--trail-progress, 0%));
+    transform-origin: left;
+  }
+  [data-trail-controls]:not([hidden]) {
+    display: flex;
+    align-items: center;
+  }
+  button {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-height: 44px;
+    min-width: 44px;
+    cursor: pointer;
+  }
+  button:hover {
+    color: var(--copper);
+    background: hsl(var(--foreground) / 0.05);
+  }
+  button:focus-visible {
+    outline: 2px solid var(--copper);
+    outline-offset: -3px;
+  }
+  svg {
+    width: 1.2rem;
+    height: 1.2rem;
+    flex-shrink: 0;
+  }
+  [data-trail-back] {
+    gap: 0.55rem;
+    padding-inline: 0.7rem;
+    min-width: 0;
+  }
+  [data-trail-back] svg {
+    width: 1rem;
+    color: var(--copper);
+  }
+  bdi {
+    white-space: nowrap;
+    text-overflow: ellipsis;
+    overflow: hidden;
+    max-width: 14rem;
+    font-size: 0.94rem;
+  }
+  output {
+    border-inline-start: var(--rule);
+    padding-inline: 0.85rem 0.4rem;
+    color: var(--copper);
+    white-space: nowrap;
+    font: 500 0.8rem / 1.6 var(--font-editorial-mono);
+    font-variant-numeric: tabular-nums;
+  }
+  @media (max-width: 540px) {
+    [data-trail-back] {
+      padding-inline: 0.35rem;
+      gap: 0.35rem;
+    }
+    button {
+      min-width: 40px;
+    }
+    output {
+      padding-inline: 0.45rem 0.1rem;
+      font-size: 0.74rem;
+    }
+  }
+  @media (max-width: 380px) {
+    .search-trail:not([hidden]) {
+      bottom: calc(4.75rem + env(safe-area-inset-bottom));
+      max-width: calc(100% - 1.5rem);
+    }
+  }
+  @media (prefers-reduced-motion: no-preference) {
+    :global(html[data-motion="lively"]) .search-trail:not([hidden]) {
+      animation: trail-arrive 260ms var(--ease-out-quart);
+    }
+    :global(html[data-motion="lively"]) .search-trail::after {
+      transition: transform 0.26s var(--ease-out-quart);
+    }
+  }
+  @keyframes trail-arrive {
+    from {
+      opacity: 0;
+      transform: translateY(7px);
+    }
+  }
+  @media print {
+    .search-trail:not([hidden]) {
+      display: none;
+    }
+  }
+</style>

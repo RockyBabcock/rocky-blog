@@ -25,6 +25,7 @@ interface SaveArticleButtonProps {
   title: string;
   url: string;
   locale: string;
+  uiLocale?: string;
   category?: string;
   description?: string;
   cover?: string;
@@ -37,13 +38,14 @@ export default function SaveArticleButton({
   title,
   url,
   locale,
+  uiLocale = locale,
   category,
   description,
   cover,
   publishedAt,
   readingTime,
 }: SaveArticleButtonProps) {
-  const { t } = useTranslation(locale);
+  const { t } = useTranslation(uiLocale);
   const isMounted = useIsMounted();
   const savedArticles = useStore($savedArticles);
   const storageAvailable = useStore($savedArticlesStorageAvailable);

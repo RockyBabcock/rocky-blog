@@ -6,6 +6,7 @@ import {
   matchingSections,
   parseHighlightedExcerpt,
   parseMetaList,
+  searchTextPattern,
   sortFacetEntries,
 } from './search-helpers';
 
@@ -55,4 +56,27 @@ it('keeps one deep link per matching heading on this page, excluding the lead an
   }));
   assert.deepEqual(matchingSections(url, hits), [section]);
   assert.deepEqual(matchingSections(url), []);
+});
+
+it('keeps the reading-time constraint alongside the language and taxonomy', () => {
+  const selected = { category: null, tag: 'CSS', language: 'fr', quick: true };
+  assert.deepEqual(buildPagefindFilters(selected), { tag: ['CSS'], language: ['fr'], reading: ['short'] });
+  assert.equal(countActiveFilters(selected), 3);
+  assert.equal(countActiveFilters({ ...selected, quick: false }), 2);
+});
+
+it('matches literal phrases, technical punctuation and the longest overlapping word', () => {
+  const pattern = searchTextPattern('CSS "grid layout" 容器 容器查询 C++ .* [v2] (beta)?');
+  assert.ok(pattern);
+  assert.deepEqual('css GRID layout 和容器查询 C++ .* [v2] (beta)?'.match(pattern), [
+    'css',
+    'GRID layout',
+    '容器查询',
+    'C++',
+    '.*',
+    '[v2]',
+    '(beta)?',
+  ]);
+  assert.equal('other content'.match(pattern), null);
+  assert.equal(searchTextPattern('   ""   '), undefined);
 });

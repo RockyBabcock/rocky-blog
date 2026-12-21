@@ -64,20 +64,21 @@ function Finder() {
   const narrow = useMediaQuery('(max-width: 760px)');
   const entries = useStore($readingHistory);
   const [query, setQuery] = useState(request?.query ?? '');
-  const [filters, setFilters] = useState(position?.filters ?? emptyFilters);
-  const [openFilters, setOpenFilters] = useState(false);
+  const [filters, setFilters] = useState(position?.filters ?? { ...emptyFilters, quick: request?.quick });
+  const [openFilters, setOpenFilters] = useState(position?.openFilters ?? false);
   const [active, setActive] = useState(position?.active ?? 0);
   const [limit, setLimit] = useState(position?.limit ?? batchSize);
   const [announcement, announce] = useState('');
   const [expanded, setExpanded] = useState(position?.expanded ?? false);
   const input = useRef<HTMLInputElement>(null);
   const list = useRef<HTMLDivElement>(null);
+  const preview = useRef<HTMLElement>(null);
   const restore = useRef(position);
   const edition = filters.language ?? locale;
   const term = query.trim();
   const { items, total, facets, status, loadMore, more, extra, failure } = usePagefind(edition, term, filters, limit);
   const filterCount = countActiveFilters(filters);
-  const browsing = !term && !filters.category && !filters.tag;
+  const browsing = !term && !filters.category && !filters.tag && !filters.quick;
   const index = Math.min(active, items.length - 1);
   const current = status === 'error' ? undefined : items[index];
   const pending = status === 'loading';
@@ -97,6 +98,7 @@ function Finder() {
     if (status !== 'ready' || !list.current) return;
     if (restore.current) {
       list.current.scrollTop = restore.current.scroll;
+      if (preview.current) preview.current.scrollTop = restore.current.previewScroll;
       restore.current = undefined;
     } else if (extra) {
       list.current.querySelector<HTMLElement>(`[data-result-index="${extra}"]`)?.focus();
@@ -131,6 +133,10 @@ function Finder() {
     resetSelection();
     setFilters(next);
   }
+  function chooseTag(tag: string) {
+    refine({ ...filters, tag: tag === filters.tag ? null : tag });
+    input.current?.focus({ preventScroll: true });
+  }
   function clear() {
     changeQuery('');
     refine(emptyFilters);
@@ -142,15 +148,20 @@ function Finder() {
   function remember(event: React.MouseEvent) {
     const link = (event.target as Element).closest<HTMLAnchorElement>('a[href]');
     if (!link || link.target || event.ctrlKey || event.metaKey || event.altKey || event.shiftKey || event.button !== 0) return;
-    if (link.href !== location.href) {
-      rememberSearch({
-        query,
-        filters,
-        limit: items.length || batchSize,
-        active: Number(link.dataset.resultIndex ?? index),
-        scroll: list.current?.scrollTop ?? 0,
-        expanded,
-      });
+    if (link.origin === location.origin) {
+      rememberSearch(
+        {
+          query,
+          filters,
+          limit: items.length || batchSize,
+          active: Number(link.dataset.resultIndex ?? index),
+          scroll: list.current?.scrollTop ?? 0,
+          expanded,
+          openFilters,
+          previewScroll: preview.current?.scrollTop ?? 0,
+        },
+        link,
+      );
     }
     closeModal();
   }
@@ -242,7 +253,9 @@ function Finder() {
             <select
               value={edition}
               data-search-facet="language"
-              onChange={(e) => refine({ ...emptyFilters, language: e.target.value === locale ? null : e.target.value })}
+              onChange={(e) =>
+                refine({ ...emptyFilters, quick: filters.quick, language: e.target.value === locale ? null : e.target.value })
+              }
             >
               {localeList.map((code) => (
                 <option key={code} value={code}>
@@ -275,7 +288,17 @@ function Finder() {
           {pending && items.length > 0 && t('common.loading')}
           {status === 'ready' && (browsing ? t('search.latest') : t('search.resultCount', { count: total }))}
         </output>
-        {filterCount > 0 ? (
+        <button
+          className="finder-short"
+          type="button"
+          aria-pressed={!!filters.quick}
+          data-search-quick
+          onClick={() => refine({ ...filters, quick: !filters.quick })}
+        >
+          <Icon icon={filters.quick ? 'ri:check-line' : 'ri:time-line'} className="size-4" aria-hidden="true" />
+          {t('browse.quick')}
+        </button>
+        {filters.category || filters.language || filters.tag ? (
           <div className="finder-refine">
             <span>
               {[filters.language && getLocaleLabel(edition), filters.category, filters.tag && `#${filters.tag}`]
@@ -371,7 +394,7 @@ function Finder() {
                     )}
                     {narrow && selected && expanded && (
                       <div className="finder-inline">
-                        <SearchPreview item={item} entry={entry} query={term} />
+                        <SearchPreview item={item} entry={entry} query={term} onTag={chooseTag} selectedTag={filters.tag} />
                       </div>
                     )}
                   </li>
@@ -386,8 +409,14 @@ function Finder() {
         </div>
         {current ? (
           !narrow && (
-            <aside className="finder-aside" key={current.url} aria-label={t('search.preview')}>
-              <SearchPreview item={current} entry={entryFor(current)} query={term} />
+            <aside ref={preview} className="finder-aside" key={current.url} aria-label={t('search.preview')}>
+              <SearchPreview
+                item={current}
+                entry={entryFor(current)}
+                query={term}
+                onTag={chooseTag}
+                selectedTag={filters.tag}
+              />
             </aside>
           )
         ) : (

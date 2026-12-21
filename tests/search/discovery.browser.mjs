@@ -50,6 +50,12 @@ try {
       await input.press('ArrowUp');
       await expect(rows.first()).toHaveAttribute('aria-current', 'true');
     }
+    const bookmark = dialog.locator('[data-save-article-btn]');
+    await bookmark.click();
+    await expect(bookmark).toHaveAttribute('aria-pressed', 'true');
+    await expect
+      .poll(() => page.evaluate(() => JSON.parse(localStorage.getItem('rocky-blog:saved-articles:v1')).entries[0].slug))
+      .toBe('container-queries');
     const section = dialog.locator('[data-search-section]').first();
     const href = await section.getAttribute('href');
     const id = decodeURIComponent(href.split('#')[1]);
@@ -68,6 +74,40 @@ try {
       )
       .toBe(true);
     expect(await page.evaluate(() => performance.timeOrigin)).toBe(stamp);
+    const trail = page.locator('[data-search-trail]');
+    await expect(trail).toBeVisible();
+    await expect(trail.locator('bdi')).toHaveText('容器');
+    const hit = () =>
+      page.evaluate(() => {
+        const entry = [...CSS.highlights.get('journal-current')][0];
+        const range = new Range();
+        range.setStart(entry.startContainer, entry.startOffset);
+        range.setEnd(entry.endContainer, entry.endOffset);
+        const rect = range.getBoundingClientRect();
+        return { text: range.toString(), visible: rect.top >= 0 && rect.bottom <= innerHeight };
+      });
+    await expect.poll(hit).toEqual({ text: '容器', visible: true });
+    const count = trail.locator('output');
+    const start = await count.textContent();
+    const source = page.locator('article.prose .custom-content :is(p,h2,h3,pre code)');
+    const original = await source.allTextContents();
+    await trail.locator('[data-step-hit="1"]').click();
+    await expect(count).not.toHaveText(start);
+    await expect.poll(hit).toEqual({ text: '容器', visible: true });
+    await trail.locator('[data-step-hit="-1"]').press('Enter');
+    await expect(count).toHaveText(start);
+    expect(await source.allTextContents()).toEqual(original);
+    await trail.locator('[data-trail-back]').click();
+    await expect(input).toHaveValue('容器');
+    await expect(bookmark).toHaveAttribute('aria-pressed', 'true');
+    await bookmark.click();
+    await expect(bookmark).toHaveAttribute('aria-pressed', 'false');
+    await page.keyboard.press('Escape');
+    await expect(dialog).toHaveCount(0);
+    await expect(trail).toBeVisible();
+    await page.keyboard.press('Escape');
+    await expect(trail).toBeHidden();
+    expect(await page.evaluate(() => CSS.highlights.has('journal-match'))).toBe(false);
     await page.goBack();
     await expect(input).toHaveValue('容器');
     await expect(section).toHaveAttribute('href', href);
@@ -140,6 +180,15 @@ try {
     expect(await matches.evaluateAll((rows) => rows.length > 0 && rows.every((row) => Number(row.dataset.minutes) <= 5))).toBe(
       true,
     );
+    await within.fill('Astro');
+    await page.locator('[data-collection-fulltext]').click();
+    await expect(dialog.locator('[data-search-quick]')).toHaveAttribute('aria-pressed', 'true');
+    await expect(rows.first()).toBeVisible();
+    const minutes = await rows.locator('.finder-details').allTextContents();
+    expect(minutes.length).toBeGreaterThan(0);
+    expect(minutes.every((text) => /(?<!\d)[1-5] 分钟阅读/.test(text))).toBe(true);
+    await page.keyboard.press('Escape');
+    await expect(dialog).toHaveCount(0);
     await within.fill('zzzzz-no-match');
     await expect(matches).toHaveCount(0);
     await expect(page.locator('.archive-calendar-grid a[href]')).toHaveCount(0);

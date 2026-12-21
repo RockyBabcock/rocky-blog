@@ -3,6 +3,10 @@
  * (Archives and Category pages): instant text filter + Newest/Oldest sort.
  */
 
+export function isShortRead(minutes?: number) {
+  return minutes !== undefined && minutes > 0 && minutes <= 5;
+}
+
 export type CollectionSortDirection = 'newest' | 'oldest';
 
 export interface FilterableRowMeta {
@@ -18,7 +22,7 @@ export function matchesCollectionFilter(
   query: string,
   quickOnly = false,
 ): boolean {
-  if (quickOnly && (!row.minutes || row.minutes > 5)) return false;
+  if (quickOnly && !isShortRead(row.minutes)) return false;
   if (categoryKey !== '' && row.filterKey !== categoryKey) return false;
   const tokens = query
     .normalize('NFKC')

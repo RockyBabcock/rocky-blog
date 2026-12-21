@@ -308,8 +308,16 @@ try {
         await expect(summary).toHaveAttribute('aria-expanded', 'false');
         await summary.click();
         await expect(summary).toHaveAttribute('aria-expanded', 'true');
-        await page.evaluate(() => window.scrollTo({ top: 820, behavior: 'instant' }));
+        // Establish a stable reference before measuring save and restore separately.
+        await page.locator('#summary-panel-content').evaluate(async (panel) => {
+          await document.fonts.ready;
+          await Promise.all(panel.getAnimations().map((animation) => animation.finished));
+          window.scrollTo({ top: 820, behavior: 'instant' });
+        });
         await shelf.click();
+        await expect
+          .poll(() => page.evaluate(() => JSON.parse(localStorage.getItem('rocky-blog:reading-history:v1')).entries[0].scrollY))
+          .toBe(820);
         await page.keyboard.press('Escape');
         await page.goto(`${origin}/`);
         await expect(page.locator('.margin-resume')).toHaveAttribute('href', /getting-started\?resume=1/);

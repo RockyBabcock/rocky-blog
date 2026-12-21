@@ -3,6 +3,7 @@
  */
 
 export interface SearchFiltersState {
+  quick?: boolean;
   category: string | null;
   tag: string | null;
   language: string | null;
@@ -19,6 +20,7 @@ export interface ExcerptSegment {
  */
 export function buildPagefindFilters(state: SearchFiltersState): Record<string, string[]> | undefined {
   const filters: Record<string, string[]> = {};
+  if (state.quick) filters.reading = ['short'];
   if (state.category) filters.category = [state.category];
   if (state.tag) filters.tag = [state.tag];
   if (state.language) filters.language = [state.language];
@@ -27,7 +29,12 @@ export function buildPagefindFilters(state: SearchFiltersState): Record<string, 
 
 /** Count how many filter facets are currently active. */
 export function countActiveFilters(state: SearchFiltersState): number {
-  return Number(Boolean(state.category)) + Number(Boolean(state.tag)) + Number(Boolean(state.language));
+  return (
+    Number(Boolean(state.quick)) +
+    Number(Boolean(state.category)) +
+    Number(Boolean(state.tag)) +
+    Number(Boolean(state.language))
+  );
 }
 
 /**
@@ -105,4 +112,16 @@ export function matchingSections(article: string, hits: SearchSection[] = []): S
     seen.add(url);
     return true;
   });
+}
+
+/** Literal matches in visible text, distinct from Pagefind's language-specific stemming. */
+export function searchTextPattern(query: string): RegExp | undefined {
+  const terms = new Set<string>();
+  for (const match of query.matchAll(/"([^"]+)"|[^"\s]+/gu)) {
+    const term = (match[1] ?? match[0]).trim();
+    if (term) terms.add(term);
+  }
+  if (!terms.size) return;
+  const literals = [...terms].sort((a, b) => b.length - a.length).map((word) => word.replace(/[.*+?^${}()|[\]\\]/g, '\\$&'));
+  return new RegExp(literals.join('|'), 'giu');
 }
