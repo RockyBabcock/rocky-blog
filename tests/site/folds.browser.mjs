@@ -39,6 +39,9 @@ async function exercise(width, height) {
   const last = await leaves.last().getAttribute('id');
   const dialog = page.locator('#folds');
   await expect(tool).toBeEnabled();
+  // Note blocks can be raw HTML siblings in HAST but become parents after HTML parsing.
+  await expect(tabs).toHaveCount(await leaves.count());
+  await expect(page.locator('.note-block .fold-tab, .collapse-content .fold-tab')).toHaveCount(0);
   await press(tool);
   await expect(dialog).toBeVisible();
   await expect(dialog.locator('li')).toHaveCount(0);
