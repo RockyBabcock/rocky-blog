@@ -120,8 +120,13 @@ try {
   await exercise(1440, 920);
   await exercise(390, 844);
   await exercise(320, 740);
-  const page = await browser.newPage({ javaScriptEnabled: false });
+  const page = await browser.newPage({ javaScriptEnabled: false, viewport: { width: 320, height: 740 } });
   await serveDist(page);
+  await page.goto(`${origin}/en/post/rainy-afternoon`);
+  await page.evaluate(() => document.fonts.ready);
+  const gallery = await page.locator('[data-cover-album]').boundingBox();
+  const credit = await page.locator('.cover-photo-credit').boundingBox();
+  expect(gallery.x + gallery.width + 8).toBeLessThanOrEqual(credit.x);
   await page.goto(url);
   const id = await page.locator('p[data-fold-target]').last().getAttribute('id');
   await page.goto(`${url}#${id}`);
