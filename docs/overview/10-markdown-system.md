@@ -27,6 +27,10 @@ Frontmatter 字段见 [02 — 内容系统](./02-content-system.md)。
 
 具体启用项位于 `config/site.yaml` 的 `content` 区域。写作语法以当前处理插件和 [使用指南](../../src/content/blog/tools/astro-koharu-guide.md) 为准。
 
+## 段落链接
+
+`rehypeParagraphFolds` 在处理数学公式之后、加密插件之前为可标记的顶层段落生成 ID。只允许纯文字与基础行内排版，已有 ID 的节点保持原样。原始 HTML、嵌套容器、图片、公式、剧透、加密块和整篇受保护的文章均不进入折角索引。作者无需增补 frontmatter。
+
 ## 代码块
 
 代码块将键盘焦点放在横向滚动的 code 元素。亮色使用 GitHub Light，暗色使用 Catppuccin Mocha。任务列表复选框的可访问名称由 rehypeTaskLabels 从当前项文本生成。

@@ -113,6 +113,18 @@ export const uiStrings = {
   'search.dialogOpen': '打开',
 
   // ── Code Block ──────────────────────────────────────────────
+  'folds.short': '折角',
+  'folds.title': '本篇折角',
+  'folds.hint': '轻点段落右侧的折角，再从这里回到原文。标记只保存在这台设备上。',
+  'folds.add': '给第 {n} 段折角',
+  'folds.undo': '移除第 {n} 段折角',
+  'folds.added': '已折角',
+  'folds.removed': '已移除折角',
+  'folds.jump': '回到原文',
+  'folds.copy': '复制引用',
+  'folds.remove': '移除',
+  'folds.temporary': '浏览器未允许保存，折角仅在本页有效。',
+  'folds.failed': '复制失败，请手动选择下方文字。',
   'image.album': '封面影集',
   'focus.prev': '上一节',
   'focus.next': '下一节',

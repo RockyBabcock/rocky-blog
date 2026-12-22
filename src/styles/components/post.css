@@ -216,17 +216,33 @@ html:is([data-motion="reduced"], .motion-off) :is(.post-pagination-card, .post-p
 }
 [data-reading-post] .article-deck > button {
   border: none;
-  padding: 0.8rem 0;
+  padding: 0.92rem 0;
   color: var(--ink-copper);
 }
-.article-deck > button > div,
+.article-deck > button > div {
+  color: var(--ink-copper);
+  margin-right: auto;
+}
 .article-deck > button svg {
   color: var(--ink-copper);
 }
 .article-deck #summary-panel-content > div > div {
-  padding: 0 0 1.3rem;
+  padding: 0 0 1.45rem;
+}
+.article-deck > button::after {
+  content: "";
+  order: -1;
+  width: 2.25rem;
+  height: 1px;
+  background: currentColor;
+  margin-inline-end: 0.8rem;
+}
+.article-deck > button > div svg {
+  display: none;
 }
 .article-deck p {
+  padding-left: clamp(0.75rem, 2vw, 1.45rem);
+  border-inline-start: 2px solid var(--ink-copper);
   font: 500 clamp(1.15rem, 1.5vw, 1.4rem) / 1.75 var(--font-editorial-display);
   text-wrap: pretty;
 }
@@ -309,7 +325,24 @@ html:is([data-motion="reduced"], .motion-off) :is(.post-pagination-card, .post-p
   [data-post-encrypted="false"] article.prose > .custom-content > h2[id] {
     font-size: 1.28em;
     padding-inline-start: 1.96em;
-    text-wrap: pretty;
+    text-wrap: balance;
     margin-block-start: 1.7em;
   }
+}
+
+/* Unboxed quotations with a hanging opening mark. Keep alerts and nested lists intact. */
+[data-reading-post] .custom-content > blockquote:not([class]):has(> p:only-child) {
+  padding: 1.5rem 1rem 1.5rem clamp(2.7rem, 5vw, 4.25rem);
+  background: none;
+  color: hsl(var(--foreground) / 0.87);
+  font: 500 1.13em / 1.8 var(--reader-font-heading, var(--font-editorial-display));
+  text-wrap: pretty;
+}
+[data-reading-post] .custom-content > blockquote:not([class]):has(> p:only-child)::before {
+  content: "“";
+  position: absolute;
+  top: 0.25rem;
+  left: 0;
+  color: var(--ink-copper);
+  font: italic 3.7rem / 1.2 var(--font-editorial-display);
 }

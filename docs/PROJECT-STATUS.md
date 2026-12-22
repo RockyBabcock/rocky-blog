@@ -3,7 +3,7 @@
 > **最后核对日期：** 2026-12-21（Pacific）<br>
  > **原始代码 / 图库基线（2026-12-08）：** `main`，`7dafc677402bd1bacee50b95ae2f5ee040c6cfaf`<br>
  > **设计参考与 Agent 规范基线：** `main`，本轮同步更新<br>
- > **本次核验范围：** Phase 05.3 封面影集、专注目录与代码选行。CI 与部署结果以对应提交的检查记录为准。<br>
+ > **本次核验范围：** Phase 06 文章扉页、正文与段落折角。CI 与部署结果以对应提交的检查记录为准。<br>
 > 本文记录可从当前仓库、CI 和部署状态核实的事实，以及维护者已经明确的产品要求。它不是虚构的进度百分比，也不代替代码验证。后续提交可能改变状态；每次交付都应重新核对。
 
 ## 1. 项目是什么
@@ -98,7 +98,7 @@ Rocky Blog 是一个由外部 MuseAI 提供文章内容、以阅读和发现为�
 - Astro 负责文件路由、内容生成和静态 HTML；React 仅用于确有交互需要的 islands。
 - 默认通过 YAML、Markdown 和构建流程完成内容管理与发布。
 - 不引入账号、云数据库、服务端阅读历史、云书架或跨设备同步，除非维护者重新决策。
-- 阅读历史、阅读设置、系列进度和 Reading Shelf 收藏均为浏览器本地数据。
+- 阅读历史、阅读设置、系列进度、段落折角和 Reading Shelf 收藏均为浏览器本地数据。
 - AES-256-GCM 是构建期静态加密，不是服务端鉴权、DRM 或私有内容托管。
 - 完整保留范围和非目标以 [产品范围](./PRODUCT-SCOPE.md) 为准。
 
@@ -123,6 +123,12 @@ Rocky Blog 是一个由外部 MuseAI 提供文章内容、以阅读和发现为�
 
 ## 4. 已确认的验证状态
 
+### Phase 06 本地核验 · 2026-12-21
+
+以 `main` 的 `19c3fec3` 为起点。静态构建生成 161 页，包含 17 篇文章的 68 条语言路由。每个语言入口有 296 处可标记的段落，同一页面内标识无重复。文章语言回退规则未变。链接审计核对 22,731 处站内引用，缺失目标为零。249 项单元测试通过。提交后的验证以对应 GitHub Actions 和 Vercel 记录为准。
+
+### 历史基线 · 2026-12-08
+
 **代码验证基线：** `main`，commit `7dafc677402bd1bacee50b95ae2f5ee040c6cfaf`（2026-12-08 Pacific）。
 
 - **依赖锁文件：** 清理了 `pnpm-lock.yaml` 中未在 `package.json` 声明的 `@radix-ui/react-dropdown-menu` 根 importer，避免 frozen-lockfile 安装因为 manifest / lockfile 不一致而失败。
@@ -131,8 +137,8 @@ Rocky Blog 是一个由外部 MuseAI 提供文章内容、以阅读和发现为�
 - **文章封面旁路：** 文章 frontmatter 的旧 `cover` 字段保留在 schema 中仅用于导入兼容，不参与默认封面渲染。所有默认封面经由 `src/lib/media/cover-gallery.ts` 和稳定内容 key 选择。
 - **反二次元边界：** 动漫、漫画、角色插画、樱花花瓣代码和旧封面资源不再作为视觉素材。保留 `src/content/blog/life/anime/` 等真实文章分类与文章，不把编辑内容误删为封面资产。
 - **跨行业设计研究：** 更新了 AI Studio 前端 Prompt、图库架构说明与设计参考资料；研究范围覆盖最新 Website Design Awards / Awwwards / FWA、编辑出版、创意工作室、真实网站截图目录、产品界面及 React 动效组件库，并记录具体可借鉴方向与许可证风险。
-- **GitHub Actions 验证：** 最新代码提交 `7dafc677` 的完整 CI 运行见 [GitHub Actions](https://github.com/RockyBabcock/rocky-blog/actions)。应分别核对 Biome、Knip、Astro Check、Unit tests 和 Production build 的步骤状态；不要将未完成步骤提前描述为通过。
-- **部署状态：** 本轮按维护者要求不核验或修改 Vercel 部署。部署工作由维护者在后续发布阶段单独处理。
+- **GitHub Actions 验证：** 当时的代码提交 `7dafc677` 的完整 CI 运行见 [GitHub Actions](https://github.com/RockyBabcock/rocky-blog/actions)。应分别核对 Biome、Knip、Astro Check、Unit tests 和 Production build 的步骤状态；不要将未完成步骤提前描述为通过。
+- **部署状态：** 2026-12-08 未核验或修改 Vercel 部署。
 
 **图库权利边界：** Unsplash 或 Wikimedia 的图片许可解决的是作品本身在相应许可证下的使用问题，不自动清除照片画面中的人物肖像、商标、建筑作品、艺术品或其他第三方权利。对新增或替换图片，仍须逐张检查原始作品页、准确许可及画面中可能受保护的对象。来源署名用于追溯，并不替代权利审查。
 
@@ -140,6 +146,7 @@ Rocky Blog 是一个由外部 MuseAI 提供文章内容、以阅读和发现为�
 
 ## 5. 当前需要持续关注的事项
 
+- 2026-12-21 · [Phase 06 文章阅读](./PHASE-06-READING.md) 调整摄影扉页和正文行宽，支持段落折角与带原文链接的引用。原文改写后旧链接可能失效。用 `pnpm test:folds:browser` 检查本地存储受限、键盘退出、触控和静态锚点。
 - 2026-12-21 · [Phase 05.3 篇内阅读](./PHASE-05-DISCOVERY.md#phase-053) 在公开文章加入封面影集、专注目录和代码选行复制。构建生成 161 页，链接审计未发现缺失目标。Chromium 通过 `pnpm test:immersion:browser` 与跨宽度续读检查。本地 `tsx` 创建 IPC 管道受限，改用 Node 加载 tsx 执行 247 项测试，全部通过。
 - 2026-12-20 · [Phase 05.2 延伸阅读与续读](./PHASE-05-DISCOVERY.md#phase-052) 增加三篇带推荐依据的摄影选页，老收藏从本地图库补图。阅读架支持未收藏续读、近期阅读排序与短读筛选。公开小节定位沿用本地 v1 数据，缺少有效锚点时使用像素位置。构建、链接审计与 Chromium 的 `pnpm test:continuity:browser` 通过。本地 `tsx` 管道受限，用 Node 加载 tsx 执行 244 项测试，全部通过。
 

@@ -164,6 +164,18 @@ export function FocusBar({ locale }: { locale: string }) {
             t('folio.remaining', { time: Math.max(1, Math.ceil((minutes * (100 - percent)) / 100)) })}
         </span>
         <small className="focus-percent">{percent}%</small>
+        {surface?.querySelector('[data-fold-target]') && (
+          <button
+            type="button"
+            data-fold-show
+            aria-haspopup="dialog"
+            aria-label={t('folds.title')}
+            title={t('folds.title')}
+            onClick={() => setOpen(false)}
+          >
+            <Icon icon="ri:sticky-note-line" aria-hidden="true" />
+          </button>
+        )}
         {sections.length > 0 && (
           <>
             <button

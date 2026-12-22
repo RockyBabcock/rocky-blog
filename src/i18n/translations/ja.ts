@@ -114,6 +114,18 @@ export const uiStrings: UIStrings = {
   'search.dialogOpen': '開く',
 
   // ── コードブロック ──────────────────────────────────────────────
+  'folds.short': '折り目',
+  'folds.title': 'この記事の折り目',
+  'folds.hint': '段落の右端を折ると、ここから読み返せます。印はこの端末にだけ保存されます。',
+  'folds.add': '第 {n} 段落を折る',
+  'folds.undo': '第 {n} 段落の折り目を外す',
+  'folds.added': '折り目を付けました',
+  'folds.removed': '折り目を外しました',
+  'folds.jump': '本文へ',
+  'folds.copy': '引用をコピー',
+  'folds.remove': '外す',
+  'folds.temporary': '保存できないため、このページを離れると折り目は消えます。',
+  'folds.failed': 'コピーできませんでした。下のテキストを選択してください。',
   'image.album': '表紙写真',
   'focus.prev': '前の節',
   'focus.next': '次の節',

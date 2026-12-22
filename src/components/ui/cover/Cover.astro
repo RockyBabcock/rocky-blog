@@ -74,7 +74,7 @@ const archiveSpanLabel = years.length > 1 ? `${Math.min(...years)}–${Math.max(
   class:list={[
     'cover-hero relative z-0 flex overflow-hidden',
     isHomepageHero && 'cover-hero--homepage',
-    compact
+    data ? 'article-cover' : compact
       ? 'h-[36svh] min-h-64 max-h-96 tablet:h-[32svh] tablet:min-h-56'
       : isHomepageHero
         ? 'min-h-[clamp(25.5rem,54svh,34.5rem)] tablet:min-h-[clamp(22.5rem,52svh,34.5rem)]'
@@ -141,8 +141,8 @@ const archiveSpanLabel = years.length > 1 ? `${Math.min(...years)}–${Math.max(
     ) : (
       <div
         class:list={[
-          'cover-copy absolute inset-0 z-[3] flex flex-col items-center justify-center px-6 pt-12 text-white',
-          compact ? 'pb-4' : 'pb-6',
+          data ? 'cover-copy article-cover-copy' : 'cover-copy absolute inset-0 z-[3] flex flex-col items-center justify-center px-6 pt-12 text-white',
+          !data && (compact ? 'pb-4' : 'pb-6'),
         ]}
       >
         {
@@ -172,18 +172,21 @@ const archiveSpanLabel = years.length > 1 ? `${Math.min(...years)}–${Math.max(
             </h1>
           ) : data ? (
             <>
-              {postCategoryLabel && (
-                <p class="motion-rise hero-eyebrow shadow-text mb-2.5">
-                  {postCategoryLabel}
-                </p>
-              )}
+              <p class="motion-rise article-imprint">
+                <span class="sunrise-mark" aria-hidden="true"></span>
+                {postCategoryLabel && <strong>{postCategoryLabel}</strong>}
+                <span>{t(locale,'post.readingTime',{time:Math.ceil(readState?.minutes ?? 0)})}</span>
+                <span>{t(locale, "post.wordCount", { count: readState?.words ?? 0 })}</span>
+              </p>
               <h1
-                class={`motion-rise editorial-display shadow-text word-break text-4.5xl/[1.18] text-center font-bold tracking-[-0.015em] text-balance md:text-2xl/[1.28] ${MAX_WIDTH.content} flex flex-wrap items-center justify-center gap-3`}
+                class="motion-rise editorial-display word-break text-balance"
                 transition:name={titleMorph}
                 transition:animate="initial"
                 data-morph={titleMorph}
               >
-                {dataTitle ?? title}
+                {dataTitle?.split(/(\b[\w]+(?:-[\w]+)+\b)/g).map((part, index) =>
+                  index % 2 && part.length < 17 ? <span class="whitespace-nowrap">{part}</span> : part
+                ) ?? title}
                 {isDraft && (
                   <span class="inline-flex items-center gap-1.5 rounded-md border border-amber-300/40 bg-amber-500/90 px-2.5 py-1 text-sm font-semibold text-white shadow-sm backdrop-blur-sm text-shadow-none md:px-2 md:py-0.5 md:text-xs">
                     <Icon name="fa6-solid:file-pen" class="h-3.5 w-3.5" />
@@ -191,28 +194,10 @@ const archiveSpanLabel = years.length > 1 ? `${Math.min(...years)}–${Math.max(
                   </span>
                 )}
               </h1>
-              {data && (
-                <p class="motion-rise cover-meta-bar mt-3.5 text-sm md:text-xs" style="--i: 1">
-                  <span class="cover-meta-item">
-                    <Icon name="fa6-solid:calendar-days" aria-hidden="true" />
-                    {t(locale, "post.publishedAt", { date: date ? formatLocalizedDateTime(date, locale) : '' })}
-                  </span>
-                  {updated && (
-                    <span class="cover-meta-item">
-                      <Icon name="fa6-solid:calendar-days" aria-hidden="true" />
-                      {t(locale, "post.updatedAt", { date: formatLocalizedDateTime(updated, locale) })}
-                    </span>
-                  )}
-                  <span class="cover-meta-item">
-                    <Icon name="fa6-solid:pen-nib" aria-hidden="true" />
-                    {t(locale, "post.wordCount", { count: readState?.words ?? 0 })}
-                  </span>
-                  <span class="cover-meta-item">
-                    <Icon name="fa6-solid:clock" aria-hidden="true" />
-                    {t(locale,'post.readingTime',{time:Math.ceil(readState?.minutes ?? 0)})}
-                  </span>
-                </p>
-              )}
+              <p class="motion-rise article-dates" style="--i: 1">
+                {date && <time datetime={date.toISOString()}>{t(locale, 'post.publishedAt', {date: formatLocalizedDateTime(date, locale)})}</time>}
+                {updated && <time datetime={updated.toISOString()}>{t(locale, 'post.updatedAt', {date: formatLocalizedDateTime(updated, locale)})}</time>}
+              </p>
             </>
           ) : null
         }
@@ -239,7 +224,11 @@ const archiveSpanLabel = years.length > 1 ? `${Math.min(...years)}–${Math.max(
 
   {album.length > 0 && (
     <a class="cover-album" href={bannerImage} data-astro-reload data-cover-album={JSON.stringify(album)} aria-haspopup="dialog">
-      <Icon name="ri:gallery-line" aria-hidden="true" />
+      <span class="album-prints" aria-hidden="true">
+        {(album.length > 1 ? album.slice(1,4).reverse() : album).map(({plate}) => (
+          <img class="album-print" src={plate.thumb} width="160" height="106" alt="" fetchpriority="low" decoding="async" />
+        ))}
+      </span>
       <span>{t(locale,'image.album')}</span>
       <span aria-hidden="true">{String(album.length).padStart(2,'0')}</span>
     </a>

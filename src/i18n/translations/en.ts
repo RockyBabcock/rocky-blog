@@ -114,6 +114,18 @@ export const uiStrings: UIStrings = {
   'search.dialogOpen': 'Open',
 
   // ── Code Block ──────────────────────────────────────────────
+  'folds.short': 'Folds',
+  'folds.title': 'Folded passages',
+  'folds.hint': 'Use the corner beside a paragraph to find it here. Folds stay on this device.',
+  'folds.add': 'Mark paragraph {n}',
+  'folds.undo': 'Unmark paragraph {n}',
+  'folds.added': 'Passage marked',
+  'folds.removed': 'Mark removed',
+  'folds.jump': 'Read in context',
+  'folds.copy': 'Copy quote',
+  'folds.remove': 'Remove',
+  'folds.temporary': 'Storage unavailable. Marks will last only until you leave this page.',
+  'folds.failed': 'Copy failed. Select the text below.',
   'image.album': 'Cover gallery',
   'focus.prev': 'Previous section',
   'focus.next': 'Next section',

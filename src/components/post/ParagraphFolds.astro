@@ -1,0 +1,65 @@
+---
+import { Icon } from 'astro-icon/components';
+import { t } from '@/i18n';
+import './paragraph-folds.css';
+
+interface Props {
+  locale: string;
+}
+const { locale } = Astro.props;
+const labels = {
+  add: t(locale, 'folds.add', { n: '%n' }),
+  undo: t(locale, 'folds.undo', { n: '%n' }),
+  added: t(locale, 'folds.added'),
+  removed: t(locale, 'folds.removed'),
+  copied: t(locale, 'common.copied'),
+  failed: t(locale, 'folds.failed'),
+  temporary: t(locale, 'folds.temporary'),
+};
+---
+<button type="button" class="fold-tool bg-card/80 border-border text-foreground/80 hover:text-primary inline-flex items-center justify-center gap-1.5 rounded-md border px-2.5 py-1 text-xs font-medium md:min-h-10 md:min-w-10" data-fold-tool data-fold-show aria-haspopup="dialog" aria-controls="folds" title={t(locale, 'folds.title')} disabled>
+  <Icon name="ri:sticky-note-line" class="size-3.5" aria-hidden="true" />
+  <span class="max-sm:sr-only">{t(locale,'folds.short')}</span>
+  <span data-fold-count></span>
+</button>
+<dialog id="folds" aria-labelledby="folds-heading" data-labels={JSON.stringify(labels)} data-pagefind-ignore="all">
+  <header>
+    <span class="sunrise-mark" aria-hidden="true"></span>
+    <h2 id="folds-heading">{t(locale,'folds.title')}</h2>
+    <span data-fold-count></span>
+    <form method="dialog">
+      <button type="submit" aria-label={t(locale, 'common.close')}><Icon name="ri:close-line" aria-hidden="true" /></button>
+    </form>
+  </header>
+  <div class="fold-pages">
+    <p data-fold-hint>{t(locale, 'folds.hint')}</p>
+    <ol></ol>
+    <template>
+      <li>
+        <div class="fold-chapter"><span></span><strong></strong></div>
+        <p></p>
+        <div class="fold-actions">
+          <a data-astro-reload>{t(locale, 'folds.jump')} <span aria-hidden="true">↗</span></a>
+          <button type="button" data-fold-copy>{t(locale, 'folds.copy')}</button>
+          <button type="button" data-fold-remove>{t(locale, 'folds.remove')}</button>
+        </div>
+        <textarea hidden readonly rows="4" aria-label={t(locale, 'folds.copy')}></textarea>
+      </li>
+    </template>
+  </div>
+  <footer role="status"></footer>
+</dialog>
+<div class="fold-notice" role="status" data-pagefind-ignore="all"></div>
+
+<script>
+  import { mountFolds } from './paragraph-folds';
+
+  document.addEventListener('astro:page-load', () => {
+    const post = document.querySelector<HTMLElement>('[data-reading-post][data-post-encrypted="false"]');
+    const dialog = post?.querySelector<HTMLDialogElement>('#folds');
+    if (!post || !dialog) return;
+    const controller = new AbortController();
+    mountFolds(post, dialog, controller.signal);
+    document.addEventListener('astro:before-swap', () => controller.abort(), { once: true });
+  });
+</script>

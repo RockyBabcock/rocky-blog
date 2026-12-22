@@ -26,8 +26,10 @@ import {
   (function() {
     function getTheme() {
       // 用户明确选择了主题
-      if (localStorage.theme === 'dark') return 'dark';
-      if (localStorage.theme === 'light') return 'light';
+      try {
+        var theme = localStorage.getItem('theme');
+        if (theme === 'dark' || theme === 'light') return theme;
+      } catch {}
       // 未设置，跟随系统偏好
       return window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
     }
@@ -44,9 +46,7 @@ import {
     // 监听系统主题偏好变化
     window.matchMedia('(prefers-color-scheme: dark)').addEventListener('change', function() {
       // 仅当用户未明确选择主题时自动切换
-      if (!('theme' in localStorage)) {
-        applyTheme(getTheme());
-      }
+      applyTheme(getTheme());
     });
 
     // 先写进新页面的 <html>：swap 会清空根元素属性，期间若有样式计算（如恢复持久化元素的焦点）也能拿到正确主题
@@ -84,28 +84,31 @@ import {
         localStorage.removeItem(staleKeys[r]);
       }
     } catch (e) {}
+    function preference(key) {
+      try { return localStorage.getItem(key); } catch { return null; }
+    }
     var reducedMotionQuery = window.matchMedia('(prefers-reduced-motion: reduce)');
     function readPositiveNumber(key, fallback) {
-      var stored = parseFloat(localStorage.getItem(key));
+      var stored = parseFloat(preference(key));
       return isFinite(stored) && stored > 0 ? stored : fallback;
     }
     function readOptionalPositiveNumber(key) {
-      var stored = parseFloat(localStorage.getItem(key));
+      var stored = parseFloat(preference(key));
       return isFinite(stored) && stored > 0 ? stored : null;
     }
     function readBoolean(key, fallback) {
-      var stored = localStorage.getItem(key);
+      var stored = preference(key);
       return stored === null ? fallback : stored === 'true';
     }
     function readMotionLevel() {
-      var stored = localStorage.getItem(STORAGE_KEYS.motionLevel);
+      var stored = preference(STORAGE_KEYS.motionLevel);
       if (MOTION_LEVELS.indexOf(stored) !== -1) return stored;
-      if (localStorage.getItem(STORAGE_KEYS.legacyMasterMotion) === 'true') return 'reduced';
+      if (preference(STORAGE_KEYS.legacyMasterMotion) === 'true') return 'reduced';
       return MOTION_DEFAULT_LEVEL;
     }
     function applySettings(target) {
       var root = target || document.documentElement;
-      var stored = localStorage.getItem(STORAGE_KEYS.fontPreset);
+      var stored = preference(STORAGE_KEYS.fontPreset);
       var isValidPreset = FONT_PRESETS.indexOf(stored) !== -1;
       var preset = isValidPreset ? stored : READER_DEFAULTS.fontPreset;
       if (stored !== null && !isValidPreset) {

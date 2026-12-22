@@ -27,6 +27,7 @@ import { mermaidThemeCSS } from './src/lib/markdown/mermaid-theme.ts';
 import { rehypeEncryptedBlock } from './src/lib/markdown/rehype-encrypted-block.ts';
 import { rehypeEncryptedPost } from './src/lib/markdown/rehype-encrypted-post.ts';
 import { rehypeImagePlaceholder } from './src/lib/markdown/rehype-image-placeholder.ts';
+import { rehypeParagraphFolds } from './src/lib/markdown/rehype-paragraph-folds.ts';
 import { rehypeShokaAttrs } from './src/lib/markdown/rehype-shoka-attrs.ts';
 import { rehypeTaskLabels } from './src/lib/markdown/rehype-task-labels.ts';
 import { remarkEncryptedDirective } from './src/lib/markdown/remark-encrypted-directive.ts';
@@ -122,6 +123,7 @@ const rehypePlugins = [
 if (contentConfig.enableShokaAttrs) rehypePlugins.push(rehypeShokaAttrs);
 rehypePlugins.push(rehypeImagePlaceholder, rehypeTaskLabels);
 if (contentConfig.enableMath) rehypePlugins.push(rehypeKatex);
+rehypePlugins.push(rehypeParagraphFolds);
 // Encrypted block/post MUST be last rehype plugins — encrypt fully-rendered children
 if (contentConfig.enableEncryptedBlock) {
   rehypePlugins.push(rehypeEncryptedBlock);

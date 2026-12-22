@@ -30,7 +30,7 @@ export default function FocusModeToggle({ locale }: FocusModeToggleProps) {
 
   useEffect(() => {
     const onKeyDown = (event: KeyboardEvent) => {
-      if (event.defaultPrevented || event.repeat) return;
+      if (event.defaultPrevented || event.repeat || document.querySelector('dialog[open]')) return;
       if (event.key === 'Escape' && $isFocusMode.get() && !$isAnyModalOpen.get()) {
         event.preventDefault();
         exitFocusMode();

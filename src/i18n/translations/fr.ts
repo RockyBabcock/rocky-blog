@@ -114,6 +114,18 @@ export const uiStrings: UIStrings = {
   'search.dialogOpen': 'Ouvrir',
 
   // ── Code Block ──────────────────────────────────────────────
+  'folds.short': 'Signets',
+  'folds.title': 'Passages marqués',
+  'folds.hint': 'Pliez le coin à droite d’un paragraphe pour le retrouver ici. Les signets restent sur cet appareil.',
+  'folds.add': 'Marquer le paragraphe {n}',
+  'folds.undo': 'Retirer le signet du paragraphe {n}',
+  'folds.added': 'Passage marqué',
+  'folds.removed': 'Signet retiré',
+  'folds.jump': 'Relire',
+  'folds.copy': 'Copier la citation',
+  'folds.remove': 'Retirer',
+  'folds.temporary': 'Stockage indisponible. Les signets disparaîtront en quittant la page.',
+  'folds.failed': 'Échec de la copie. Sélectionnez le texte ci-dessous.',
   'image.album': 'Portfolio',
   'focus.prev': 'Section précédente',
   'focus.next': 'Section suivante',

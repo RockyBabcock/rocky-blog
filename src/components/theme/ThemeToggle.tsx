@@ -48,7 +48,11 @@ function useTheme() {
 
     root.classList.toggle('dark', dark);
     root.dataset.theme = theme; // For astro-mermaid autoTheme
-    localStorage.setItem('theme', theme);
+    try {
+      localStorage.setItem('theme', theme);
+    } catch {
+      // A blocked write should not interrupt the theme transition.
+    }
   }, []);
 
   const toggle = useCallback(

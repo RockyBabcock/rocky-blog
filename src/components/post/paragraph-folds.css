@@ -1,0 +1,258 @@
+.fold-return {
+  display: none;
+  min-height: 44px;
+  margin: 1.4rem auto 0;
+  align-items: center;
+  gap: 0.75rem;
+  padding: 0.45rem 1.5rem;
+  color: var(--ink-copper);
+  border-block: 1px solid color-mix(in srgb, currentColor 40%, transparent);
+  font: 500 1.05rem / 1.5 var(--font-editorial-display);
+}
+[data-has-folds] .fold-return {
+  display: inline-flex;
+}
+.fold-return:hover {
+  background: color-mix(in srgb, var(--ink-copper) 7%, transparent);
+}
+.fold-tool:disabled {
+  visibility: hidden;
+}
+.fold-tool:has([data-fold-count]:not(:empty)) {
+  color: var(--ink-copper);
+  border-color: currentColor;
+}
+[data-fold-count] {
+  white-space: nowrap;
+  flex-shrink: 0;
+  font: 0.8rem var(--font-editorial-mono);
+  color: var(--ink-copper);
+}
+[data-fold-count]:empty {
+  display: none;
+}
+[data-reading-post] .custom-content > p[data-fold-target] {
+  position: relative;
+  scroll-margin-top: max(6rem, 21svh);
+  --crease: color-mix(in srgb, var(--ink-copper) 13%, transparent);
+}
+[data-reading-post] .custom-content > p[data-folded] {
+  background: linear-gradient(105deg, transparent, var(--crease));
+  box-shadow: inset -2px 0 var(--ink-copper);
+}
+[data-reading-post] .custom-content > p[data-fold-target]:target {
+  background: var(--crease);
+  box-shadow: -3px 0 var(--ink-copper);
+  outline: none;
+}
+.fold-tab {
+  position: absolute;
+  right: -2.25rem;
+  top: calc(0.5lh - 1.125rem);
+  width: 2.25rem;
+  height: 2.25rem;
+  display: grid;
+  place-items: center;
+  color: var(--ink-copper);
+  cursor: pointer;
+}
+.fold-tab::before {
+  content: "";
+  width: 0.95rem;
+  height: 0.95rem;
+  background: linear-gradient(45deg, transparent 46%, currentColor 47% 53%, var(--crease) 54%);
+  border-right: 1px solid;
+  border-top: 1px solid;
+  transform-origin: center;
+}
+.fold-tab[aria-pressed="true"]::before {
+  background: linear-gradient(45deg, transparent 47%, currentColor 48%);
+  filter: drop-shadow(-2px 3px 2px #20150226);
+}
+@media (hover: hover) and (pointer: fine) {
+  [data-fold-target]:not(:hover, :focus-within) .fold-tab[aria-pressed="false"] {
+    opacity: 0.25;
+  }
+}
+@media (width <= 1199px) {
+  [data-reading-post] .custom-content > p[data-fold-target] {
+    padding-right: 1.25rem;
+  }
+  .fold-tab {
+    right: -1rem;
+  }
+  [data-reading-post] .custom-content > p[data-folded] {
+    box-shadow: none;
+  }
+}
+.fold-notice {
+  position: fixed;
+  bottom: calc(2.5rem + env(safe-area-inset-bottom));
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: 45;
+  pointer-events: none;
+  padding: 0.68rem 1.3rem;
+  font: 0.95rem / 1.55 var(--font-editorial-display);
+  background: #193932;
+  color: #faf8f2;
+  border-block: 1px solid #dbad81;
+  box-shadow: 0 6px 20px #17221f33;
+}
+.fold-notice:empty {
+  display: none;
+}
+html:has(#folds[open]) {
+  overflow: hidden;
+}
+#folds {
+  --sun: var(--ink-copper);
+  margin: auto;
+  width: min(36rem, 100% - 2rem);
+  max-height: min(80dvh, 45rem);
+  color: hsl(var(--foreground));
+  background: #faf8f2;
+  border: 1px solid hsl(var(--foreground) / 0.23);
+  box-shadow: 0 1.5rem 7rem #071c1e52;
+  font-family: var(--font-body);
+}
+.dark #folds {
+  background: #192220;
+}
+#folds[open] {
+  display: flex;
+  flex-direction: column;
+}
+#folds::backdrop {
+  background: #0d191997;
+  backdrop-filter: blur(4px);
+}
+#folds header {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  padding: 1rem 1.5rem;
+  border-bottom: 1px solid hsl(var(--foreground) / 0.18);
+}
+#folds h2 {
+  font: 600 1.5rem / 1.2 var(--font-editorial-display);
+}
+#folds form {
+  margin-left: auto;
+}
+#folds :is(button, a) {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  min-height: 44px;
+  cursor: pointer;
+}
+#folds form button {
+  width: 44px;
+  justify-content: center;
+  font-size: 1.35rem;
+}
+#folds :is(button, a):hover {
+  color: var(--ink-copper);
+  text-decoration: underline;
+  text-underline-offset: 0.3em;
+}
+.fold-pages {
+  overflow: auto;
+  overscroll-behavior: contain;
+  padding: 1rem 1.75rem 0.25rem;
+}
+.fold-pages li {
+  margin-top: 1.25rem;
+  padding-block: 1rem 0.5rem;
+  border-top: 1px solid hsl(var(--foreground) / 0.18);
+}
+.fold-chapter {
+  display: flex;
+  gap: 1rem;
+  align-items: baseline;
+  color: var(--ink-copper);
+}
+.fold-chapter span {
+  font: italic 1.8rem / 1 var(--font-editorial-display);
+}
+.fold-chapter strong {
+  font-size: 0.83rem;
+  font-weight: 500;
+  overflow-wrap: anywhere;
+}
+.fold-pages li p {
+  margin: 0.65rem 0;
+  font: 1.06rem / 1.8 var(--font-editorial-display);
+  overflow-wrap: anywhere;
+}
+[data-fold-hint] {
+  font-size: 0.88rem;
+  line-height: 1.7;
+  color: hsl(var(--foreground) / 0.78);
+}
+.fold-actions {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 0 1.25rem;
+  font-size: 0.85rem;
+}
+.fold-actions a {
+  color: var(--ink-copper);
+}
+.fold-actions [data-fold-remove] {
+  margin-left: auto;
+}
+#folds textarea {
+  width: 100%;
+  border: 1px solid;
+}
+#folds footer {
+  text-align: center;
+  min-height: 2rem;
+  color: var(--ink-copper);
+}
+@media (width < 540px) {
+  #folds h2 {
+    font-size: 1.15rem;
+  }
+  #folds header {
+    gap: 0.6rem;
+  }
+  #folds {
+    width: 100%;
+    max-width: 100%;
+    margin: auto 0 0;
+    padding-bottom: env(safe-area-inset-bottom);
+  }
+  .fold-pages {
+    padding-inline: 1.25rem;
+  }
+  #folds header {
+    padding: 0.72rem 1.25rem;
+  }
+}
+@media (prefers-reduced-motion: no-preference) {
+  html:not(.motion-off) .fold-tab {
+    transition: opacity 0.2s;
+  }
+  html:not(.motion-off) .fold-tab::before {
+    transition: transform 0.45s var(--ease-out-expo);
+  }
+  html:not(.motion-off) .fold-tab:is(:hover, :focus-visible)::before {
+    transform: translate(-2px, 2px) scale(1.18);
+  }
+  html:not(.motion-off) .fold-tab:active::before {
+    transform: rotate3d(1, 1, 0, 133deg);
+  }
+  html:not(.motion-off) :is(#folds[open], .fold-notice:not(:empty)) {
+    animation: open-fold 0.32s var(--ease-out-quart);
+  }
+}
+@keyframes open-fold {
+  from {
+    opacity: 0;
+    translate: 0 1.2rem;
+  }
+}

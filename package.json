@@ -53,6 +53,7 @@
     "test:discovery:browser": "node tests/search/discovery.browser.mjs",
     "test:continuity:browser": "node tests/site/continuity.browser.mjs",
     "test:immersion:browser": "node tests/site/immersion.browser.mjs",
+    "test:folds:browser": "node tests/site/folds.browser.mjs",
     "test:search:browser": "node tests/search/portal.browser.mjs"
   },
   "dependencies": {

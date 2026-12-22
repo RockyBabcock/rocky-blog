@@ -81,15 +81,29 @@ function applyGeneralPreferences(): void {
   root.classList.toggle('wave-off', !waveEnabled.get());
 }
 
+// Some private browsing contexts throw even when reading window.localStorage.
+// Keep the current document's settings usable in those contexts.
+function readPreference(key: string): string | null {
+  try {
+    return window.localStorage.getItem(key);
+  } catch {
+    return null;
+  }
+}
+
 function persist(key: string, value: string): void {
-  if (typeof localStorage !== 'undefined') {
-    localStorage.setItem(key, value);
+  try {
+    window.localStorage.setItem(key, value);
+  } catch {
+    // The store still owns the in-memory value.
   }
 }
 
 function removePersisted(key: string): void {
-  if (typeof localStorage !== 'undefined') {
-    localStorage.removeItem(key);
+  try {
+    window.localStorage.removeItem(key);
+  } catch {
+    // The store still owns the in-memory value.
   }
 }
 
@@ -119,7 +133,7 @@ export function setLineHeight(multiple: number): void {
 export function setMeasure(ch: number | null): void {
   if (ch === null) {
     readerMeasure.set(null);
-    if (typeof localStorage !== 'undefined') localStorage.removeItem(STORAGE_KEYS.measure);
+    removePersisted(STORAGE_KEYS.measure);
     applyReaderPreferences();
     return;
   }
@@ -169,25 +183,25 @@ export function setWaveEnabled(enabled: boolean): void {
 // Initialization
 
 function readPositiveNumber(key: string, fallback: number): number {
-  const stored = Number.parseFloat(localStorage.getItem(key) ?? '');
+  const stored = Number.parseFloat(readPreference(key) ?? '');
   return Number.isFinite(stored) && stored > 0 ? stored : fallback;
 }
 
 function readOptionalPositiveNumber(key: string): number | null {
-  const stored = Number.parseFloat(localStorage.getItem(key) ?? '');
+  const stored = Number.parseFloat(readPreference(key) ?? '');
   return Number.isFinite(stored) && stored > 0 ? stored : null;
 }
 
 function readBoolean(key: string, fallback: boolean): boolean {
-  const stored = localStorage.getItem(key);
+  const stored = readPreference(key);
   return stored === null ? fallback : stored === 'true';
 }
 
 /** Mirrors BootScripts; without a stored choice, keep the site default it already resolved. */
 function readStoredMotionLevel(): MotionLevel {
-  const stored = localStorage.getItem(STORAGE_KEYS.motionLevel);
+  const stored = readPreference(STORAGE_KEYS.motionLevel);
   if (isMotionLevel(stored)) return stored;
-  if (localStorage.getItem(STORAGE_KEYS.legacyMasterMotion) === 'true') return 'reduced';
+  if (readPreference(STORAGE_KEYS.legacyMasterMotion) === 'true') return 'reduced';
   const resolved = document.documentElement.dataset.motion;
   return isMotionLevel(resolved) ? resolved : 'lively';
 }
@@ -204,7 +218,7 @@ export function initSettings(): void {
     // Ignore restricted localStorage access
   }
 
-  const { preset, migrated } = resolveStoredFontPreset(localStorage.getItem(STORAGE_KEYS.fontPreset));
+  const { preset, migrated } = resolveStoredFontPreset(readPreference(STORAGE_KEYS.fontPreset));
   readerFontPreset.set(preset);
   if (migrated) persist(STORAGE_KEYS.fontPreset, preset);
   if (preset === 'wenkai') loadWenkaiFont();
