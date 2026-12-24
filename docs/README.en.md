@@ -8,6 +8,48 @@ This repository is maintained as Rocky Blog. Upstream code and design references
 
 [Getting Started](../GETTING-STARTED.md) · [Product Scope](./PRODUCT-SCOPE.md) · [Architecture](./overview/00-overview.md) · [Usage Guide](../src/content/blog/tools/astro-koharu-guide.md)
 
+## Design & engineering showcase
+
+A digital publication for technology, life, and lifelong learning. Photography establishes the atmosphere, editorial typography gives the content structure, and a static architecture supports purposeful, local-first interactions.
+
+**[Visit the live journal ↗](https://imrocky.cv/)** · [Explore an article](https://imrocky.cv/post/container-queries/) · [中文文档](../README.md)
+
+[![Homepage · photographic narrative and featured stories](./assets/showcase/phase-06-home.jpg)](https://imrocky.cv/)
+
+<table>
+  <tr>
+    <td width="50%"><a href="https://imrocky.cv/post/container-queries/"><img src="./assets/showcase/phase-06-article.jpg" alt="Article opening · credited photography, navigation and reading lead" /></a><br /><sub>Article opening · credited photography, navigation and reading lead</sub></td>
+    <td width="50%"><img src="./assets/showcase/phase-06-search.jpg" alt="Discovery · full-text results, previews and matched sections" /><br /><sub>Discovery · full-text results, previews and matched sections</sub></td>
+  </tr>
+  <tr><td colspan="2"><img src="./assets/showcase/phase-06-folds.jpg" width="720" alt="Paragraph folds · local excerpts and source links" /><br /><sub>Paragraph folds · local excerpts and source links</sub></td></tr>
+</table>
+
+<sub>Captured from the live site on 2026-12-24, Phase 06 production build (`1667a77`), in desktop Chromium. These are not real-device mobile or Safari test results. Photo credits remain on their respective pages; see the [gallery licensing record](./media/COVER-GALLERY.md).</sub>
+
+## 01 · Design decisions and reader experience
+
+| Design decision | What readers can experience |
+| --- | --- |
+| Cinematic photography × editorial typography | Panoramic photo sequences, asymmetrical features, copper plate numbering and photographer credits establish one visual identity across the publication. |
+| Discovery and continuity | Full-text search, section previews, related reading and a local shelf form a continuous reading journey. |
+| Paper-inspired interaction | Paragraph folds, source-linked quotations, selectable code lines, chapter navigation and reader typography controls make the small details useful. |
+
+**Try a reader journey:** [Start at the homepage](https://imrocky.cv/) → [open the featured article](https://imrocky.cv/post/container-queries/) → mark a paragraph → open the folds list and return to its source. Press `/` to open full-text search.
+
+## 02 · Engineering evidence
+
+| Phase 06 verification baseline (2026-12-22 UTC) | Result |
+| --- | ---: |
+| Unit tests | 249 passed |
+| Static build | 161 pages |
+| Internal-reference audit | 22,731 checked; zero missing targets |
+| Interface locales | 4 (Chinese, English, Japanese, French) |
+| Production deployment | Vercel READY |
+
+This is the historical release baseline recorded in [Project Status](./PROJECT-STATUS.md), not a live test count. [Release commit](https://github.com/RockyBabcock/rocky-blog/commit/1667a77ec12e2e4c3e85adfce768d45ebaf5f276) · [CI run](https://github.com/RockyBabcock/rocky-blog/actions/runs/50965341891). Generated pages are not equivalent to original articles or translations; four UI locales do not imply every post is translated.
+
+**Architecture:** Markdown / MDX (MuseAI) → content schema and build validation → Astro static HTML / Pagefind index → selectively hydrated React and local browser state → Vercel static delivery. No runtime database, user accounts or cloud reading-history sync. See the [architecture overview](./overview/00-overview.md).
+
 ## Product at a glance
 
 - **Content organization:** featured homepage sections, latest writing, series and weekly posts, categories, tags, archives, timelines, and pagination.
@@ -24,21 +66,6 @@ This repository is maintained as Rocky Blog. Upstream code and design references
 - **Visual details:** responsive editorial layouts, a locally stored licensed-photography gallery, refined page transitions, and motion levels that respect reduced-motion preferences.
 
 The product does not include accounts, cloud-synced reading history, comments, analytics, a CMS, a site-wide music player, or RSS subscriptions. See [Product Scope](./PRODUCT-SCOPE.md) for the full list of retained features and non-goals.
-
-## Screenshots
-
-The images below are historical captures. They illustrate earlier page structures and interaction ideas and may not match the latest `main` branch pixel for pixel. Update this section when current screenshots are available.
-
-<table>
-  <tr>
-    <td width="50%"><img src="./assets/showcase/home.webp" alt="Historical Rocky Blog homepage" /><br /><sub>Homepage (historical)</sub></td>
-    <td width="50%"><img src="./assets/showcase/theme.webp" alt="Historical theme preview" /><br /><sub>Theme (historical)</sub></td>
-  </tr>
-  <tr>
-    <td width="50%"><img src="./assets/showcase/pages.webp" alt="Historical page transition preview" /><br /><sub>Page transitions (historical)</sub></td>
-    <td width="50%"><img src="./assets/showcase/toc.webp" alt="Historical table of contents preview" /><br /><sub>Table of contents (historical)</sub></td>
-  </tr>
-</table>
 
 ## Development
 

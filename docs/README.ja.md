@@ -8,6 +8,48 @@ Rocky Blog は、外部の MuseAI ワークフローが作成する記事を読�
 
 [クイックスタート](../GETTING-STARTED.md) · [製品範囲](./PRODUCT-SCOPE.md) · [アーキテクチャ](./overview/00-overview.md) · [利用ガイド](../src/content/blog/tools/astro-koharu-guide.md)
 
+## デザインとエンジニアリング
+
+技術、日常、そして長期的な学びのためのデジタル出版物。写真によって読書の雰囲気をつくり、編集的なタイポグラフィで情報を整理し、静的アーキテクチャで必要なインタラクションを支えます。
+
+**[公開サイトを見る ↗](https://imrocky.cv/)** · [記事を読む](https://imrocky.cv/post/container-queries/) · [English documentation](./README.en.md)
+
+[![トップページ · 写真による表現と特集](./assets/showcase/phase-06-home.jpg)](https://imrocky.cv/)
+
+<table>
+  <tr>
+    <td width="50%"><a href="https://imrocky.cv/post/container-queries/"><img src="./assets/showcase/phase-06-article.jpg" alt="記事の扉ページ · 写真の出典、目次、導入文" /></a><br /><sub>記事の扉ページ · 写真の出典、目次、導入文</sub></td>
+    <td width="50%"><img src="./assets/showcase/phase-06-search.jpg" alt="検索 · 全文検索、プレビュー、該当する節" /><br /><sub>検索 · 全文検索、プレビュー、該当する節</sub></td>
+  </tr>
+  <tr><td colspan="2"><img src="./assets/showcase/phase-06-folds.jpg" width="720" alt="段落の折り目 · ローカルの抜粋と出典リンク" /><br /><sub>段落の折り目 · ローカルの抜粋と出典リンク</sub></td></tr>
+</table>
+
+<sub>2026-12-24 に公開サイトの Phase 06（`1667a77`）をデスクトップ Chromium で撮影。実機モバイルや Safari の検証結果ではありません。写真の出典は各ページおよび [ギャラリーのライセンス記録](./media/COVER-GALLERY.md) を参照してください。</sub>
+
+## 01 · デザインと読書体験
+
+| デザイン上の選択 | 読者が体験できること |
+| --- | --- |
+| 映画的な写真 × 編集的な組版 | ワイドな写真、非対称の特集、銅色の番号、写真家のクレジットによる統一感。 |
+| 発見と続きを読む体験 | 全文検索、該当する節のプレビュー、関連記事、ローカルの読書棚。 |
+| 紙の本に着想を得た操作 | 段落の折り目、出典リンク付き引用、コード行選択、章のナビゲーション、読書設定。 |
+
+**読書体験を試す：** [トップページ](https://imrocky.cv/) → [特集記事](https://imrocky.cv/post/container-queries/) → 段落に折り目を付ける → 一覧から原文へ戻る。`/` で全文検索を開けます。
+
+## 02 · エンジニアリングの検証結果
+
+| Phase 06 の検証基準（2026-12-22 UTC） | 結果 |
+| --- | ---: |
+| ユニットテスト | 249 件成功 |
+| 静的ビルド | 161 ページ |
+| 内部参照のチェック | 22,731 件、欠落 0 件 |
+| UI 言語 | 4 言語（中国語・英語・日本語・フランス語） |
+| 本番デプロイ | Vercel READY |
+
+[プロジェクトの状態](./PROJECT-STATUS.md) に記録されたリリース時点の結果であり、現在のリアルタイムテスト結果ではありません。[リリースコミット](https://github.com/RockyBabcock/rocky-blog/commit/1667a77ec12e2e4c3e85adfce768d45ebaf5f276) · [CI の記録](https://github.com/RockyBabcock/rocky-blog/actions/runs/50965341891)。生成ページ数は独立した記事数や翻訳数とは異なり、すべての記事の翻訳を保証するものではありません。
+
+**アーキテクチャ：** Markdown / MDX（MuseAI） → コンテンツスキーマとビルド検証 → Astro の静的 HTML / Pagefind インデックス → 必要な箇所での React とブラウザー内の状態保存 → Vercel で静的配信。ランタイムデータベース、ユーザーアカウント、読書履歴のクラウド同期はありません。[アーキテクチャ概要](./overview/00-overview.md) を参照してください。
+
 ## 主な機能
 
 - **コンテンツ構成：** トップページの特集、新着記事、シリーズ / 週刊、カテゴリー、タグ、アーカイブ、タイムライン、ページネーション。
@@ -24,21 +66,6 @@ Rocky Blog は、外部の MuseAI ワークフローが作成する記事を読�
 - **ビジュアル：** レスポンシブなエディトリアルレイアウト、ローカルのライセンス確認済み写真ギャラリー、ページ遷移、動きを抑える設定。
 
 アカウント、読書履歴のクラウド同期、コメント、アクセス解析、CMS、サイト全体の音楽プレーヤー、RSS 購読は製品機能に含めません。詳細は[製品範囲](./PRODUCT-SCOPE.md)を確認してください。
-
-## スクリーンショット
-
-以下は過去のバージョンで撮影した画像です。ページ構成や操作イメージの参考として掲載しており、最新の `main` ブランチと完全に一致するとは限りません。現行画面を撮影したら更新してください。
-
-<table>
-  <tr>
-    <td width="50%"><img src="./assets/showcase/home.webp" alt="Rocky Blog トップページの過去の画面" /><br /><sub>トップページ（過去の画面）</sub></td>
-    <td width="50%"><img src="./assets/showcase/theme.webp" alt="テーマ切り替えの過去の画面" /><br /><sub>テーマ（過去の画面）</sub></td>
-  </tr>
-  <tr>
-    <td width="50%"><img src="./assets/showcase/pages.webp" alt="ページ遷移の過去の画面" /><br /><sub>ページ遷移（過去の画面）</sub></td>
-    <td width="50%"><img src="./assets/showcase/toc.webp" alt="目次の過去の画面" /><br /><sub>目次（過去の画面）</sub></td>
-  </tr>
-</table>
 
 ## 開発環境
 

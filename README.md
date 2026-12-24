@@ -8,6 +8,48 @@ Rocky Blog 是一个以内容阅读与发现为中心的静态个人博客，文
 
 [快速开始](./GETTING-STARTED.md) · [产品范围](./docs/PRODUCT-SCOPE.md) · [项目状态与 Agent 交接](./docs/PROJECT-STATUS.md) · [架构文档](./docs/overview/00-overview.md) · [完整使用指南](./src/content/blog/tools/astro-koharu-guide.md)
 
+## 设计与工程展示
+
+一份面向技术、生活与长期学习的数字出版物。摄影营造阅读情境，编辑式排版组织信息，而静态架构与本地交互让体验保持轻盈。
+
+**[访问网站 ↗](https://imrocky.cv/)** · [体验文章](https://imrocky.cv/post/container-queries/) · [English documentation](./docs/README.en.md)
+
+[![首页 · 摄影叙事与精选内容](./docs/assets/showcase/phase-06-home.jpg)](https://imrocky.cv/)
+
+<table>
+  <tr>
+    <td width="50%"><a href="https://imrocky.cv/post/container-queries/"><img src="./docs/assets/showcase/phase-06-article.jpg" alt="文章扉页 · 署名摄影、章节目录与导读" /></a><br /><sub>文章扉页 · 署名摄影、章节目录与导读</sub></td>
+    <td width="50%"><img src="./docs/assets/showcase/phase-06-search.jpg" alt="发现 · 全文检索、内容预览与匹配小节" /><br /><sub>发现 · 全文检索、内容预览与匹配小节</sub></td>
+  </tr>
+  <tr><td colspan="2"><img src="./docs/assets/showcase/phase-06-folds.jpg" width="720" alt="段落折角 · 本地摘录与原文回跳" /><br /><sub>段落折角 · 本地摘录与原文回跳</sub></td></tr>
+</table>
+
+<sub>真实线上截图：2026-12-24，Phase 06 生产部署（`1667a77`）。截图使用桌面 Chromium；不代表真实移动端或 Safari 验收。摄影署名见对应页面及 [图库许可记录](./docs/media/COVER-GALLERY.md)。</sub>
+
+## 01 · 设计与体验
+
+| 设计决策 | 可实际体验的结果 |
+| --- | --- |
+| 电影感摄影 × 编辑式排版 | 首页摄影、非对称特写、铜版编号与摄影署名，在不同栏目间建立统一识别度。 |
+| 发现与续读 | 全文搜索、命中小节预览、关联阅读及本地阅读架构成连续阅读路径。 |
+| 纸张式阅读交互 | 段落折角、带出处的引用、可选择代码行、章节导航与可调字号，把阅读细节变成真正可用的功能。 |
+
+**新读者体验路线：** [从首页开始](https://imrocky.cv/) → [打开精选文章](https://imrocky.cv/post/container-queries/) → 标记任意正文段落 → 打开折角列表并回到原文。亦可通过 `/` 唤起全文搜索。
+
+## 02 · 工程证据
+
+| Phase 06 验证基线（2026-12-22 UTC） | 结果 |
+| --- | ---: |
+| 单元测试 | 249 项通过 |
+| 静态生成 | 161 页 |
+| 站内引用审计 | 22,731 处，零缺失目标 |
+| 语言界面 | 4 种（中 / 英 / 日 / 法） |
+| 生产部署 | Vercel READY |
+
+以上为 [Phase 06 项目状态](./docs/PROJECT-STATUS.md) 记录的历史验收基线，并非每次访问的实时测试结果。[对应代码](https://github.com/RockyBabcock/rocky-blog/commit/1667a77ec12e2e4c3e85adfce768d45ebaf5f276) · [CI 记录](https://github.com/RockyBabcock/rocky-blog/actions/runs/50965341891)。161 为生成页面数，并非独立文章或译文数；四种 UI 不代表每篇文章都有译文。
+
+**系统架构：** Markdown / MDX（MuseAI） → 内容 schema 与构建验证 → Astro 静态 HTML / Pagefind 索引 → React 按需交互、浏览器本地状态 → Vercel 静态发布。无运行时数据库、账号或云端阅读历史。详见 [架构文档](./docs/overview/00-overview.md)。
+
 ## 产品概览
 
 - **内容组织：** 首页精选内容、最新文章、系列 / 周刊、分类、标签、归档、时间线与分页。
@@ -24,21 +66,6 @@ Rocky Blog 是一个以内容阅读与发现为中心的静态个人博客，文
 - **视觉细节：** 响应式编辑式布局、本地授权摄影图库、精细页面转场与分级动效，并尊重系统减少动态效果设置。
 
 本项目不提供账号系统、云端阅读历史同步、评论、统计分析、CMS 后台、全站音乐播放器或 RSS 订阅等产品功能。完整保留范围与明确非目标见[产品范围](./docs/PRODUCT-SCOPE.md)。
-
-## 界面预览
-
-下列截图来自历史版本，用于展示页面结构与部分交互方向，不保证与当前 `main` 的最新视觉实现完全一致。后续更新截图时请同步核对本节说明。
-
-<table>
-  <tr>
-    <td width="50%"><img src="./docs/assets/showcase/home.webp" alt="Rocky Blog 首页布局历史截图" /><br /><sub>首页布局（历史截图）</sub></td>
-    <td width="50%"><img src="./docs/assets/showcase/theme.webp" alt="深浅主题历史截图" /><br /><sub>主题切换（历史截图）</sub></td>
-  </tr>
-  <tr>
-    <td width="50%"><img src="./docs/assets/showcase/pages.webp" alt="内容页面切换历史截图" /><br /><sub>页面切换（历史截图）</sub></td>
-    <td width="50%"><img src="./docs/assets/showcase/toc.webp" alt="文章目录历史截图" /><br /><sub>文章目录（历史截图）</sub></td>
-  </tr>
-</table>
 
 ## 本地开发
 
