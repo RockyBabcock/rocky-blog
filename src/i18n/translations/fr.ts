@@ -114,6 +114,13 @@ export const uiStrings: UIStrings = {
   'search.dialogOpen': 'Ouvrir',
 
   // ── Code Block ──────────────────────────────────────────────
+  'folds.collection': 'Mes passages',
+  'folds.count': 'Repères · {count}',
+  'folds.how': 'Comment marquer un passage ?',
+  'folds.guide':
+    'Touchez le coin en marge du paragraphe pour le retrouver ici. Les repères de chaque langue restent dans ce navigateur.',
+  'folds.search': 'Rechercher un passage',
+  'folds.noMatch': 'Aucun passage trouvé.',
   'folds.short': 'Signets',
   'folds.title': 'Passages marqués',
   'folds.hint': 'Pliez le coin à droite d’un paragraphe pour le retrouver ici. Les signets restent sur cet appareil.',
@@ -426,6 +433,9 @@ export const uiStrings: UIStrings = {
   'home.featuredSection': 'À la une',
   'home.featuredSubtitle': 'De la mise en page aux outils d’écriture',
   'home.subtitle': 'D’une ligne de code à la vie hors écran.',
+  'home.leadChapters': 'Chapitres choisis',
+  'home.readFront': 'Lire un récit',
+  'home.readBack': 'Au verso de la page',
   'home.editorsNote':
     'Une page se lit de deux façons. On peut suivre les mots ou regarder au verso pour découvrir comment une ligne de Markdown a pris forme à l’écran.',
   'home.yearArchive': 'Toutes les archives de {year}',
@@ -498,7 +508,7 @@ export const uiStrings: UIStrings = {
 
   'shelf.kicker': 'VOTRE BIBLIOTHÈQUE',
   'shelf.title': 'Bibliothèque',
-  'shelf.subtitle': 'Conservez vos articles à lire plus tard. Tout reste strictement privé dans votre navigateur.',
+  'shelf.subtitle': 'Gardez un article entier ou marquez un seul passage. Votre historique reste dans ce navigateur.',
   'shelf.countLabel': '{count} enregistré(s)',
   'shelf.filterAll': 'Tous',
   'shelf.filterToRead': 'À lire',
@@ -515,11 +525,11 @@ export const uiStrings: UIStrings = {
   'shelf.continueReading': 'Continuer',
   'shelf.readAgain': 'Relire',
   'shelf.remove': 'Retirer',
-  'shelf.clearAll': 'Tout effacer',
+  'shelf.clearAll': 'Effacer les articles enregistrés',
   'shelf.clearConfirmTitle': 'Effacer tous les articles enregistrés ?',
   'shelf.clearConfirmAction': 'Effacer tout',
   'shelf.clearCancel': 'Annuler',
-  'shelf.cleared': 'Bibliothèque vidée',
+  'shelf.cleared': 'Articles enregistrés effacés',
   'shelf.loading': 'Chargement de votre bibliothèque...',
   'shelf.emptyTitle': 'Aucun article enregistré',
   'shelf.emptyHint': 'Touchez le marque-page d’un article pour le retrouver ici.',

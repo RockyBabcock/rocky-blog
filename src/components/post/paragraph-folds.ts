@@ -1,4 +1,5 @@
 import { copyText } from '@lib/clipboard';
+import { foldStorageKey, readFoldIds } from '@lib/folds';
 
 const number = (value: number) => String(value).padStart(2, '0');
 
@@ -19,7 +20,9 @@ export function mountFolds(post: HTMLElement, dialog: HTMLDialogElement, signal:
   const template = part<HTMLTemplateElement>(dialog, 'template');
   const labels = JSON.parse(dialog.dataset.labels ?? '{}') as Record<string, string>;
   const { postLocale, postSlug, postTitle } = post.dataset;
-  const storageKey = `rocky-blog:folds:v1:${postLocale}:${postSlug}`;
+  if (!postLocale || !postSlug) return;
+  const storageKey = foldStorageKey(postLocale, postSlug);
+  const shelf = part<HTMLAnchorElement>(dialog, '[data-fold-shelf]');
   const passages = new Map<string, { paragraph: HTMLElement; tab: HTMLButtonElement; chapter: string }>();
   let selected = new Set<string>();
   let temporary = false;
@@ -27,15 +30,15 @@ export function mountFolds(post: HTMLElement, dialog: HTMLDialogElement, signal:
 
   function read() {
     try {
-      const items: unknown = JSON.parse(localStorage.getItem(storageKey) ?? '[]');
-      selected = new Set(Array.isArray(items) ? items.filter((id) => passages.has(id)) : []);
-    } catch (error) {
-      if (error instanceof SyntaxError) selected.clear();
-      else temporary = true;
+      const ids = readFoldIds(localStorage.getItem(storageKey));
+      selected = new Set([...ids].filter((id) => passages.has(id)));
+    } catch {
+      temporary = true;
     }
   }
 
   function refresh() {
+    shelf.hidden = temporary || !selected.size;
     let n = 0;
     for (const [id, { tab, paragraph }] of passages) {
       const marked = selected.has(id);
@@ -154,7 +157,7 @@ export function mountFolds(post: HTMLElement, dialog: HTMLDialogElement, signal:
   dialog.addEventListener(
     'click',
     (event) => {
-      if (event.target === dialog) dialog.close();
+      if (event.target === dialog || (event.target instanceof Node && shelf.contains(event.target))) dialog.close();
     },
     { signal },
   );

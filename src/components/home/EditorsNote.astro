@@ -1,0 +1,134 @@
+---
+import { getPostSlug } from '@lib/content';
+import { readingPlate } from '@lib/content/reading-plate';
+import { getLocaleLabel, localizedPath, t } from '@/i18n';
+import type { BlogPost } from '@/types/blog';
+
+interface Props {
+  posts: BlogPost[];
+  locale: string;
+}
+const { posts, locale } = Astro.props;
+
+// A deliberate pairing from the note. Omit retired stories and use the same
+// localized route, language fallback, photograph and reading time as the shelf.
+const choices = [
+  { slug: 'rainy-afternoon', label: t(locale, 'home.readFront') },
+  { slug: 'markdown-pipeline', label: t(locale, 'home.readBack') },
+];
+const sides = await Promise.all(
+  choices.flatMap(({ slug, label }) => {
+    const post = posts.find((item) => getPostSlug(item) === slug);
+    if (!post || post.data.password || post.data.draft) return [];
+    return [readingPlate(post, locale).then((plate) => ({ ...plate, label }))];
+  }),
+);
+---
+
+<aside class="editors-note">
+  <div><em>Editor’s Note.</em><a href={localizedPath('/about',locale)}>{t(locale,'nav.about')} Rocky ↗</a></div>
+  <p>{t(locale,'home.editorsNote')}</p>
+  {sides.length > 0 && (
+    <div class="note-pair">
+      {sides.map(side => (
+        <a class="note-side" href={side.url}>
+          <span class="note-print" data-photo-key={side.slug}>
+            <img loading="lazy" decoding="async" width="160" height="106" src={side.thumb} alt="" />
+          </span>
+          <span>
+            <small>{side.label} · {side.readingTime}{side.original !== locale && ` · ${getLocaleLabel(side.original)}`}</small>
+            <strong lang={side.original}>{side.title}</strong>
+          </span>
+          <span aria-hidden="true">↗</span>
+        </a>
+      ))}
+    </div>
+  )}
+</aside>
+
+<style>
+  .note-pair {
+    display: grid;
+    grid-column: 1 / -1;
+    grid-template-columns: 1fr 1fr;
+    gap: var(--gutter);
+    padding-top: 0.35rem;
+  }
+  .note-side {
+    display: grid;
+    grid-template-columns: clamp(4rem, 8vw, 7.5rem) minmax(0,1fr) auto;
+    gap: clamp(0.75rem, 1.6vw, 1.45rem);
+    align-items: center;
+    padding: 0.3rem 0.6rem;
+  }
+  .note-side:only-child {
+    grid-column: 1 / -1;
+  }
+  .note-side + .note-side {
+    border-left: var(--rule);
+    padding-left: var(--gutter);
+  }
+  .note-print {
+    display: block;
+    box-shadow: 0 0 0 1px hsl(var(--foreground) / 0.18), 0 3px 6px #2118061f;
+    background: #faf8f2;
+    padding: 4px;
+    transform: rotate(-4deg);
+  }
+  .note-side:nth-child(even) .note-print {
+    transform: rotate(4deg);
+  }
+  .note-print img {
+    width: 100%;
+    height: auto;
+    aspect-ratio: 1.54;
+    object-fit: cover;
+  }
+  .note-side small {
+    display: block;
+    font: 0.8rem / 1.6 var(--font-body);
+    color: var(--copper);
+    font-variant-numeric: tabular-nums;
+    margin-bottom: 0.2rem;
+  }
+  .note-side strong {
+    font: 600 clamp(1.03rem, 1.5vw, 1.32rem) / 1.45 var(--font-editorial-display);
+    text-wrap: pretty;
+    overflow-wrap: anywhere;
+    background: linear-gradient(currentColor 0 0) 0 100% / 0 1px no-repeat;
+  }
+  .note-side:is(:hover,:focus-visible) strong {
+    color: var(--copper);
+    background-size: 100% 1px;
+  }
+  .note-side:focus-visible {
+    outline: 2px solid var(--copper);
+    outline-offset: 5px;
+  }
+  .note-side [aria-hidden] {
+    color: var(--copper);
+    font-size: 1.25rem;
+  }
+  @media (max-width: 850px) {
+    .note-pair {
+      grid-template-columns: 1fr;
+    }
+    .note-side + .note-side {
+      border-left: none;
+      border-top: var(--rule);
+      padding-left: 0.6rem;
+      padding-top: 1rem;
+    }
+  }
+  @media (prefers-reduced-motion: no-preference) {
+    html[data-motion="lively"] .note-side :is(.note-print, strong, [aria-hidden]) {
+      transition: transform 480ms var(--ease-out-quart), background-size 420ms var(--ease-out-quart);
+    }
+    html[data-motion="lively"] .note-side:is(:hover,:focus-visible) .note-print {
+      transform: rotate(0) translateY(-3px) scale(1.07);
+    }
+    html[data-motion="lively"] .note-side:is(:hover,:focus-visible) [aria-hidden] {
+      transform: translate(3px,-3px);
+    }
+  }
+</style>

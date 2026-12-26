@@ -12,6 +12,8 @@ function inspect(path) {
   const latest = [];
   const featured = [];
   const links = new Set();
+  const note = [];
+  let latestIndex;
   let title;
   function walk(node, group, link) {
     const attrs = Object.fromEntries((node.attrs ?? []).map(({ name, value }) => [name, value]));
@@ -19,6 +21,9 @@ function inspect(path) {
     if (node.tagName === 'a') {
       link = attrs.href;
       links.add(link);
+      const classes = (attrs.class ?? '').split(/\s+/);
+      if (classes.includes('note-side')) note.push(link);
+      if (group === latest && classes.includes('editorial-section-link')) latestIndex = link;
     }
     if ('data-home-latest' in attrs) group = latest;
     if ('data-home-featured' in attrs) group = featured;
@@ -27,7 +32,7 @@ function inspect(path) {
     for (const child of node.childNodes ?? []) walk(child, group, link);
   }
   walk(root);
-  return { cards, latest, featured, links, title };
+  return { cards, latest, featured, links, title, note, latestIndex };
 }
 
 for (const prefix of ['', '/en', '/ja', '/fr']) {
@@ -38,6 +43,11 @@ for (const prefix of ['', '/en', '/ja', '/fr']) {
   for (const target of ['/archives', '/tags', '/shelf']) assert(about.links.has(prefix + target), prefix + target);
   for (const slug of retired) assert(!existsSync(`dist${prefix}/post/${slug}/index.html`), slug);
   assert(home.latest.length && home.featured.length, `Missing homepage cards at ${prefix}/`);
+  assert.equal(home.latestIndex, `${prefix}/posts`);
+  for (const link of home.note) {
+    assert(link.startsWith(`${prefix}/post/`), link);
+    assert(existsSync(`dist${link}/index.html`), link);
+  }
   // The standalone index includes pinned cards before the regular stream.
   assert.deepEqual(index.cards.slice(-home.latest.length), home.latest);
   const seen = new Set([...home.featured, ...home.latest]);

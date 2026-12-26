@@ -2,7 +2,6 @@ import { Icon } from '@components/ui/icon';
 import { useIsMounted } from '@hooks/useIsMounted';
 import { useTranslation } from '@hooks/useTranslation';
 import { isShortRead } from '@lib/collection-controls';
-import type { ReadingPlate } from '@lib/content/reading-plate';
 import { formatLocalizedDate } from '@lib/date';
 import { isEntryCompleted } from '@lib/reading-history';
 import {
@@ -25,10 +24,10 @@ import {
 } from '@store/saved-articles';
 import { useEffect, useMemo, useState } from 'react';
 import { getLocaleLabel, localizedPath } from '@/i18n';
+import FoldCollection, { type CatalogItem } from './FoldCollection';
 import ReadingFolio, { type FolioItem } from './ReadingFolio';
 import './reading-shelf.css';
 
-type CatalogItem = ReadingPlate & { sections: Record<string, string> };
 const tabs = ['all', 'to-read', 'in-progress', 'completed'] as const;
 const initial = {
   status: 'all' as ShelfFilterStatus,
@@ -138,6 +137,7 @@ export default function ReadingShelfView({ locale, catalog }: { locale: string; 
         </div>
       ) : (
         <>
+          {available && <FoldCollection locale={locale} catalog={catalog} />}
           <ReadingFolio key={kind} locale={locale} items={plates} kind={kind} />
           {counts.all === 0 ? (
             <section className="shelf-message" data-shelf-empty>

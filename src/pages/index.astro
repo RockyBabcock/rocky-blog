@@ -1,8 +1,10 @@
 ---
 import EditorialKicker from '@components/common/EditorialKicker.astro';
 import EditorialTimeline from '@components/home/EditorialTimeline.astro';
+import EditorsNote from '@components/home/EditorsNote.astro';
 import ExploreTopics from '@components/home/ExploreTopics.astro';
 import FeaturedShowcase from '@components/home/FeaturedShowcase.astro';
+import LeadChapters from '@components/home/LeadChapters.astro';
 import SeriesShowcase from '@components/home/SeriesShowcase.astro';
 import Footer from '@components/layout/Footer.astro';
 import PageMargins from '@components/layout/PageMargins.astro';
@@ -83,10 +85,7 @@ const timelineSectionNum = nextSectionNum();
     <PageMargins home />
     <div id="home-content" class="journal-pages scroll-mt-20">
       {hasFeaturedSection && <FeaturedShowcase posts={stickyPosts} locale={locale} sectionNumber={featuredSectionNum} />}
-      <aside class="editors-note">
-        <div><em>Editor’s Note.</em><a href={localizedPath('/about',locale)}>{t(locale,'nav.about')} Rocky ↗</a></div>
-        <p>{t(locale,'home.editorsNote')}</p>
-      </aside>
+      <EditorsNote posts={allPosts} locale={locale} />
       {/* 2. Latest Writing (Mixed Visual Cards + Compact Editorial Index) */}
       <section aria-labelledby="home-latest-heading" class="flex flex-col gap-4" data-home-latest>
         <div class="editorial-section-head">
@@ -98,9 +97,9 @@ const timelineSectionNum = nextSectionNum();
             </h2>
             <p class="editorial-section-subtitle">{t(locale, 'home.latestSubtitle')}</p>
           </div>
-          {totalRegularPosts > pageSize && (
-            <a href={`${postsBaseUrl}/2`} class="editorial-section-link">
-              <span>{t(locale, 'series.viewAll')}</span>
+          {totalRegularPosts > 0 && (
+            <a href={postsBaseUrl} class="editorial-section-link">
+              <span>{t(locale, 'home.viewAllPosts')}</span>
               <Icon name="ri:arrow-right-s-line" class="size-4" aria-hidden="true" />
             </a>
           )}
@@ -112,7 +111,9 @@ const timelineSectionNum = nextSectionNum();
           baseUrl={postsBaseUrl}
           isHomePage={true}
           mixedRhythm={true}
-        />
+        >
+          <LeadChapters slot="lead" post={regularPostsSlice[0]} locale={locale} />
+        </PostList>
       </section>
       <div data-home-showcase-spread class="journal-spread">
         {hasSeriesSection && <SeriesShowcase locale={locale} sectionNumber={seriesSectionNum} />}

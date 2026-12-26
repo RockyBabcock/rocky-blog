@@ -1,0 +1,83 @@
+---
+import { render } from 'astro:content';
+import { Routes } from '@constants/router';
+import { getPostLocale } from '@lib/content';
+import { routeBuilder } from '@lib/route';
+import { Icon } from 'astro-icon/components';
+import { localizedPath, t } from '@/i18n';
+import type { BlogPost } from '@/types/blog';
+
+interface Props {
+  post?: BlogPost;
+  locale: string;
+}
+const { post, locale } = Astro.props;
+const visible = post && !post.data.password && !post.data.draft;
+const chapters = visible ? (await render(post)).headings.filter((h) => h.depth === 2 && h.slug && h.text) : [];
+const href = visible ? localizedPath(routeBuilder(Routes.Post, post), locale) : '';
+const indices = [0, Math.floor(chapters.length / 2), chapters.length - 1];
+---
+{post && chapters.length >= 5 && (
+  <nav class="lead-chapters" aria-label={t(locale,'home.leadChapters')}>
+    <span>{t(locale,'home.leadChapters')}</span>
+    {indices.map((index) => (
+      <a href={`${href}#${encodeURIComponent(chapters[index].slug)}`}>
+        <small>{String(index + 1).padStart(2,'0')}</small>
+        <span lang={getPostLocale(post)}>{chapters[index].text}</span>
+        <Icon name="ri:arrow-right-up-line" aria-hidden="true" class="size-4" />
+      </a>
+    ))}
+  </nav>
+)}
+<style>
+  .lead-chapters {
+    font-size: 0.8rem;
+    color: var(--copper);
+    padding-block: 0.4rem;
+  }
+  .lead-chapters > span {
+    display: flex;
+    gap: 0.8rem;
+    align-items: center;
+    margin-bottom: 0.35rem;
+    letter-spacing: 0.05em;
+  }
+  .lead-chapters > span::after {
+    content: "";
+    border-top: var(--rule);
+    flex: 1;
+  }
+  .lead-chapters a {
+    display: grid;
+    grid-template-columns: 1.8rem minmax(0, 1fr) auto;
+    gap: 0.5rem;
+    align-items: center;
+    min-height: 2.5rem;
+    padding: 0.3rem 0.45rem 0.3rem 0;
+    scroll-margin-block: 6rem;
+    background: linear-gradient(color-mix(in srgb, var(--copper) 8%, transparent) 0 0) left / 0 100% no-repeat;
+  }
+  .lead-chapters small {
+    font: 0.76rem var(--font-editorial-mono);
+    font-variant-numeric: tabular-nums;
+  }
+  .lead-chapters a span:first-of-type {
+    font: 500 1rem / 1.5 var(--font-editorial-display);
+    overflow-wrap: anywhere;
+    color: hsl(var(--foreground));
+  }
+  .lead-chapters a:is(:hover,:focus-visible) {
+    background-size: 100% 100%;
+  }
+  .lead-chapters a:focus-visible {
+    outline: 2px solid currentColor;
+  }
+  @media (pointer: coarse) {
+    .lead-chapters a { min-height: 44px; }
+  }
+  @media (prefers-reduced-motion: no-preference) {
+    html[data-motion="lively"] .lead-chapters a {
+      transition: background-size 380ms var(--ease-out-quart);
+    }
+  }
+</style>

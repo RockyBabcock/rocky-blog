@@ -50,7 +50,7 @@ function pairPhoto(incoming: Document, traverse: boolean, source?: Element): HTM
   for (const plate of current) unname(plate);
   if (isMotionDisabled() || document.documentElement.classList.contains('focus-mode')) return;
   // A saved article may appear in both the reading spread and the grid.
-  const origin = source?.closest('[data-shelf-card], [data-folio]');
+  const origin = source?.closest('[data-shelf-card], [data-folio], .note-side');
   const targets = Array.from(incoming.querySelectorAll<HTMLElement>(PHOTO_SELECTOR));
   for (const plate of current) {
     const key = plate.dataset.photoKey;
@@ -182,6 +182,12 @@ export function setupMorphTransitions(): void {
       }
       window.scrollTo({ top: destination.scrollY, left: destination.scrollX, behavior: 'instant' });
       destination = undefined;
+    } else if (location.hash) {
+      // Cross-page fragments should be in the incoming snapshot. Otherwise
+      // smooth scrolling can animate through an entire long article first.
+      document
+        .querySelector('article.prose :is(h2, h3, p[data-fold-target]):target')
+        ?.scrollIntoView({ block: 'start', behavior: 'instant' });
     }
     if (incomingPhoto && !visiblePlate(incomingPhoto)) unname(incomingPhoto);
     incomingPhoto = undefined;

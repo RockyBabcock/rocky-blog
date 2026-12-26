@@ -69,7 +69,9 @@ const leadCoverSelection = leadPost ? getCoverSelectionForKey(leadPost.slug) : n
             coverImage={leadCoverSelection.file}
             photoCredit={leadCoverSelection.entry}
             folioIndex={1}
-          />
+          >
+            <slot name="lead" />
+          </PostItemCard>
           {twinPosts.length > 0 && (
             <div class="writing-twin-grid">
               {twinPosts.map((post, idx) => {

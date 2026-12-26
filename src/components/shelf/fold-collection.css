@@ -1,0 +1,141 @@
+#passages {
+  scroll-margin-top: 5.25rem;
+  margin: -0.45rem 0 1.75rem;
+  border-bottom: var(--rule);
+}
+#passages h2 button {
+  display: flex;
+  gap: 0.75rem;
+  align-items: center;
+  text-align: start;
+  width: 100%;
+  padding: 0.35rem 0 1rem;
+  font: 600 clamp(1.24rem, 3cqi, 1.72rem) / 1.25 var(--font-editorial-display);
+}
+#passages :is(svg, small, a:is(:hover, :focus-visible), button:hover, .crease-toggle) {
+  color: var(--copper);
+}
+#passages svg {
+  fill: none;
+  flex-shrink: 0;
+}
+#passages small {
+  font: 0.76rem / 1.6 var(--font-body);
+  font-variant-numeric: tabular-nums;
+  display: block;
+}
+.crease-toggle {
+  position: relative;
+  flex: none;
+  margin-inline: auto 0.7rem;
+  width: 1rem;
+  height: 1px;
+  background: currentColor;
+}
+.crease-toggle::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: currentColor;
+  transform: rotate(90deg);
+}
+[aria-expanded="true"] .crease-toggle::after {
+  transform: none;
+}
+#passages-list > p {
+  font-size: 0.94rem;
+  padding-bottom: 1.15rem;
+  line-height: 1.75;
+}
+#passages-list input {
+  border-bottom: var(--rule);
+  width: min(100%, 25rem);
+  min-height: 44px;
+  margin-bottom: 1rem;
+  font-size: 1rem;
+  background: transparent;
+}
+.crease-sheet {
+  display: grid;
+  align-items: start;
+  grid-template-columns: 5fr 7fr;
+  gap: var(--space);
+  padding: 1.3rem 0;
+  border-top: var(--rule);
+}
+.crease-source {
+  display: grid;
+  grid-template-columns: min(32%, 8rem) 1fr;
+  gap: 1rem;
+  align-items: start;
+}
+.crease-source img {
+  width: 100%;
+  height: auto;
+  aspect-ratio: 6 / 5;
+  object-fit: cover;
+  clip-path: polygon(0 0, calc(100% - 14px) 0, 100% 14px, 100% 100%, 0 100%);
+}
+.crease-source h3 {
+  font: 600 clamp(1.08rem, 2cqi, 1.32rem) / 1.45 var(--font-editorial-display);
+  margin-top: 0.32rem;
+  text-wrap: pretty;
+}
+.crease-sheet ol {
+  border-left: var(--rule);
+  padding-left: var(--space);
+}
+.crease-sheet li + li {
+  margin-top: 0.45rem;
+  padding-top: 0.45rem;
+  border-top: 1px dashed hsl(var(--foreground) / 0.21);
+}
+.crease-sheet li a {
+  display: flex;
+  align-items: center;
+  min-height: 44px;
+  gap: 0.75rem;
+  font: clamp(1rem, 1.85cqi, 1.22rem) / 1.7 var(--font-editorial-display);
+  justify-content: space-between;
+  padding-right: 0.6rem;
+}
+.crease-sheet li [aria-hidden] {
+  color: var(--copper);
+}
+@container collection (width < 48rem) {
+  .crease-sheet {
+    grid-template-columns: 1fr;
+  }
+  .crease-source {
+    grid-template-columns: min(26%, 6rem) 1fr;
+    align-items: center;
+  }
+}
+@container collection (width < 25rem) {
+  #passages h2 button {
+    display: grid;
+    grid-template-columns: auto 1fr auto;
+    gap: 0.2rem 0.75rem;
+  }
+  #passages h2 small {
+    grid-column: 2;
+  }
+  #passages :is(svg, .crease-toggle) {
+    grid-row: 1 / 3;
+  }
+  .crease-toggle {
+    grid-column: 3;
+  }
+}
+@media (prefers-reduced-motion: no-preference) {
+  html:not(.motion-off, [data-motion="reduced"])
+    :is(.crease-toggle::after, .crease-sheet li [aria-hidden], .crease-source img) {
+    transition: transform 340ms var(--ease-out-quart);
+  }
+  html[data-motion="lively"] .crease-sheet li a:is(:hover, :focus-visible) [aria-hidden] {
+    transform: translate(4px, -3px);
+  }
+  html[data-motion="lively"] .crease-sheet:has(a:is(:hover, :focus-visible)) img {
+    transform: rotate(-2deg) translateY(-2px);
+  }
+}

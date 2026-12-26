@@ -114,6 +114,13 @@ export const uiStrings: UIStrings = {
   'search.dialogOpen': 'Open',
 
   // ── Code Block ──────────────────────────────────────────────
+  'folds.collection': 'My passages',
+  'folds.count': 'Marks · {count}',
+  'folds.how': 'How to mark a passage',
+  'folds.guide':
+    'Tap the corner beside a paragraph, then return here to read it in context. Each language has its own marks in this browser.',
+  'folds.search': 'Search marked passages',
+  'folds.noMatch': 'No matching passages.',
   'folds.short': 'Folds',
   'folds.title': 'Folded passages',
   'folds.hint': 'Use the corner beside a paragraph to find it here. Folds stay on this device.',
@@ -426,6 +433,9 @@ export const uiStrings: UIStrings = {
   'home.featuredSection': 'Featured',
   'home.featuredSubtitle': 'From page layout to writing tools',
   'home.subtitle': 'From a line of code to life beyond the screen.',
+  'home.leadChapters': 'Selected chapters',
+  'home.readFront': 'Read an essay',
+  'home.readBack': 'Behind the page',
   'home.editorsNote':
     'There are two ways to read a page. Follow the words, or turn it over and see how a line of Markdown became the page in front of you.',
   'home.yearArchive': 'Full archive for {year}',
@@ -497,7 +507,7 @@ export const uiStrings: UIStrings = {
 
   'shelf.kicker': 'YOUR LIBRARY',
   'shelf.title': 'Reading Shelf',
-  'shelf.subtitle': 'Bookmark articles to build your personal reading list. Everything stays private in this browser.',
+  'shelf.subtitle': 'Save a whole article or mark a single passage. Your reading history stays in this browser.',
   'shelf.countLabel': '{count} saved',
   'shelf.filterAll': 'All Saved',
   'shelf.filterToRead': 'To Read',
@@ -514,11 +524,11 @@ export const uiStrings: UIStrings = {
   'shelf.continueReading': 'Continue reading',
   'shelf.readAgain': 'Read again',
   'shelf.remove': 'Remove',
-  'shelf.clearAll': 'Clear shelf',
+  'shelf.clearAll': 'Clear saved articles',
   'shelf.clearConfirmTitle': 'Clear all saved articles from this browser?',
   'shelf.clearConfirmAction': 'Clear all',
   'shelf.clearCancel': 'Cancel',
-  'shelf.cleared': 'Reading Shelf cleared',
+  'shelf.cleared': 'Saved articles cleared',
   'shelf.loading': 'Loading your Reading Shelf...',
   'shelf.emptyTitle': 'No saved articles yet',
   'shelf.emptyHint': 'Use the bookmark beside an article to save it here.',

@@ -73,7 +73,11 @@ export default function RightRailWidgets({ locale, seriesList }: RightRailWidget
         {/* Reading Shelf */}
         <section className="rail-section" aria-label={t('shelf.railTitle')} data-rail-reading-shelf>
           <div className="rail-card-title">
-            <a href={shelfHref} className="hover:text-primary inline-flex items-center gap-1.5 transition-colors">
+            <a
+              href={shelfHref}
+              title={t('shelf.railOpenShelf')}
+              className="hover:text-primary inline-flex min-h-11 items-center gap-1.5 transition-colors"
+            >
               <Icon icon="ri:bookmark-3-line" className="text-primary size-4 shrink-0" aria-hidden="true" />
               <span>{t('shelf.railTitle')}</span>
               {isMounted && enrichedSaved.length > 0 && (
@@ -82,8 +86,11 @@ export default function RightRailWidgets({ locale, seriesList }: RightRailWidget
                 </span>
               )}
             </a>
-            <a href={shelfHref} className="text-muted-foreground hover:text-primary text-[11px] font-normal transition-colors">
-              {t('shelf.railOpenShelf')}
+            <a
+              href={`${shelfHref}#passages`}
+              className="text-foreground/80 hover:text-primary inline-flex min-h-11 items-center gap-1 text-xs font-normal transition-colors"
+            >
+              {t('folds.collection')} <span aria-hidden="true">↗</span>
             </a>
           </div>
 

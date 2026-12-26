@@ -8,6 +8,7 @@ import { Layout, TwoColumnLayout } from '@layouts/index';
 import { siteConfig } from '@lib/config/site';
 import { getSortedPosts } from '@lib/content';
 import { readingPlate } from '@lib/content/reading-plate';
+import { foldIndex } from '@lib/markdown/fold-index';
 import { defaultLocale, t } from '@/i18n';
 
 interface Props {
@@ -24,7 +25,8 @@ const catalog = await Promise.all(
     const sections = Object.fromEntries(
       headings.filter((heading) => heading.depth === 2 || heading.depth === 3).map((heading) => [heading.slug, heading.text]),
     );
-    return { ...plate, sections };
+    const folds = plate.protected || post.data.draft ? [] : foldIndex(post.rendered?.html);
+    return { ...plate, sections, folds };
   }),
 );
 const coverTitle = t(locale, 'shelf.title');
