@@ -1,0 +1,69 @@
+---
+import BrandMark from '@components/common/BrandMark';
+import { ridgeline } from '@lib/brand';
+import { Icon } from 'astro-icon/components';
+import { type Locale, t } from '@/i18n';
+import './reading-horizon.css';
+
+interface Props {
+  locale: Locale;
+}
+const { locale } = Astro.props;
+---
+
+<reading-horizon id="reading-horizon" data-pagefind-ignore
+  data-previous={t(locale, 'focus.prev')} data-next={t(locale, 'focus.next')}
+  data-chapters={t(locale, 'horizon.chapters')} data-passages={t(locale, 'horizon.passages')}>
+  <div class="article-end-colophon" aria-hidden="true">
+    <BrandMark variant="colophon-crest" className="text-primary/78" />
+  </div>
+  <section class="return-print" aria-labelledby="return-caption" hidden>
+    <div class="return-title">
+      <strong id="return-caption"></strong>
+      <span aria-hidden="true" class="return-count"></span>
+    </div>
+    <div class="return-landscape">
+      <div class="return-art" aria-hidden="true">
+        <div class="return-sun"><i></i></div>
+        <svg viewBox="0 0 540 104" preserveAspectRatio="none" fill="none" stroke="currentColor" stroke-width=".85" stroke-linejoin="round">
+          <defs>
+            <pattern id="summit-engraving" width="3.2" height="4" patternUnits="userSpaceOnUse" patternTransform="rotate(32)">
+              <path d="M0 0v4" stroke-width="1.2" stroke="currentColor" />
+            </pattern>
+          </defs>
+          <g opacity=".37">
+            <path d="M0 68l28-4 22-13 16 5 34-18 23 10 9-3 22 10 29-7 41 13m98-3 32-13 21 5 36-23 21 14 11-4 34 18 26-3 37 17" />
+            <path d="M51 63l29-7 20-18-6 13 7 4-5 5m288-3 27-30-7 21 8-6 16 16m4-17 12 7 14 5M37 38h26m5 0h9m60-13h26m3 0h45m-55 4h26m255-3h41m-28 4h11"/>
+          </g>
+          <path d={ridgeline.outline + 'V87H1Z'} stroke="none" fill="var(--summit-paper)" />
+          <path d="M266 6l8 8 6 14 6 5 10 17 20 12 16-7 8 3 19-16 14 9 9-1 13 9 13-7 26 9 10-1 21 10-65-6-33 7-68 6-24-16 5-10-14-18Z" stroke="none" fill="url(#summit-engraving)" opacity=".49"/>
+          <path d={ridgeline.outline} stroke-width="1.22" />
+          <path d={ridgeline.shadows} opacity=".85" />
+          <path d={ridgeline.foothills} opacity=".72" />
+          <path d="M13 83h56l31-5 44 8h35l19-3 58 2 22-2 47 3h61l61-7 48 5h33M86 87h39m73 3h33m-9 4h73m-15-4h74m-70 8h21m105-12h48" opacity=".5"/>
+        </svg>
+      </div>
+      <div class="return-rule" aria-hidden="true"></div>
+      <input type="range" aria-labelledby="return-caption" min="1" max="1" value="1" step="1" />
+    </div>
+    <div class="return-leaf">
+      <button type="button" aria-label={t(locale, 'horizon.previous')}><Icon name="ri:arrow-left-line" aria-hidden="true" /></button>
+      <a class="return-text">
+        <strong></strong>
+        <span class="return-excerpt"></span>
+        <span class="return-jump">{t(locale, 'horizon.return')} <Icon name="ri:arrow-right-up-line" aria-hidden="true" /></span>
+      </a>
+      <button type="button" aria-label={t(locale, 'horizon.next')}><Icon name="ri:arrow-right-line" aria-hidden="true" /></button>
+    </div>
+    <span class="sr-only" role="status"></span>
+  </section>
+</reading-horizon>
+
+<script>
+  import { bindHorizon } from './reading-horizon';
+  document.addEventListener('astro:page-load', () => {
+    const horizon = document.querySelector<HTMLElement>('reading-horizon');
+    const article = document.querySelector<HTMLElement>('article.prose');
+    if (horizon && article) bindHorizon(horizon, article);
+  });
+</script>

@@ -308,6 +308,12 @@ export const uiStrings = {
   'tag.viewTagPosts': '查看标签「{tag}」的 {count} 篇文章',
 
   // ── Table of Contents ───────────────────────────────────────
+  'toc.passages': '段落索引',
+  'horizon.chapters': '章节回望',
+  'horizon.passages': '段落回望',
+  'horizon.previous': '上一处',
+  'horizon.next': '下一处',
+  'horizon.return': '回到原文',
   'toc.title': '文章目录',
   'toc.sectionProgress': '本节阅读进度',
   'toc.expand': '展开目录',

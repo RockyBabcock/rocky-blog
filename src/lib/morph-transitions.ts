@@ -50,7 +50,7 @@ function pairPhoto(incoming: Document, traverse: boolean, source?: Element): HTM
   for (const plate of current) unname(plate);
   if (isMotionDisabled() || document.documentElement.classList.contains('focus-mode')) return;
   // A saved article may appear in both the reading spread and the grid.
-  const origin = source?.closest('[data-shelf-card], [data-folio], .note-side');
+  const origin = source?.closest('[data-shelf-card], [data-folio], .note-side, .post-pagination-card');
   const targets = Array.from(incoming.querySelectorAll<HTMLElement>(PHOTO_SELECTOR));
   for (const plate of current) {
     const key = plate.dataset.photoKey;

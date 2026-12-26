@@ -62,6 +62,7 @@ const locale = getLocaleFromUrl(Astro.url.pathname);
 </page-margins>
 
 <script>
+  import { readingStops, stopTitle } from '@lib/reading-landmarks';
   import { isEntryCompleted } from '@lib/reading-history';
   import { scrollProgressEnabled } from '@store/settings';
   import { $isReadingOpen, openModal } from '@store/modal';
@@ -127,7 +128,7 @@ const locale = getLocaleFromUrl(Astro.url.pathname);
         const rail = this;
         const cover = document.querySelector('.cover-hero');
         const body = post.querySelector('article.prose')!;
-        const headings = [...body.querySelectorAll<HTMLHeadingElement>('.custom-content > h2[id]')];
+        const headings = readingStops(body);
         const minutes = Number(post.dataset.minutes);
         let frame = 0;
         function update() {
@@ -147,7 +148,7 @@ const locale = getLocaleFromUrl(Astro.url.pathname);
           next.hidden = !heading;
           if (heading && next.hash !== '#' + encodeURIComponent(heading.id)) {
             next.href = '#' + encodeURIComponent(heading.id);
-            next.querySelector('strong')!.textContent = heading.textContent.trim();
+            next.querySelector('strong')!.textContent = stopTitle(heading);
           }
         }
         const schedule = () => {

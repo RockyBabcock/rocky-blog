@@ -1,0 +1,105 @@
+import { journalMotion } from '@lib/journal-motion';
+import { readingStops, stopPreview, stopTitle } from '@lib/reading-landmarks';
+
+const number = (value: number) => String(value).padStart(2, '0');
+
+export function bindHorizon(root: HTMLElement, article: HTMLElement) {
+  const stops = readingStops(article);
+  const print = root.querySelector('section');
+  if (!print?.hidden || stops.length < 2) return;
+
+  const range = print.querySelector('input');
+  const label = print.querySelector('#return-caption');
+  const count = print.querySelector('.return-count');
+  const jump = print.querySelector('a');
+  const title = jump?.querySelector('strong');
+  const excerpt = jump?.querySelector('.return-excerpt');
+  const [previous, next] = print.querySelectorAll('button');
+  const status = print.querySelector('[role="status"]');
+  if (!range || !label || !count || !jump || !title || !excerpt || !previous || !next || !status) return;
+
+  const passages = stops[0].tagName === 'P';
+  const last = stops.length - 1;
+  const motion = journalMotion();
+  const controller = new AbortController();
+  const { signal } = controller;
+  label.textContent = (passages ? root.dataset.passages : root.dataset.chapters) ?? '';
+  range.max = String(stops.length);
+  print.style.setProperty('--intervals', String(last));
+  print.classList.toggle('return-passages', passages);
+  let index = -1;
+
+  const select = (value: number, source: 'initial' | 'button' | 'range') => {
+    const target = Math.max(0, Math.min(last, value));
+    if (index === target) return;
+    const direction = Math.sign(target - index);
+    index = target;
+    const node = stops[index];
+    const fraction = index / last;
+    const caption = stopTitle(node);
+    const preview = stopPreview(node);
+    const folio = `${number(index + 1)} / ${number(stops.length)}`;
+    print.style.setProperty('--turn', String(fraction));
+    print.style.setProperty('--altitude', String(Math.sin(Math.PI * fraction)));
+    count.textContent = folio;
+    title.textContent = passages ? '' : caption;
+    // For diagrams or lists without a public excerpt, show the adjoining
+    // heading as context. Never read a widget's contents into the preview.
+    excerpt.textContent =
+      preview ||
+      (index < last
+        ? `${root.dataset.next} · ${stopTitle(stops[index + 1])}`
+        : `${root.dataset.previous} · ${stopTitle(stops[index - 1])}`);
+    excerpt.classList.toggle('return-context', !preview);
+    jump.href = `#${encodeURIComponent(node.id)}`;
+    range.value = String(index + 1);
+    range.setAttribute('aria-valuetext', `${folio} · ${caption}`);
+    previous.setAttribute('aria-disabled', String(index === 0));
+    next.setAttribute('aria-disabled', String(index === last));
+    if (source === 'button') status.textContent = `${folio} · ${passages ? preview : caption}`;
+    if (source === 'initial') return;
+    motion((full) =>
+      source === 'range'
+        ? []
+        : [
+            jump.animate(
+              { opacity: [0.38, 1], transform: [full ? `translateX(${direction * 10}px)` : 'none', 'none'] },
+              { duration: full ? 320 : 150, easing: 'ease-out' },
+            ),
+          ],
+    );
+  };
+  select(0, 'initial');
+  print.hidden = false;
+  range.addEventListener('input', () => select(range.valueAsNumber - 1, 'range'), { signal });
+  previous.addEventListener('click', () => select(index - 1, 'button'), { signal });
+  next.addEventListener('click', () => select(index + 1, 'button'), { signal });
+  let returnPoint: { from: string; to: string; top: number } | undefined;
+  jump.addEventListener(
+    'click',
+    (event) => {
+      if (event.button || event.ctrlKey || event.metaKey || event.shiftKey || event.altKey) return;
+      // Let ClientRouter register the fragment so Back stays in this document.
+      if (location.href !== jump.href) {
+        returnPoint = { from: location.href, to: jump.href, top: print.getBoundingClientRect().top };
+      }
+      stops[index].tabIndex = -1;
+    },
+    { signal },
+  );
+  window.addEventListener(
+    'hashchange',
+    (event) => {
+      if (!returnPoint || event.oldURL !== returnPoint.to) return;
+      const saved = returnPoint;
+      returnPoint = undefined;
+      if (event.newURL !== saved.from) return;
+      // A lazy diagram above the print may have resized since the jump.
+      const top = scrollY + print.getBoundingClientRect().top - saved.top;
+      window.scrollTo({ top, behavior: 'instant' });
+      jump.focus({ preventScroll: true });
+    },
+    { signal },
+  );
+  document.addEventListener('astro:before-swap', () => controller.abort(), { once: true });
+}

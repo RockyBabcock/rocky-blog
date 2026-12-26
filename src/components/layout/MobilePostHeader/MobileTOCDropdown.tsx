@@ -72,6 +72,7 @@ export function MobileTOCDropdown({
   const { t } = useTranslation();
   const outerToc = useTocContext();
   const motionDisabled = useMotionLevel() === 'reduced';
+  const title = t(headings[0]?.passage ? 'toc.passages' : 'toc.title');
   const chapter = chapterIndexOf(headings, outerToc.activeId);
   const [isOpen, setIsOpen] = useControlledState({
     value: passedOpen,
@@ -141,7 +142,7 @@ export function MobileTOCDropdown({
                 {...getFloatingProps()}
               >
                 <div className="flex items-center justify-between px-4 pt-3 pb-1.5 text-xs">
-                  <span className="text-foreground/85 font-semibold">{t('toc.title')}</span>
+                  <span className="text-foreground/85 font-semibold">{title}</span>
                   {chapter > 0 && (
                     <span className="text-muted-foreground tabular-nums">
                       {chapter} / {headings.length}
@@ -156,7 +157,7 @@ export function MobileTOCDropdown({
                     className={cn('toc-container toc-silk-container flex flex-col gap-1', {
                       'toc-no-numbering': !enableNumbering,
                     })}
-                    aria-label={t('toc.title')}
+                    aria-label={title}
                   >
                     <TocProvider value={toc}>
                       <TocGlide headings={headings} subscribeFrame={subscribeFrame} />

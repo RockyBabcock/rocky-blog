@@ -67,9 +67,15 @@ export function TableOfContents({
         'toc-container toc-silk-container toc-scroll-fade scrollbar-hidden flex h-full flex-col gap-1 overflow-x-hidden overflow-y-auto md:pb-3 md:pl-1',
         { 'toc-no-numbering': !enableNumbering },
       )}
-      aria-label={t('toc.title')}
+      aria-label={t(headings[0].passage ? 'toc.passages' : 'toc.title')}
       data-toc-scroller
     >
+      {headings[0].passage && (
+        <div className="passage-kicker">
+          <span className="sunrise-mark" aria-hidden="true" />
+          {t('toc.passages')}
+        </div>
+      )}
       <TocProvider value={toc}>
         <TocGlide headings={headings} subscribeFrame={subscribeFrame} />
         <HeadingList headings={headings} numbered={enableNumbering} />

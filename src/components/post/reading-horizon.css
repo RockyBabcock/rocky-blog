@@ -1,0 +1,266 @@
+reading-horizon {
+  display: block;
+  position: relative;
+  scroll-margin-top: 6rem;
+  container-type: inline-size;
+  --summit-paper: #faf8f2;
+}
+.dark reading-horizon {
+  --summit-paper: #192220;
+}
+reading-horizon:has(.return-print:not([hidden])) .article-end-colophon {
+  position: absolute;
+  inset: 1.55rem 0 auto;
+  margin: 0;
+  pointer-events: none;
+}
+.return-print {
+  --rule: color-mix(in srgb, currentColor 25%, transparent);
+  margin-block: 1.5rem 0.75rem;
+}
+.return-title {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  min-block-size: 2rem;
+  color: var(--ink-copper);
+}
+.return-title strong {
+  font: 600 1.05rem / 1.45 var(--font-editorial-display);
+}
+.return-count {
+  font: 500 0.8rem var(--font-editorial-mono);
+  font-variant-numeric: tabular-nums;
+  letter-spacing: 0.05em;
+}
+.return-landscape {
+  position: relative;
+  margin-top: 0.95rem;
+  padding-bottom: 1.5rem;
+  color: hsl(var(--primary));
+}
+.return-art {
+  position: relative;
+  overflow: clip;
+  height: clamp(5rem, 19cqi, 8.75rem);
+  pointer-events: none;
+}
+.return-art svg {
+  position: absolute;
+  inset: auto 0 0;
+  width: 100%;
+  height: 82%;
+  fill: none;
+}
+.return-sun {
+  position: absolute;
+  inset: 0;
+  transform: translate(calc((var(--turn) - 0.5) * 77%), calc(var(--altitude) * -24%));
+}
+.return-sun i {
+  position: absolute;
+  display: block;
+  top: 48%;
+  left: 50%;
+  width: clamp(1.3rem, 5.35cqi, 2.5rem);
+  aspect-ratio: 1;
+  transform: translate(-50%, -50%);
+  border-radius: 50%;
+  background: var(--sun, #cf875c);
+  box-shadow:
+    0 0 0 5px var(--summit-paper),
+    0 0 0 6px color-mix(in srgb, var(--ink-copper) 23%, transparent);
+}
+.return-rule {
+  position: absolute;
+  inset: auto 1.375rem 1.33rem;
+  height: 7px;
+  background:
+    linear-gradient(var(--ink-copper), var(--ink-copper)) left center / calc(100% * var(--turn)) 1px no-repeat,
+    linear-gradient(var(--rule), var(--rule)) center / 100% 1px no-repeat,
+    repeating-linear-gradient(90deg, currentColor 0 1px, transparent 1px calc(100% / var(--intervals)));
+  border-inline-end: 1px solid currentColor;
+}
+.return-landscape input {
+  appearance: none;
+  position: absolute;
+  inset: 0;
+  margin: 0;
+  width: 100%;
+  height: 100%;
+  cursor: ew-resize;
+  color: inherit;
+  background: none;
+  touch-action: pan-y pinch-zoom;
+}
+/* The hit area includes the whole engraving. The visible thumb sits on its baseline. */
+.return-landscape input::-webkit-slider-thumb {
+  appearance: none;
+  width: 44px;
+  height: 44px;
+  background: radial-gradient(
+    circle,
+    var(--ink-copper) 0 5px,
+    var(--summit-paper) 5.5px 8px,
+    var(--ink-copper) 8.5px 9px,
+    transparent 9.5px
+  );
+  transform: translateY(calc(clamp(5rem, 19cqi, 8.75rem) / 2 - 0.8rem));
+}
+.return-landscape input::-moz-range-thumb {
+  width: 44px;
+  height: 44px;
+  border: none;
+  background: radial-gradient(
+    circle,
+    var(--ink-copper) 0 5px,
+    var(--summit-paper) 5.5px 8px,
+    var(--ink-copper) 8.5px 9px,
+    transparent 9.5px
+  );
+  transform: translateY(calc(clamp(5rem, 19cqi, 8.75rem) / 2 - 0.8rem));
+}
+.return-landscape input::-moz-range-track {
+  background: transparent;
+}
+.return-print :is(input, button, a):focus-visible {
+  outline: 2px solid var(--ink-copper);
+  outline-offset: 2px;
+}
+.return-leaf {
+  display: grid;
+  grid-template-columns: 44px minmax(0, 1fr) 44px;
+  align-items: center;
+  gap: 1rem;
+  padding-top: 0.5rem;
+}
+.return-leaf button {
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  cursor: pointer;
+  border-block: 1px solid var(--rule);
+  color: hsl(var(--primary));
+}
+.return-leaf button[aria-disabled="true"] {
+  opacity: 0.38;
+  cursor: default;
+}
+.return-leaf button:not([aria-disabled="true"]):hover {
+  color: var(--ink-copper);
+  background: color-mix(in srgb, currentColor 6%, transparent);
+}
+.return-text {
+  display: block;
+  text-align: center;
+  overflow-wrap: anywhere;
+}
+.return-text strong,
+.return-excerpt {
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  overflow: hidden;
+  text-wrap: pretty;
+}
+.return-text strong {
+  font: 600 clamp(1.1rem, 3.4cqi, 1.43rem) / 1.45 var(--font-editorial-display);
+  align-content: end;
+  min-height: 2lh;
+}
+.return-passages .return-text strong {
+  display: none;
+}
+.return-excerpt {
+  font: 400 1rem / 1.72 var(--font-editorial-display);
+  color: hsl(var(--foreground) / 0.83);
+  min-height: 2lh;
+  margin-top: 0.45rem;
+}
+.return-excerpt.return-context {
+  font-style: italic;
+  color: hsl(var(--muted-foreground));
+}
+.return-passages .return-excerpt {
+  font-size: 1.12rem;
+  align-content: center;
+  -webkit-line-clamp: 3;
+  min-height: 3lh;
+}
+.return-jump {
+  display: inline-flex;
+  align-items: center;
+  color: var(--ink-copper);
+  font-size: 0.88rem;
+  min-height: 44px;
+  gap: 0.4rem;
+}
+.return-text:hover .return-jump {
+  text-decoration: underline;
+  text-underline-offset: 0.3em;
+}
+@container (width < 43rem) {
+  reading-horizon .article-end-colophon::before,
+  reading-horizon .article-end-colophon::after {
+    display: none;
+  }
+}
+@container (width < 32rem) {
+  .return-text strong {
+    font-size: 1rem;
+  }
+  .return-excerpt {
+    font-size: 0.95rem;
+    -webkit-line-clamp: 3;
+    min-height: 3lh;
+  }
+  .return-passages .return-excerpt {
+    margin-top: 0;
+    font-size: 1.03rem;
+  }
+
+  reading-horizon:has(.return-print:not([hidden])) .article-end-colophon {
+    position: static;
+    margin: 1.5rem 0 0;
+  }
+  .return-print {
+    margin-top: 0.4rem;
+  }
+  .return-leaf {
+    display: block;
+    position: relative;
+  }
+  .return-leaf button {
+    position: absolute;
+    bottom: 0;
+    inset-inline-start: 0;
+    z-index: 1;
+  }
+  .return-leaf button:last-child {
+    inset-inline: auto 0;
+  }
+  .return-jump {
+    margin-top: 0.5rem;
+    max-width: calc(100% - 96px);
+    vertical-align: bottom;
+  }
+}
+@media (prefers-reduced-motion: no-preference) {
+  html[data-motion="lively"] .return-sun {
+    transition: transform 0.48s var(--ease-out-quart);
+  }
+  html[data-motion="lively"] .return-landscape:active .return-sun {
+    transition-duration: 90ms;
+  }
+}
+@media (forced-colors: active) {
+  .return-landscape input {
+    appearance: auto;
+    height: 44px;
+    top: auto;
+  }
+  .return-rule {
+    display: none;
+  }
+}

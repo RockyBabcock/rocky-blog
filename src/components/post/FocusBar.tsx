@@ -3,9 +3,10 @@ import { useTranslation } from '@hooks/useTranslation';
 import { ridgeline } from '@lib/brand';
 import { getScrollBehavior } from '@lib/motion-level';
 import { calculateScrollProgress } from '@lib/reading-history';
+import { readingStops, stopTitle } from '@lib/reading-landmarks';
 import { exitFocusMode } from '@store/focus-mode';
 import { toggleSettings } from '@store/modal';
-import { useEffect, useLayoutEffect, useRef, useState } from 'react';
+import { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
 
 const number = (value: number) => String(value).padStart(2, '0');
 
@@ -24,10 +25,7 @@ export function FocusBar({ locale }: { locale: string }) {
   useLayoutEffect(() => {
     const article = surface?.querySelector('article.prose');
     if (!article) return;
-    const chapters =
-      surface?.dataset.postEncrypted === 'true'
-        ? []
-        : Array.from(article.querySelectorAll<HTMLElement>(':scope > .custom-content > h2[id]'));
+    const chapters = readingStops(article);
     setSections(chapters);
     let frame = 0;
     const update = () => {
@@ -90,7 +88,9 @@ export function FocusBar({ locale }: { locale: string }) {
     setPreview(calculateScrollProgress(offset, window.scrollY + article.getBoundingClientRect().bottom, window.innerHeight));
   };
   const position = (preview ?? percent) / 100;
-  const current = sections[index]?.textContent?.trim() || surface?.dataset.postTitle;
+  const labels = useMemo(() => sections.map(stopTitle), [sections]);
+  const current = labels[index] || surface?.dataset.postTitle;
+  const indexTitle = t(sections[0]?.tagName === 'P' ? 'toc.passages' : 'toc.title');
   return (
     <nav data-focus-bar ref={bar} aria-label={t('focus.active')}>
       <div className="focus-line">
@@ -103,19 +103,17 @@ export function FocusBar({ locale }: { locale: string }) {
               aria-expanded={open}
               aria-controls="focus-index"
               onClick={() => setOpen(!open)}
-              title={t('toc.title')}
+              title={indexTitle}
             >
               <span className="sunrise-mark" aria-hidden="true" />
-              <small aria-hidden="true">
-                {index < 0 ? t('toc.title') : `${number(index + 1)} / ${number(sections.length)}`}
-              </small>
+              <small aria-hidden="true">{index < 0 ? indexTitle : `${number(index + 1)} / ${number(sections.length)}`}</small>
               <span className="focus-current">{current}</span>
               <Icon icon="ri:arrow-down-s-line" aria-hidden="true" />
-              <span className="sr-only">{t('toc.title')}</span>
+              <span className="sr-only">{indexTitle}</span>
             </button>
             <div id="focus-index" hidden={!open}>
               <div className="focus-horizon">
-                <strong>{t('toc.title')}</strong>
+                <strong>{indexTitle}</strong>
                 <svg
                   viewBox="0 -18 540 104"
                   aria-hidden="true"
@@ -148,7 +146,7 @@ export function FocusBar({ locale }: { locale: string }) {
                       onClick={() => go(i)}
                     >
                       <small>{number(i + 1)}</small>
-                      {heading.textContent?.trim()}
+                      {labels[i]}
                     </button>
                   </li>
                 ))}

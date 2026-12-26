@@ -309,6 +309,12 @@ export const uiStrings: UIStrings = {
   'tag.viewTagPosts': '「{tag}」のタグの付いた投稿を{count}件表示',
 
   // ── 目次のコンテンツ ───────────────────────────────────────
+  'toc.passages': '段落一覧',
+  'horizon.chapters': '章を振り返る',
+  'horizon.passages': '段落を振り返る',
+  'horizon.previous': '前の位置',
+  'horizon.next': '次の位置',
+  'horizon.return': '本文に戻る',
   'toc.title': '目次',
   'toc.sectionProgress': 'この節の読書進捗',
   'toc.expand': '目次のコンテンツを展開',

@@ -11,6 +11,7 @@ export interface Heading {
   level: number;
   children: Heading[];
   parent?: Heading;
+  passage?: boolean;
 }
 
 /** Data the heading observer reports for the heading currently under the offset line */

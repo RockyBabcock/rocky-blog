@@ -8,6 +8,7 @@ import FocusModeToggle from '@components/post/FocusModeToggle';
 import ParagraphFolds from '@components/post/ParagraphFolds.astro';
 import PostPagination from '@components/post/PostPagination.astro';
 import PostShareActions from '@components/post/PostShareActions';
+import ReadingHorizon from '@components/post/ReadingHorizon.astro';
 import SaveArticleButton from '@components/post/SaveArticleButton';
 import SearchTrail from '@components/post/SearchTrail.astro';
 import SeriesContextBanner from '@components/post/SeriesContextBanner.astro';
@@ -355,10 +356,12 @@ const readingLabel = t(locale, 'post.readingTime', { time: readMinutes });
             )}
           </footer>
         )}
-        <div class="article-end-colophon" aria-hidden="true">
-          <BrandMark variant="colophon-crest" className="text-primary/78" />
-        </div>
-        <PostPagination prevPost={prevPost} nextPost={nextPost} locale={locale} />
+        {!isEncryptedPost && !post.data.draft ? <ReadingHorizon locale={locale} /> : (
+          <div class="article-end-colophon" aria-hidden="true">
+            <BrandMark variant="colophon-crest" className="text-primary/78" />
+          </div>
+        )}
+        <PostPagination prevPost={adjacent.prevPost} nextPost={adjacent.nextPost} locale={locale} />
       </div>
     </div>
   </TwoColumnLayout>

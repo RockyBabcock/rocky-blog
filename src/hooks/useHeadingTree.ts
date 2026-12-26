@@ -10,11 +10,9 @@
  * ```
  */
 
+import { headingSelector, shortPassages, stopTitle } from '@lib/reading-landmarks';
 import { buildHeadingTree, type Heading } from '@lib/toc';
 import { useEffect, useState } from 'react';
-
-/** Every heading level inside the article */
-const HEADING_SELECTOR = 'h1, h2, h3, h4, h5, h6';
 
 /** Slug fallback for headings the markdown pipeline left without an id */
 function fallbackId(text: string, index: number): string {
@@ -42,9 +40,17 @@ export function useHeadingTree(): Heading[] {
         return;
       }
 
-      const elements = Array.from(article.querySelectorAll<HTMLElement>(HEADING_SELECTOR));
+      const elements = Array.from(article.querySelectorAll<HTMLElement>(headingSelector));
       if (elements.length === 0) {
-        setHeadings([]);
+        setHeadings(
+          shortPassages(article).map((node) => ({
+            id: node.id,
+            text: stopTitle(node),
+            level: 2,
+            passage: true,
+            children: [],
+          })),
+        );
         return;
       }
 

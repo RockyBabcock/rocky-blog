@@ -310,6 +310,12 @@ export const uiStrings: UIStrings = {
   'tag.viewTagPosts': 'Voir les {count} articles étiquetés « {tag} »',
 
   // ── Table of Contents ───────────────────────────────────────
+  'toc.passages': 'Paragraphes',
+  'horizon.chapters': 'Revoir un chapitre',
+  'horizon.passages': 'Revoir un passage',
+  'horizon.previous': 'Point précédent',
+  'horizon.next': 'Point suivant',
+  'horizon.return': 'Revenir au texte',
   'toc.title': 'Sommaire',
   'toc.sectionProgress': 'Progression de la section',
   'toc.expand': 'Afficher le sommaire',

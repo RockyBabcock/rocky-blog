@@ -159,6 +159,7 @@ html.focus-mode [data-reading-surface] {
   padding: 0.25rem 0.6rem 0.7rem 0;
 }
 #focus-index .focus-horizon svg {
+  fill: none;
   flex: none;
   width: 53%;
   color: hsl(var(--primary));

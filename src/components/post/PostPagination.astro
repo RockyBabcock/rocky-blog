@@ -1,48 +1,51 @@
 ---
-/**
- * PostPagination - 文章末尾的上一篇/下一篇翻页卡片（同一系列内）。读完正文时就在手边，纯静态渲染。
- */
-import { Routes } from '@constants/router';
-import { routeBuilder } from '@lib/route';
+import { readingPlate } from '@lib/content/reading-plate';
 import { Icon } from 'astro-icon/components';
-import { type Locale, localizedPath, t } from '@/i18n';
-import type { PostRef } from '@/types/blog';
+import { type Locale, t } from '@/i18n';
+import type { BlogPost } from '@/types/blog';
 
 interface Props {
-  prevPost: PostRef | null;
-  nextPost: PostRef | null;
+  prevPost?: BlogPost | null;
+  nextPost?: BlogPost | null;
   locale: Locale;
 }
 
 const { prevPost, nextPost, locale } = Astro.props;
-const href = (post: PostRef) => localizedPath(routeBuilder(Routes.Post, post), locale);
+const entries = await Promise.all(
+  (
+    [
+      ['prev', prevPost],
+      ['next', nextPost],
+    ] as const
+  ).map(async ([dir, post]) => {
+    if (!post || post.data.draft) return null;
+    return { dir, plate: await readingPlate(post, locale) };
+  }),
+);
 ---
-
-{
-  (prevPost || nextPost) && (
-    <nav class="post-pagination" aria-label={`${t(locale, 'post.prevPost')} / ${t(locale, 'post.nextPost')}`}>
-      {prevPost ? (
-        <a href={href(prevPost)} class="post-pagination-card" data-dir="prev" rel="prev">
-          <span class="post-pagination-label">
-            <Icon name="ri:arrow-left-s-line" class="post-pagination-arrow" />
-            {t(locale, 'post.prevPost')}
+{entries.some(Boolean) && (
+  <nav class="post-pagination" aria-label={`${t(locale, 'post.prevPost')} / ${t(locale, 'post.nextPost')}`}>
+    {entries.map(entry=>entry && (
+      <div class="post-leaf" data-dir={entry.dir}>
+        <a class="post-pagination-card" href={entry.plate.url} rel={entry.dir} data-dir={entry.dir}>
+          <span class="leaf-print" data-photo-key={entry.plate.slug}>
+            <img src={entry.plate.thumb} alt="" width="160" height="112" loading="lazy" decoding="async" />
           </span>
-          <span class="post-pagination-title">{prevPost.title}</span>
-        </a>
-      ) : (
-        <span aria-hidden="true" />
-      )}
-      {nextPost ? (
-        <a href={href(nextPost)} class="post-pagination-card" data-dir="next" rel="next">
-          <span class="post-pagination-label">
-            {t(locale, 'post.nextPost')}
-            <Icon name="ri:arrow-right-s-line" class="post-pagination-arrow" />
+          <span class="leaf-body">
+            <span class="post-pagination-label">
+              <Icon name={entry.dir==='prev'?'ri:arrow-left-line':'ri:arrow-right-line'} aria-hidden="true" />
+              {t(locale, entry.dir==='prev'?'post.prevPost':'post.nextPost')}
+            </span>
+            <span class="post-pagination-title">{entry.plate.title}</span>
+            <span class="leaf-time">{entry.plate.readingTime}</span>
           </span>
-          <span class="post-pagination-title">{nextPost.title}</span>
         </a>
-      ) : (
-        <span aria-hidden="true" />
-      )}
-    </nav>
-  )
-}
+        {entry.plate.photographer && entry.plate.source && (
+          <a class="leaf-source" href={entry.plate.source} target="_blank" rel="noopener noreferrer">
+            <span>Plate</span> {entry.plate.photographer} ↗
+          </a>
+        )}
+      </div>
+    ))}
+  </nav>
+)}
