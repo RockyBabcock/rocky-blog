@@ -209,6 +209,7 @@ html:is([data-motion="reduced"], .motion-off) #site-header .nav-external-arrow {
 
   #site-header.-translate-y-full {
     translate: 0 calc(-100% - 1.5rem);
+    transition-timing-function: var(--ease-header-hide);
   }
 
   /*

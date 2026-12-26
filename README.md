@@ -59,6 +59,7 @@ Rocky Blog 是一个以内容阅读与发现为中心的静态个人博客，文
 - [篇内阅读](docs/PHASE-05-DISCOVERY.md#phase-053) 支持点封面翻看同组选文的摄影。按 `Shift+F` 打开专注阅读，在山脉目录中选章。依次点代码的首尾行号即可复制选段。
 - [段落折角](docs/PHASE-06-READING.md) 留下想再读的句子。轻点段落右侧的折角，从文章工具栏、文末或专注栏回看，复制引用时会附上原文链接。
 - [折角集](docs/PHASE-07-RETURN.md) 把不同文章的折角汇到[阅读架](https://imrocky.cv/shelf/#passages)，点短句即可回到原段。卷首语可以选读随笔或技术文章，最新长文支持按章进入。
+- [翻阅首页](docs/PHASE-07-RETURN.md#prints) 时，左右拖动封面可预览下一张照片，拖回原位即取消。点周刊的纸角可翻期，点封面可读本期。
 - **Personal Reading Shelf（个人阅读书架）：** 收藏文章，按待读 / 阅读中 / 已完成筛选，支持搜索、排序和网格 / 列表视图；分类和归档列表也支持集合内搜索 / 排序；数据仅保存在本地浏览器。
 - **Markdown：** GFM、Shiki 代码高亮、KaTeX、Mermaid、Infographic，以及 Shoka 风格容器、标签页、折叠、注音和文本效果。
 - **内容保护：** 整篇或局部 AES-256-GCM 静态加密；这不是服务端访问控制，详见[安全说明](./docs/PRODUCT-SCOPE.md)。

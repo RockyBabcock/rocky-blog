@@ -31,7 +31,8 @@ test.beforeEach(async ({ page }) => {
       if (target instanceof HTMLElement) {
         if (target.closest('astro-island[component-url*="FloatingGroup"]')) scope = 'toolbar';
         if (target.closest('[role="dialog"].origin-bottom-right')) scope = 'settings';
-        if (target.matches('.search-dialog, .z-54, .z-55')) scope = 'search';
+        if (target.matches('[data-search-dialog]')) scope = 'search';
+        if (target.matches('.finder-backdrop')) scope = 'backdrop';
         if (target.closest('.nav-popover')) scope = 'popover';
       }
       const before = target && scope ? getComputedStyle(target) : null;
@@ -76,10 +77,25 @@ test('search layers and settings keep their completed appearance across repeated
     await page.locator('button[aria-label="搜索"][title]:visible').first().click();
     const search = page.getByRole('dialog', { name: '搜索文章', exact: true });
     await expect(search).toBeVisible();
-    await stableHandoffs(page, 'search', 3);
+    // Both layers fade. Motion can drive the vertical spring outside WAAPI.
+    const backdrop = page.locator('.finder-backdrop');
+    await stableHandoffs(page, 'backdrop', 1);
+    await stableHandoffs(page, 'search', 1);
+    await expect(backdrop).toHaveCSS('opacity', '1');
+    await expect(search).toHaveCSS('opacity', '1');
+    await expect
+      .poll(() =>
+        search.evaluate((node) => {
+          const transform = getComputedStyle(node).transform;
+          return transform === 'none' ? 0 : Math.abs(new DOMMatrixReadOnly(transform).m42);
+        }),
+      )
+      .toBeLessThan(0.1);
     await page.keyboard.press('Escape');
     await expect(search).toHaveCount(0);
-    await stableHandoffs(page, 'search', 3);
+    await expect(backdrop).toHaveCount(0);
+    await stableHandoffs(page, 'backdrop', 1);
+    await stableHandoffs(page, 'search', 1);
 
     await page.evaluate(() => {
       window.motionHandoffs = [];

@@ -120,8 +120,12 @@ try {
       await expect(page.locator('body')).toHaveAttribute('data-swipe-ended', 'yes');
       await expect(source).toHaveAttribute('data-plate-id', 'matterhorn-alpenglow-clouds');
       await expect.poll(() => page.evaluate(() => window.scrollY)).toBeGreaterThan(0);
+      await expect(shelf).not.toBeInViewport();
+      await expect(toolbar).not.toBeInViewport();
       await page.evaluate(() => window.scrollTo({ top: 0, behavior: 'instant' }));
       await expect(menu).toBeInViewport();
+      await expect(shelf).toBeInViewport();
+      await expect(toolbar).toBeInViewport();
       await menu.tap();
       await expect(page.locator('#mobile-drawer')).toBeInViewport();
       await swipe(page, 235, 220, -190);
@@ -182,7 +186,10 @@ try {
       await expect(page.locator('.confirm-history')).toBeVisible();
       await page.keyboard.press('Escape');
       await page.goBack();
-      await expect(source).toContainText('Sam Ferrara');
+      // Restore only this history entry. The article above keeps its own photograph.
+      await expect(source).toContainText('Caleb White');
+      await expect(page.locator('#banner-box img:not(.plate-inactive)')).toHaveAttribute('src', /glacier-night-sky/);
+      await expect(page.locator('[data-frame="2"]')).toHaveAttribute('aria-pressed', 'true');
     }
     await menu.click();
     await page.locator('.journal-index a[href="#home-topics-heading"]').click();

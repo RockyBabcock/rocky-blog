@@ -59,6 +59,7 @@ This is the historical release baseline recorded in [Project Status](./PROJECT-S
 - [Reading an article](./PHASE-05-DISCOVERY.md#phase-053) starts with a gallery of covers from related stories. Press `Shift+F` to browse chapters in focus mode. Select two line numbers to copy a passage of code.
 - [Fold a passage](./PHASE-06-READING.md) using the corner beside a paragraph. Revisit marked paragraphs from the toolbar, the end of the article or focus mode. Copy a quote with its source link. Marks stay on your device.
 - [My passages](./PHASE-07-RETURN.md) brings marked paragraphs together on the [reading shelf](https://imrocky.cv/en/shelf/#passages). Follow a short excerpt back to its source. The editor’s note pairs an essay with a technical article, and long lead stories offer chapter links.
+- [Browse the cover](./PHASE-07-RETURN.md#prints) by dragging sideways. Drag back to cancel. Turn a weekly edition by its folded corner or open the issue by pressing its photograph.
 - **Personal Reading Shelf:** save posts locally, filter by To Read / In Progress / Completed, search and sort saved items, and switch between grid and list views. Category and archive lists also support in-collection search and sorting.
 - **Markdown:** GFM, Shiki, KaTeX, Mermaid, Infographic, and Shoka-style containers, tabs, collapsible sections, ruby annotations, and text effects.
 - **Protected content:** build-time AES-256-GCM encryption for full posts or selected blocks. This is not server-side access control; see [security boundaries](./PRODUCT-SCOPE.md).

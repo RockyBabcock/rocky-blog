@@ -193,16 +193,16 @@ test('reduced motion search modal and mobile drawer stay visible and dismiss nor
   const search = page.locator('button[aria-label="搜索"][title]:visible').first();
   await expect(search).toBeVisible();
   await search.click();
-  await expect(page.locator('.search-dialog')).toBeVisible();
+  await expect(page.locator('[data-search-dialog]')).toBeVisible();
   const dialog = page.getByRole('dialog', { name: '搜索文章', exact: true });
   await expect(dialog).toBeVisible();
-  await expect(dialog.locator('.pf-searchbox-input')).toBeVisible();
-  await expect(dialog.locator('.pf-searchbox-input')).toBeFocused();
+  await expect(dialog.locator('[data-search-input]')).toBeVisible();
+  await expect(dialog.locator('[data-search-input]')).toBeFocused();
   await page.keyboard.press('Escape');
-  await expect(page.locator('.search-dialog')).toBeHidden();
+  await expect(page.locator('[data-search-dialog]')).toBeHidden();
   await search.click();
-  await page.locator('.search-dialog').getByRole('button', { name: '关闭', exact: true }).click();
-  await expect(page.locator('.search-dialog')).toBeHidden();
+  await page.locator('[data-search-dialog]').getByRole('button', { name: '关闭', exact: true }).click();
+  await expect(page.locator('[data-search-dialog]')).toBeHidden();
 });
 
 test('real scroll buttons use instant scrolling under reduced motion', async ({ page }) => {
@@ -218,7 +218,10 @@ test('real scroll buttons use instant scrolling under reduced motion', async ({ 
   await activateToolbarButton(page, page.getByRole('button', { name: '滚到底部', exact: true }));
   await expect(page.locator('html')).toHaveAttribute('data-scroll-behavior-requested', 'instant');
   expect(await page.evaluate(() => window.scrollY)).toBeGreaterThan(0);
-  await activateToolbarButton(page, page.getByRole('button', { name: '回到顶部', exact: true }));
+  await activateToolbarButton(
+    page,
+    page.locator('[data-floating-tools]').getByRole('button', { name: '回到顶部', exact: true }),
+  );
   await expect(page.locator('html')).toHaveAttribute('data-scroll-behavior-requested', 'instant');
   expect(await page.evaluate(() => window.scrollY)).toBe(0);
 });
@@ -226,23 +229,29 @@ test('real scroll buttons use instant scrolling under reduced motion', async ({ 
 test('404 presents a stable visible shape without running decoration', async ({ page }) => {
   await page.emulateMedia({ reducedMotion: 'reduce' });
   await gotoReady(page, '/404');
-  await expect(page.locator('.cat-404')).toBeVisible();
+  const ring = page.locator('[data-not-found] .editorial-404-ring');
+  await expect(ring).toBeVisible();
+  await expect(ring).toHaveText('404');
   await expect(page.locator('[data-nf-link="home"]')).toBeVisible();
-  const state = await page.locator('.cat-404-container').evaluate((container) => {
-    const outline = container.querySelector('.digit-0-outline');
-    const features = container.querySelector('.face-features');
-    if (!outline || !features) throw new Error('404 shape elements are missing');
-    return {
-      animations: container.getAnimations({ subtree: true }).filter((animation) => animation.playState === 'running').length,
-      shape: getComputedStyle(outline).rx,
-      features: getComputedStyle(features).opacity,
-    };
-  });
+  const geometry = () =>
+    ring.evaluate((node) => {
+      const outline = getComputedStyle(node, '::before');
+      return {
+        animations: node.getAnimations({ subtree: true }).filter((animation) => animation.playState === 'running').length,
+        width: node.clientWidth,
+        height: node.clientHeight,
+        outline: outline.borderStyle,
+        radius: Number.parseFloat(outline.borderRadius),
+      };
+    });
+  const state = await geometry();
   expect(state.animations).toBe(0);
-  expect(state.features).toBe('0');
-  expect(state.shape).toBe('35px');
+  expect(state.width).toBeGreaterThan(0);
+  expect(state.width).toBe(state.height);
+  expect(state.outline).toBe('dashed');
+  expect(state.radius).toBeGreaterThanOrEqual(state.width / 2);
   await page.waitForTimeout(200);
-  expect(await page.locator('.digit-0-outline').evaluate((element) => getComputedStyle(element).rx)).toBe(state.shape);
+  expect(await geometry()).toEqual(state);
 });
 
 test('reduced-motion spoiler fallback supports pointer and keyboard without loading a canvas', async ({ page }) => {
@@ -434,7 +443,12 @@ for (const preference of ['system', 'site']) {
 }
 
 test('switching to reduced motion before a new spoiler renders cannot leak a canvas or window listeners', async ({ page }) => {
-  await gotoReady(page);
+  // Count every window listener in isolation. The homepage also hydrates
+  // scroll and resize handlers while the dynamic spoiler module loads.
+  await page.route('**/spoiler-fixture', (route) =>
+    route.fulfill({ contentType: 'text/html', body: '<!doctype html><html data-motion="lively"><body></body></html>' }),
+  );
+  await page.goto('/spoiler-fixture');
   const before = await page.locator('canvas').count();
   await page.evaluate(async () => {
     const url = '/src/lib/spoiler-enhancer.ts';
@@ -515,9 +529,10 @@ test('reduced motion remains operable with simulated slow CPU', async ({ page, c
     await page.getByRole('button', { name: '关闭设置面板', exact: true }).click();
     const search = page.locator('button[aria-label="搜索"][title]:visible').first();
     await search.click();
-    await expect(page.locator('.search-dialog')).toBeVisible();
+    await expect(page.locator('[data-search-dialog]')).toBeVisible();
+    await expect(page.locator('[data-search-input]')).toBeFocused();
     await page.keyboard.press('Escape');
-    await expect(page.locator('.search-dialog')).toBeHidden();
+    await expect(page.locator('[data-search-dialog]')).toBeHidden();
   } finally {
     if (!page.isClosed()) {
       await session.send('Emulation.setCPUThrottlingRate', { rate: 1 });

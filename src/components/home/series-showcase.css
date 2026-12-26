@@ -9,6 +9,7 @@
   min-height: 22rem;
   flex: none;
   isolation: isolate;
+  overflow: clip;
   background: #132d29;
 }
 .issue-print,
@@ -271,5 +272,122 @@
   }
   .issue-contents nav {
     gap: 0 0.8rem;
+  }
+}
+
+/* The paper and its shadow travel together. A separate wash falls on the print below. */
+
+.issue-print {
+  backface-visibility: hidden;
+}
+.paper-sheen,
+.paper-shade {
+  position: absolute;
+  pointer-events: none;
+  opacity: 0;
+  inset: 0;
+}
+.paper-sheen {
+  z-index: 3;
+  background: linear-gradient(90deg, transparent 21%, #fff3cc17 40%, #fff4d88f 53%, #f1c28b26 62%, transparent 79%);
+}
+.paper-shade {
+  background: linear-gradient(90deg, transparent, #061413ee, transparent);
+}
+.issue-picker .issue-numbers button {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 4.75rem;
+  gap: 0.5rem;
+  height: 54px;
+}
+.issue-numbers img {
+  width: 2rem;
+  height: 2.4rem;
+  object-fit: cover;
+  opacity: 0.74;
+}
+.issue-numbers [aria-pressed="true"] img {
+  opacity: 1;
+  outline: 1px solid var(--gold);
+}
+.issue-prints .issue-corner {
+  --fold: #f6e7cf;
+  white-space: nowrap;
+  position: absolute;
+  inset: auto auto 0 0;
+  z-index: 5;
+  display: flex;
+  align-items: center;
+  height: 3rem;
+  gap: 0.3rem;
+  padding: 0 1.85rem 0 0.65rem;
+  font: italic 600 1.12rem var(--font-editorial-serif);
+  cursor: pointer;
+  color: #243e36;
+  background: linear-gradient(60deg, var(--fold) 72%, #c5ae8f 81%, #fff7e5 85%);
+  clip-path: polygon(0 0, calc(100% - 1.65rem) 0, 100% 100%, 0 100%);
+}
+.issue-corner:is([hidden], :disabled) {
+  visibility: hidden;
+}
+.issue-corner:focus-visible {
+  outline: 2px solid currentColor;
+  outline-offset: -5px;
+}
+
+.issue-corner::before {
+  content: "";
+  position: absolute;
+  inset: 0 0 0 auto;
+  width: 1.65rem;
+  background: linear-gradient(245deg, #f7f5e8, #c1a588);
+  clip-path: polygon(0 0, 100% 100%, 0 80%);
+}
+@media (max-width: 480px) {
+  .issue-picker .issue-numbers button {
+    width: 3rem;
+    height: 48px;
+    gap: 0.27rem;
+    font-size: 0.78rem;
+  }
+  .issue-numbers img {
+    width: 1.2rem;
+    height: 1.65rem;
+  }
+  .issue-prints .issue-corner {
+    height: 44px;
+    font-size: 1rem;
+    padding-left: 0.38rem;
+    gap: 0.1rem;
+  }
+}
+@media (max-width: 359px) {
+  .issue-picker .issue-numbers button {
+    width: 44px;
+  }
+  .issue-numbers img {
+    display: none;
+  }
+}
+@media (prefers-reduced-motion: no-preference) {
+  html[data-motion="lively"] :is(.issue-corner, .issue-corner svg, .issue-numbers img) {
+    transition:
+      transform 360ms var(--ease-out-quart),
+      opacity 250ms ease;
+  }
+  html[data-motion="lively"] .issue-corner {
+    transform-origin: bottom left;
+  }
+  html[data-motion="lively"] .issue-corner:is(:hover, :focus-visible) {
+    transform: perspective(450px) rotateX(-12deg) scale(1.065);
+  }
+  html[data-motion="lively"] .issue-corner:is(:hover, :focus-visible) svg {
+    transform: translateX(-2px);
+  }
+  html[data-motion="lively"] .issue-numbers button:is(:hover, :focus-visible) img {
+    transform: translateY(-2px);
+    opacity: 1;
   }
 }

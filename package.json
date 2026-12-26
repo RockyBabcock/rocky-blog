@@ -54,6 +54,7 @@
     "test:continuity:browser": "node tests/site/continuity.browser.mjs",
     "test:immersion:browser": "node tests/site/immersion.browser.mjs",
     "test:folds:browser": "node tests/site/folds.browser.mjs",
+    "test:prints:browser": "node tests/site/print-motion.browser.mjs",
     "test:search:browser": "node tests/search/portal.browser.mjs"
   },
   "dependencies": {

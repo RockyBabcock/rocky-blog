@@ -60,8 +60,13 @@ test('native system preference changes settle active expand and collapse animati
   const content = details.locator('.collapse-content');
   for (const open of [true, false]) {
     await page.emulateMedia({ reducedMotion: 'no-preference' });
-    await details.locator('summary').click();
-    expect(await content.evaluate((element) => element.getAnimations().length)).toBeGreaterThan(0);
+    // Sample in the same task as activation. A mobile input round-trip can
+    // exceed the entire 250ms animation, especially on a busy build worker.
+    const started = await details.evaluate((node) => {
+      node.querySelector('summary')?.click();
+      return node.getAnimations({ subtree: true }).length;
+    });
+    expect(started).toBeGreaterThan(0);
     await page.emulateMedia({ reducedMotion: 'reduce' });
     await page.evaluate(
       () =>

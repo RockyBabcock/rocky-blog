@@ -398,3 +398,20 @@
     color: hsl(var(--primary));
   }
 }
+
+/* Reuse the masthead's scroll direction. Keep active tools and keyboard focus on screen. */
+@media (max-width: 992px) {
+  body:has(.home-margins) [data-floating-tools] > button {
+    min-height: 44px;
+    min-width: 44px;
+  }
+  body:has(.home-margins):has(#site-header.-translate-y-full)
+    :is(.home-margins .margin-reading, [data-floating-tools]):not(:has(:focus-visible, [aria-expanded="true"])) {
+    translate: 0 calc(100% + 2rem + env(safe-area-inset-bottom));
+  }
+}
+@media (max-width: 992px) and (prefers-reduced-motion: no-preference) {
+  html[data-motion="lively"] body:has(.home-margins) :is(.home-margins .margin-reading, [data-floating-tools]) {
+    transition: translate 290ms var(--ease-out-quart);
+  }
+}

@@ -88,11 +88,11 @@ for (const reduceBeforeLoad of [true, false]) {
     const imageHeld = new Promise<void>((resolve) => {
       releaseImage = resolve;
     });
-    // The cover draws optimized variants of site_header_* (/_image in dev, /_astro in builds) inside a <picture>.
+    // Hold the opening photograph across mobile and desktop crops, not its JS imports.
     await page.route(
-      (url) => url.href.includes('site_header_'),
+      (url) => url.href.includes('matterhorn-alpenglow-clouds'),
       async (route) => {
-        await imageHeld;
+        if (route.request().resourceType() === 'image') await imageHeld;
         await route.continue();
       },
     );

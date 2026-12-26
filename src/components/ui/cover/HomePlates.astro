@@ -21,8 +21,25 @@ const plates = homePlates.length ? homePlates : [opening];
 const number = (value: number) => String(value).padStart(2, '0');
 ---
 
-<div class="home-plates motion-rise" style="--i: 3" role="group" aria-label={t(locale, 'plate.group')} data-error={t(locale, 'plate.error')}>
+<div class="home-plates motion-rise" style={`--i: 3; --plate-count: ${plates.length}`} role="group" aria-label={t(locale, 'plate.group')} data-error={t(locale, 'plate.error')}>
   <a class="hero-scroll-cue" href="#home-content" aria-label={t(locale, 'home.heroExplore')}>
+    <svg class="plate-horizon" viewBox="0 0 146 36" width="146" height="36" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+      <g class="horizon-mountain">
+        <circle cx="99" cy="14" r="7" fill="var(--sun)" stroke="none" />
+        <path d="m1 30 16-6 6 1 11-7 8 3 11-7 5-1L66 2l3 2 6 10 4 2 8 9 15-4 7 2 9-4 11 7 16 4M26 30l21-8 9-6L66 2l-3 11 2 4-6 10m10-15 7 10 5 2 4 5m-18-10-1 4-3 7m55-11-8 7-12 3" />
+        <path d="m33 30 13-4 11-8-5 7-7 4m25-11 6 8m-54 1 10-4M90 28l8-3m20-1 5 4" opacity=".66" />
+      </g>
+      <g class="horizon-dunes">
+        <circle cx="108" cy="13" r="7.5" fill="var(--sun)" stroke="none" />
+        <path d="M1 29Q28 28 44 17T79 8Q60 12 60 21T26 30M64 13Q91 9 106 21T145 29M46 30Q63 29 75 21T100 18M87 29Q114 20 132 22"/>
+        <path d="M12 30Q37 28 52 18T69 10M57 30Q82 17 95 21M69 30Q88 21 97 23M81 30l16-5" opacity=".66" />
+      </g>
+      <g class="horizon-glacier">
+        <path d="m1 30 18-3 5-6 5 3 12-12 9 8 5-1 17 9 9-10 5 4 11-11 7 6 9 1 15 8 17 4M41 12l-5 10-7 8m13-12-2 5 2 6m55-18 1 8-6 9m12-11 4 9 8 3"/>
+        <path d="M64 3v10m-5-5h10m12-5v5m-2.5-2.5h5m31 3h4m-2-2v4M49 6h.4M72 15h.4M105 3h.4" stroke="var(--sun)" />
+      </g>
+      <path d="M7 33h39m4 0h6m4 0h49m5 0h25" opacity=".52" />
+    </svg>
     <Icon name="ri:arrow-down-line" aria-hidden="true" class="size-5" />
   </a>
   <div class="plate-caption" aria-live="polite" aria-atomic="true">
@@ -60,6 +77,7 @@ const number = (value: number) => String(value).padStart(2, '0');
       </button>
     </div>
   )}
+  <span class="plate-track" aria-hidden="true"><i></i></span>
   <span class="sr-only" role="status"></span>
   {plates.slice(1).map((plate) => (
     <template>
@@ -69,150 +87,7 @@ const number = (value: number) => String(value).padStart(2, '0');
 </div>
 
 <script>
-  import { resolveLightboxSwipe } from '@lib/lightbox-gestures';
-  import { readMotionLevel, subscribeMotionLevel } from '@lib/motion-level';
-
-  // Keep the previous print opaque until the new photograph has fully settled.
-  // Animate transform separately from the scroll-driven translate on the hero.
-  function revealPlate(image: HTMLImageElement, previous: HTMLImageElement, caption: HTMLElement, step: number) {
-    const level = readMotionLevel();
-    if (level === 'reduced') return;
-    const full = level === 'lively';
-    const side = Math.sign(step);
-    const duration = full ? 900 : 220;
-    const easing = 'cubic-bezier(.24,.7,.15,1)';
-    // The overlap is deliberate: the outgoing landscape never exposes the page.
-    // Keep the image's independent CSS scroll translation intact.
-    const from = side > 0 ? 'inset(0 0 0 99.9%)' : 'inset(0 99.9% 0 0)';
-    const effects = [
-      previous.animate([
-        { opacity: 1, transform: 'none' },
-        { opacity: 1, transform: full ? `translateX(${-side*3}%) scale(1.07)` : 'none' },
-      ], {duration,easing}),
-      image.animate([
-        { opacity: full ? 1 : 0, zIndex: 1, clipPath: full ? from : 'inset(0 0 0 0)',
-          transform: full ? `translateX(${side*3}%) scale(1.13)` : 'none' },
-        { opacity: 1, zIndex: 1, clipPath: 'inset(0 0 0 0)', transform: 'none' },
-      ], { duration, easing }),
-    ];
-    for (const [i,line] of Array.from(caption.children).entries()) {
-      effects.push(line.animate({opacity:[0,1], transform:[full ? 'translateY(12px)' : 'none','none']},
-        {duration:duration * .65, delay:full ? 105+i*75 : 0, fill:'backwards', easing}));
-    }
-    const cancel = () => effects.forEach(effect => effect.cancel());
-    const unsubscribe = subscribeMotionLevel(() => {
-      if (readMotionLevel() === 'reduced') cancel();
-    });
-    void Promise.allSettled(effects.map(effect => effect.finished)).then(unsubscribe);
-    return cancel;
-  }
-
-  function installPlates() {
-    const panel = document.querySelector<HTMLElement>('.home-plates');
-    const dial = panel?.querySelector<HTMLElement>('.plate-dial');
-    const banner = document.querySelector<HTMLElement>('.cover-hero--homepage #banner-box');
-    if (!panel || !dial?.hidden || !banner?.firstElementChild) return;
-
-    const links = panel.querySelectorAll<HTMLAnchorElement>('.plate-source');
-    const status = panel.querySelector<HTMLElement>('[role="status"]');
-    const number = dial.querySelector('b');
-    const picks = dial.querySelectorAll<HTMLButtonElement>('[data-frame]');
-    if (!status || !number) return;
-    const templates = panel.querySelectorAll('template');
-    const frames = new Map<number, Element>([[0, banner.firstElementChild]]);
-    let current = 0;
-    let requested = 0;
-    let generation = 0;
-    let cancelTransition: (() => void) | undefined;
-
-    const change = async (step: number) => {
-      const target = (requested + step + links.length) % links.length;
-      requested = target;
-      const ticket = ++generation;
-      status.textContent = '';
-      if (target === current) {
-        dial.removeAttribute('aria-busy');
-        return;
-      }
-
-      // Template children are inert, including their responsive picture sources, until requested.
-      let frame = frames.get(target);
-      if (!frame) {
-        frame = templates[target - 1].content.firstElementChild!.cloneNode(true) as Element;
-        frames.set(target, frame);
-      }
-      const img = frame instanceof HTMLImageElement ? frame : frame.querySelector('img')!;
-      if (!frame.isConnected) {
-        img.classList.add('plate-inactive');
-        banner.append(frame);
-      }
-      dial.setAttribute('aria-busy', 'true');
-      try {
-        await img.decode();
-        if (ticket !== generation || !panel.isConnected) return;
-        cancelTransition?.();
-        const previous = banner.querySelector<HTMLImageElement>('img:not(.plate-inactive)')!;
-        previous.classList.add('plate-inactive');
-        img.classList.remove('plate-inactive');
-        links[current].hidden = true;
-        links[target].hidden = false;
-        cancelTransition = revealPlate(img, previous, links[target], step);
-        number.textContent = String(target + 1).padStart(2, '0');
-        picks.forEach((button,i) => button.setAttribute('aria-pressed',String(i === target)));
-        current = target;
-      } catch {
-        if (ticket !== generation) return;
-        // The opening picture is server-rendered and has no template to recreate it from.
-        if (target !== 0) {
-          frame.remove();
-          frames.delete(target);
-        }
-        requested = current;
-        status.textContent = panel.dataset.error ?? '';
-      } finally {
-        if (ticket === generation) dial.removeAttribute('aria-busy');
-      }
-    };
-
-    // Keep vertical page scrolling, pinch zoom and control taps native.
-    const hero = panel.closest<HTMLElement>('.cover-hero--homepage')!;
-    let start: {x:number; y:number; time:number; id:number} | null = null;
-    hero.addEventListener('pointerdown', (event) => {
-      if (event.pointerType !== 'touch' || !event.isPrimary || (event.target as Element).closest('a,button')) {
-        start = null;
-        return;
-      }
-      start = {x:event.clientX, y:event.clientY, time:event.timeStamp, id:event.pointerId};
-    });
-    hero.addEventListener('pointercancel', () => {start = null;});
-    hero.addEventListener('pointerup', (event) => {
-      if (!start || event.pointerId !== start.id) return;
-      const gesture = resolveLightboxSwipe(
-        {x:event.clientX - start.x, y:event.clientY - start.y},
-        event.timeStamp - start.time,
-        {width:hero.clientWidth, height:hero.clientHeight},
-      );
-      start = null;
-      if (gesture?.type === 'navigate') void change(gesture.direction);
-    });
-    dial.hidden = false;
-    document.addEventListener('astro:before-swap', () => {
-      generation++;
-      cancelTransition?.();
-    }, {once:true});
-    dial.querySelectorAll('button').forEach((button) => {
-      button.addEventListener('click', () => {
-        const frame = button.dataset.frame;
-        void change(frame === undefined ? Number(button.dataset.step) : Number(frame) - requested);
-      });
-    });
-    dial.addEventListener('keydown', (event) => {
-      if (event.key !== 'ArrowLeft' && event.key !== 'ArrowRight') return;
-      event.preventDefault();
-      void change(event.key === 'ArrowLeft' ? -1 : 1);
-    });
-  }
-
+  import { installPlates } from './plate-motion';
   installPlates();
   document.addEventListener('astro:page-load', installPlates);
 </script>

@@ -108,6 +108,8 @@ const seriesCards = (
                       sizes="(max-width: 768px) calc(100vw - 32px), 620px"
                       loading="lazy" decoding="async" alt="" class="h-full w-full object-cover" />
                   </a>
+                  <span class="paper-shade" aria-hidden="true"></span>
+                  <span class="paper-sheen" aria-hidden="true"></span>
                   <span class="issue-folio" aria-hidden="true">Vol. <i>{issue.number}</i></span>
                   {issue.credit && (
                     <PhotoCredit photographer={issue.credit.photographer} provider={issue.credit.provider}
@@ -115,6 +117,11 @@ const seriesCards = (
                   )}
                 </div>
               ))}
+              {series.issues.length > 1 && (
+                <button type="button" class="issue-corner" hidden data-latest={t(locale,'series.latestIssue')} aria-label={t(locale,'home.olderIssue')}>
+                  <Icon name="ri:arrow-left-line" aria-hidden="true" class="size-4" /><span></span>
+                </button>
+              )}
             </div>
             <div class="issue-sheet">
               <div class="issue-masthead">
@@ -131,6 +138,7 @@ const seriesCards = (
                     {[...series.issues].reverse().map((issue, index) => (
                       <button type="button" aria-label={issue.number + ' · ' + issue.title} title={issue.title}
                         data-issue={series.issues.length - index - 1} aria-pressed={index === series.issues.length - 1}>
+                        <ResponsiveImage src={issue.cover} maxWidth={96} sizes="32px" loading="lazy" decoding="async" alt="" />
                         {issue.number}
                       </button>
                     ))}
@@ -173,122 +181,7 @@ const seriesCards = (
 }
 
 <script>
-  import { resolveLightboxSwipe } from '@lib/lightbox-gestures';
-  import { journalMotion } from '@lib/journal-motion';
-  import { readMotionLevel } from '@lib/motion-level';
-
-  function selectIssue(band: HTMLElement, index: number) {
-    for (const selector of ['.issue-proof', '.issue-print', '.issue-contents nav']) {
-      band.querySelectorAll<HTMLElement>(selector).forEach((item, i) => {item.inert = i !== index;});
-    }
-    for (const button of band.querySelectorAll<HTMLElement>('[data-issue]')) {
-      button.setAttribute('aria-pressed', String(Number(button.dataset.issue) === index));
-    }
-  }
-
-  function bindSeries(band: HTMLElement) {
-    const picker = band.querySelector<HTMLElement>('.issue-picker');
-    if (!picker || !picker.hidden) return;
-    const buttons = [...picker.querySelectorAll<HTMLButtonElement>('[data-issue]')].reverse();
-    const prints = band.querySelectorAll<HTMLElement>('.issue-print');
-    const proofs = band.querySelectorAll<HTMLElement>('.issue-proof');
-    const contents = band.querySelectorAll<HTMLElement>('.issue-contents nav');
-    const motion = journalMotion();
-    let tilt = 0;
-    let current = buttons.findIndex(button => button.getAttribute('aria-pressed') === 'true');
-    function turn(index: number, direction: number, focus = false) {
-      const next = (index + buttons.length) % buttons.length;
-      if (next === current) return;
-      const outgoing = prints[current];
-      current = next;
-      selectIssue(band, next);
-      const button = buttons[next];
-      if (focus) button.focus({preventScroll:true});
-      const strip = button.parentElement!;
-      strip.scrollLeft = button.offsetLeft - (strip.clientWidth - button.offsetWidth) / 2;
-      motion(full => {
-        const side = Math.sign(direction);
-        const easing = 'cubic-bezier(.23,.68,.15,1)';
-        const fade = (element: Element) => element.animate({opacity:[0,1]},{duration:190});
-        if (!full) return [fade(prints[next]),fade(proofs[next]),fade(contents[next])];
-        const effects = [
-          // Expose the next page under the old leaf while it lifts at the binding.
-          outgoing.animate([
-            {visibility:'visible',zIndex:2, transform:`perspective(1450px) rotateY(${tilt}deg)`,filter:'brightness(1)'},
-            {visibility:'visible',zIndex:2, transform:`perspective(1450px) rotateY(${side*88}deg)`, filter:'brightness(.5)'},
-          ],{duration:590,easing:'cubic-bezier(.4,.02,.22,1)'}),
-          prints[next].animate([
-            {transform:'scale(.968)',filter:'brightness(.58)'},
-            {transform:'none',filter:'brightness(1)'},
-          ], {duration:710,easing}),
-          contents[next].animate({opacity:[0,1],transform:['translateY(7px)','none']},
-            {duration:370,delay:195,easing,fill:'backwards'}),
-        ];
-        outgoing.style.transformOrigin = side > 0 ? 'right center' : 'left center';
-        Array.from(proofs[next].children).forEach((line,i) => {
-          effects.push(line.animate({opacity:[0,1],transform:[`translateX(${side * 16}px)`,'none']},
-            {duration:390, delay:i*48, easing,fill:'backwards'}));
-        });
-        return effects;
-      });
-    }
-    picker.hidden = false;
-    picker.addEventListener('click', event => {
-      const button = (event.target as Element).closest('button');
-      if (!button) return;
-      const index = Number(button.dataset.issue ?? current - Number(button.dataset.issueStep));
-      turn(index, current - index);
-    });
-    picker.addEventListener('keydown', event => {
-      if (event.key !== 'ArrowRight' && event.key !== 'ArrowLeft') return;
-      event.preventDefault();
-      const step = event.key === 'ArrowRight' ? 1 : -1;
-      turn(current - step, step, true);
-    });
-    let start: PointerEvent | null = null;
-    let dragged = false;
-    const cover = band.querySelector<HTMLElement>('.issue-prints')!;
-    cover.addEventListener('dragstart', event => event.preventDefault());
-    band.addEventListener('pointerdown', event => {
-      dragged = false;
-      const target = event.target as Element;
-      if (!event.isPrimary || event.button !== 0 || target.closest('.issue-picker, .issue-contents, .photo-credit-chip')) return;
-      start = event.pointerType === 'touch' || cover.contains(target) ? event : null;
-    });
-    band.addEventListener('pointermove',event => {
-      if (!start || event.pointerId !== start.pointerId) return;
-      const dx = start.clientX - event.clientX;
-      if (!dragged) {
-        if (Math.abs(dx) <= 9 || Math.abs(dx) < Math.abs(event.clientY - start.clientY)) return;
-        dragged = true;
-        if (event.pointerType === 'mouse' && event.buttons) band.setPointerCapture(event.pointerId);
-      }
-      if (readMotionLevel() !== 'lively') return;
-      tilt = Math.max(-40,Math.min(40,dx * 90 / cover.clientWidth));
-      prints[current].style.transformOrigin = dx > 0 ? 'right center' : 'left center';
-      prints[current].style.transform = `perspective(1450px) rotateY(${tilt}deg)`;
-    });
-    band.addEventListener('click',event => {
-      if (dragged && event.detail) { event.preventDefault(); event.stopPropagation(); }
-    },true);
-    function release(direction?:number) {
-      start = null;
-      const sheet = prints[current];
-      const lifted = sheet.style.transform;
-      sheet.style.removeProperty('transform');
-      if (direction) turn(current - direction, direction);
-      else if (tilt) motion(full => full ? [sheet.animate({transform:[lifted,'none']},{duration:260,easing:'ease-out'})] : []);
-      tilt = 0;
-    }
-    band.addEventListener('pointercancel', () => release());
-    band.addEventListener('lostpointercapture', event => {if (event.target === band && start) release();});
-    band.addEventListener('pointerup', event => {
-      if (!start || start.pointerId !== event.pointerId) return;
-      const gesture = resolveLightboxSwipe({x:event.clientX - start.clientX, y:event.clientY - start.clientY},
-        event.timeStamp - start.timeStamp, {width:band.clientWidth, height:band.clientHeight});
-      release(gesture?.type === 'navigate' ? gesture.direction : undefined);
-    });
-  }
+  import { bindSeries, selectIssue } from './issue-motion';
 
   // Returning from an issue should reopen the same spread before the new screenshot.
   document.addEventListener('astro:before-swap', event => {

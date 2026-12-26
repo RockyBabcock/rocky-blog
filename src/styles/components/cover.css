@@ -805,3 +805,70 @@
     font-size: 1.75rem;
   }
 }
+
+/* Three hand-drawn horizon lines correspond to the three gallery credits. */
+.plate-horizon {
+  fill: none;
+  filter: drop-shadow(0 2px 3px #03101680);
+}
+.plate-horizon g {
+  display: none;
+}
+.home-plates:has([data-plate-id="matterhorn-alpenglow-clouds"]:not([hidden])) .horizon-mountain,
+.home-plates:has([data-plate-id="sculpted-sea-of-dunes"]:not([hidden])) .horizon-dunes,
+.home-plates:has([data-plate-id="glacier-night-sky"]:not([hidden])) .horizon-glacier {
+  display: initial;
+}
+.plate-track {
+  display: none;
+}
+.cover-hero--homepage[data-dragging] {
+  cursor: grabbing;
+  user-select: none;
+}
+@media (min-width: 993px) {
+  .home-plates .hero-scroll-cue {
+    display: flex;
+    justify-content: flex-end;
+    gap: 0.9rem;
+    width: auto;
+    border-radius: 0;
+    background: none;
+  }
+}
+@media (max-width: 768px) {
+  .home-plates {
+    position: relative;
+  }
+  .plate-track {
+    position: absolute;
+    display: block;
+    inset: -1px 0 auto;
+    pointer-events: none;
+  }
+  .plate-track i {
+    display: block;
+    height: 2px;
+    background: var(--sun);
+    width: calc(100% / var(--plate-count, 3));
+    transform: translateX(calc(100% * var(--plate-index, 0)));
+  }
+}
+@media (prefers-reduced-motion: no-preference) {
+  html[data-motion="lively"] .plate-track i {
+    transition: transform 480ms var(--ease-out-quart);
+  }
+  html[data-motion="lively"] .plate-horizon g {
+    animation: horizon-develop 660ms var(--ease-out-quart) both;
+  }
+}
+@keyframes horizon-develop {
+  from {
+    opacity: 0;
+    transform: translateY(4px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}

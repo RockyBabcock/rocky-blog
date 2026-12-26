@@ -1,4 +1,5 @@
 import { expect, type Page, test } from '@playwright/test';
+import { waitForArticleViewer } from './helpers';
 
 interface FadeCompletion {
   layer: 'panel' | 'backdrop';
@@ -55,6 +56,7 @@ for (const theme of ['light', 'dark']) {
     }, theme);
     await observeFullscreenFades(page);
     await page.goto('/post/markdown-features', { waitUntil: 'domcontentloaded' });
+    await waitForArticleViewer(page);
 
     for (const index of [0, 1, 3, 0]) {
       const block = page.locator('.code-block-wrapper').nth(index);
@@ -89,6 +91,7 @@ for (const theme of ['light', 'dark']) {
 test('code fullscreen remains operable with reduced motion', async ({ page }) => {
   await page.emulateMedia({ reducedMotion: 'reduce' });
   await page.goto('/post/markdown-features', { waitUntil: 'domcontentloaded' });
+  await waitForArticleViewer(page);
   const block = page.locator('.code-block-wrapper').first();
   const button = block.getByRole('button', { name: '全屏查看', exact: true }).last();
   await block.scrollIntoViewIfNeeded();
