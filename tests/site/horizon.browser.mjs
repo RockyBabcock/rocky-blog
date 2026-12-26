@@ -128,8 +128,26 @@ try {
       });
     }
     await cdp.send('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] });
-    await cdp.detach();
     const last = Number(await input.getAttribute('max'));
+    await expect(input).toHaveValue(String(last));
+    // A vertical swipe from another tick scrolls the page without choosing it.
+    const startY = await touch.evaluate(() => window.scrollY);
+    const x = rect.x + 22;
+    const y = rect.y + rect.height - 25;
+    for (let step = 0; step <= 6; step++) {
+      await cdp.send('Input.dispatchTouchEvent', {
+        type: step ? 'touchMove' : 'touchStart',
+        touchPoints: [{ x, y: y - step * 14 }],
+      });
+    }
+    await cdp.send('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] });
+    await cdp.detach();
+    await expect.poll(() => touch.evaluate(() => window.scrollY)).toBeGreaterThan(startY + 15);
+    await expect(input).toHaveValue(String(last));
+    await center(input);
+    await input.tap({ position: { x: 22, y: rect.height - 25 } });
+    await expect(input).toHaveValue('1');
+    await input.tap({ position: { x: rect.width - 22, y: rect.height - 25 } });
     await expect(input).toHaveValue(String(last));
     await touch.locator('.return-leaf button').first().tap();
     await expect(input).toHaveValue(String(last - 1));

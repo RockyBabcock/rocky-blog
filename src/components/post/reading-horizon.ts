@@ -71,7 +71,51 @@ export function bindHorizon(root: HTMLElement, article: HTMLElement) {
   };
   select(0, 'initial');
   print.hidden = false;
-  range.addEventListener('input', () => select(range.valueAsNumber - 1, 'range'), { signal });
+  // A native range can emit input on touch-down, before the browser knows
+  // whether the reader is scrolling. Defer that value until a tap or horizontal drag.
+  let touch: { start: PointerEvent; original: number; pending: number; dragging: boolean } | undefined;
+  range.addEventListener(
+    'pointerdown',
+    (event) => {
+      if (event.isPrimary && event.pointerType === 'touch') {
+        touch = { start: event, original: index, pending: index, dragging: false };
+      }
+    },
+    { signal },
+  );
+  range.addEventListener(
+    'input',
+    () => {
+      const value = range.valueAsNumber - 1;
+      if (touch && !touch.dragging) {
+        touch.pending = value;
+        range.value = String(index + 1);
+        return;
+      }
+      select(value, 'range');
+    },
+    { signal },
+  );
+  range.addEventListener(
+    'pointermove',
+    (event) => {
+      if (!touch || touch.dragging || touch.start.pointerId !== event.pointerId) return;
+      const dx = Math.abs(touch.start.clientX - event.clientX);
+      const dy = Math.abs(touch.start.clientY - event.clientY);
+      if (dx <= 9 || dx < dy * 1.2) return;
+      touch.dragging = true;
+      select(touch.pending, 'range');
+    },
+    { signal },
+  );
+  const finish = (event: PointerEvent) => {
+    if (!touch || touch.start.pointerId !== event.pointerId) return;
+    if (event.type === 'pointercancel') select(touch.original, 'range');
+    else if (!touch.dragging) select(touch.pending, 'range');
+    touch = undefined;
+  };
+  range.addEventListener('pointerup', finish, { signal });
+  range.addEventListener('pointercancel', finish, { signal });
   previous.addEventListener('click', () => select(index - 1, 'button'), { signal });
   next.addEventListener('click', () => select(index + 1, 'button'), { signal });
   let returnPoint: { from: string; to: string; top: number } | undefined;

@@ -129,7 +129,7 @@ Rocky Blog 是一个由外部 MuseAI 提供文章内容、以阅读和发现为�
 
 - `pnpm build` 生成 161 页。`pnpm audit:links` 核对 23,332 处内部引用，缺失目标为零。`pnpm audit:content` 确认每个语言版本的首页和分页合计有 14 篇不同文章。
 - `pnpm check` 无错误和警告，保留两处弃用提示。`pnpm lint` 通过，日期函数和全屏测试各有一条既有警告。`pnpm knip:strict` 通过。Node 测试运行器通过 251 项源码与链接测试。
-- Chromium 在生产文件上通过 `test:horizon:browser`、`test:immersion:browser`、`test:folds:browser`、`test:continuity:browser` 与 `tests/site/reader.browser.mjs`。覆盖文末键盘和模拟触摸、跳转后退、照片配对、专注阅读、关闭脚本、折角与书架续读。五档宽度为 320、390、768、993、1440 像素。定向运行封面、目录和短页动效测试，10 项通过，8 项按设备跳过。未跑全量动效套件，未验证真实手机或 Safari。
+- Chromium 在生产文件上通过 `test:horizon:browser`、`test:immersion:browser`、`test:folds:browser`、`test:continuity:browser` 与 `tests/site/reader.browser.mjs`。覆盖文末键盘、模拟触屏轻点与横拖、竖向滚动保留选章、跳转后退、照片配对、专注阅读、关闭脚本、折角与书架续读。五档宽度为 320、390、768、993、1440 像素。定向运行封面、目录和短页动效测试，10 项通过，8 项按设备跳过。未跑全量动效套件，未验证真实手机或 Safari。
 
 ### Phase 07.2 本地核验 · 2026-12-25
 
