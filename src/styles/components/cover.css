@@ -724,7 +724,7 @@
   z-index: 3;
   width: min(100%, 76rem);
   margin-inline-start: var(--folio-inset);
-  padding-block: 7.25rem clamp(4rem, 9svh, 7rem);
+  padding-block: 7.25rem clamp(3.5rem, 7svh, 6rem);
   margin-inline-end: var(--folio-inset);
   text-shadow: 0 1px 5px #071c1f88;
 }
@@ -732,7 +732,7 @@
   max-width: min(55rem, 100% - var(--folio-inset) * 2 - 14rem);
 }
 .article-cover-copy h1 {
-  margin-block: 1.25rem 1.65rem;
+  margin-block: 0.95rem 1.15rem;
   font-size: clamp(2.45rem, 3.85vw, 3.875rem);
   font-weight: 600;
   letter-spacing: -0.024em;
@@ -815,6 +815,8 @@
   transform: rotate(3deg) translate(-1%, -6%);
 }
 .article-cover .cover-photo-credit {
+  min-height: 44px;
+  bottom: 0.6rem;
   background: none;
   backdrop-filter: none;
   border: none;
@@ -841,16 +843,16 @@
 }
 @media (width <= 800px) {
   .article-cover {
-    min-height: clamp(22.5rem, 47svh, 30rem);
+    min-height: clamp(19.5rem, 42svh, 30rem);
     --folio-inset: clamp(1.25rem, 6vw, 3rem);
   }
   .article-cover:has(.cover-album) .article-cover-copy {
     max-width: calc(100% - var(--folio-inset) * 2);
-    padding-block: 6rem 6.5rem;
+    padding-block: 6rem 5rem;
   }
   .article-cover-copy h1 {
     font-size: clamp(1.9rem, 7.6vw, 2.7rem);
-    margin-block: 1rem 1.25rem;
+    margin-block: 0.75rem 0.95rem;
   }
   .article-imprint,
   .article-dates {
@@ -868,7 +870,7 @@
   }
   .cover-album {
     width: auto;
-    bottom: 1.18rem;
+    bottom: 0.9rem;
     left: var(--folio-inset);
     right: auto;
     gap: 0.5rem;
@@ -876,9 +878,8 @@
   }
   .cover-album + .cover-photo-credit {
     max-width: min(43%, 100% - 14rem);
-    bottom: 1.6rem;
+    bottom: 0.9rem;
     right: var(--folio-inset);
-    min-height: 30px;
   }
   .cover-album + .cover-photo-credit span:is(:first-child, :nth-child(2), :last-child) {
     display: none;

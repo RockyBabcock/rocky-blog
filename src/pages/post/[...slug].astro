@@ -191,16 +191,13 @@ const readingLabel = t(locale, 'post.readingTime', { time: readMinutes });
       <!-- Breadcrumb Navigation & Reading Toolbar -->
       <nav
         aria-label={t(locale, 'breadcrumb.home')}
-        class="article-reading-toolbar border-border/75 text-muted-foreground mb-2 flex flex-wrap items-center justify-between gap-x-3 gap-y-2 border-b pb-3.5 text-sm"
+        class="article-reading-toolbar text-muted-foreground flex flex-wrap items-center justify-between gap-x-2 text-sm"
       >
-        <div class="flex min-w-0 flex-wrap items-center gap-1.5">
-          <div class="flex items-center gap-1">
-            <!-- Home Icon and Link -->
-            <Icon name="fa6-solid:house-chimney" class="h-4 w-4 shrink-0" />
-            <a href={localizedPath('/', locale)} aria-label={homeName}>
-              <span class="hover:text-blue transition-colors duration-300">{homeName}</span>
-            </a>
-          </div>
+        <div class="article-crumbs flex min-w-0 flex-wrap items-center">
+          <a href={localizedPath('/', locale)} aria-label={homeName} class="flex items-center gap-1">
+            <Icon name="fa6-solid:house-chimney" class="h-4 w-4 shrink-0" aria-hidden="true" />
+            <span class="md:hidden">{homeName}</span>
+          </a>
           <!-- Category Breadcrumbs -->
           {
             breadcrumbCategories.map((category, index) => (
@@ -217,7 +214,7 @@ const readingLabel = t(locale, 'post.readingTime', { time: readMinutes });
             ))
           }
         </div>
-        <div class="flex flex-wrap items-center gap-1.5">
+        <div class="article-actions flex flex-wrap items-center">
           <SaveArticleButton
             client:content=":scope"
             slug={postSlug}
@@ -235,7 +232,7 @@ const readingLabel = t(locale, 'post.readingTime', { time: readMinutes });
           <PostShareActions client:content=":scope" locale={locale} title={title} description={finalDescription} />
         </div>
       </nav>
-      <div class="mx-auto flex w-full max-w-[min(100%,var(--reader-measure,46rem))] flex-col gap-3">
+      <div class="mx-auto flex w-full max-w-[min(100%,var(--reader-measure,46rem))] flex-col gap-2">
         {isFallback && (
           <div class="flex flex-wrap items-center justify-between gap-2 rounded-lg border border-amber-500/25 bg-amber-500/10 px-4 py-2.5 text-sm text-amber-700 dark:text-amber-400">
             <div class="flex items-center gap-2">
@@ -264,20 +261,22 @@ const readingLabel = t(locale, 'post.readingTime', { time: readMinutes });
             />
           )
         }
-        <div class="reading-byline">
-          <a href={localizedPath('/about',locale)}>
-            <span class="sunrise-mark" aria-hidden="true"></span>
-            <span>{siteConfig.name.split(' ')[0]} <em>{siteConfig.name.split(' ').slice(1).join(' ')}.</em></span>
-          </a>
-          <button type="button" data-resume-here hidden>
-            {t(locale,'history.continueReading')} <span></span> ↓
-          </button>
+        <div class="article-intro">
+          <div class="reading-byline">
+            <a href={localizedPath('/about',locale)}>
+              <span class="sunrise-mark" aria-hidden="true"></span>
+              <span>{siteConfig.name.split(' ')[0]} <em>{siteConfig.name.split(' ').slice(1).join(' ')}.</em></span>
+            </a>
+            <button type="button" data-resume-here hidden>
+              <b class="font-normal">{t(locale,'history.continueReading')}</b> <span></span> ↓
+            </button>
+          </div>
+          {
+            !isEncryptedPost && summaryText && (
+              <SummaryPanel client:content=":idle" summary={summaryText} locale={locale} className="article-deck" />
+            )
+          }
         </div>
-        {
-          !isEncryptedPost && summaryText && (
-            <SummaryPanel client:content=":scope" summary={summaryText} locale={locale} className="article-deck" />
-          )
-        }
         <article
           class="prose dark:prose-invert"
           data-pagefind-body={isEncryptedPost ? undefined : ''}

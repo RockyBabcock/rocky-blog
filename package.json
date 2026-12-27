@@ -52,6 +52,7 @@
     "test:diagram:browser": "node tests/diagram/mermaid.browser.mjs",
     "test:discovery:browser": "node tests/search/discovery.browser.mjs",
     "test:continuity:browser": "node tests/site/continuity.browser.mjs",
+    "test:opening:browser": "node tests/site/opening.browser.mjs",
     "test:immersion:browser": "node tests/site/immersion.browser.mjs",
     "test:folds:browser": "node tests/site/folds.browser.mjs",
     "test:prints:browser": "node tests/site/print-motion.browser.mjs",

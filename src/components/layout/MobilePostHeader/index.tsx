@@ -122,7 +122,7 @@ export function MobilePostHeader({
                 trigger={
                   <button
                     type="button"
-                    className="bg-foreground/10 hover:bg-foreground/20 flex w-[calc(100vw-14rem)] items-center gap-2.5 rounded-full py-1 pr-3 pl-1.5 backdrop-blur-sm transition-colors"
+                    className="bg-foreground/10 hover:bg-foreground/20 flex min-h-[44px] w-[calc(100vw-260px)] items-center gap-2.5 rounded-full py-1 pr-3 pl-1.5 backdrop-blur-sm transition-colors"
                     aria-label={t('toc.expand')}
                   >
                     {/* Progress circle - fixed size container, with the current chapter number inside */}

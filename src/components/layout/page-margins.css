@@ -415,3 +415,49 @@
     transition: translate 290ms var(--ease-out-quart);
   }
 }
+
+/* Article tools share the persistent mobile header. Keep their hit areas clear of the
+   menu, the live chapter selector and search, even on 320px screens. */
+body:has(.article-margins) [data-floating-tools] button {
+  min-width: 44px;
+  min-height: 44px;
+}
+@media (width <= 992px) {
+  body:has(.article-margins) .header-content {
+    grid-template-columns: 132px minmax(0, 1fr) 88px;
+    column-gap: 0;
+  }
+  .article-margins .margin-reading,
+  body:has(.article-margins) [data-floating-tools] {
+    z-index: 31;
+    top: 6px;
+    bottom: auto;
+    left: 56px;
+    right: auto;
+    color: #fffaf1;
+  }
+  body:has(.article-margins) [data-floating-tools] {
+    left: 100px;
+    flex-direction: column-reverse;
+  }
+  body:has(.article-margins) [data-floating-tools] > div {
+    color: hsl(var(--primary));
+  }
+  body:has(#site-header.with-background) .article-margins .margin-reading,
+  body:has(.article-margins):has(#site-header.with-background) [data-floating-tools] {
+    color: hsl(var(--primary));
+  }
+  .article-margins [data-reading-button],
+  body:has(.article-margins) [data-floating-tools] > button {
+    color: inherit;
+    background: none;
+    border: 0;
+    box-shadow: none;
+    backdrop-filter: none;
+  }
+}
+@media (width > 992px) {
+  body:has(.article-margins) .two-column-content {
+    width: calc(100% - 8.5rem);
+  }
+}

@@ -5,7 +5,7 @@ import { siteConfig } from '@constants/site-config';
 import { siteTimezone } from '@lib/config/site';
 import { getPostLastCategory, getSortedPosts, translateCategoryName, translateSeriesField } from '@lib/content';
 import { groupPostsByYear } from '@lib/content/index-groups';
-import { getPostSlug } from '@lib/content/locale';
+import { getPostLocale, getPostSlug } from '@lib/content/locale';
 import { getPostReadingTime } from '@lib/content/posts';
 import { coverAlbum } from '@lib/content/reading-plate';
 import { getEnabledSeries } from '@lib/content/series';
@@ -185,7 +185,7 @@ const archiveSpanLabel = years.length > 1 ? `${Math.min(...years)}–${Math.max(
                 transition:animate="initial"
                 data-morph={titleMorph}
               >
-                <ArticleTitleText title={dataTitle ?? title ?? ''} />
+                <ArticleTitleText title={dataTitle ?? title ?? ''} language={getPostLocale(data)} />
                 {isDraft && (
                   <span class="inline-flex items-center gap-1.5 rounded-md border border-amber-300/40 bg-amber-500/90 px-2.5 py-1 text-sm font-semibold text-white shadow-sm backdrop-blur-sm text-shadow-none md:px-2 md:py-0.5 md:text-xs">
                     <Icon name="fa6-solid:file-pen" class="h-3.5 w-3.5" />
