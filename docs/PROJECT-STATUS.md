@@ -1,6 +1,6 @@
 # Rocky Blog — 项目需求、状态与 Agent 交接
 
-> **最后核对日期：** 2026-12-26（Pacific）<br>
+> **最后核对日期：** 2026-12-27（Pacific）<br>
  > **原始代码 / 图库基线（2026-12-08）：** `main`，`7dafc677402bd1bacee50b95ae2f5ee040c6cfaf`<br>
  > **设计参考与 Agent 规范基线：** `main`，本轮同步更新<br>
  > **第二轮优化**　[执行总表](./ROUND-02.md) · [任务顺序](./ROUND-02.md#queue) · [交接步骤](./ROUND-02.md#run)<br>
@@ -122,6 +122,15 @@ Rocky Blog 是一个由外部 MuseAI 提供文章内容、以阅读和发现为�
 实现细节必须以当前源代码为准，入口索引见 [架构总览](./overview/00-overview.md)。
 
 ## 4. 已确认的验证状态
+
+### 第二轮 02.2-A · 文章扉页与正文起点 · 2026-12-27
+
+[实现提交 `029176c`](https://github.com/RockyBabcock/rocky-blog/commit/029176cefd6975c0d06fb0e6288f5ead2bf40f68) 已进入 `main`。[CI](https://github.com/RockyBabcock/rocky-blog/actions/runs/52115329709) 通过标准单元测试、类型检查、构建与站内引用审计。[Vercel](https://vercel.com/rockybabcocks-projects/rocky-blog/7AknymB3F43KCGZyWsNxXDHbwjXr) 生产版本的提交与该实现一致。三篇样本四语共 12 个正式页面均返回 HTTP 200，已核对新版 HTML。公式页另核对线上样式。
+
+[原始数字和同尺寸截图](./ROUND-02.md#r02-2)来自 Chromium 本地生产构建。390 × 844 两篇技术文的首段分别提前 226、236 像素。1280 × 720 分别提前 145、123 像素。三篇文章在这两档均能读到至少一整行。320 × 568 保留正文大小和完整导读，需滚动。静态全量复测 68 个文章地址 × 6 种宽度，正文与整页均无横向溢出。
+
+- 基础检查通过。253 项单测，构建及 Pagefind 各 161 页，站内引用 23,848 处无缺失。`pnpm test:opening:browser` 覆盖行框、控件边界、章节态、点击、四语、深浅主题、已保存偏好、无脚本及公式横滚。续读出现时的高度由 `immersion` 单独验证。`reader`、`folds`、`horizon`、`flight`、`frontispiece` 均通过。
+- 动效专项以 `pnpm test:motion:browser --grep "cover geometry stays stable|cover responds to a real window|desktop directory tracking does not change|banner animation respects|reduced-motion lightbox navigation|system reduce applies on first load" --workers=1` 运行。首次 11 项通过、2 项因平台条件跳过。手机灯箱用例等待箭头时开发服务重载，超时 1 项。独立重跑 `--project=mobile --grep "reduced-motion lightbox navigation"` 通过，合计 12 项适用用例通过。实体手机和 Safari 未验证。
 
 ### 第二轮 01 · 首页封面与选文 · 2026-12-26
 
