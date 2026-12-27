@@ -47,7 +47,7 @@ export interface ImageLightboxData {
     src: string;
     alt: string;
     origin?: LightboxOrigin;
-    plate?: { thumb: string; title: string; url: string; photographer: string; source: string };
+    plate?: { thumb: string; title: string; url?: string; photographer: string; source: string };
   }[];
   currentIndex: number;
 }

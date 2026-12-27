@@ -1,4 +1,5 @@
 ---
+import ArticleTitleText from '@components/common/ArticleTitleText.astro';
 import EditorialKicker from '@components/common/EditorialKicker.astro';
 import ResponsiveImage from '@components/common/ResponsiveImage.astro';
 import BookmarkToggleButton from '@components/post/BookmarkToggleButton.astro';
@@ -64,6 +65,17 @@ const stories = posts.slice(0, 4).map((post) => ({ post, meta: resolvePostMeta(p
       </div>
 
       <div class="feature-spreads" aria-live="polite">
+      {stories.length > 1 && (
+        <div class="feature-steps" role="group" hidden aria-label={t(locale, 'home.featuredSection')}>
+          <button type="button" data-turn="-1" aria-label={t(locale,'post.prevPost')}>
+            <Icon name="ri:arrow-left-line" aria-hidden="true" />
+          </button>
+          <span aria-hidden="true"><b>01</b> / {String(stories.length).padStart(2,'0')}</span>
+          <button type="button" data-turn="1" aria-label={t(locale,'post.nextPost')}>
+            <Icon name="ri:arrow-right-line" aria-hidden="true" />
+          </button>
+        </div>
+      )}
       {stories.map(({post, meta}, index) => (
       <article class="featured-lead-card" id={`story-${index}`} inert={index !== 0}>
 
@@ -75,13 +87,13 @@ const stories = posts.slice(0, 4).map((post) => ({ post, meta: resolvePostMeta(p
         </figure>
         <div class="feature-text">
           <div class="flex items-center gap-3 text-sm">
-            {meta.categoryLabel && <a href={meta.categoryLink}>{meta.categoryLabel}</a>}
+            {meta.categoryLabel && <a class="feature-category" href={meta.categoryLink}>{meta.categoryLabel}</a>}
             {meta.isFallback && <span>{getLocaleLabel(post.postLocale ?? defaultLocale)}</span>}
             <BookmarkToggleButton variant="subtle" slug={post.slug} title={post.title} url={meta.href} locale={locale}
               category={meta.categoryLabel || undefined} description={post.description} cover={meta.cover}
               publishedAt={formatLocalizedDate(post.date,locale)} readingTime={post.readingTime} />
           </div>
-          <a href={meta.href}><h3 class="editorial-display" transition:name={meta.titleMorph} transition:animate="initial" data-morph={meta.titleMorph}>{post.title}</h3></a>
+          <a href={meta.href}><h3 class="editorial-display" transition:name={meta.titleMorph} transition:animate="initial" data-morph={meta.titleMorph} lang={post.postLocale}><ArticleTitleText title={post.title} /></h3></a>
           <p>{post.description}</p>
           <div class="flex flex-wrap items-center gap-3 text-xs">
             <time datetime={post.date.toISOString()}>{formatLocalizedDate(post.date,locale)}</time>
@@ -116,6 +128,8 @@ const stories = posts.slice(0, 4).map((post) => ({ post, meta: resolvePostMeta(p
   import { resolveLightboxSwipe } from '@lib/lightbox-gestures';
 
   function selectStory(section: Element, index: number) {
+    const counter = section.querySelector('.feature-steps b');
+    if (counter) counter.textContent = String(index + 1).padStart(2,'0');
     section.querySelectorAll<HTMLElement>('.featured-lead-card').forEach((card,i) => { card.inert = i !== index; });
     section.querySelectorAll('[data-story]').forEach((button,i) => button.setAttribute('aria-pressed',String(i === index)));
   }
@@ -157,10 +171,24 @@ const stories = posts.slice(0, 4).map((post) => ({ post, meta: resolvePostMeta(p
         show(i + (event.key === 'ArrowRight' ? 1 : -1),true);
       });
     });
+    const steps = section.querySelector<HTMLElement>('.feature-steps');
+    if (steps) {
+      steps.hidden = false;
+      steps.querySelectorAll<HTMLButtonElement>('[data-turn]').forEach(button => {
+        button.addEventListener('click', () => show(current + Number(button.dataset.turn)));
+      });
+      steps.addEventListener('keydown', event => {
+        if (event.key !== 'ArrowRight' && event.key !== 'ArrowLeft') return;
+        event.preventDefault();
+        show(current + (event.key === 'ArrowRight' ? 1 : -1));
+      });
+    }
     const spreads = section.querySelector<HTMLElement>('.feature-spreads')!;
     let start: PointerEvent | undefined;
     spreads.addEventListener('pointerdown', event => {
-      start = event.isPrimary && event.pointerType === 'touch' ? event : undefined;
+      // The frame number is still part of the swipe surface. Only the two buttons own taps.
+      const button = (event.target as Element).closest('[data-turn]');
+      start = event.isPrimary && event.pointerType === 'touch' && !button ? event : undefined;
     });
     spreads.addEventListener('pointercancel', () => { start = undefined; });
     spreads.addEventListener('pointerup', event => {

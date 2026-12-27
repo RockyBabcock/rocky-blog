@@ -1,4 +1,5 @@
 ---
+import ArticleTitleText from '@components/common/ArticleTitleText.astro';
 import BotanicalMarks from '@components/common/BotanicalMarks.astro';
 import { siteConfig } from '@constants/site-config';
 import { siteTimezone } from '@lib/config/site';
@@ -84,13 +85,13 @@ const archiveSpanLabel = years.length > 1 ? `${Math.min(...years)}–${Math.max(
   <div class:list={['cover-scrim absolute inset-0 h-full', isHomepageHero && 'cover-scrim--homepage']}></div>
   <div class="cover-grain-overlay" aria-hidden="true"></div>
   {!compact && <BotanicalMarks variant="hero-celestial" />}
-  {!compact && <div class="hero-editorial-frame" aria-hidden="true" />}
+  {!compact && !isHomepageHero && <div class="hero-editorial-frame" aria-hidden="true" />}
 
   {
     isHomepageHero ? (
       <div class="cover-copy cover-copy--homepage relative w-full z-[3] flex items-end pb-11 pt-20 text-white tablet:pb-10 md:pb-8 md:pt-18">
         <div class={`hero-masthead-inner mx-auto flex w-full items-end justify-between gap-8 px-10 tablet:px-6 md:flex-col md:items-start md:gap-5 md:px-5 ${MAX_WIDTH.editorial}`}>
-          <div class="flex max-w-2xl flex-col items-start text-left md:w-full">
+          <div class="masthead-signature flex min-w-0 flex-col items-start text-left md:w-full">
             {archivePosts.length > 0 && (
               <a
                 href={localizedPath('/archives', locale)}
@@ -109,7 +110,7 @@ const archiveSpanLabel = years.length > 1 ? `${Math.min(...years)}–${Math.max(
               class="motion-rise editorial-display hero-title-display shadow-text mt-3.5 font-bold tracking-[-0.024em] text-white"
               style="--i: 1"
             >
-              {givenName} <em>{familyName.join(' ')}</em><span class="signature-stop" aria-hidden="true" />
+              <span>{givenName}</span> <em>{familyName.join(' ')}<span class="signature-stop" aria-hidden="true" /></em>
             </h1>
 
             {siteConfig?.subtitle && (
@@ -123,13 +124,13 @@ const archiveSpanLabel = years.length > 1 ? `${Math.min(...years)}–${Math.max(
 
             <div class="motion-rise hero-quick-actions hero-quick-actions--left" style="--i: 3">
               <a href="#home-content" class="hero-action-btn" data-primary="true">
-                <Icon name="ri:compass-3-line" class="size-4" aria-hidden="true" />
                 <span>{t(locale, 'home.heroExplore')}</span>
+                <Icon name="ri:arrow-down-line" class="size-4" aria-hidden="true" />
               </a>
               {primarySeries && (
                 <a href={primarySeriesHref} class="hero-action-btn" data-variant="ghost">
-                  <Icon name={primarySeries.icon || 'ri:newspaper-line'} class="size-4" aria-hidden="true" />
                   <span>{primarySeriesLabel}</span>
+                  <Icon name="ri:arrow-right-up-line" class="size-4" aria-hidden="true" />
                 </a>
               )}
             </div>
@@ -184,9 +185,7 @@ const archiveSpanLabel = years.length > 1 ? `${Math.min(...years)}–${Math.max(
                 transition:animate="initial"
                 data-morph={titleMorph}
               >
-                {dataTitle?.split(/(\b[\w]+(?:-[\w]+)+\b)/g).map((part, index) =>
-                  index % 2 && part.length < 17 ? <span class="whitespace-nowrap">{part}</span> : part
-                ) ?? title}
+                <ArticleTitleText title={dataTitle ?? title ?? ''} />
                 {isDraft && (
                   <span class="inline-flex items-center gap-1.5 rounded-md border border-amber-300/40 bg-amber-500/90 px-2.5 py-1 text-sm font-semibold text-white shadow-sm backdrop-blur-sm text-shadow-none md:px-2 md:py-0.5 md:text-xs">
                     <Icon name="fa6-solid:file-pen" class="h-3.5 w-3.5" />
@@ -273,7 +272,9 @@ const archiveSpanLabel = years.length > 1 ? `${Math.min(...years)}–${Math.max(
     if (!images.length) return;
     event.preventDefault();
     link.focus({ preventScroll: true });
-    openModal('imageLightbox', { src: images[0].src, alt: images[0].alt, images, currentIndex: 0 });
+    const currentIndex = Math.max(0, images.findIndex(({ src }) => src === link.getAttribute('href')));
+    const { src, alt } = images[currentIndex];
+    openModal('imageLightbox', { src, alt, images, currentIndex });
   });
 
   /**

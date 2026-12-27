@@ -1,10 +1,14 @@
 ---
+import { getImage } from 'astro:assets';
 import ResponsiveImage from '@components/common/ResponsiveImage.astro';
 import { homePlates } from '@lib/media/cover-gallery';
 import type { CoverGalleryEntry } from '@lib/media/cover-gallery-core';
+import { resolveResponsiveImage, responsiveImageQuality } from '@lib/responsive-image';
+import type { ImageLightboxData } from '@store/modal';
 import { Icon } from 'astro-icon/components';
 import { t } from '@/i18n';
 import HeroImage from './HeroImage.astro';
+import PlateOrbit from './PlateOrbit.astro';
 
 interface Props {
   locale: string;
@@ -18,10 +22,33 @@ const titles = new Map([
   ['glacier-night-sky', t(locale, 'plate.glacier')],
 ]);
 const plates = homePlates.length ? homePlates : [opening];
+// Reuse the contact strip's WebP rendition. Only the viewer requests the uncropped original.
+const album: ImageLightboxData['images'] = await Promise.all(
+  plates.map(async (plate) => {
+    const image = await resolveResponsiveImage(plate.file, 144);
+    const thumb = image
+      ? (await getImage({ src: image.src, width: image.width, format: 'webp', quality: responsiveImageQuality })).src
+      : plate.file;
+    return {
+      src: plate.file,
+      alt: plate.alt,
+      plate: { thumb, title: titles.get(plate.id) ?? plate.title, photographer: plate.photographer, source: plate.sourceUrl },
+    };
+  }),
+);
 const number = (value: number) => String(value).padStart(2, '0');
 ---
 
+<PlateOrbit plates={plates} />
 <div class="home-plates motion-rise" style={`--i: 3; --plate-count: ${plates.length}`} role="group" aria-label={t(locale, 'plate.group')} data-error={t(locale, 'plate.error')}>
+  <a class="plate-expand" href={opening.file} data-astro-reload data-cover-album={JSON.stringify(album)}
+    aria-label={t(locale,'plate.expand')} title={t(locale,'plate.expand')} aria-haspopup="dialog">
+    <svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true">
+      <path d="M3 9V4h5m8 0h5v5M3 15v5h5m8 0h5v-5" />
+      <circle cx="12" cy="12" r="4" />
+    </svg>
+    <span>{t(locale,'plate.expand')}</span>
+  </a>
   <a class="hero-scroll-cue" href="#home-content" aria-label={t(locale, 'home.heroExplore')}>
     <svg class="plate-horizon" viewBox="0 0 146 36" width="146" height="36" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
       <g class="horizon-mountain">
@@ -51,6 +78,7 @@ const number = (value: number) => String(value).padStart(2, '0');
         rel="noopener noreferrer"
         hidden={i !== 0}
         data-plate-id={plate.id}
+        data-file={plate.file}
         title={`${plate.photographer} · ${plate.provider}`}
       >
         <span class="plate-name">{titles.get(plate.id) ?? plate.title}</span>
@@ -81,7 +109,7 @@ const number = (value: number) => String(value).padStart(2, '0');
   <span class="sr-only" role="status"></span>
   {plates.slice(1).map((plate) => (
     <template>
-      <HeroImage src={plate.file} class="h-full w-full object-cover" alt="" sizes="100vw" decoding="async" />
+      <HeroImage data-scene={plate.id} src={plate.file} class="h-full w-full object-cover" alt="" sizes="100vw" decoding="async" />
     </template>
   ))}
 </div>

@@ -434,6 +434,7 @@ export const uiStrings: UIStrings = {
   'archives.quickJump': '年へ移動',
 
   // ── ホーム編集ダッシュボード ───────────────────────────────
+  'plate.expand': '全体を表示',
   'plate.group': '表紙の写真',
   'plate.prev': '前の写真',
   'plate.next': '次の写真',

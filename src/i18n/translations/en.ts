@@ -435,6 +435,7 @@ export const uiStrings: UIStrings = {
   'archives.quickJump': 'Quick jump',
 
   // ── Home Editorial Dashboard ───────────────────────────────
+  'plate.expand': 'Full frame',
   'plate.group': 'Cover photography',
   'plate.prev': 'Previous photograph',
   'plate.next': 'Next photograph',

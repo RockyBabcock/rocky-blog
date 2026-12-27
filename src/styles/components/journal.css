@@ -69,22 +69,23 @@
   gap: 0.4rem 1.6rem;
 }
 .journal-pages .editorial-section-title {
-  font-size: clamp(1.5rem, 2.2vw, 2.2rem);
+  font-size: clamp(1.5rem, 2.25vw, 2.35rem);
   letter-spacing: 0.02em;
 }
 .journal-signature {
   display: inline-flex;
   align-items: center;
-  gap: 0.8rem;
+  gap: 0.68rem;
   color: var(--copper);
-  font: 1.28rem var(--font-editorial-serif);
+  font: 1.38rem var(--font-editorial-serif);
 }
 .journal-signature span:first-child {
   font: 500 0.84rem var(--font-editorial-mono);
   letter-spacing: 0.12em;
 }
 .journal-signature svg {
-  color: #b97032;
+  fill: none;
+  color: var(--copper);
 }
 .journal-pages .editorial-section-link {
   font-size: 0.83rem;
@@ -95,7 +96,7 @@
 }
 .featured-lead-card figure > a {
   display: block;
-  aspect-ratio: 1.92;
+  aspect-ratio: 1.78;
   overflow: hidden;
 }
 .featured-lead-card figcaption {
@@ -117,9 +118,22 @@
   color: var(--copper);
   justify-content: space-between;
 }
+.feature-category {
+  display: flex;
+  align-items: center;
+  gap: 0.8rem;
+  font: 500 0.82rem / 1.6 var(--font-editorial-mono);
+  letter-spacing: 0.11em;
+}
+.feature-category::before {
+  content: "";
+  width: 2.6rem;
+  border-top: 1px solid currentColor;
+}
 .feature-text h3 {
-  font-size: clamp(2rem, 3vw, 2.75rem);
-  line-height: 1.22;
+  font-size: clamp(1.72rem, 3vw, 2.78rem);
+  line-height: 1.27;
+  line-break: strict;
   text-wrap: balance;
 }
 .feature-text p {
@@ -149,9 +163,24 @@
 .journal-pages .editorial-grid-surface::before {
   display: none;
 }
-.journal-pages .post-item-card h3 {
-  font-size: clamp(1.35rem, 2vw, 1.9rem);
+.journal-pages .post-item-card h2 {
+  font-size: clamp(1.26rem, 1.83vw, 1.7rem);
+  font-weight: 600;
   line-height: 1.36;
+  text-wrap: pretty;
+}
+.journal-pages .post-item-card--lead h2 {
+  font-size: clamp(1.5rem, 2.37vw, 2.22rem);
+  line-height: 1.3;
+  text-wrap: balance;
+}
+.journal-pages .post-item-card a:focus-visible h2 {
+  text-decoration: underline;
+  text-underline-offset: 0.2em;
+}
+:where(.journal-pages) .post-item-card p {
+  font-size: clamp(0.92rem, 1.06vw, 1rem);
+  line-height: 1.76;
 }
 .journal-pages .writing-twin-grid {
   gap: var(--gutter);
@@ -250,6 +279,9 @@
     display: flex;
     flex-direction: column;
     gap: 1.25rem;
+  }
+  .feature-text h3 {
+    font-size: clamp(1.52rem, 6.4vw, 2rem);
   }
   .featured-lead-card .feature-text {
     width: 100%;

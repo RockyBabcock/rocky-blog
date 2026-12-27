@@ -8,6 +8,7 @@
  * Intentionally avoids `content-visibility: auto` and `motion-reveal` opacity-hiding so cards
  * never render as blank rectangles on scroll or full-page captures.
  */
+import ArticleTitleText from '@components/common/ArticleTitleText.astro';
 import PhotoCredit from '@components/common/PhotoCredit.astro';
 import ResponsiveImage from '@components/common/ResponsiveImage.astro';
 import BookmarkToggleButton from '@components/post/BookmarkToggleButton.astro';
@@ -217,7 +218,7 @@ const imageOnLeft = isLead ? true : isUniformPosition ? true : leftClip;
             transition:animate="initial"
             data-morph={titleMorph}
           >
-            {title}
+            <ArticleTitleText title={title} />
           </h2>
         </a>
         {isDraft && (

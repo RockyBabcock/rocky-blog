@@ -14,7 +14,7 @@ Rocky Blog 是一个以内容阅读与发现为中心的静态个人博客，文
 
 **[访问网站 ↗](https://imrocky.cv/)** · [体验文章](https://imrocky.cv/post/container-queries/) · [English documentation](./docs/README.en.md)
 
-[![首页 · 摄影叙事与精选内容](./docs/assets/showcase/phase-06-home.jpg)](https://imrocky.cv/)
+[![首页 · 摄影叙事与精选内容](./docs/assets/showcase/round-02-home.jpg)](https://imrocky.cv/)
 
 <table>
   <tr>
@@ -24,7 +24,7 @@ Rocky Blog 是一个以内容阅读与发现为中心的静态个人博客，文
   <tr><td colspan="2"><img src="./docs/assets/showcase/phase-06-folds.jpg" width="720" alt="段落折角 · 本地摘录与原文回跳" /><br /><sub>段落折角 · 本地摘录与原文回跳</sub></td></tr>
 </table>
 
-<sub>真实线上截图：2026-12-24，Phase 06 生产部署（`1667a77`）。截图使用桌面 Chromium；不代表真实移动端或 Safari 验收。摄影署名见对应页面及 [图库许可记录](./docs/media/COVER-GALLERY.md)。</sub>
+<sub>首页与[手机深色布局](./docs/assets/showcase/round-02-mobile.jpg)取自 2026-12-26 本地生产构建，其余截图取自 2026-12-24 的线上版本（`1667a77`）。均使用 Chromium，手机布局为视口模拟。摄影署名见对应页面及 [图库许可记录](./docs/media/COVER-GALLERY.md)。</sub>
 
 ## 01 · 设计与体验
 
@@ -59,6 +59,7 @@ Rocky Blog 是一个以内容阅读与发现为中心的静态个人博客，文
 - [篇内阅读](docs/PHASE-05-DISCOVERY.md#phase-053) 支持点封面翻看同组选文的摄影。按 `Shift+F` 打开专注阅读，在山脉目录中选章。依次点代码的首尾行号即可复制选段。
 - [段落折角](docs/PHASE-06-READING.md) 留下想再读的句子。轻点段落右侧的折角，从文章工具栏、文末或专注栏回看，复制引用时会附上原文链接。
 - [折角集](docs/PHASE-07-RETURN.md) 把不同文章的折角汇到[阅读架](https://imrocky.cv/shelf/#passages)，点短句即可回到原段。卷首语可以选读随笔或技术文章，最新长文支持按章进入。
+- 点首页封面旁的「查看全幅」可看完整照片和署名。用方向键或底片切换，关闭时保留最后看的照片。精选照片上的左右箭头可以直接换篇。
 - [翻阅首页](docs/PHASE-07-RETURN.md#prints) 时，左右拖动封面可预览下一张照片，拖回原位即取消。点周刊的纸角可翻期，点封面可读本期。
 - [重读一节](docs/PHASE-07-RETURN.md#reading) 时，拖动文末山脊上的落日或按左右方向键预览，选「回到原文」跳回该处。没有小标题的随笔可按段落翻阅。
 - [按栏目、标签或月份选文](docs/PHASE-07-RETURN.md#discovery)。在分类页横滑照片翻篇，点数字看全栏。在标签页加上第二个标签找交集。在归档页切换「5 分钟内」，日历会更新每月的照片和篇数。

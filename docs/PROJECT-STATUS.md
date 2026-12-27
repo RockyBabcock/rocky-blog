@@ -3,7 +3,7 @@
 > **最后核对日期：** 2026-12-26（Pacific）<br>
  > **原始代码 / 图库基线（2026-12-08）：** `main`，`7dafc677402bd1bacee50b95ae2f5ee040c6cfaf`<br>
  > **设计参考与 Agent 规范基线：** `main`，本轮同步更新<br>
- > **本次核验范围：** Phase 07.5 文章封面、双向摄影转场、选文返回、搜索与阅读回归。CI 与部署结果以对应提交的检查记录为准。<br>
+ > **本次核验范围：** 第二轮 01 首页署名、全幅摄影、精选翻篇与阅读回归。CI 与部署结果以对应提交的检查记录为准。<br>
 > 本文记录可从当前仓库、CI 和部署状态核实的事实，以及维护者已经明确的产品要求。它不是虚构的进度百分比，也不代替代码验证。后续提交可能改变状态；每次交付都应重新核对。
 
 ## 1. 项目是什么
@@ -122,6 +122,17 @@ Rocky Blog 是一个由外部 MuseAI 提供文章内容、以阅读和发现为�
 实现细节必须以当前源代码为准，入口索引见 [架构总览](./overview/00-overview.md)。
 
 ## 4. 已确认的验证状态
+
+### 第二轮 01 · 首页封面与选文 · 2026-12-26
+
+以 `main` 的 `619e50c` 为基线。对照[桌面浅色](./assets/showcase/round-02-home.jpg)与[手机深色](./assets/showcase/round-02-mobile.jpg)时，可核对署名、峰顶、日月指针与摄影署名的相对位置。两张图均来自本地生产构建，使用 Chromium 模拟视口。桌面短屏采用横排，保留 1280 × 720 首屏内的完整精选标题。五个栏目、双侧抽屉、图库授权和文章内容保持原样。
+
+- `pnpm test:frontispiece:browser` 覆盖 1440、1280、820、390、320 像素的四语界面，核对全幅文件与查看器的延迟请求、解码失败时的链接、署名、键盘与触屏、关闭归焦、回退选文、减弱动效和无脚本入口。最新文章标题按实际的 `h2` 排版，短连字符名称与文章扉页共用换行规则。
+- `node tests/site/reader.browser.mjs` 在 390 像素下发现从精选图页码开始横滑会失效。将手势排除区域缩到两个翻页按钮，页码仍可作为起点。
+- `pnpm test:prints:browser`、`pnpm test:immersion:browser`、`pnpm test:flight:browser` 与 `pnpm test:discovery:browser` 均通过。使用 `SEARCH_TEST_DIST=1 SEARCH_TEST_ENGINE=chromium pnpm test:search:browser` 验证桌面及 Android 模拟环境下的搜索导航和加载失败路径。
+- `pnpm build` 生成 161 页并完成 Pagefind 索引。`pnpm audit:links` 检查 23,848 处站内引用，缺失目标为零。`pnpm audit:content` 核对四种语言的首页和分页，各有 14 篇不重复的文章。
+- `pnpm lint` 和 `pnpm check` 通过，保留两条既有 lint 警告和两条弃用提示。`pnpm knip:strict` 通过。本地环境阻止 tsx 创建 IPC 管道，改用 `node --import tsx --test` 执行同一组测试，253 项通过。标准 `pnpm test` 以本次提交的 CI 记录为准。
+- axe 在明暗两种布局的封面、精选及最新头条中未报告明确违规。图片上的对比度与控件名称仍需人工判断，本次另做了截图和键盘检查。未覆盖 Safari 或实体手机。
 
 ### Phase 07.5 本地核验 · 2026-12-26
 

@@ -14,7 +14,7 @@ A digital publication for technology, life, and lifelong learning. Photography e
 
 **[Visit the live journal ↗](https://imrocky.cv/)** · [Explore an article](https://imrocky.cv/post/container-queries/) · [中文文档](../README.md)
 
-[![Homepage · photographic narrative and featured stories](./assets/showcase/phase-06-home.jpg)](https://imrocky.cv/)
+[![Homepage · photographic narrative and featured stories](./assets/showcase/round-02-home.jpg)](https://imrocky.cv/)
 
 <table>
   <tr>
@@ -24,7 +24,7 @@ A digital publication for technology, life, and lifelong learning. Photography e
   <tr><td colspan="2"><img src="./assets/showcase/phase-06-folds.jpg" width="720" alt="Paragraph folds · local excerpts and source links" /><br /><sub>Paragraph folds · local excerpts and source links</sub></td></tr>
 </table>
 
-<sub>Captured from the live site on 2026-12-24, Phase 06 production build (`1667a77`), in desktop Chromium. These are not real-device mobile or Safari test results. Photo credits remain on their respective pages; see the [gallery licensing record](./media/COVER-GALLERY.md).</sub>
+<sub>The homepage and [dark mobile layout](./assets/showcase/round-02-mobile.jpg) were captured from the local production build on 2026-12-26. The other images show the live site on 2026-12-24 (`1667a77`). All captures use Chromium with an emulated viewport for mobile. For photo credits see the [gallery licensing record](./media/COVER-GALLERY.md).</sub>
 
 ## 01 · Design decisions and reader experience
 
@@ -59,6 +59,7 @@ This is the historical release baseline recorded in [Project Status](./PROJECT-S
 - [Reading an article](./PHASE-05-DISCOVERY.md#phase-053) starts with a gallery of covers from related stories. Press `Shift+F` to browse chapters in focus mode. Select two line numbers to copy a passage of code.
 - [Fold a passage](./PHASE-06-READING.md) using the corner beside a paragraph. Revisit marked paragraphs from the toolbar, the end of the article or focus mode. Copy a quote with its source link. Marks stay on your device.
 - [My passages](./PHASE-07-RETURN.md) brings marked paragraphs together on the [reading shelf](https://imrocky.cv/en/shelf/#passages). Follow a short excerpt back to its source. The editor’s note pairs an essay with a technical article, and long lead stories offer chapter links.
+- Choose **Full frame** to see the uncropped photograph. Use the arrow keys or thumbnails to browse. The last photograph you view stays on the cover when you close the gallery. Use the arrows over the featured image to switch stories.
 - [Browse the cover](./PHASE-07-RETURN.md#prints) by dragging sideways. Drag back to cancel. Turn a weekly edition by its folded corner or open the issue by pressing its photograph.
 - [Revisit a passage](./PHASE-07-RETURN.md#reading) by dragging across the mountains at the end of an article or using the arrow keys. Select “Back to the text” to jump there. Essays without headings use paragraphs.
 - [Browse by section, tag or month](./PHASE-07-RETURN.md#discovery). Swipe the photograph to leaf through a section or follow its count for the full list. Pair two tags to narrow the results. The archive calendar follows the five-minute filter.

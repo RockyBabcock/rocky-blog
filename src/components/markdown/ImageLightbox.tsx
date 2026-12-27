@@ -314,7 +314,7 @@ export default function ImageLightbox() {
             </a>
             <div className="album-caption" aria-live="polite">
               <span className="sunrise-mark" aria-hidden="true" />
-              {data.currentIndex === 0 ? <span>{plate.title}</span> : <a href={plate.url}>{plate.title} ↗</a>}
+              {data.currentIndex === 0 || !plate.url ? <span>{plate.title}</span> : <a href={plate.url}>{plate.title} ↗</a>}
             </div>
             {data.images.length > 1 && (
               <div className="album-strip">

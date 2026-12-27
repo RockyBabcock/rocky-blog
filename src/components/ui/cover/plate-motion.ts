@@ -1,4 +1,5 @@
 import { bindPrintDrag, printMotion, printPart } from '@lib/print-motion';
+import { $imageLightboxData } from '@store/modal';
 
 function expose(incoming: HTMLImageElement, outgoing: HTMLImageElement, side: number, full: boolean) {
   const timing: KeyframeAnimationOptions = {
@@ -45,7 +46,10 @@ export function installPlates() {
   const dial = panel?.querySelector<HTMLElement>('.plate-dial');
   const banner = document.querySelector<HTMLElement>('.cover-hero--homepage #banner-box');
   if (!panel || !dial?.hidden || !banner?.firstElementChild) return;
+  const hero = panel.closest<HTMLElement>('.cover-hero--homepage');
+  if (!hero) return;
   const links = panel.querySelectorAll<HTMLAnchorElement>('.plate-source');
+  const expand = printPart<HTMLAnchorElement>(panel, '.plate-expand');
   const status = printPart(panel, '[role="status"]');
   const number = printPart(dial, 'b');
   const picks = dial.querySelectorAll<HTMLButtonElement>('[data-frame]');
@@ -113,11 +117,13 @@ export function installPlates() {
     next.classList.remove('plate-inactive');
     links[current].hidden = true;
     links[target].hidden = false;
+    const file = links[target].dataset.file;
+    if (file) expand.href = file;
     picks.forEach((button, i) => {
       button.setAttribute('aria-pressed', String(i === target));
     });
     number.textContent = String(target + 1).padStart(2, '0');
-    panel.style.setProperty('--plate-index', String(target));
+    hero.style.setProperty('--plate-index', String(target));
     current = target;
     if (restore) return;
     pictures.commit(target, (full) => expose(next, previous, Math.sign(step), full));
@@ -132,8 +138,6 @@ export function installPlates() {
     history.replaceState({ ...history.state, homePlate: links[target].dataset.plateId }, '');
   };
 
-  const hero = panel.closest<HTMLElement>('.cover-hero--homepage');
-  if (!hero) return;
   const stopDrag = bindPrintDrag({
     signal,
     surface: hero,
@@ -176,6 +180,14 @@ export function installPlates() {
       else pictures.recoil();
     },
   });
+  // Browsing the originals is speculative until the viewer closes. Pass the final choice
+  // through the same decode guard as a swipe, including when another request is in flight.
+  const unlisten = $imageLightboxData.listen((viewer, previous) => {
+    if (viewer || !previous || !panel.isConnected) return;
+    const target = [...links].findIndex((link) => link.dataset.file === previous.src);
+    if (target >= 0) void change(target - requested);
+  });
+  signal.addEventListener('abort', unlisten, { once: true });
   dial.hidden = false;
   document.addEventListener('astro:before-swap', () => controller.abort(), { once: true });
   dial.addEventListener('click', (event) => {

@@ -1,4 +1,37 @@
+/* The turn controls belong to the spread, outside the slides that become inert. */
+.feature-steps:not([hidden]) {
+  display: inline-flex;
+  position: absolute;
+  z-index: 1;
+  top: clamp(0.6rem, 1.35vw, 1.3rem);
+  left: clamp(0.6rem, 1.35vw, 1.3rem);
+  align-items: center;
+  font: 500 0.73rem / 1 var(--font-editorial-mono);
+  color: #fffcf5;
+  background: rgb(9 24 24 / 0.82);
+  border: 1px solid rgb(255 250 240 / 0.4);
+}
+.feature-steps button {
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  font-size: 1rem;
+  cursor: pointer;
+}
+.feature-steps b {
+  color: #ffcb9d;
+}
+.feature-steps button:is(:hover, :focus-visible) {
+  color: #ffcb9d;
+  background: rgb(0 0 0 / 0.35);
+}
+.feature-steps button:focus-visible {
+  outline: 2px solid currentColor;
+  outline-offset: -4px;
+}
 .feature-spreads {
+  position: relative;
   display: grid;
   grid-template-columns: minmax(0, 1fr);
   touch-action: pan-y pinch-zoom;
@@ -85,6 +118,15 @@
   }
 }
 @media (prefers-reduced-motion: no-preference) {
+  html[data-motion="lively"] .feature-steps button svg {
+    transition: translate 300ms var(--ease-out-quart);
+  }
+  html[data-motion="lively"] .feature-steps button:is(:hover, :focus-visible) svg {
+    translate: 3px;
+  }
+  html[data-motion="lively"] .feature-steps button:first-child:is(:hover, :focus-visible) svg {
+    translate: -3px;
+  }
   html[data-motion="lively"] .feature-choice button::after {
     transition: scale 520ms var(--ease-out-expo);
   }

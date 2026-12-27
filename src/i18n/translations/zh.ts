@@ -433,6 +433,7 @@ export const uiStrings = {
   'archives.quickJump': '快速跳转',
 
   // ── Home Editorial Dashboard ───────────────────────────────
+  'plate.expand': '查看全幅',
   'plate.group': '首页摄影',
   'plate.prev': '上一张照片',
   'plate.next': '下一张照片',
