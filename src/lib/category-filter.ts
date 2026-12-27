@@ -1,4 +1,5 @@
 import { type CollectionSortDirection, compareCollectionKeys, matchesCollectionFilter } from '@lib/collection-controls';
+import { onIndexReady } from '@lib/index-preview';
 import { readMotionLevel } from '@lib/motion-level';
 import { openSearchWithQuery } from '@store/modal';
 
@@ -115,7 +116,11 @@ export function setupCategoryFilter(): void {
       const apply = (animateList = false, save = true) => {
         if (save) {
           history.replaceState(
-            { ...history.state, collection: { category: activeCategory, query, quick: quickOnly, sort: sortDir } },
+            {
+              ...history.state,
+              archivePrint: undefined,
+              collection: { category: activeCategory, query, quick: quickOnly, sort: sortDir },
+            },
             '',
           );
         }
@@ -288,8 +293,7 @@ export function setupCategoryFilter(): void {
     dispose = () => controller.abort();
   }
 
-  if (document.readyState !== 'loading') init();
-  document.addEventListener('astro:page-load', init);
+  onIndexReady(init);
   document.addEventListener('astro:before-swap', () => {
     dispose?.();
     dispose = undefined;

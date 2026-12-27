@@ -39,7 +39,7 @@ const coverTitle = t(locale, 'archives.title');
   <TwoColumnLayout showPostFooter={false}>
     <Cover compact slot="cover" title={coverTitle} />
     <HomeSider slot="sider" />
-    <div class="index-surface browse-edition" data-archive data-collection-filter-root>
+    <div class="index-surface browse-edition" data-archive data-reading-origin={t(locale,'nav.archives')} data-collection-filter-root>
       <PageIntro stats={stats} kicker={{ label: 'CHRONICLE', variant: 'ruled' }} />
       {years.length > 0 && <section class="archive-calendar" aria-labelledby="calendar-title">
         <div class="archive-calendar-head">
@@ -65,7 +65,7 @@ const coverTitle = t(locale, 'archives.title');
               if (count) return <a class="archive-month-cell" data-month={i+1} data-tier={monthIntensity(count, peak)}
                 data-period-target={`month-${key}`} href={`#month-${key}`} title={label} aria-label={label}>
                 {plates.map((plate, index)=><img hidden={index!==0} alt="" src={plate.thumb} loading="lazy" decoding="async" width="95" height="74"
-                  data-slide={plate.url} data-source={plate.source} data-credit={plate.photographer}
+                  data-slide={plate.url} data-photo-key={plate.slug} data-source={plate.source} data-credit={plate.photographer}
                   data-edition={plate.original} data-title={plate.title}
                   data-label={`${plate.publishedAt} · ${plate.readingTime}${plate.original!==locale?' · '+getLocaleLabel(plate.original):''}`}/>)}
                 <span data-month-count>{count}</span>

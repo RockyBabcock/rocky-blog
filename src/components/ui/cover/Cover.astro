@@ -222,6 +222,13 @@ const archiveSpanLabel = years.length > 1 ? `${Math.min(...years)}–${Math.max(
     /> : <img src={bannerImage} alt="" class="h-full w-full object-cover" width="1920" height="1080" sizes="100vw" loading="eager" fetchpriority="high" decoding="async" />}
   </div>
 
+  {data && !data.data.password && (
+    <a class="origin-slip" hidden data-previous-edition={t(locale, 'browse.return', {name:'{name}'})}>
+      <Icon name="ri:arrow-left-line" aria-hidden="true" />
+      <span></span>
+      <small></small>
+    </a>
+  )}
   {album.length > 0 && (
     <a class="cover-album" href={bannerImage} data-astro-reload data-cover-album={JSON.stringify(album)} aria-haspopup="dialog">
       <span class="album-prints" aria-hidden="true">

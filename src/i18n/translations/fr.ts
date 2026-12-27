@@ -14,6 +14,7 @@ export const uiStrings: UIStrings = {
   'index.tags': 'étiquettes',
   'index.mostUsed': 'plus utilisée',
   'category.filter': 'Sous-catégories',
+  'browse.return': 'Revenir à {name}',
   'browse.leaf': 'Feuilleter « {name} »',
   'tag.with': 'Aussi avec',
   'tag.results': 'Articles associés',

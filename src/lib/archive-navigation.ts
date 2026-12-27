@@ -1,5 +1,5 @@
 import { navigate } from 'astro:transitions/client';
-import { indexPreview } from '@lib/index-preview';
+import { indexPreview, onIndexReady } from '@lib/index-preview';
 import { journalMotion } from '@lib/journal-motion';
 import { getScrollBehavior } from '@lib/motion-level';
 import { printPart } from '@lib/print-motion';
@@ -55,7 +55,11 @@ function bindCalendar(root: HTMLElement, signal: AbortSignal) {
     caption.hidden = !available.length;
     arrows.hidden = available.length < 2;
     current?.removeAttribute('data-viewing');
-    if (available.length) select(available[0], 'filter');
+    const saved = history.state?.archivePrint;
+    const previous = available.find(
+      (cell) => cell.querySelector<HTMLImageElement>('img:not([hidden])')?.dataset.slide === saved,
+    );
+    if (available.length) select(previous ?? available[0], 'filter');
   }
   for (const cell of cells) {
     onPreview(cell, () => select(cell, 'pointer'));
@@ -72,6 +76,13 @@ function bindCalendar(root: HTMLElement, signal: AbortSignal) {
       { signal },
     );
   }
+  link.addEventListener(
+    'click',
+    () => {
+      history.replaceState({ ...history.state, archivePrint: link.getAttribute('href') }, '');
+    },
+    { signal },
+  );
   grid.addEventListener('archive:filtered', refresh, { signal });
   refresh();
 }
@@ -110,8 +121,7 @@ export function setupArchiveNavigation(): void {
     );
     dispose = () => controller.abort();
   }
-  if (document.readyState !== 'loading') init();
-  document.addEventListener('astro:page-load', init);
+  onIndexReady(init);
   document.addEventListener('astro:before-swap', () => {
     dispose?.();
     dispose = undefined;

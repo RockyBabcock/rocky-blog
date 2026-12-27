@@ -8,7 +8,7 @@
  * The incoming end skips its load-time `motion-rise` so the morph is its only motion.
  */
 
-import { isMotionDisabled, subscribeMotionLevel } from '@lib/motion-level';
+import { isMotionDisabled, readMotionLevel, subscribeMotionLevel } from '@lib/motion-level';
 
 const MORPH_SELECTOR = '[data-morph]';
 
@@ -34,9 +34,10 @@ function isOnScreen(element: Element): boolean {
 
 function unname(element: HTMLElement): void {
   element.style.viewTransitionName = 'none';
+  element.removeAttribute('data-photo-flight');
 }
 
-// Keep the framed photograph intact (including the cover scrim and its credit).
+// The photograph travels, while captions and credits stay in their own type size.
 // Never pair two cards or two headers, even when translations share a slug.
 const PHOTO = 'journal-photo';
 const PHOTO_SELECTOR = '[data-photo-key]';
@@ -55,16 +56,26 @@ function pairPhoto(incoming: Document, traverse: boolean, source?: Element): HTM
   for (const plate of current) {
     const key = plate.dataset.photoKey;
     if (!key || (origin && !origin.contains(plate)) || !visiblePlate(plate)) continue;
-    if (!plate.querySelector<HTMLImageElement>('img:not([data-current=false])')?.naturalWidth) continue;
+    const image =
+      plate instanceof HTMLImageElement ? plate : plate.querySelector<HTMLImageElement>('img:not([data-current=false])');
+    if (!image?.naturalWidth) continue;
     const target = targets.find(
       (other) =>
         other.dataset.photoKey === key &&
         other.classList.contains('cover-hero') !== plate.classList.contains('cover-hero') &&
         // A history traversal restores the selected spread before the swap.
         (!other.closest('[hidden], [inert]') ||
-          (traverse && other.closest('.issue-print, .featured-lead-card, .writing-proof'))),
+          (traverse &&
+            other.closest(
+              '.issue-print, .featured-lead-card, .writing-proof, [data-section-sheet], .tag-selection, .archive-calendar-grid',
+            ))),
     );
     if (!target) continue;
+    const cover = plate.classList.contains('cover-hero') ? plate : target;
+    if (readMotionLevel() === 'lively') cover.setAttribute('data-photo-flight', '');
+    // Returning thumbnails may still be lazy and outside the parser's viewport.
+    const incomingImage = target instanceof HTMLImageElement ? target : target.querySelector('img');
+    if (incomingImage) incomingImage.loading = 'eager';
     plate.style.viewTransitionName = PHOTO;
     target.style.viewTransitionName = PHOTO;
     return target;
@@ -135,7 +146,7 @@ export function setupMorphTransitions(): void {
       if (event.signal.aborted) return;
       generation++;
       destination = position;
-      incomingPhoto = pairPhoto(event.newDocument, traversing, event.sourceElement);
+      incomingPhoto = !traversing && event.to.hash ? undefined : pairPhoto(event.newDocument, traversing, event.sourceElement);
       const incoming = new Set(Array.from(morphElements(event.newDocument), (element) => element.dataset.morph));
       pairs = new Set();
       for (const element of morphElements(document)) {
@@ -151,8 +162,17 @@ export function setupMorphTransitions(): void {
     const transition = event.viewTransition;
     const photo = incomingPhoto;
     const current = generation;
+    if (photo?.hasAttribute('data-photo-flight')) {
+      // Load enhancement chunks in parallel, but leave the camera move to
+      // the compositor. Scope the barrier to this one incoming document.
+      Object.assign(event.newDocument.body, { coverArrival: transition.finished });
+    }
     const clearPhoto = () => {
-      if (photo && generation === current) unname(photo);
+      if (photo && generation === current) {
+        unname(photo);
+        if (photo.classList.contains('cover-hero'))
+          for (const el of photo.querySelectorAll('.motion-rise')) el.classList.remove('motion-rise');
+      }
     };
     void transition.finished.then(clearPhoto, clearPhoto);
     const stopReducedTransition = () => {

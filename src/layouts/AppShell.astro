@@ -34,9 +34,11 @@ const { post, siderType, isPostPage, articleTools = true } = Astro.props;
   <FloatingGroup client:content=":idle" />
   <SettingsPanel client:content=":idle" />
   <MobileDrawer type={siderType} post={post} />
-  <SearchDialog client:content=":idle" />
+  {/* Both modal hosts start empty and import their content on first use.
+      A client root can close during an immediate Back without interrupting SSR hydration. */}
+  <SearchDialog client:only="react" />
   <CommandPalette client:content=":idle" />
-  {articleTools && <div data-article-viewers><ArticleViewers client:content=":idle" /></div>}
+  {articleTools && <div data-article-viewers><ArticleViewers client:only="react" /></div>}
   <Toaster client:content=":idle" />
 </div>
 
@@ -45,6 +47,7 @@ const { post, siderType, isPostPage, articleTools = true } = Astro.props;
   import { setupBookmarkButtons } from '@lib/bookmark-buttons';
   import { setupHeaderContinuity } from '@lib/header-continuity';
   import { setupMorphTransitions } from '@lib/morph-transitions';
+  import { setupReadingOrigin } from '@lib/reading-origin';
   import { setupPostReadingTracker } from '@lib/reading-tracker';
   import { setupScrollReveal } from '@lib/scroll-reveal';
   import { setupScrollbarActivity } from '@lib/scrollbar-activity';
@@ -66,6 +69,7 @@ const { post, siderType, isPostPage, articleTools = true } = Astro.props;
   });
 
   setupMorphTransitions();
+  setupReadingOrigin();
   setupHeaderContinuity();
   setupArrivalRender();
   setupScrollReveal();

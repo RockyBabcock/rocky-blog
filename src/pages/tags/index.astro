@@ -38,7 +38,7 @@ const coverTitle = t(locale, 'tag.allTags');
   <TwoColumnLayout showPostFooter={false}>
     <Cover compact slot="cover" title={coverTitle} />
     <HomeSider slot="sider" />
-    <div class="index-surface browse-edition" data-tag-cloud>
+    <div class="index-surface browse-edition" data-tag-cloud data-reading-origin={t(locale,'nav.tags')}>
       <PageIntro stats={stats} kicker={{ label: 'LEXICON', variant: 'minimal' }}>
         <form class="tag-filter" slot="tools" hidden>
           <input type="search" data-tag-filter aria-label={t(locale,'tag.filter')} placeholder={t(locale,'tag.filterPlaceholder')} autocomplete="off" />

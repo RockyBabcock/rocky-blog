@@ -57,6 +57,7 @@
     "test:prints:browser": "node tests/site/print-motion.browser.mjs",
     "test:horizon:browser": "node tests/site/horizon.browser.mjs",
     "test:indexes:browser": "node tests/site/indexes.browser.mjs",
+    "test:flight:browser": "node tests/site/flight.browser.mjs",
     "test:search:browser": "node tests/search/portal.browser.mjs"
   },
   "dependencies": {

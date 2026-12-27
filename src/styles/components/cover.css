@@ -872,3 +872,91 @@
     transform: none;
   }
 }
+
+/* A short line of provenance in the cover's existing top margin. */
+.origin-slip:not([hidden]) {
+  position: absolute;
+  z-index: 5;
+  inset: 4.38rem auto auto var(--folio-inset);
+  display: inline-flex;
+  align-items: center;
+  gap: 0.62rem;
+  height: 42px;
+  max-width: calc(100% - 2 * var(--folio-inset));
+  font: 500 0.89rem / 1.2 var(--font-editorial-display);
+  color: #fffaf1;
+  text-shadow: 0 1px 4px #071816;
+  isolation: isolate;
+}
+.origin-slip::before {
+  content: "";
+  position: absolute;
+  z-index: -1;
+  inset: 3px -1.2rem 3px -0.75rem;
+  background: linear-gradient(100deg, #0b191bd6, #1021228f);
+  clip-path: polygon(0 0, 100% 0, calc(100% - 0.48rem) 50%, 100% 100%, 0 100%);
+  border-left: 2px solid #efb487;
+}
+.origin-slip svg {
+  width: 1rem;
+  height: 1rem;
+  flex: none;
+  color: #ffcc9d;
+}
+.origin-slip > span:first-of-type {
+  flex: none;
+}
+.origin-slip small {
+  font: 500 0.75rem / 1.5 var(--font-editorial-mono);
+  font-variant-numeric: tabular-nums;
+  padding-inline-start: 0.7rem;
+  border-inline-start: 1px solid #fffaf17d;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+  overflow: hidden;
+}
+.origin-slip:focus-visible {
+  outline: 2px solid #ffcc9d;
+  outline-offset: 3px;
+}
+.origin-slip small:empty,
+html.focus-mode .origin-slip:not([hidden]) {
+  display: none;
+}
+@media (width <= 800px) {
+  .origin-slip:not([hidden]) {
+    top: 3.48rem;
+    height: 36px;
+    font-size: 0.81rem;
+  }
+  .origin-slip small {
+    font-size: 0.7rem;
+  }
+}
+@media (prefers-reduced-motion: no-preference) {
+  html[data-motion="lively"] .origin-slip :is(svg, span),
+  html[data-motion="lively"] .origin-slip::before {
+    transition: transform 360ms var(--ease-out-quart);
+  }
+  html[data-motion="lively"] .origin-slip:is(:hover, :focus-visible) svg {
+    transform: translateX(-4px);
+  }
+  html[data-motion="lively"] .origin-slip:is(:hover, :focus-visible)::before {
+    transform: scaleX(1.045);
+  }
+  @supports (animation-timeline: scroll()) {
+    /* Let the contact sheet close as the page leaves the aperture. */
+    html[data-motion="lively"]:not(.focus-mode) .article-cover .album-prints {
+      animation: file-prints linear both;
+      animation-timeline: scroll(root block);
+      animation-range: 0 44svh;
+    }
+  }
+}
+@keyframes file-prints {
+  to {
+    translate: 0 -1.2rem;
+    scale: 0.88;
+    rotate: -5deg;
+  }
+}

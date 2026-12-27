@@ -319,3 +319,117 @@ html.motion-off [data-astro-transition-scope] {
 ::view-transition-new(.journal-title) {
   animation: title-arrive 520ms ease-out both;
 }
+
+/* Lift the type off the moving photograph. The snapshot of a small print
+   can widen into a panorama without ever stretching the album or byline. */
+@media (prefers-reduced-motion: no-preference) {
+  html[data-motion="lively"] [data-photo-flight] .article-cover-copy {
+    view-transition-name: journal-copy;
+  }
+  html[data-motion="lively"] [data-photo-flight] .cover-album {
+    view-transition-name: journal-album;
+  }
+  html[data-motion="lively"] [data-photo-flight] .cover-photo-credit {
+    view-transition-name: journal-credit;
+  }
+  html[data-motion="lively"] [data-photo-flight] .origin-slip {
+    view-transition-name: journal-origin;
+  }
+  html[data-motion="lively"] [data-photo-flight] .motion-rise {
+    animation: none;
+  }
+  html[data-motion="lively"]::view-transition-group(journal-photo) {
+    animation-duration: 640ms;
+    animation-timing-function: cubic-bezier(0.46, 0.02, 0.13, 1);
+  }
+  html[data-motion="lively"]::view-transition-new(journal-photo) {
+    mix-blend-mode: normal;
+    animation: resolve-print 640ms both;
+  }
+  html[data-motion="lively"]::view-transition-old(journal-photo) {
+    mix-blend-mode: normal;
+    animation: leave-print 640ms both;
+  }
+  html[data-motion="lively"]::view-transition-new(journal-photo):only-child,
+  html[data-motion="lively"]::view-transition-old(journal-photo):only-child {
+    animation: none;
+  }
+  ::view-transition-group(journal-copy),
+  ::view-transition-group(journal-album),
+  ::view-transition-group(journal-credit),
+  ::view-transition-group(journal-origin) {
+    z-index: 2;
+  }
+  /* A wide title needs both page margins. Wait until the photograph has
+     crossed them, then set the byline close to the trailing edge last. */
+  ::view-transition-new(journal-copy),
+  ::view-transition-new(journal-credit),
+  ::view-transition-new(journal-origin),
+  ::view-transition-new(journal-album) {
+    animation: set-cover-type 246ms cubic-bezier(0.18, 0.78, 0.2, 1) 394ms both;
+  }
+  ::view-transition-new(journal-album) {
+    animation-duration: 220ms;
+    animation-delay: 420ms;
+  }
+  ::view-transition-new(journal-credit) {
+    animation-name: set-credit;
+    animation-duration: 175ms;
+    animation-delay: 465ms;
+  }
+  ::view-transition-new(journal-origin) {
+    animation-name: set-origin;
+    animation-duration: 205ms;
+    animation-delay: 435ms;
+  }
+  ::view-transition-old(journal-copy),
+  ::view-transition-old(journal-credit),
+  ::view-transition-old(journal-origin),
+  ::view-transition-old(journal-album) {
+    animation: lift-cover-type 125ms ease-out both;
+  }
+}
+@keyframes resolve-print {
+  0%,
+  20% {
+    opacity: 0;
+  }
+  70%,
+  100% {
+    opacity: 1;
+  }
+}
+@keyframes leave-print {
+  0%,
+  68% {
+    opacity: 1;
+  }
+  86%,
+  100% {
+    opacity: 0;
+  }
+}
+@keyframes set-cover-type {
+  from {
+    opacity: 0;
+    transform: translateY(12px);
+  }
+}
+@keyframes set-credit {
+  from {
+    opacity: 0;
+    transform: translate(-2vw, -4px);
+  }
+}
+@keyframes set-origin {
+  from {
+    opacity: 0;
+    transform: translateX(12px);
+  }
+}
+@keyframes lift-cover-type {
+  to {
+    opacity: 0;
+    transform: translateY(-6px);
+  }
+}

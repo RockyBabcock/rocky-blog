@@ -31,7 +31,7 @@ const href = (path: string[]) => localizedPath(buildCategoryPath(path), locale);
 const name = (category: Category) => translateCategoryName(category.name, locale);
 const number = (n: number) => String(n).padStart(2, '0');
 ---
-<div class="index-surface browse-edition" data-sections>
+<div class="index-surface browse-edition" data-sections data-reading-origin={t(locale,'nav.categories')}>
   <PageIntro
     kicker={{ label: 'INDEX', variant: 'ruled' }}
     stats={[{ value: totalCount, label: t(locale, 'index.categories') }, { value: posts.length, label: t(locale, 'index.posts') }]}
@@ -105,7 +105,8 @@ const number = (n: number) => String(n).padStart(2, '0');
 </div>
 <script>
   import { bindSectionAlbum } from './section-album';
-  document.addEventListener('astro:page-load', () => {
+  import { onIndexReady } from '@lib/index-preview';
+  onIndexReady(() => {
     const root = document.querySelector<HTMLElement>('[data-sections]');
     if (root) bindSectionAlbum(root);
   });

@@ -25,3 +25,17 @@ export function indexPreview(signal: AbortSignal, delay: number) {
     row.addEventListener('pointerleave', cancel, { signal });
   };
 }
+
+// Rebuild a returning spread before Astro snapshots the new page. On the
+// first visit its module may arrive later, so also handle page-load once.
+export function onIndexReady(init: () => void) {
+  let last: HTMLElement | undefined;
+  const prepare = () => {
+    if (document.body === last) return;
+    last = document.body;
+    init();
+  };
+  document.addEventListener('astro:after-swap', prepare, { capture: true });
+  document.addEventListener('astro:page-load', prepare);
+  if (document.readyState !== 'loading') prepare();
+}

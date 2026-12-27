@@ -14,6 +14,7 @@ export const uiStrings: UIStrings = {
   'index.tags': '個のタグ',
   'index.mostUsed': '最多のタグ',
   'category.filter': 'サブカテゴリー',
+  'browse.return': '{name}に戻る',
   'browse.leaf': '「{name}」をめくる',
   'tag.with': 'さらに絞り込む',
   'tag.results': '該当する記事',

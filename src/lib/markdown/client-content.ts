@@ -34,7 +34,11 @@ const contentDirective: ClientDirective = (load, options, island) => {
     if (loading || signal.aborted || pending) return;
     loading = true;
     try {
+      const arrival = (document.body as HTMLElement & { coverArrival?: Promise<void> })?.coverArrival;
       const start = await load();
+      // Astro reports hydration before React commits. An immediate Back during
+      // the cover transition must be able to discard these still-idle roots.
+      if (arrival) await arrival.catch(() => {});
       // An immediate Back can start another navigation while the chunk is in flight.
       // Mounting now would unmount a partially hydrated React root at the swap.
       if (signal.aborted || pending || !island.isConnected) return;

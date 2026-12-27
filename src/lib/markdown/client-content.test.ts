@@ -3,8 +3,8 @@ import { it, type TestContext } from 'node:test';
 import { setImmediate as flush } from 'node:timers/promises';
 import contentDirective from './client-content';
 
-function idleFixture(t: TestContext) {
-  const doc = new EventTarget();
+function idleFixture(t: TestContext, coverArrival?: Promise<void>) {
+  const doc = Object.assign(new EventTarget(), { body: { coverArrival } });
   const navigation = new AbortController();
   const chunk = Promise.withResolvers<() => Promise<void>>();
   let idle: (() => void) | undefined;
@@ -73,4 +73,29 @@ it('resumes an idle control once when the reader stays on the original page', as
   ui.cancel();
   await flush();
   assert.deepEqual(ui.counts(), [1, 1]);
+});
+
+it('downloads during a cover transition, then mounts when the picture settles', async (t) => {
+  const arrival = Promise.withResolvers<void>();
+  const ui = idleFixture(t, arrival.promise);
+  ui.run();
+  ui.finish();
+  await flush();
+  assert.deepEqual(ui.counts(), [1, 0]);
+  arrival.resolve();
+  await flush();
+  assert.deepEqual(ui.counts(), [1, 1]);
+});
+
+it('drops downloaded controls on Back before the cover settles', async (t) => {
+  const arrival = Promise.withResolvers<void>();
+  const ui = idleFixture(t, arrival.promise);
+  ui.run();
+  ui.finish();
+  await flush();
+  ui.leave();
+  arrival.resolve();
+  await flush();
+  ui.swap();
+  assert.deepEqual(ui.counts(), [1, 0]);
 });

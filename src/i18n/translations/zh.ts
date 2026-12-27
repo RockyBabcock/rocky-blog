@@ -13,6 +13,7 @@ export const uiStrings = {
   'index.tags': '个标签',
   'index.mostUsed': '最常用',
   'category.filter': '子分类',
+  'browse.return': '回到{name}',
   'browse.leaf': '翻阅「{name}」',
   'tag.with': '同时含有',
   'tag.results': '相关文章',

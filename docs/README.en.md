@@ -62,6 +62,7 @@ This is the historical release baseline recorded in [Project Status](./PROJECT-S
 - [Browse the cover](./PHASE-07-RETURN.md#prints) by dragging sideways. Drag back to cancel. Turn a weekly edition by its folded corner or open the issue by pressing its photograph.
 - [Revisit a passage](./PHASE-07-RETURN.md#reading) by dragging across the mountains at the end of an article or using the arrow keys. Select “Back to the text” to jump there. Essays without headings use paragraphs.
 - [Browse by section, tag or month](./PHASE-07-RETURN.md#discovery). Swipe the photograph to leaf through a section or follow its count for the full list. Pair two tags to narrow the results. The archive calendar follows the five-minute filter.
+- [Return to the photograph](./PHASE-07-RETURN.md#cinema). Open a story from the home page, a category, a tag selection or the calendar. The ribbon on the cover takes you back to the same selection and scroll position.
 - **Personal Reading Shelf:** save posts locally, filter by To Read / In Progress / Completed, search and sort saved items, and switch between grid and list views. Category and archive lists also support in-collection search and sorting.
 - **Markdown:** GFM, Shiki, KaTeX, Mermaid, Infographic, and Shoka-style containers, tabs, collapsible sections, ruby annotations, and text effects.
 - **Protected content:** build-time AES-256-GCM encryption for full posts or selected blocks. This is not server-side access control; see [security boundaries](./PRODUCT-SCOPE.md).

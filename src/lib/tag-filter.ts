@@ -1,3 +1,4 @@
+import { onIndexReady } from '@lib/index-preview';
 import { journalMotion } from '@lib/journal-motion';
 import { printPart } from '@lib/print-motion';
 import { openSearchWithQuery } from '@store/modal';
@@ -130,7 +131,7 @@ function bindTags(cloud: HTMLElement, signal: AbortSignal) {
 }
 
 export function setupTagFilter() {
-  document.addEventListener('astro:page-load', () => {
+  onIndexReady(() => {
     const cloud = document.querySelector<HTMLElement>('[data-tag-cloud]');
     if (!cloud) return;
     const controller = new AbortController();
