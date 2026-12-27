@@ -5,7 +5,7 @@
 ## 开始之前
 
 1. 阅读 [README](./README.md)、[快速开始](./GETTING-STARTED.md)、[AGENTS.md](./AGENTS.md)、[产品范围](./docs/PRODUCT-SCOPE.md) 和 [项目状态](./docs/PROJECT-STATUS.md)。
-2. 检查现有 issue / PR，避免重复工作。
+2. 检查现有 issue / PR，避免重复工作。参与第二轮优化时，先到[执行总表](./docs/ROUND-02.md)核对任务编号，记录本次范围与验收条件后再改代码。交接时回填进度、证据和下一项。
 3. 确认提案属于保留范围；改变明确非目标需要维护者重新决策。
 
 默认分支是 `main`。常规贡献请从最新 `main` 创建短期分支，并以 `main` 为 PR base。未经维护者明确要求，不要直接推送到 `main`。

@@ -2,6 +2,8 @@
 
 > **Use this prompt for:** Google AI Studio / Gemini, Claude Code, GitHub Copilot, Cursor, or any coding agent asked to improve Rocky Blog's frontend UI, visual design, responsive composition, or interaction details.
 >
+> For Round 02, use the [execution plan](./ROUND-02.md) to choose the task and record its scope before implementation.
+>
 > **Before editing:** read `AGENTS.md`, `docs/PRODUCT-SCOPE.md`, and `docs/PROJECT-STATUS.md`. This prompt is a frontend task specification, not permission to change the approved product scope.
 
 ---
@@ -380,7 +382,7 @@ Do not make assumptions from an old screenshot alone. Inspect the current implem
 
 ### Step 2: Establish a concise design plan
 
-Write a short implementation plan containing:
+For Round 02, use the active task entry in [the execution plan](./ROUND-02.md#run). Record the following before editing source files.
 
 - The main visual problems found.
 - The sections / components to refine.
@@ -456,6 +458,6 @@ A frontend design task is complete only when:
 
 Begin by reading `AGENTS.md`, `docs/PRODUCT-SCOPE.md`, `docs/PROJECT-STATUS.md`, and `docs/design/EDITORIAL-REFERENCE-AND-ADAPTATION.md`, then inspect `src/pages/index.astro`, a representative article page, its imported components, and the existing editorial styles.
 
-Your first implementation priority is to make the homepage substantially more visually expressive while preserving every module. Improve the hero transition, featured showcase, latest-writing rhythm, series showcase, topic exploration, editorial timeline, and supporting sidebars / utility rails as one coherent editorial system. Then carry the same visual language into shared components and other key pages where the changes naturally apply.
+For Round 02, follow the active task ID. Use the homepage as the visual reference. Limit edits to the selected surfaces and the shared components needed to meet the acceptance criteria. Record before and after evidence, remaining gaps and the next task in the plan.
 
-**Do not delete features. Do not invent data. Do not build a new application. Do not stop at a proposal. Implement, test, and report.**
+Preserve established features and use real data. When asked to implement, work in the existing application, test and report. A documentation-only request ends with the verified documentation change.

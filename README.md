@@ -6,7 +6,7 @@ Rocky Blog 是一个以内容阅读与发现为中心的静态个人博客，文
 
 > 本仓库是 Rocky Blog 的独立项目。它参考并继承了部分上游实现与设计思路，但产品范围、内容、配置和后续维护以本仓库为准。
 
-[快速开始](./GETTING-STARTED.md) · [产品范围](./docs/PRODUCT-SCOPE.md) · [项目状态与 Agent 交接](./docs/PROJECT-STATUS.md) · [架构文档](./docs/overview/00-overview.md) · [完整使用指南](./src/content/blog/tools/astro-koharu-guide.md)
+[第二轮优化 · 任务与进度](./docs/ROUND-02.md) · [快速开始](./GETTING-STARTED.md) · [产品范围](./docs/PRODUCT-SCOPE.md) · [项目状态与 Agent 交接](./docs/PROJECT-STATUS.md) · [架构文档](./docs/overview/00-overview.md) · [完整使用指南](./src/content/blog/tools/astro-koharu-guide.md)
 
 ## 设计与工程展示
 
@@ -126,6 +126,7 @@ Muse 应先遵循 [Muse 内容生产规范](./docs/muse/README.md)，其中包�
 
 | 文档 | 内容 |
 | --- | --- |
+| [第二轮执行总表](./docs/ROUND-02.md) | 已完成、进行中、计划中、下一项、改前测量与验收记录 |
 | [产品范围](./docs/PRODUCT-SCOPE.md) | 保留功能、非目标、设计方向与安全边界 |
 | [项目状态与 Agent 交接](./docs/PROJECT-STATUS.md) | 维护者需求、当前实现状态、验证基线和 Agent 工作流程 |
 | [前端设计实施 Prompt](./docs/FRONTEND-DESIGN-PROMPT.md) | 面向 AI Studio / Gemini / Claude / Copilot 的视觉设计与实施规范 |

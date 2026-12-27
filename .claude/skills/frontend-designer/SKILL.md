@@ -24,6 +24,8 @@ Read these files before editing:
    - `docs/overview/08-animation-system.md`
    - `docs/overview/09-styling.md`
 
+For Round 02, follow the task order and handoff procedure in `docs/ROUND-02.md`. Record the active task and checks there before implementation.
+
 Do not assume the environment has loaded these documents automatically.
 
 ## Required design direction

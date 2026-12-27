@@ -202,5 +202,6 @@ RSS 清理不影响其他 SEO 与索引能力。canonical、Open Graph、Twitter
 | SEO 输出 | `src/layouts/HeadMeta.astro`、Astro 配置 |
 | 阅读历史和设置持久化 | `src/store/` 与对应 `src/lib/` |
 | 测试命令 | `package.json` 的 scripts |
+| 第二轮优化的任务、顺序、进度与验收 | [第二轮执行总表](./ROUND-02.md)，限本文确认的产品范围 |
 
 代码实现优先于过期文档。发现实现与本文件冲突时，先核对代码和维护者的最新决定，再同步修正文档；不要自行扩大产品范围。

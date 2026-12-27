@@ -6,7 +6,7 @@ Rocky Blog は、外部の MuseAI ワークフローが作成する記事を読�
 
 このリポジトリは Rocky Blog として独立して保守されています。上流プロジェクトの説明ではなく、本リポジトリの実装と製品範囲を基準にしてください。
 
-[クイックスタート](../GETTING-STARTED.md) · [製品範囲](./PRODUCT-SCOPE.md) · [アーキテクチャ](./overview/00-overview.md) · [利用ガイド](../src/content/blog/tools/astro-koharu-guide.md)
+[第2ラウンドの計画と進捗](./ROUND-02.md) · [クイックスタート](../GETTING-STARTED.md) · [製品範囲](./PRODUCT-SCOPE.md) · [アーキテクチャ](./overview/00-overview.md) · [利用ガイド](../src/content/blog/tools/astro-koharu-guide.md)
 
 ## デザインとエンジニアリング
 

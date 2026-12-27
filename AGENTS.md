@@ -2,6 +2,8 @@
 
 Repository-level instructions for AI coding agents. Read this file, [docs/PRODUCT-SCOPE.md](./docs/PRODUCT-SCOPE.md), and [docs/PROJECT-STATUS.md](./docs/PROJECT-STATUS.md) before changing code, content, configuration, or documentation.
 
+For Round 02, read the [execution plan](./docs/ROUND-02.md) before any implementation. It is the only queue for this round. On “continue”, resume the in-progress item or take the next listed ID unless the maintainer redirects the work. Follow the [handoff steps](./docs/ROUND-02.md#run).
+
 ## 1. Product identity and truth
 
 This repository is **Rocky Blog**, a static personal blog built with Astro 7, React 19, TypeScript, and Tailwind CSS 4.
@@ -156,9 +158,10 @@ Do not delete a file based on a single Knip warning without checking Astro impor
 4. Search for existing implementations and all import / registration / route entry points before adding, renaming, or deleting code.
 5. Keep changes scoped. Do not perform broad formatting, dependency replacement, module removal, or unrelated refactors as a side effect of a focused task.
 6. After a product decision changes, update `docs/PRODUCT-SCOPE.md` first and synchronize the relevant READMEs, user instructions, architecture docs, and Skills.
-7. Update `docs/PROJECT-STATUS.md` only when a verified implementation, decision, blocker, or milestone changes. Record evidence; do not invent percentages, owners, ETAs, or a roadmap.
-8. Before reporting completion, state modified files, commands actually run, results, unverified areas, deployment evidence when applicable, and the resulting commit.
-9. `CHANGELOG.md` currently contains inherited upstream `astro-koharu` history. It is not a current Rocky Blog feature list or project status source. Do not infer enabled features from its historical entries.
+7. For Round 02, record the task ID, baseline, scope and acceptance checks in `docs/ROUND-02.md` before touching implementation. Update progress, evidence, blockers and the next item on each handoff. Mark a task done only after the applicable checks and release verification.
+8. Update `docs/PROJECT-STATUS.md` only when a verified implementation, decision, blocker, or milestone changes. Do not invent progress, owners or ETAs.
+9. Before reporting completion, state modified files, commands actually run, results, unverified areas, deployment evidence when applicable, and the resulting commit.
+10. `CHANGELOG.md` currently contains inherited upstream `astro-koharu` history. It is not a current Rocky Blog feature list or project status source. Do not infer enabled features from its historical entries.
 
 ## 10. Git discipline
 

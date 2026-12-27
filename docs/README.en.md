@@ -6,7 +6,7 @@ Rocky Blog is a static personal blog focused on reading and content discovery; a
 
 This repository is maintained as Rocky Blog. Upstream code and design references do not override the product scope or implementation in this repository.
 
-[Getting Started](../GETTING-STARTED.md) · [Product Scope](./PRODUCT-SCOPE.md) · [Architecture](./overview/00-overview.md) · [Usage Guide](../src/content/blog/tools/astro-koharu-guide.md)
+[Round 02 plan and progress](./ROUND-02.md) · [Getting Started](../GETTING-STARTED.md) · [Product Scope](./PRODUCT-SCOPE.md) · [Architecture](./overview/00-overview.md) · [Usage Guide](../src/content/blog/tools/astro-koharu-guide.md)
 
 ## Design & engineering showcase
 

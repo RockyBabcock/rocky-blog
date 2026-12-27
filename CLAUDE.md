@@ -5,6 +5,7 @@ Before making changes in this repository, read these canonical instructions in o
 1. [AGENTS.md](./AGENTS.md) — repository-wide implementation, visual design, architecture, quality, and Git rules.
 2. [docs/PRODUCT-SCOPE.md](./docs/PRODUCT-SCOPE.md) — maintainer-approved product requirements, confirmed removals, and pending decisions.
 3. [docs/PROJECT-STATUS.md](./docs/PROJECT-STATUS.md) — current implementation baseline, verified progress, blockers, and handoff protocol.
+4. For Round 02, follow the [execution plan](./docs/ROUND-02.md) before implementing changes and update it at handoff.
 
 These documents are the single source of truth. Do not duplicate or independently redefine product rules in this file. When this file conflicts with a canonical document, follow the latest explicit maintainer decision and the precedence defined in `AGENTS.md`.
 

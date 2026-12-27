@@ -5,6 +5,7 @@ Before changing this repository, read:
 - [AGENTS.md](../AGENTS.md) — canonical repository-wide coding and agent rules.
 - [docs/PRODUCT-SCOPE.md](../docs/PRODUCT-SCOPE.md) — approved requirements, confirmed removals, and pending product decisions.
 - [docs/PROJECT-STATUS.md](../docs/PROJECT-STATUS.md) — implementation status, verification evidence, and handoff protocol.
+- For Round 02, follow the [execution plan](../docs/ROUND-02.md) before implementing changes and update it at handoff.
 
 Treat these files as the single source of truth. Do not infer current features from historical screenshots, upstream changelog entries, or removed code. Preserve existing modules and behavior unless the maintainer explicitly approves a change. Distinguish confirmed removals from pending decisions; never implement a pending item or remove an existing capability without approval. For Markdown content schema, paths, locale mirrors, syntax, and validation, also read [`docs/muse/README.md`](../docs/muse/README.md) and the relevant linked specifications. MuseAI is the sole authoring agent; do not recreate a Blog Writer Skill or site-side writing tools.
 

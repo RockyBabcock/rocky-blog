@@ -3,7 +3,7 @@
 > **最后核对日期：** 2026-12-26（Pacific）<br>
  > **原始代码 / 图库基线（2026-12-08）：** `main`，`7dafc677402bd1bacee50b95ae2f5ee040c6cfaf`<br>
  > **设计参考与 Agent 规范基线：** `main`，本轮同步更新<br>
- > **本次核验范围：** 第二轮 01 首页署名、全幅摄影、精选翻篇与阅读回归。CI 与部署结果以对应提交的检查记录为准。<br>
+ > **第二轮优化**　[执行总表](./ROUND-02.md) · [任务顺序](./ROUND-02.md#queue) · [交接步骤](./ROUND-02.md#run)<br>
 > 本文记录可从当前仓库、CI 和部署状态核实的事实，以及维护者已经明确的产品要求。它不是虚构的进度百分比，也不代替代码验证。后续提交可能改变状态；每次交付都应重新核对。
 
 ## 1. 项目是什么
@@ -125,13 +125,15 @@ Rocky Blog 是一个由外部 MuseAI 提供文章内容、以阅读和发现为�
 
 ### 第二轮 01 · 首页封面与选文 · 2026-12-26
 
+[实现提交 `d0f93a4`](https://github.com/RockyBabcock/rocky-blog/commit/d0f93a42a10057f5893c5275dc41a69fb49769b8) 已合入 `main`。[CI](https://github.com/RockyBabcock/rocky-blog/actions/runs/52070727585) 含标准 `pnpm test`，全部通过。[Vercel 生产部署](https://vercel.com/rockybabcocks-projects/rocky-blog/5ar3qnC5TLH6PHndAjGXUdrtXKCF) 已就绪。四语首页与容器查询文章复查均返回 HTTP 200。
+
 以 `main` 的 `619e50c` 为基线。对照[桌面浅色](./assets/showcase/round-02-home.jpg)与[手机深色](./assets/showcase/round-02-mobile.jpg)时，可核对署名、峰顶、日月指针与摄影署名的相对位置。两张图均来自本地生产构建，使用 Chromium 模拟视口。桌面短屏采用横排，保留 1280 × 720 首屏内的完整精选标题。五个栏目、双侧抽屉、图库授权和文章内容保持原样。
 
 - `pnpm test:frontispiece:browser` 覆盖 1440、1280、820、390、320 像素的四语界面，核对全幅文件与查看器的延迟请求、解码失败时的链接、署名、键盘与触屏、关闭归焦、回退选文、减弱动效和无脚本入口。最新文章标题按实际的 `h2` 排版，短连字符名称与文章扉页共用换行规则。
-- `node tests/site/reader.browser.mjs` 在 390 像素下发现从精选图页码开始横滑会失效。将手势排除区域缩到两个翻页按钮，页码仍可作为起点。
+- `node tests/site/reader.browser.mjs` 在 390 像素下发现从精选图页码开始横滑会失效。将手势排除区域缩到两个翻页按钮，页码仍可作为起点。修正后 320、390、768、993、1440 像素均通过。
 - `pnpm test:prints:browser`、`pnpm test:immersion:browser`、`pnpm test:flight:browser` 与 `pnpm test:discovery:browser` 均通过。使用 `SEARCH_TEST_DIST=1 SEARCH_TEST_ENGINE=chromium pnpm test:search:browser` 验证桌面及 Android 模拟环境下的搜索导航和加载失败路径。
 - `pnpm build` 生成 161 页并完成 Pagefind 索引。`pnpm audit:links` 检查 23,848 处站内引用，缺失目标为零。`pnpm audit:content` 核对四种语言的首页和分页，各有 14 篇不重复的文章。
-- `pnpm lint` 和 `pnpm check` 通过，保留两条既有 lint 警告和两条弃用提示。`pnpm knip:strict` 通过。本地环境阻止 tsx 创建 IPC 管道，改用 `node --import tsx --test` 执行同一组测试，253 项通过。标准 `pnpm test` 以本次提交的 CI 记录为准。
+- `pnpm lint` 和 `pnpm check` 通过，保留两条既有 lint 警告和两条弃用提示。`pnpm knip:strict` 通过。本地环境阻止 tsx 创建 IPC 管道，改用 `node --import tsx --test` 执行同一组测试，253 项通过。另运行 `pnpm test:motion:browser`，按 `banner animation respects|reduced-motion lightbox navigation|system reduce applies on first load` 筛选，桌面及手机模拟共 8 项通过。
 - axe 在明暗两种布局的封面、精选及最新头条中未报告明确违规。图片上的对比度与控件名称仍需人工判断，本次另做了截图和键盘检查。未覆盖 Safari 或实体手机。
 
 ### Phase 07.5 本地核验 · 2026-12-26
@@ -238,12 +240,12 @@ Rocky Blog 是一个由外部 MuseAI 提供文章内容、以阅读和发现为�
 | 跨行业视觉参考与本地图册 | 已扩展至 2026 设计奖项获奖案例、创意工作室、数字出版、Sqrap 真实网站图库、React Bits / Motion Primitives / Magic UI / Animate UI 等参考；26 张本地 WebP 已入库（7 Unsplash + 19 Wikimedia CC0） | AI Studio 先研究真实页面并形成参考矩阵，再实施 Rocky 自有视觉系统；新增图片逐张核验来源、许可证和画面中的第三方权利 |
 | 四种语言的 UI 完整性 | 已有四套字典，持续回归 | 新增文案时同步四种语言；文章译文逐篇核实 |
 | 真实浏览器 / 移动端回归 | 需要按变更范围执行 | CI 绿色不等于浏览器专项测试通过 |
-| 规范 URL / 域名 | **需要维护者确认** | `config/site.yaml` 当前 `site.url` 为 `https://rockybabcock.github.io`，GitHub 仓库 Homepage 元数据为 `https://rocky-blog.vercel.app`。两者不同；canonical、sitemap、OG 绝对 URL 会受影响。不要推测哪一个才是最终主域名，也不要自行替换，需由维护者确认 |
+| 规范 URL / 域名 | 已核对 02.1 发布版本 | `config/site.yaml` 的 `site.url` 与首页 canonical 均为 `https://imrocky.cv/` 对应的主域名。`www.imrocky.cv` 跳转至主域名。后续发布按正式站实测复核。 |
 | 过往文档与上游记录 | 部分为历史资料 | 旧截图和带日期的性能报告必须标注历史；上游 CHANGELOG 不作为当前产品清单 |
 
-### 当前没有被定义为进行中的功能项目
+### 第二轮优化的执行依据
 
-仓库目前没有一份经过维护者批准、带负责人和验收标准的正式功能 Roadmap。除维护者在当前任务中明确提出的工作外，Agent 不得自行创造“正在开发”“即将上线”或完成百分比。待定事项应标为“需要决策”，而不是伪装成已批准计划。
+维护者要求先写文档再优化。[第二轮执行总表](./ROUND-02.md)统一记录已完成、进行中、计划中、阻塞和下一项。这里保留经过核验的里程碑。执行时先对照最新代码和总表，禁止把列入计划、采集改前数据或完成设计稿写成已上线。
 
 ## 6. 产品决策状态：已确认、当前保留与待决策
 
@@ -288,7 +290,7 @@ Agent 必须区分“维护者明确删除”“当前代码已有”“当前�
 ### 开始任务前
 
 1. 根据所使用的工具选择入口上下文：通用 Agent 使用 `AGENTS.md`；Gemini / Google AI Studio 使用 `GEMINI.md`；Claude Code 使用 `CLAUDE.md`；GitHub Copilot 使用 `.github/copilot-instructions.md`。这些入口都指向同一套仓库规范。若平台不会自动读取对应文件，应在任务开始时主动提供或打开该文件及 `docs/PRODUCT-SCOPE.md`、`docs/PROJECT-STATUS.md`，不得假设平台已经加载。
-2. 读取本文和 [PRODUCT-SCOPE.md](./PRODUCT-SCOPE.md)。
+2. 读取本文和 [PRODUCT-SCOPE.md](./PRODUCT-SCOPE.md)。第二轮任务还须读取[执行总表](./ROUND-02.md)，先按编号写明本次范围与验收条件，再改代码。
 3. 根据任务继续阅读相应架构文档；例如内容系统任务阅读 `02-content-system.md`，Muse 内容交付 / 校验任务先读 [`docs/muse/README.md`](./muse/README.md)，路由 / 语言任务阅读 `03-routing.md` 与 `11-i18n-and-seo.md`。所有前端 / 首页 / 样式 / 视觉任务还必须先读 [FRONTEND-DESIGN-PROMPT.md](./FRONTEND-DESIGN-PROMPT.md)，并结合 `05-ui-components.md`、`07-theme-system.md`、`08-animation-system.md` 和 `09-styling.md` 执行。 Claude Code 的前端任务同时加载 `.claude/skills/frontend-designer/SKILL.md`。
 4. 检查当前分支、HEAD、相关实现和测试；不要只依赖历史聊天、旧截图或旧提交。
 
@@ -308,6 +310,7 @@ Agent 必须区分“维护者明确删除”“当前代码已有”“当前�
 - 产品决策变化：先更新 `docs/PRODUCT-SCOPE.md`，再同步 README、Agent 规则、用户指南和相关架构说明。
 - 架构变化：更新对应 `docs/overview/` 章节。
 - Muse 内容交付流程变化：更新 `docs/muse/` 及其入口文档；不要恢复已删除的 Blog Writer Skill。
+- 第二轮任务同步更新[执行总表](./ROUND-02.md#run)中的状态、证据和下一项。
 - 状态只有在实现、检查或部署结果实际发生变化时才更新本文；记录日期、commit、验证命令和证据。
 - 不要把“计划做”“代码已写”“本地验证通过”“CI 通过”“已部署”混成同一个状态。
 
