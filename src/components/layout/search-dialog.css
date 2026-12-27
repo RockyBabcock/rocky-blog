@@ -505,3 +505,25 @@
     max-width: 62vw;
   }
 }
+.finder-empty:has(.finder-index) {
+  overflow-y: auto;
+  justify-content: safe center;
+}
+.finder-index {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  color: var(--copper);
+  gap: 0 1.25rem;
+  font: 500 0.96rem var(--font-editorial-display);
+  border-top: var(--fine);
+}
+.finder-index a {
+  display: inline-flex;
+  min-height: 44px;
+  align-items: center;
+}
+.finder-index a:hover {
+  text-decoration: underline;
+  text-underline-offset: 0.3em;
+}

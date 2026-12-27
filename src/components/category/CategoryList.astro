@@ -1,9 +1,11 @@
 ---
+import IndexStepper from '@components/common/IndexStepper.astro';
 import PageIntro from '@components/common/PageIntro.astro';
-import { buildCategoryPath, type Category, translateCategoryName } from '@lib/content';
+import { buildCategoryPath, type Category, getPostSlug, translateCategoryName } from '@lib/content';
 import { postsInCategoryPath } from '@lib/content/index-categories';
-import type { BlogPost } from 'types/blog';
-import { localizedPath, t } from '@/i18n';
+import { readingPlate } from '@lib/content/reading-plate';
+import { getLocaleLabel, localizedPath, t } from '@/i18n';
+import type { BlogPost } from '@/types/blog';
 
 interface Props {
   categories: Category[];
@@ -12,31 +14,99 @@ interface Props {
   locale: string;
 }
 const { categories, posts, totalCount, locale } = Astro.props;
-const catalogPosts = posts.filter(({ data }) => data.catalog);
-const count = (path: string[]) => postsInCategoryPath(catalogPosts, path).length;
+const catalog = posts.filter(({ data }) => data.catalog);
+const sections = categories.map((category) => {
+  const articles = postsInCategoryPath(catalog, [category.name]);
+  return {
+    category,
+    articles,
+    previews: articles.filter(({ data }) => !data.password && !data.draft),
+  };
+});
+const plates = await Promise.all(sections.flatMap(({ previews }) => previews.map((post) => readingPlate(post, locale))));
+const first = plates[0];
+const opening = sections.find(({ previews }) => previews.length);
+const count = (path: string[]) => postsInCategoryPath(catalog, path).length;
 const href = (path: string[]) => localizedPath(buildCategoryPath(path), locale);
 const name = (category: Category) => translateCategoryName(category.name, locale);
+const number = (n: number) => String(n).padStart(2, '0');
 ---
-<div class="index-surface shadow-box">
+<div class="index-surface browse-edition" data-sections>
   <PageIntro
     kicker={{ label: 'INDEX', variant: 'ruled' }}
     stats={[{ value: totalCount, label: t(locale, 'index.categories') }, { value: posts.length, label: t(locale, 'index.posts') }]}
   />
-  <ol class="category-toc">
-    {categories.map((category) => <li class="motion-reveal">
-      <a class="category-toc-head" href={href([category.name])}>
-        <span class="category-toc-name">{name(category)}</span>
-        <span class="category-toc-leader" aria-hidden="true"></span>
-        <span class="category-toc-count">{count([category.name])}</span>
-      </a>
-      {category.children?.length && <ul class="category-toc-children">
-        {category.children.map((child) => <li>
-          <a href={href([category.name, child.name])}>{name(child)}<sup>{count([category.name, child.name])}</sup></a>
-          {child.children?.length && <span class="category-toc-grand">
-            {child.children.map((grandchild) => <a href={href([category.name, child.name, grandchild.name])}>{name(grandchild)}<sup>{count([category.name, child.name, grandchild.name])}</sup></a>)}
-          </span>}
-        </li>)}
-      </ul>}
-    </li>)}
-  </ol>
+  <div class:list={['section-spread', {'has-prints': first}]}>
+    <div>
+    <ol class="category-toc">
+      {sections.map(({category, articles, previews}, i) => <li data-section>
+        <div class="section-entry">
+          {previews.length>0 && <button type="button" hidden data-section-pick
+            data-articles={JSON.stringify(previews.map(post => getPostSlug(post)))}
+            aria-label={t(locale,'browse.leaf',{name:name(category)})}
+            aria-pressed={previews[0] && getPostSlug(previews[0]) === first?.slug ? 'true' : 'false'}>
+            <em>{number(i+1)}</em>
+            <span class="category-toc-name">{name(category)}</span>
+          </button>}
+          <a class="category-toc-head" href={href([category.name])}>
+            <span class="category-toc-name">{name(category)}</span>
+            <span class="category-toc-leader" aria-hidden="true"></span>
+            <span class="category-toc-count">{articles.length}</span>
+            <span class="index-jump" aria-hidden="true"></span>
+          </a>
+        </div>
+        {category.children?.length && <ul class="category-toc-children">
+          {category.children.map((child) => <li>
+            <a href={href([category.name, child.name])}>{name(child)}<sup>{count([category.name, child.name])}</sup></a>
+            {child.children?.length && <span class="category-toc-grand">
+              {child.children.map((grandchild) => <a href={href([category.name, child.name, grandchild.name])}>{name(grandchild)}<sup>{count([category.name, child.name, grandchild.name])}</sup></a>)}
+            </span>}
+          </li>)}
+        </ul>}
+      </li>)}
+    </ol>
+    {first && <aside class="section-note" data-pagefind-ignore>
+      <h2><span aria-hidden="true">§</span> {t(locale, 'summary.description')}</h2>
+      <p lang={first.original}>{first.description}</p>
+    </aside>}
+    </div>
+    {first && opening && <section class="section-album" aria-label={t(locale,'folio.sample')} data-pagefind-ignore>
+      <div class="album-line">
+        <span class="sunrise-mark" aria-hidden="true"></span>
+        <strong data-section-label>{name(opening.category)}</strong>
+        <span class="album-counter">01 / {number(opening.previews.length)}</span>
+        <IndexStepper locale={locale}/>
+      </div>
+      <div class="album-window">
+        {plates.map((plate, i) => <article data-section-sheet={plate.slug} data-summary={plate.description} hidden={i!==0}>
+          <a href={plate.url} class="album-link" draggable="false">
+            <span class="album-frame" data-photo-key={plate.slug}>
+              <img alt="" src={i===0 ? plate.cover : plate.thumb} data-cover={plate.cover}
+                loading="lazy" decoding="async" draggable="false" width="800" height="480" />
+            </span>
+            <span class="section-caption">
+              <span>{plate.publishedAt} · {plate.readingTime}{plate.original!==locale && ' · '+getLocaleLabel(plate.original)}</span>
+              <strong lang={plate.original}>{plate.title} <span class="index-jump" aria-hidden="true"></span></strong>
+            </span>
+          </a>
+          {plate.photographer && plate.source && (
+            <a class="index-credit" href={plate.source} target="_blank" rel="noopener noreferrer">{plate.photographer}</a>
+          )}
+        </article>)}
+      </div>
+      <div class="section-proofs" hidden>
+        {plates.map(plate=><button type="button" hidden data-proof={plate.slug} aria-label={t(locale,'folio.select',{title:plate.title})}>
+          <img alt="" loading="lazy" decoding="async" src={plate.thumb} width="80" height="60" />
+        </button>)}
+      </div>
+      <span class="sr-only" role="status"></span>
+    </section>}
+  </div>
 </div>
+<script>
+  import { bindSectionAlbum } from './section-album';
+  document.addEventListener('astro:page-load', () => {
+    const root = document.querySelector<HTMLElement>('[data-sections]');
+    if (root) bindSectionAlbum(root);
+  });
+</script>

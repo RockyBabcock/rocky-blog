@@ -16,7 +16,7 @@ import { $isAnyModalOpen, $isSearchOpen, $searchRequest, closeModal, openModal }
 import { $readingHistory, initReadingHistory } from '@store/reading-history';
 import { AnimatePresence, m } from 'motion/react';
 import { useEffect, useRef, useState } from 'react';
-import { getLocaleLabel, localeList } from '@/i18n';
+import { getLocaleLabel, localeList, localizedPath } from '@/i18n';
 import { Excerpt, ResultDetails, SearchPreview } from './SearchPreview';
 import './search-dialog.css';
 
@@ -437,6 +437,15 @@ function Finder() {
               <button type="button" onClick={() => refine({ ...filters })}>
                 {t('search.retry')}
               </button>
+            )}
+            {(status === 'ready' || status === 'error') && (
+              <nav className="finder-index" aria-label={t('browse.index')}>
+                {(['categories', 'tags', 'archives'] as const).map((key) => (
+                  <a href={localizedPath(`/${key}`, locale)} key={key}>
+                    {t(`nav.${key}`)} <Icon icon="ri:arrow-right-up-line" aria-hidden="true" className="inline size-3.5" />
+                  </a>
+                ))}
+              </nav>
             )}
           </div>
         )}

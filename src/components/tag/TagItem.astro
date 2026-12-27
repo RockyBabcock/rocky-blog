@@ -7,19 +7,20 @@ interface Props {
   count: number;
   tier: number;
   locale: string;
-  /** Single-use tags stay visible but do not link to an ungenerated archive. */
-  link?: boolean;
+  article?: { url: string; title: string };
 }
-const { tag, count, tier, locale, link = true } = Astro.props;
-const dataTag = tag.toLowerCase();
-const label = t(locale, 'tag.viewTagPosts', { tag: displayTag(tag), count });
+const { tag, count, tier, locale, article } = Astro.props;
+const label = displayTag(tag);
 ---
-{link ? (
-  <a class="index-tag" data-tag={dataTag} data-tier={tier} href={localizedPath(buildTagPath(tag), locale)} aria-label={label}>
-    {displayTag(tag)}<sup aria-hidden="true">{count}</sup>
+{article ? (
+  <a class="single-tag" data-tag={tag} href={article.url} title={article.title}>
+    {label} <span class="index-jump" aria-hidden="true"></span><span class="sr-only">{article.title}</span>
   </a>
 ) : (
-  <span class="index-tag" data-tag={dataTag} data-tier={tier} title={label}>
-    {displayTag(tag)}<sup aria-hidden="true">{count}</sup>
-  </span>
+  <div class="index-tag" data-tag={tag} data-tier={tier}>
+    <button type="button" data-tag-pick hidden aria-pressed="false">{label}</button>
+    <a href={localizedPath(buildTagPath(tag), locale)} aria-label={t(locale,'tag.viewTagPosts',{tag:label,count})}>
+      <span>{label}</span><small>{count} <span class="index-jump" aria-hidden="true"></span></small>
+    </a>
+  </div>
 )}

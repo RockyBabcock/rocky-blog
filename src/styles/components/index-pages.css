@@ -354,6 +354,7 @@
   gap: 0.15rem;
 }
 .post-row-tags {
+  align-items: center;
   position: relative;
   z-index: 1;
   display: flex;
@@ -369,6 +370,12 @@
   font-size: 0.6875rem;
   color: hsl(var(--muted-foreground));
   transition: color 160ms var(--ease-out-quart);
+}
+a.post-row-tag {
+  display: inline-flex;
+  align-items: center;
+  min-block-size: 26px;
+  min-inline-size: 24px;
 }
 a.post-row-tag:is(:hover, :focus-visible) {
   color: var(--index-ink);
@@ -533,5 +540,105 @@ html:is([data-motion="lively"], [data-motion="subtle"]) .post-years .motion-reve
   }
   .post-years-archive .year-rule {
     font-size: 1.25rem;
+  }
+}
+
+/* Paper and controls shared by the three discovery indexes. */
+.browse-edition {
+  --index-copper: #925137;
+  --index-rule: hsl(var(--foreground) / 0.21);
+  --index-ink: hsl(var(--primary));
+  background: #faf8f2;
+  container-type: inline-size;
+  box-shadow: none;
+}
+.dark .browse-edition {
+  --index-copper: #efb88d;
+  background: #192220;
+}
+.browse-edition .sunrise-mark {
+  --sun: var(--index-copper);
+  flex: none;
+}
+.browse-edition .page-intro {
+  border-bottom: 1px solid var(--index-rule);
+  padding-bottom: 1rem;
+  margin-bottom: 1.35rem;
+}
+.browse-edition .page-summary b {
+  font: 500 1.45rem / 1.25 var(--font-editorial-display);
+}
+.browse-edition [hidden] {
+  display: none;
+}
+.browse-edition :is(a, button, input):focus-visible {
+  outline: 2px solid var(--index-copper);
+  outline-offset: 2px;
+}
+.index-stepper {
+  display: inline-flex;
+  gap: 0.25rem;
+  color: var(--index-ink);
+}
+.index-stepper button {
+  display: grid;
+  place-items: center;
+  inline-size: 44px;
+  block-size: 44px;
+  border-block: 1px solid var(--index-rule);
+  cursor: pointer;
+}
+.index-stepper button:hover {
+  color: var(--index-copper);
+  background: color-mix(in srgb, currentColor 6%, transparent);
+}
+.index-credit {
+  display: inline-flex;
+  align-items: center;
+  min-height: 28px;
+  font: 500 0.69rem / 1.3 var(--font-editorial-mono);
+  color: hsl(var(--muted-foreground));
+}
+.index-credit:hover {
+  color: var(--index-copper);
+  text-decoration: underline;
+}
+@media (prefers-reduced-motion: no-preference) {
+  html[data-motion="lively"] .index-stepper svg {
+    transition: transform 340ms var(--ease-out-quart);
+  }
+  html[data-motion="lively"] .index-stepper button:hover svg {
+    transform: translateX(3px);
+  }
+  html[data-motion="lively"] .index-stepper button:first-child:hover svg {
+    transform: translateX(-3px);
+  }
+}
+
+/* Keep the same engraved arrow in every script, including fonts without U+2197. */
+.index-jump,
+.index-credit::after,
+.archive-title::after {
+  content: "";
+  display: inline-block;
+  width: 0.76em;
+  height: 0.76em;
+  background: currentColor;
+  clip-path: polygon(10% 80%, 75% 15%, 22% 15%, 22% 3%, 97% 3%, 97% 78%, 85% 78%, 85% 23%, 20% 90%);
+}
+.index-credit::after,
+.archive-title::after {
+  margin-inline-start: 0.45em;
+}
+@media (prefers-reduced-motion: no-preference) {
+  html[data-motion="lively"] .index-jump,
+  html[data-motion="lively"] .index-credit::after,
+  html[data-motion="lively"] .archive-title::after {
+    transition: transform 360ms var(--ease-out-quart);
+  }
+  html[data-motion="lively"] a:hover .index-jump,
+  html[data-motion="lively"] .index-credit:hover::after,
+  html[data-motion="lively"] .archive-title:hover::after {
+    transform: translate(2px, -2px);
   }
 }

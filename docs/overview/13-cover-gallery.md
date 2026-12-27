@@ -67,6 +67,8 @@ Rocky Blog 的默认封面使用本地摄影图库。图库是维护者管理的
 
 文章 frontmatter 的历史 `cover` 字段仍可能存在于兼容 schema 或旧内容中，但默认封面渲染不再读取它。摄影署名必须避免嵌套交互元素：文章卡片自身已链接到文章，因此卡片内的 `PhotoCredit` 只显示静态摄影师标记；独立 Hero 和未嵌套在链接中的分类卡可将署名链接到 `sourceUrl`。`src/components/common/PhotoCredit.astro` 的 `link` prop 默认为 `false`，不要为了点击署名而在文章卡片链接内再生成 `<a>`。`featuredCategories.image` 与 `featuredSeries.cover` 也不能绕过图库。
 
+分类、标签和月历使用 `readingPlate` 的同一组图片和来源。分类首张使用正文预览图，其他选文初始仅有缩略图。切换后在独立图像上解码大图，成功后只更新对应文章。加载失败保留缩略图，下次选中可以重试。标签与月份只需要缩略图，不预取全部大图。
+
 ## 当前图库状态
 
 manifest 目前包含 **26 条摄影记录**：7 条来自 Unsplash（Unsplash License），19 条来自 Wikimedia Commons（CC0 1.0），覆盖山岳湖泊、海岸地貌、森林雾气、沙丘、瀑布、峡谷与当代建筑光影。26 张优化后的本地 WebP 均已提交至 `public/img/gallery/`，并通过 `pnpm gallery:sync` 与 `pnpm generate:lqips` 生成对应的本地图片与 LQIP 数据。每条记录保留摄影师、原始作品页、下载来源、许可链接和核验日期；来源页核验不替代对画面中人物、商标、建筑作品和其他第三方权利的检查。

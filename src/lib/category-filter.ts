@@ -192,7 +192,8 @@ export function setupCategoryFilter(): void {
             link.setAttribute('aria-disabled', String(!count));
             if (id.startsWith('month-')) {
               link.dataset.tier = calendar.dataset.tiers?.[count] ?? '0';
-              link.textContent = count ? String(count) : '';
+              const badge = link.querySelector('[data-month-count]');
+              if (badge) badge.textContent = count ? String(count) : '';
               const heading = group?.querySelector('.timeline-month-heading');
               const label = Array.from(heading?.children ?? [])
                 .map((el) => el.textContent)
@@ -201,6 +202,7 @@ export function setupCategoryFilter(): void {
               link.setAttribute('aria-label', label);
             }
           }
+          calendar.dispatchEvent(new Event('archive:filtered'));
         }
         if (countEl) {
           const template = countEl.dataset.template ?? '{visible} / {total}';

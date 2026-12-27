@@ -1,5 +1,6 @@
 ---
 import CollectionToolbar from '@components/common/CollectionToolbar.astro';
+import IndexStepper from '@components/common/IndexStepper.astro';
 import PageIntro from '@components/common/PageIntro.astro';
 import PostYears from '@components/common/PostYears.astro';
 import HomeSider from '@components/layout/HomeSider.astro';
@@ -8,8 +9,9 @@ import { Layout, TwoColumnLayout } from '@layouts/index';
 import { siteConfig, siteTimezone } from '@lib/config/site';
 import { getSortedPosts } from '@lib/content';
 import { bucketPostsByMonth, groupPostsByYear, monthIntensity } from '@lib/content/index-groups';
+import { readingPlate } from '@lib/content/reading-plate';
 import { formatInTimeZone } from 'date-fns-tz';
-import { defaultLocale, t } from '@/i18n';
+import { defaultLocale, getLocaleLabel, t } from '@/i18n';
 
 interface Props {
   locale?: string;
@@ -19,7 +21,11 @@ const posts = await getSortedPosts(locale);
 const months = bucketPostsByMonth(posts, siteTimezone);
 const years = groupPostsByYear(posts, siteTimezone);
 const peak = Math.max(0, ...months.map(({ posts }) => posts.length));
-const monthMap = new Map(months.map((bucket) => [bucket.key, bucket]));
+const monthMap = new Map(
+  await Promise.all(
+    months.map(async ({ key, posts }) => [key, await Promise.all(posts.map((post) => readingPlate(post, locale)))] as const),
+  ),
+);
 // Months after the build month have not happened yet; they render as open outlines, not as empty months.
 const currentMonth = formatInTimeZone(new Date(), siteTimezone, 'yyyy-MM');
 const range = years.length ? `${years.at(-1)?.year}–${years[0].year}` : '—';
@@ -33,7 +39,7 @@ const coverTitle = t(locale, 'archives.title');
   <TwoColumnLayout showPostFooter={false}>
     <Cover compact slot="cover" title={coverTitle} />
     <HomeSider slot="sider" />
-    <div class="index-surface shadow-box" data-archive data-collection-filter-root>
+    <div class="index-surface browse-edition" data-archive data-collection-filter-root>
       <PageIntro stats={stats} kicker={{ label: 'CHRONICLE', variant: 'ruled' }} />
       {years.length > 0 && <section class="archive-calendar" aria-labelledby="calendar-title">
         <div class="archive-calendar-head">
@@ -53,12 +59,29 @@ const coverTitle = t(locale, 'archives.title');
             <a class="archive-calendar-year" data-period-target={`year-${year}`} href={`#year-${year}`} aria-label={t(locale, 'archives.jumpToYear', { year })}>{year}</a>
             {Array.from({ length: 12 }, (_, i) => {
               const key = `${year}-${String(i + 1).padStart(2, '0')}`;
-              const count = monthMap.get(key)?.posts.length ?? 0;
+              const plates = monthMap.get(key) ?? [];
+              const count = plates.length;
               const label = t(locale, 'archives.monthLabel', { year, month: i + 1, count });
-              if (count) return <a class="archive-month-cell" data-tier={monthIntensity(count, peak)} data-period-target={`month-${key}`} href={`#month-${key}`} title={label} aria-label={label}>{count}</a>;
-              return <span class="archive-month-cell" data-tier={key > currentMonth ? 'future' : '0'} title={key > currentMonth ? undefined : label}></span>;
+              if (count) return <a class="archive-month-cell" data-month={i+1} data-tier={monthIntensity(count, peak)}
+                data-period-target={`month-${key}`} href={`#month-${key}`} title={label} aria-label={label}>
+                {plates.map((plate, index)=><img hidden={index!==0} alt="" src={plate.thumb} loading="lazy" decoding="async" width="95" height="74"
+                  data-slide={plate.url} data-source={plate.source} data-credit={plate.photographer}
+                  data-edition={plate.original} data-title={plate.title}
+                  data-label={`${plate.publishedAt} · ${plate.readingTime}${plate.original!==locale?' · '+getLocaleLabel(plate.original):''}`}/>)}
+                <span data-month-count>{count}</span>
+              </a>;
+              return <span class="archive-month-cell" data-month={i+1} data-tier={key > currentMonth ? 'future' : '0'} title={key > currentMonth ? undefined : label}></span>;
             })}
           </div>)}
+        </div>
+        <div class="archive-caption" data-slide-caption hidden>
+          <div>
+            <div class="archive-dateline"><span class="sunrise-mark" aria-hidden="true"></span><span data-slide-date></span></div>
+            <a class="archive-title" data-slide-link></a>
+            <a class="index-credit" data-slide-credit target="_blank" rel="noopener noreferrer"></a>
+          </div>
+          <IndexStepper locale={locale} byMonth />
+          <span class="sr-only" role="status"></span>
         </div>
       </section>}
       <CollectionToolbar total={posts.length} locale={locale} />

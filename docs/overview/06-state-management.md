@@ -28,6 +28,10 @@
 
 归档与分类页的列表筛选和排序保存在各自的 `history.state.collection` 中。两类状态都不写入阅读历史或 localStorage。
 
+## 目录返回位置
+
+分类页使用 `history.state.sectionPrint` 保存读者主动选择或打开的文章 slug。鼠标掠过目录时仅预览。标签页用同一历史条目里的 `lexicon` 保存两个标签、筛选词和折叠状态。恢复时核对当前页面的有效组合。两者都保留路由器自己的状态，不写入阅读历史或 localStorage。
+
 ## 本地阅读历史
 
 阅读历史保存在浏览器 localStorage，当前 key 为 `rocky-blog:reading-history:v1`，并支持跨标签页 storage 事件同步。

@@ -7,7 +7,9 @@ import { siteConfig } from '@constants/site-config';
 import { Layout, TwoColumnLayout } from '@layouts/index';
 import { getAllTags, getSortedPosts } from '@lib/content';
 import { hasTagArchive, tierTags } from '@lib/content/index-tags';
-import { defaultLocale, t } from '@/i18n';
+import { readingPlate } from '@lib/content/reading-plate';
+import { displayTag, normalizeTag } from '@lib/content/tags';
+import { defaultLocale, getLocaleLabel, t } from '@/i18n';
 
 interface Props {
   locale?: string;
@@ -17,9 +19,18 @@ const posts = await getSortedPosts(locale);
 const tags = tierTags(getAllTags(posts));
 const mainTags = tags.filter(({ count }) => hasTagArchive(count));
 const singleTags = tags.filter(({ count }) => !hasTagArchive(count));
+const entries = await Promise.all(
+  posts
+    .filter((post) => post.data.tags?.length)
+    .map(async (post) => ({
+      plate: await readingPlate(post, locale),
+      keys: [...new Set((post.data.tags ?? []).map(normalizeTag))],
+    })),
+);
+const singles = new Map(entries.flatMap(({ plate, keys }) => keys.map((key) => [key, plate] as const)));
 const stats = [
   { value: tags.length, label: t(locale, 'index.tags') },
-  ...(tags.length ? [{ value: tags[0].tag, label: t(locale, 'index.mostUsed'), labelFirst: true }] : []),
+  ...(tags.length ? [{ value: displayTag(tags[0].tag), label: t(locale, 'index.mostUsed'), labelFirst: true }] : []),
 ];
 const coverTitle = t(locale, 'tag.allTags');
 ---
@@ -27,19 +38,46 @@ const coverTitle = t(locale, 'tag.allTags');
   <TwoColumnLayout showPostFooter={false}>
     <Cover compact slot="cover" title={coverTitle} />
     <HomeSider slot="sider" />
-    <div class="index-surface shadow-box" data-tag-cloud>
+    <div class="index-surface browse-edition" data-tag-cloud>
       <PageIntro stats={stats} kicker={{ label: 'LEXICON', variant: 'minimal' }}>
-        <label class="tag-filter" slot="tools">
-          <span class="sr-only">{t(locale, 'tag.filter')}</span>
-          <input type="search" data-tag-filter placeholder={t(locale, 'tag.filterPlaceholder')} autocomplete="off" />
-        </label>
+        <form class="tag-filter" slot="tools" hidden>
+          <input type="search" data-tag-filter aria-label={t(locale,'tag.filter')} placeholder={t(locale,'tag.filterPlaceholder')} autocomplete="off" />
+          <button type="submit" data-tag-search hidden>{t(locale,'browse.fullText')} <span class="index-jump" aria-hidden="true"></span></button>
+        </form>
       </PageIntro>
-      <div class="tag-cloud-list">{mainTags.map((tag) => <TagItem {...tag} locale={locale} />)}</div>
-      {singleTags.length > 0 && <details class="tag-singletons">
-        <summary>{t(locale, 'tag.singleTags', { count: singleTags.length })}</summary>
-        <div class="tag-cloud-list">{singleTags.map((tag) => <TagItem {...tag} locale={locale} link={false} />)}</div>
-      </details>}
-      <p class="tag-empty text-muted-foreground" data-tag-empty role="status" aria-live="polite" hidden={tags.length > 0}>{t(locale, 'tag.noMatches')}</p>
+      <div class="tag-spread">
+        <section>
+          <h2 class="tag-legend"><span class="sunrise-mark" aria-hidden="true"></span>{t(locale,'tag.find')}</h2>
+          <div class="tag-cloud-list">{mainTags.map(tag => <TagItem {...tag} locale={locale}/>)}</div>
+          {singleTags.length>0 && <details class="tag-singletons" data-label={t(locale,'tag.singleTags',{count:'{count}'})}>
+            <summary>{t(locale,'tag.singleTags',{count:singleTags.length})}</summary>
+            <div>{singleTags.map(tag=><TagItem {...tag} locale={locale} article={singles.get(tag.tag)}/>)}</div>
+          </details>}
+          <p class="tag-empty" data-tag-empty role="status" hidden={tags.length>0}>{t(locale,'tag.noMatches')}</p>
+        </section>
+        <section class="tag-selection" hidden data-pagefind-ignore aria-label={t(locale,'tag.results')}>
+          <h2 aria-live="polite" aria-atomic="true"><span data-tag-label></span> <small data-tag-total></small></h2>
+          <div class="tag-pair">
+            <span>{t(locale,'tag.with')}</span>
+            {tags.map(({tag})=><button type="button" data-pair={tag} hidden aria-pressed="false">{displayTag(tag)}</button>)}
+          </div>
+          <ol>
+            {entries.map(({plate,keys})=><li hidden data-keys={JSON.stringify(keys)}>
+              <a class="tag-result" href={plate.url}>
+                <span class="tag-photo" data-photo-key={plate.slug}>
+                  <img src={plate.thumb} alt="" width="160" height="108" loading="lazy" decoding="async" />
+                </span>
+                <span>
+                  <small>{plate.publishedAt} · {plate.readingTime}{plate.original!==locale && ' · '+getLocaleLabel(plate.original)}</small>
+                  <strong lang={plate.original}>{plate.title}</strong>
+                </span>
+                <span class="index-jump" aria-hidden="true"></span>
+              </a>
+              {plate.photographer && plate.source && <a class="index-credit" href={plate.source} target="_blank" rel="noopener noreferrer">{plate.photographer}</a>}
+            </li>)}
+          </ol>
+        </section>
+      </div>
     </div>
   </TwoColumnLayout>
 </Layout>
