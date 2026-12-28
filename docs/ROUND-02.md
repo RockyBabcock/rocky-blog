@@ -1,8 +1,8 @@
 # Rocky Blog · 第二轮优化执行总表
 
-> 2026-12-27（洛杉矶）更新 · [imrocky.cv](https://imrocky.cv/) · 目标分支 `main`<br>
-> **已完成**　02.1-C 首页选文 · [02.2-A 文章扉页](#r02-2) · [02.2-B 长文与短文排版](#r02-type)<br>
-> **进行中**　[02.1-A / B 首页封面返工](#cover-review) · 进行中，待核验发布<br>
+> 2026-12-28（洛杉矶）更新 · [imrocky.cv](https://imrocky.cv/) · 目标分支 `main`<br>
+> **已完成**　[02.1 首页封面与选文](#r02-1)（含[封面返工与换图修复](#cover-review)） · [02.2-A 文章扉页](#r02-2) · [02.2-B 长文与短文排版](#r02-type)<br>
+> **进行中**　[02.2 文章首屏与正文](#r02-2) · A、B 已核验，C 待开始<br>
 > **下一项**　[02.2-C 阅读工具](#r02-2) · **阻塞**　无
 
 [任务顺序](#queue) · [每次怎么做](#run) · [共同验收](#check) · [执行记录](#history)
@@ -17,7 +17,7 @@
 
 | 阶段 | 状态 | 改动类型 | 交付给读者的变化 | 前置 |
 | --- | --- | --- | --- | --- |
-| [02.1](#r02-1) | 进行中 | 重做首页首屏，优化选文 | 署名与山峰分开构图，能翻看全幅照片、原位换篇 | Phase 07.5 |
+| [02.1](#r02-1) | 已完成 | 重做首页首屏，优化选文 | 署名与山峰分开构图，能翻看全幅照片、原位换篇 | Phase 07.5 |
 | [02.2](#r02-2) | 进行中 | 重排文章首屏，优化正文 | 先看清标题，更早读到第一段，工具不盖住文字 | 02.1 |
 | [02.3](#r02-3) | 计划中 | 优化滚动与跨页转场 | 在目录、正文与原选文之间往返不丢位置 | 02.2 |
 | [02.4](#r02-4) | 计划中 | 重排首页下半部与 About | 一眼区分按期、按主题和按时间找文章的入口 | 02.3 |
@@ -41,11 +41,11 @@
 
 ## 02.1　首页封面与选文
 
-- [ ] **02.1-A　重做首屏。** 署名随高度切换横排与双行。照片保留峰顶，日月刻度与当前照片联动，五个栏目有不同的铜色标记。
-- [ ] **02.1-B　打通全幅影集。** 按需加载、键盘与触屏切换、关闭归焦、同步封面与作者来源，图片加载失败时保留上一张有效照片。
+- [x] **02.1-A　重做首屏。** 署名随高度切换横排与双行。照片保留峰顶，日月刻度与当前照片联动，五个栏目有不同的铜色标记。
+- [x] **02.1-B　打通全幅影集。** 按需加载、键盘与触屏切换、关闭归焦、同步封面与作者来源，图片加载失败时保留上一张有效照片。
 - [x] **02.1-C　优化选文。** 精选图增加翻篇箭头，页码区域可横滑。修正最新文章实际 `h2` 的排版和短连字符名称换行，后退恢复选文。
 
-[本次返工和复测要求](#cover-review) · [改动明细](https://github.com/RockyBabcock/rocky-blog/commit/d0f93a42a10057f5893c5275dc41a69fb49769b8) · [桌面浅色](./assets/showcase/round-02-home.jpg) · [手机深色模拟](./assets/showcase/round-02-mobile.jpg) · [验收证据](#history)
+[封面返工、截图与验证](#cover-review) · [改动明细](https://github.com/RockyBabcock/rocky-blog/commit/d0f93a42a10057f5893c5275dc41a69fb49769b8) · [桌面浅色](./assets/showcase/round-02-home.jpg) · [手机深色模拟](./assets/showcase/round-02-mobile.jpg) · [验收证据](#history)
 
 <a id="r02-2"></a>
 
@@ -185,9 +185,9 @@ pnpm audit:content
 
 ### 2026-12-27　02.1-A / B　首页封面返工
 
-进行中 · 待核验。维护者反馈首页封面构图未达到目标、无法切图。以 `ad320d8` 为起点，先[记录问题与验收要求](https://github.com/RockyBabcock/rocky-blog/commit/4c04513860942ba824d6387f7af244a660079453)，重开 A、B。保留 02.1-C 与 02.2-A / B 成果。
+已完成，2026-12-28 核验。维护者反馈首页封面构图未达到目标、无法切图。以 `ad320d8` 为起点，先[记录问题与验收要求](https://github.com/RockyBabcock/rocky-blog/commit/4c04513860942ba824d6387f7af244a660079453)，重开 A、B。保留 02.1-C 与 02.2-A / B 成果。
 
-**改前**　[2048 × 990](./assets/showcase/round-02-cover-before-2048.jpg) · [390 × 844](./assets/showcase/round-02-cover-before-390.jpg)。中文首页、浅色、等待字体和入场动效结束，截图截取封面。大屏上日月弧线悬在山峰旁，右下角将题名、署名、全幅、下滚和换图压在约 270 px 宽的区域里，底片只有 36 px 高。手机看不到可直达每张照片的缩略图。
+**改前**　[2048 × 990](./assets/showcase/round-02-cover-before-2048.jpg) · [390 × 844](./assets/showcase/round-02-cover-before-390.jpg)。中文首页、浅色、等待字体和入场动效结束，截图截取封面。原版大屏上日月弧线悬在山峰旁，右下角将题名、署名、全幅、下滚和换图压在约 270 px 宽的区域里，底片只有 36 px 高。手机看不到可直达每张照片的缩略图。
 
 **改后**　[2048 × 990](./assets/showcase/round-02-cover-after-2048.jpg) · [390 × 844](./assets/showcase/round-02-cover-after-390.jpg)。沿用同一首图与截图条件。姓名左侧加入等高线，纸白正体与铜色斜体错排，山峰右移避开手机署名。日月弧线与三种地貌线稿合并为下滚入口。题签、署名和全幅独立于下滚。宽屏选图条宽 432 px，当前照片由四角标定，手机可直达三张。保留归档、探索文章、技术周刊、来源、双侧抽屉和首页五栏。短屏改为横排署名，给精选标题留出空间。
 
@@ -200,6 +200,12 @@ pnpm audit:content
 **验证**　`lint`、`knip:strict`、`check`、构建、链接和内容审计通过。161 页及 161 页索引，23,848 个站内引用无缺失，四语各 14 篇。`lint` 留有两条原有警告，`check` 有两条提示。此环境运行 `pnpm test` 时 `tsx` 的 IPC 管道报 `EPERM`，用 `node --import tsx --test` 跑相同测试文件，254 项通过。`frontispiece`、`prints`、`reader`、`flight`、`opening` 通过，覆盖预览、取消、快速连按、触摸、减弱动效、无脚本直达原图、关闭影集归焦、跨页恢复与阅读工具。
 
 新增 `tests/site/cover.browser.mjs`，覆盖 Chromium 和 Firefox 的 320、390、768、993、1280、1440、2048 七档，含四语与明暗主题。检查实际图源、自然宽度、透明度、选中态、题签与来源、全幅文件、封面高度及按钮边界。在桌面和手机视口拦截 AVIF 验证 WebP 回退，再模拟两种格式均不可用并重试。触摸使用浏览器模拟，未在实体手机或 Safari 上验证。
+
+`motion` 在开发服务按 `cover geometry stays stable|cover responds to a real window|banner animation respects|system reduce applies on first load` 筛选。9 项通过，1 项仅适用于移动端，桌面按测试定义跳过。
+
+**发布核验**　[实现 `d5f54ac`](https://github.com/RockyBabcock/rocky-blog/commit/d5f54acf569fcd14f820655266f290eac70199ed) 的 [CI 52244105789](https://github.com/RockyBabcock/rocky-blog/actions/runs/52244105789) 通过，含标准 `pnpm test`。[Vercel 生产部署](https://vercel.com/rockybabcocks-projects/rocky-blog/4R4QuhVXVqrjkTuiJo2q2n73A9HM) 为同一提交，状态 `READY`。[正式站](https://imrocky.cv/)中、英、日、法首页都返回新标记与三个选图按钮，已检查部署的 CSS 和切图脚本。测试环境 Firefox 直接连接时不信任代理证书，改用 curl 获取正式站资源并由 Playwright 回放，保留证书校验。首次冷加载的 5 秒断言超时，等待网络空闲后分别用 Firefox 与 Chromium 在 2048 宽复测。点第二张、下一张、第一张，实际图源依次为沙丘、冰川、马特洪峰，三次图片均可见且已解码，署名链接与全幅文件同步。此项检查功能，不代表真实网络加载速度。
+
+**交接**　下一项 [02.2-C 阅读工具](#r02-2)。在短屏、阅读架抽屉和浮动工具栏组合下检查快速关闭与焦点恢复。
 
 <a id="r02-type"></a>
 

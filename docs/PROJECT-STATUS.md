@@ -123,6 +123,13 @@ Rocky Blog 是一个由外部 MuseAI 提供文章内容、以阅读和发现为�
 
 ## 4. 已确认的验证状态
 
+### 第二轮 02.1-A / B · 首页封面返工与换图修复 · 2026-12-28
+
+[实现 `d5f54ac`](https://github.com/RockyBabcock/rocky-blog/commit/d5f54acf569fcd14f820655266f290eac70199ed) 的 [CI 52244105789](https://github.com/RockyBabcock/rocky-blog/actions/runs/52244105789) 通过，含标准 `pnpm test`。[Vercel 生产部署](https://vercel.com/rockybabcocks-projects/rocky-blog/4R4QuhVXVqrjkTuiJo2q2n73A9HM) 为同一提交，状态 `READY`。 [改前改后与复测记录](./ROUND-02.md#cover-review)。
+
+- 在 Firefox 153 复现选源前解码失败，改为加载后解码并保留 WebP 回退。手机与桌面都能直接选图，题签、手绘地貌、日月、全幅与历史恢复同步。修复了返回首页移位和收起工具栏后拦截阅读架点击的问题。
+- Chromium、Firefox 各七档宽度通过。四语线上首页已核对，用两个浏览器回放正式站资源，验证三张图实际显示及链接同步。未覆盖 Safari 与实体机。
+
 ### 第二轮 02.2-B · 长文与短文排版 · 2026-12-27
 
 [实现 `a6f3909`](https://github.com/RockyBabcock/rocky-blog/commit/a6f39095efa38b88f5222361778d61e3f8c0ca28) 已进入 `main`，[CI](https://github.com/RockyBabcock/rocky-blog/actions/runs/52204106878) 通过，[生产部署](https://vercel.com/rockybabcocks-projects/rocky-blog/D9G8dKGNF463GEfKzY4WyxJCG7uu) 与提交一致。复查 [imrocky.cv](https://imrocky.cv/post/markdown-features/) 四语共 24 页及实际样式文件。详见[测量、改前改后截图和复现条件](./ROUND-02.md#r02-type)。
