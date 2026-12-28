@@ -56,7 +56,6 @@ const number = (value: number) => String(value).padStart(2, '0');
     </g>
     <path d="M7 33h39m4 0h6m4 0h49m5 0h25" opacity=".52" />
   </svg>
-  <Icon name="ri:arrow-down-line" aria-hidden="true" class="size-5" />
 </a>
 <div class="home-plates motion-rise" style="--i: 3" role="group" aria-label={t(locale, 'plate.group')} data-error={t(locale, 'plate.error')}>
   <a class="plate-expand" href={opening.file} data-astro-reload data-cover-album={JSON.stringify(album)}
@@ -67,7 +66,7 @@ const number = (value: number) => String(value).padStart(2, '0');
     </svg>
     <span>{t(locale,'plate.expand')}</span>
   </a>
-  <span class="plate-position" aria-hidden="true"><b>01</b><span>/</span>{number(plates.length)}</span>
+  <span class="plate-position" aria-hidden="true"><b>01</b><span></span>{number(plates.length)}</span>
   <div class="plate-caption" aria-live="polite" aria-atomic="true">
     {plates.map((plate, i) => (
       <a
@@ -88,9 +87,11 @@ const number = (value: number) => String(value).padStart(2, '0');
   {plates.length > 1 && (
     <div class="plate-dial" inert>
       <button type="button" data-step="-1" aria-label={t(locale, 'plate.prev')}>
-        <Icon name="ri:arrow-left-s-line" aria-hidden="true" class="size-5" />
+        <svg viewBox="0 0 28 18" width="28" height="18" stroke="currentColor" stroke-width="1.25" aria-hidden="true">
+          <path d="M1 9h25m-7-7 7 7-7 7" />
+        </svg>
       </button>
-      <div class="plate-frames">
+      <div class="plate-frames" style={`--plate-count: ${plates.length}`}>
         {plates.map((plate, i) => (
           <button type="button" data-frame={i} aria-pressed={i === 0}
             aria-label={titles.get(plate.id) ?? plate.title} title={titles.get(plate.id) ?? plate.title}>
@@ -99,7 +100,9 @@ const number = (value: number) => String(value).padStart(2, '0');
         ))}
       </div>
       <button type="button" data-step="1" aria-label={t(locale, 'plate.next')}>
-        <Icon name="ri:arrow-right-s-line" aria-hidden="true" class="size-5" />
+        <svg viewBox="0 0 28 18" width="28" height="18" stroke="currentColor" stroke-width="1.25" aria-hidden="true">
+          <path d="M1 9h25m-7-7 7 7-7 7" />
+        </svg>
       </button>
     </div>
   )}

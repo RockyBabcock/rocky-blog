@@ -38,8 +38,17 @@ const languageMenuKey = 'language';
 // Reserve the icon slot during hydration to keep hover targets stable.
 function NavIcon({ name }: { name: string }) {
   return (
-    <span className="mr-1.5 inline-flex h-4 w-4 shrink-0 items-center justify-center">
+    <span className="nav-symbol mr-1.5 inline-flex h-4 w-4 shrink-0 items-center justify-center">
       <Icon icon={name} className="h-4 w-4" aria-hidden="true" />
+    </span>
+  );
+}
+
+// The centered row also needs a stable width when project links are disabled.
+function ExternalArrow() {
+  return (
+    <span className="nav-external-arrow ml-0.5 inline-flex size-3 shrink-0" aria-hidden="true">
+      <Icon icon="ri:arrow-right-up-line" className="size-3" />
     </span>
   );
 }
@@ -220,11 +229,7 @@ const Navigator = memo(function Navigator({ currentPath, locale = defaultLocale 
                     >
                       {item.icon && <NavIcon name={item.icon} />}
                       <span>{displayName}</span>
-                      <Icon
-                        icon="ri:arrow-right-up-line"
-                        className="nav-external-arrow ml-0.5 size-3 shrink-0"
-                        aria-hidden="true"
-                      />
+                      <ExternalArrow />
                     </button>
                   );
                 }
@@ -242,11 +247,7 @@ const Navigator = memo(function Navigator({ currentPath, locale = defaultLocale 
                   >
                     {item.icon && <NavIcon name={item.icon} />}
                     <span>{displayName}</span>
-                    <Icon
-                      icon="ri:arrow-right-up-line"
-                      className="nav-external-arrow ml-0.5 size-3 shrink-0"
-                      aria-hidden="true"
-                    />
+                    <ExternalArrow />
                   </a>
                 );
               })}

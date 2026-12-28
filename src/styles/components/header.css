@@ -497,3 +497,56 @@ html:is([data-motion="reduced"], .motion-off) #site-header .nav-external-arrow {
     display: none;
   }
 }
+
+/* The unscrolled journal has a fine rule aligned with its first spread. */
+body:has(.journal-home) #site-header:not(.with-background) .header-inner::after {
+  content: "";
+  position: absolute;
+  inset: auto 0 -0.75rem;
+  height: 1px;
+  background: #ffebce38;
+  pointer-events: none;
+}
+body:has(.journal-home) #site-header [data-header-search] svg,
+body:has(.journal-home) #site-header .header-content button:not(.nav-item-link) svg {
+  max-width: 22px;
+  max-height: 22px;
+}
+body:has(.journal-home) .theme-toggle .toggle {
+  scale: 0.55;
+}
+@media (min-width: 993px) {
+  body:has(.journal-home) #site-header .header-inner {
+    width: var(--journal-width);
+    padding-inline: 0;
+  }
+  body:has(.journal-home) #site-header:not(.with-background) .nav-indicator {
+    border-radius: 0;
+    background: linear-gradient(to right, transparent 20%, #ffdab5 20% 80%, transparent 80%) bottom / 100% 1px no-repeat;
+  }
+  body:has(.journal-home) #site-header nav {
+    justify-content: center;
+  }
+  body:has(.journal-home) .nav-symbol {
+    display: none;
+  }
+}
+@media (min-width: 1280px) {
+  body:has(.journal-home) .nav-item-link {
+    padding-inline: 1rem;
+    font-size: 0.875rem;
+    letter-spacing: 0.055em;
+  }
+  body:has(.journal-home) .nav-dropdown-trigger {
+    padding-right: 1.65rem;
+  }
+  body:has(.journal-home) .nav-project-group .nav-item-link {
+    font-size: 0.8125rem;
+    padding-inline: 0.75rem;
+  }
+}
+@media (width <= 992px) {
+  body:has(.journal-home) #site-header:not(.with-background) .header-inner::after {
+    inset: auto 4.5% 0;
+  }
+}

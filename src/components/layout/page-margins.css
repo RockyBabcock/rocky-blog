@@ -39,9 +39,6 @@
 }
 
 @media (min-width: 993px) {
-  .journal-home .journal-pages {
-    width: min(calc(100% - 8rem), 1260px);
-  }
   .home-margins {
     --edge-width: 44px;
     display: flex;

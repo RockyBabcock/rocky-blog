@@ -38,6 +38,24 @@ try {
     const status = cover.getByRole('status');
     const activate = (button) => (touch ? button.tap() : button.click());
 
+    if (width > 992) {
+      const columns = await Promise.all(
+        ['#site-header .header-inner', '.hero-masthead-inner', '.journal-pages'].map((selector) =>
+          page.locator(selector).boundingBox(),
+        ),
+      );
+      for (const column of columns.slice(1)) {
+        expect(Math.abs(column.x - columns[0].x)).toBeLessThan(1);
+        expect(Math.abs(column.width - columns[0].width)).toBeLessThan(1);
+      }
+      // A late external-link icon used to shift the centered row out from under the indicator.
+      const current = page.locator('#site-header .nav-item-link[aria-current="page"]');
+      const indicator = page.locator('#site-header .nav-indicator');
+      await expect
+        .poll(async () => Math.abs((await current.boundingBox()).x - (await indicator.boundingBox()).x))
+        .toBeLessThan(1);
+    }
+
     async function verify(index) {
       const { src, plate } = images[index];
       await expect(picks.nth(index)).toHaveAttribute('aria-pressed', 'true');
@@ -89,6 +107,11 @@ try {
       await expect(status).toBeEmpty();
     }
     console.log(browser.browserType().name(), width, path, fallback ? 'WebP fallback' : 'cover switching');
+    if (width === 1440 || width === 1280) {
+      await page.goto(origin, { waitUntil: 'networkidle' });
+      await page.evaluate(() => document.fonts.ready);
+      await expect(page.locator('.featured-lead-card:not([inert]) h3')).toBeInViewport({ ratio: 1 });
+    }
     await page.close();
   }
   expect(errors).toEqual([]);

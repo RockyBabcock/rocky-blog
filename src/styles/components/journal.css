@@ -9,6 +9,15 @@
   --paper: #faf8f2;
   --rule: 1px solid hsl(var(--foreground) / 0.22);
 }
+/* Align the masthead, cover and five sections within the same page margins. */
+body:has(.journal-home) {
+  --journal-width: min(91%, 1260px);
+}
+@media (min-width: 993px) {
+  body:has(.journal-home) {
+    --journal-width: min(calc(100% - 8rem), 1260px);
+  }
+}
 .journal-home {
   --gutter: clamp(1rem, 2.6vw, 2.5rem);
   background: var(--paper);
@@ -41,10 +50,16 @@
   column-gap: var(--gutter);
 }
 .journal-pages {
-  width: min(91%, 1260px);
+  width: var(--journal-width);
   margin: auto;
   padding-block: clamp(2rem, 4vw, 4rem) 5rem;
   row-gap: clamp(3rem, 6vw, 6rem);
+}
+/* Leave room for the two floating controls at the fold of a short phone. */
+@media (width < 375px) and (height < 620px) {
+  .journal-pages {
+    padding-top: 4rem;
+  }
 }
 .journal-spread {
   display: contents;

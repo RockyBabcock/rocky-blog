@@ -98,15 +98,14 @@ const archiveSpanLabel = years.length > 1 ? `${Math.min(...years)}–${Math.max(
   {
     isHomepageHero ? (
       <div class="cover-copy cover-copy--homepage relative w-full z-[3] flex items-end text-white">
-        <div class={`hero-masthead-inner mx-auto flex w-full items-end justify-between ${MAX_WIDTH.editorial}`}>
+        <div class="hero-masthead-inner mx-auto flex items-end justify-between">
           <div class="masthead-signature flex min-w-0 flex-col items-start text-left md:w-full">
             {archivePosts.length > 0 && (
               <a
                 href={localizedPath('/archives', locale)}
-                class="motion-rise hero-masthead-meta flex min-h-8 flex-wrap items-center gap-2.5 font-mono text-[11px] tracking-[0.12em] text-white uppercase tabular-nums focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white"
+                class="motion-rise hero-masthead-meta flex flex-wrap items-center font-mono uppercase tabular-nums focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white"
               >
-                <span class="sunrise-mark" aria-hidden="true"></span>
-                <span class="masthead-rule inline-block h-px w-5 bg-white/60" aria-hidden="true" />
+                <span class="masthead-rule inline-block h-px" aria-hidden="true" />
                 <span>{t(locale, 'nav.archives')} {archiveSpanLabel}</span>
                 <span aria-hidden="true">·</span>
                 <span>{t(locale, 'archives.totalPosts', { count: archivePosts.length })}</span>
@@ -115,7 +114,7 @@ const archiveSpanLabel = years.length > 1 ? `${Math.min(...years)}–${Math.max(
             )}
 
             <h1
-              class="motion-rise editorial-display hero-title-display shadow-text mt-3.5 font-bold tracking-[-0.024em] text-white"
+              class="motion-rise editorial-display hero-title-display"
               style="--i: 1"
             >
               <span>{givenName}</span> <em>{familyName.join(' ')}<span class="signature-stop" aria-hidden="true" /></em>
@@ -130,10 +129,13 @@ const archiveSpanLabel = years.length > 1 ? `${Math.min(...years)}–${Math.max(
               </p>
             )}
 
-            <div class="motion-rise hero-quick-actions hero-quick-actions--left" style="--i: 3">
+            <div class="motion-rise hero-quick-actions" style="--i: 3">
               <a href="#home-content" class="hero-action-btn" data-primary="true">
                 <span>{t(locale, 'home.heroExplore')}</span>
-                <Icon name="ri:arrow-down-line" class="size-4" aria-hidden="true" />
+                <svg class="explore-arrow" viewBox="0 0 44 44" width="44" height="44" stroke="currentColor" aria-hidden="true">
+                  <circle cx="22" cy="22" r="21" />
+                  <path d="M22 13v17m-6-6 6 6 6-6" stroke-width="1.4" />
+                </svg>
               </a>
               {primarySeries && (
                 <a href={primarySeriesHref} class="hero-action-btn" data-variant="ghost">

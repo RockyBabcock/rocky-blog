@@ -201,8 +201,8 @@ export function installPlates() {
     signal,
     surface: hero,
     accepts: (target, pointer) => {
-      // The horizon sits in the swipe area on phones. A tap still follows its link.
-      if (pointer === 'touch' && target.closest('.hero-scroll-cue')) return true;
+      // The archive line sits in the swipe area on phones. A tap still follows its link.
+      if (pointer === 'touch' && target.closest('.hero-scroll-cue, .hero-masthead-meta')) return true;
       return !target.closest('a,button,.home-plates') && (pointer !== 'mouse' || !target.closest('h1,p'));
     },
     preview(side, fraction) {
