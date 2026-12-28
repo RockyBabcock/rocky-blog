@@ -1,8 +1,8 @@
 # Rocky Blog · 第二轮优化执行总表
 
 > 2026-12-27（洛杉矶）更新 · [imrocky.cv](https://imrocky.cv/) · 目标分支 `main`<br>
-> **已完成**　02.1 首页封面与选文 · [02.2-A 文章扉页与正文起点](#r02-2)<br>
-> **进行中**　02.2 文章阅读体验 · A 已上线，B 长文与短文排版待发布核验<br>
+> **已完成**　02.1 首页封面与选文 · [02.2-A 文章扉页](#r02-2) · [02.2-B 长文与短文排版](#r02-type)<br>
+> **进行中**　02.2 文章阅读体验 · A、B 已上线，C 待执行<br>
 > **下一项**　[02.2-C 阅读工具](#r02-2) · **阻塞**　无
 
 [任务顺序](#queue) · [每次怎么做](#run) · [共同验收](#check) · [执行记录](#history)
@@ -78,11 +78,11 @@
 390 与 1280 两档的六组首行均完整可见。320 × 568 三篇都需滚动才能看全首行，保留完整标题、导读、署名与触控空间。改动前后的测试条件、通过条件均相同。
 
 - [x] **02.2-A　重排扉页到第一段。** 让标题、题签、照片和署名形成主次。合并重复的横向分隔，重新安排系列与阅读工具，保留完整导读和所有操作。在上述默认条件下，三篇文章在 390 × 844 和 1280 × 720 的首屏各露出至少一整行正文，短随笔起点不后移。320 宽优先保证标题完整、署名可点、控件不重叠。禁止缩小正文字号、隐藏导读或截断标题来达标。
-- [ ] **02.2-B　优化长文和短文的排版。** 统一章标题、正文、引文、图注及代码块的段前段后距离。用以上三篇和 [Markdown 示例](https://imrocky.cv/post/markdown-features/)复测四套字体、放大字号、长代码、表格和图片。长内容只能在自己的容器内横向滚动。A 的复测已加入[贝叶斯公式](https://imrocky.cv/post/bayes-quiz/)，B 继续覆盖各字体、窄栏和行内公式。
+- [x] **02.2-B　优化长文和短文的排版。** 统一章标题、正文、引文、图注及代码块的段前段后距离。用以上三篇和 [Markdown 示例](https://imrocky.cv/post/markdown-features/)复测四套字体、放大字号、长代码、表格和图片。长内容只能在自己的容器内横向滚动。A 的复测已加入[贝叶斯公式](https://imrocky.cv/post/bayes-quiz/)，B 继续覆盖各字体、窄栏和行内公式。
 - [ ] **02.2-C　整理阅读工具。** 复查导读展开、续读出现、折角、分享、目录和专注模式的碰撞。切换状态后保留所在段落，键盘关闭后返回原控件。短文无目录时不留空栏，加密内容维持原有可见范围。
 
 入口　`src/pages/post/[...slug].astro`、`Cover.astro`、`ArticleTitleText.astro`、`SeriesContextBanner.astro`、`SummaryPanel.tsx`、`cover.css`、`post.css`、`markdown.css`、`editorial-system.css`、`rehype-table-scroll.ts`、`BootScripts.astro`。<br>
-专项　`opening`、`typography`、`reader`、`immersion`、`folds`、`horizon`。触及图表排版时加跑 `diagram`。`opening` 以浏览器实际字形行框为准，检查首行下沿、点击区域、导读开合、窄屏章节态、已保存偏好和无脚本正文。
+专项　`opening`、`typography`、`reader`、`immersion`、`folds`、`horizon`。触及图表排版时加跑 `diagram`。[`typography` 的五篇样文和同尺寸对照](#r02-type)覆盖字号、栏宽、标题层级、块内滚动和图片状态。`opening` 以浏览器实际字形行框为准，检查首行下沿、点击区域、导读开合、窄屏章节态、已保存偏好和无脚本正文。
 
 <a id="r02-3"></a>
 
@@ -180,9 +180,11 @@ pnpm audit:content
 
 将新记录插入本节顶部。顶部和任务表反映现状，历史记录保留当时结论。
 
+<a id="r02-type"></a>
+
 ### 2026-12-27　02.2-B　长文与短文排版
 
-进行中 · 待核验。起点 `e4d39d8`，[开工记录](https://github.com/RockyBabcock/rocky-blog/commit/83d0713513ebe49865afb579e72d2210c4194758)先于实现进入 `main`。构建后以默认字体、浅色、减弱动效打开 [Markdown 示例](https://imrocky.cv/post/markdown-features/)，等待字体就绪。在 [390 × 844](./assets/showcase/round-02-type-before-390.jpg) 将首张表顶对准视口 169 px，在 [1280 × 720](./assets/showcase/round-02-type-before-1280.jpg) 将首个引文顶对准 174 px。改后沿用相同位置。
+已完成。起点 `e4d39d8`，[开工记录](https://github.com/RockyBabcock/rocky-blog/commit/83d0713513ebe49865afb579e72d2210c4194758)先于实现进入 `main`。构建后以默认字体、浅色、减弱动效打开 [Markdown 示例](https://imrocky.cv/post/markdown-features/)，等待字体就绪。在 [390 × 844](./assets/showcase/round-02-type-before-390.jpg) 将首张表顶对准视口 169 px，在 [1280 × 720](./assets/showcase/round-02-type-before-1280.jpg) 将首个引文顶对准 174 px。改后沿用相同位置。
 
 - 标题层级倒置。三级为 18.24 px，四级达 20 px，手机上章标题还为隐藏的链接留出了换行空间。保留铜色章号与日出横线，明确二至四级递减关系，统一章前、章后与正文中各类块的距离。短随笔第一段的折角高于首行，需对齐行心并检查署名下的重叠分隔。
 - 手机表框宽 342 px，表头只铺了约 275 px。短表铺满栏宽，长表、代码与公式可以在块内读到末尾。让单段和多段引用沿用相同的引号及缩进，图注与照片成组，保留署名、放大、代码工具及所有锚点。
@@ -208,6 +210,12 @@ pnpm audit:content
 **排版验收**　[新增专项](../tests/site/typography.browser.mjs)检查五篇样文 × 六档宽度 × 四种字体设置 × 两档字号，共 240 组。16 px 自动栏宽，22 px 加 440 px 栏宽上限。禁用脚本时四套字体使用本机字体栈，文楷覆盖回退情形。另以站点配置的 `lxgw-wenkai-webfont@1.7.0` 本地临时副本加载真实字形，五篇 × 六宽 × 两字号，共 60 组通过。未向仓库添加字体。正文栏与页面无横向溢出，长代码、表格及独立公式可滚到末尾，行内公式留在段内。另测四语暗色大字、触屏、键盘、禁用脚本和图片失败。Chromium 模拟视口，未测实体手机与 Safari。
 
 **构建与回归**　执行 `pnpm lint`、`pnpm knip:strict`、`pnpm check`、`pnpm test`、`pnpm build`、`pnpm audit:links`、`pnpm audit:content`。本机 `tsx` 的 IPC 管道报 `EPERM`，改用 `node --import tsx --test` 跑相同文件，254 项通过。构建和 Pagefind 各 161 页。23,848 处站内引用无缺失，四语首页与分页各 14 篇。专项用 `typography`、`opening`、`reader`、`immersion`、`folds` 和 `horizon`。未改图表布局与动效实现。更新[组件](./overview/05-ui-components.md)、[样式](./overview/09-styling.md)和 [Markdown](./overview/10-markdown-system.md) 维护说明。
+
+**最终复测**　上述六项浏览器专项全部通过。延迟加载导读时可直接读到全文，脚本就绪后首次点击能收起，回车再次展开。复跑 `reader` 的五档宽度均通过，`horizon` 回跳恢复到原位置。额外运行 `pnpm test:motion:browser --grep "reduced-motion lightbox navigation|code fullscreen" --workers=1`，桌面和移动端共 8 项通过。禁用脚本、阻断图片后，四语共 68 条文章路由 × 六档宽度，408 组未发现页面横向溢出或扉页文字与照片相撞。
+
+**首行变化**　署名下移除多余分隔后，短随笔在 390 × 844 的首行下沿从 587 提前至 573 px，1280 × 720 从 592 提前至 579 px。两篇技术文相应读数为 702 / 719 px 和 665 / 663 px。320 × 568 的随笔首行下沿为 575 px，仍要略向下滚动。保留原字号、完整标题与控件尺寸。
+
+**发布核验**　[实现 `a6f3909`](https://github.com/RockyBabcock/rocky-blog/commit/a6f39095efa38b88f5222361778d61e3f8c0ca28) 的 [CI 52204106878](https://github.com/RockyBabcock/rocky-blog/actions/runs/52204106878) 通过，含标准 `pnpm test`。[Vercel 生产部署](https://vercel.com/rockybabcocks-projects/rocky-blog/D9G8dKGNF463GEfKzY4WyxJCG7uu) 为同一提交，状态 `READY`。正式站复查五篇样文和[入门文章](https://imrocky.cv/post/getting-started/)的四语页面，共 24 页。表格容器、锚点、折角、静态导读与本地构建相符，正式样式文件含章号、间距、表格、图注和行内代码规则。下一项按 02.2-C 复查工具切换与焦点。
 
 ### 2026-12-26 至 27 日　02.2-A　文章扉页与正文起点
 

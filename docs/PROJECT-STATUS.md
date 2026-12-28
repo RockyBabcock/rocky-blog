@@ -123,6 +123,13 @@ Rocky Blog 是一个由外部 MuseAI 提供文章内容、以阅读和发现为�
 
 ## 4. 已确认的验证状态
 
+### 第二轮 02.2-B · 长文与短文排版 · 2026-12-27
+
+[实现 `a6f3909`](https://github.com/RockyBabcock/rocky-blog/commit/a6f39095efa38b88f5222361778d61e3f8c0ca28) 已进入 `main`，[CI](https://github.com/RockyBabcock/rocky-blog/actions/runs/52204106878) 通过，[生产部署](https://vercel.com/rockybabcocks-projects/rocky-blog/D9G8dKGNF463GEfKzY4WyxJCG7uu) 与提交一致。复查 [imrocky.cv](https://imrocky.cv/post/markdown-features/) 四语共 24 页及实际样式文件。详见[测量、改前改后截图和复现条件](./ROUND-02.md#r02-type)。
+
+- 统一章题、正文、引文、表格、图注及代码间距。章号可直接跳转，宽表由外层滚动，图片在关闭脚本时仍可见。静态导读保持展开，客户端能响应后再启用折叠。保留原文、全部路由和阅读器设置。
+- 254 项单测通过。构建与 Pagefind 各 161 页，23,848 处引用无缺失。Chromium 通过 240 组排版、60 组真实文楷、408 组静态页面检查及六个阅读专项。桌面和手机模拟的全屏代码与灯箱动效 8 项通过。极窄短屏仍需滚动，实体手机和 Safari 未核验。
+
 ### 第二轮 02.2-A · 文章扉页与正文起点 · 2026-12-27
 
 [实现提交 `029176c`](https://github.com/RockyBabcock/rocky-blog/commit/029176cefd6975c0d06fb0e6288f5ead2bf40f68) 已进入 `main`。[CI](https://github.com/RockyBabcock/rocky-blog/actions/runs/52115329709) 通过标准单元测试、类型检查、构建与站内引用审计。[Vercel](https://vercel.com/rockybabcocks-projects/rocky-blog/7AknymB3F43KCGZyWsNxXDHbwjXr) 生产版本的提交与该实现一致。三篇样本四语共 12 个正式页面均返回 HTTP 200，已核对新版 HTML。公式页另核对线上样式。
