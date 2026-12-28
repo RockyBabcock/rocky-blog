@@ -41,17 +41,43 @@ function expose(incoming: HTMLImageElement, outgoing: HTMLImageElement, side: nu
   ];
 }
 
+// Firefox can reject decode() before a newly inserted <picture> has chosen
+// its first candidate. Wait for load, including when the request is cached.
+async function decodePlate(image: HTMLImageElement, signal: AbortSignal, sourceChanged = false) {
+  if (sourceChanged || !image.complete || !image.currentSrc) {
+    await new Promise<void>((resolve, reject) => {
+      const cleanup = () => {
+        image.removeEventListener('load', loaded);
+        image.removeEventListener('error', failed);
+        signal.removeEventListener('abort', failed);
+      };
+      function loaded() {
+        cleanup();
+        resolve();
+      }
+      function failed() {
+        cleanup();
+        reject(new Error('Plate unavailable'));
+      }
+      image.addEventListener('load', loaded);
+      image.addEventListener('error', failed);
+      signal.addEventListener('abort', failed, { once: true });
+    });
+  }
+  await image.decode();
+}
+
 export function installPlates() {
   const panel = document.querySelector<HTMLElement>('.home-plates');
   const dial = panel?.querySelector<HTMLElement>('.plate-dial');
   const banner = document.querySelector<HTMLElement>('.cover-hero--homepage #banner-box');
-  if (!panel || !dial?.hidden || !banner?.firstElementChild) return;
+  if (!panel || !dial?.inert || !banner?.firstElementChild) return;
   const hero = panel.closest<HTMLElement>('.cover-hero--homepage');
   if (!hero) return;
   const links = panel.querySelectorAll<HTMLAnchorElement>('.plate-source');
   const expand = printPart<HTMLAnchorElement>(panel, '.plate-expand');
   const status = printPart(panel, '[role="status"]');
-  const number = printPart(dial, 'b');
+  const number = printPart(panel, '.plate-position b');
   const picks = dial.querySelectorAll<HTMLButtonElement>('[data-frame]');
   const templates = panel.querySelectorAll('template');
   const frames = new Map<number, Element>([[0, banner.firstElementChild]]);
@@ -67,12 +93,12 @@ export function installPlates() {
   let drag: { target: number; fraction: number; image?: HTMLImageElement } | undefined;
 
   // Full-resolution alternatives remain in inert templates until requested.
-  const prepare = async (target: number) => {
+  const load = async (target: number) => {
     let frame = frames.get(target);
     if (!frame) {
       const source = templates[target - 1]?.content.firstElementChild;
       if (!source) throw new Error('Missing photographic plate');
-      frame = source.cloneNode(true) as Element;
+      frame = document.importNode(source, true);
       frames.set(target, frame);
     }
     const image = frame instanceof HTMLImageElement ? frame : printPart<HTMLImageElement>(frame, 'img');
@@ -80,8 +106,45 @@ export function installPlates() {
       image.classList.add('plate-inactive');
       banner.append(frame);
     }
-    await image.decode();
-    return image;
+    try {
+      await decodePlate(image, signal);
+      return image;
+    } catch (error) {
+      // Keep the same portrait/landscape selection, but retry using WebP.
+      const sources = frame.querySelectorAll('source[type="image/avif"]');
+      if (signal.aborted || !sources.length || image.currentSrc.endsWith('.webp')) throw error;
+      for (const source of sources) source.remove();
+      // The failed request may still be marked complete until selection runs.
+      await decodePlate(image, signal, true);
+      return image;
+    }
+  };
+
+  // A drag and its release share one load and at most one fallback.
+  const pending = new Map<number, Promise<HTMLImageElement>>();
+  const prepare = (target: number) => {
+    const existing = pending.get(target);
+    if (existing) return existing;
+    const request = load(target)
+      .catch((error) => {
+        if (target !== 0) {
+          frames.get(target)?.remove();
+          frames.delete(target);
+        }
+        throw error;
+      })
+      .finally(() => pending.delete(target));
+    pending.set(target, request);
+    return request;
+  };
+
+  const setLoading = (target?: number) => {
+    if (target === undefined) dial.removeAttribute('aria-busy');
+    else dial.setAttribute('aria-busy', 'true');
+    picks.forEach((pick, i) => {
+      if (i === target) pick.setAttribute('aria-busy', 'true');
+      else pick.removeAttribute('aria-busy');
+    });
   };
 
   const change = async (step: number, restore = false) => {
@@ -90,33 +153,29 @@ export function installPlates() {
     const ticket = ++generation;
     status.textContent = '';
     if (target === current) {
-      dial.removeAttribute('aria-busy');
+      setLoading();
       pictures.recoil();
       return;
     }
-    dial.setAttribute('aria-busy', 'true');
+    setLoading(target);
     let next: HTMLImageElement;
     try {
       next = await prepare(target);
     } catch {
       if (ticket !== generation || signal.aborted) return;
       pictures.reset();
-      if (target !== 0) {
-        frames.get(target)?.remove();
-        frames.delete(target);
-      }
       requested = current;
       status.textContent = panel.dataset.error ?? '';
       return;
     } finally {
-      if (ticket === generation) dial.removeAttribute('aria-busy');
+      if (ticket === generation) setLoading();
     }
     if (ticket !== generation || signal.aborted || !panel.isConnected) return;
     const previous = active();
     previous.classList.add('plate-inactive');
     next.classList.remove('plate-inactive');
-    links[current].hidden = true;
-    links[target].hidden = false;
+    links[current].inert = true;
+    links[target].inert = false;
     const file = links[target].dataset.file;
     if (file) expand.href = file;
     picks.forEach((button, i) => {
@@ -141,7 +200,11 @@ export function installPlates() {
   const stopDrag = bindPrintDrag({
     signal,
     surface: hero,
-    accepts: (target, pointer) => !target.closest('a,button,.home-plates') && (pointer !== 'mouse' || !target.closest('h1,p')),
+    accepts: (target, pointer) => {
+      // The horizon sits in the swipe area on phones. A tap still follows its link.
+      if (pointer === 'touch' && target.closest('.hero-scroll-cue')) return true;
+      return !target.closest('a,button,.home-plates') && (pointer !== 'mouse' || !target.closest('h1,p'));
+    },
     preview(side, fraction) {
       const target = wrap(current + side);
       const scrub = () => {
@@ -157,21 +220,18 @@ export function installPlates() {
       }
       generation++;
       requested = current;
-      dial.removeAttribute('aria-busy');
+      setLoading();
       pictures.reset();
-      const pending = { target, fraction };
-      drag = pending;
+      const preview = { target, fraction };
+      drag = preview;
       void prepare(target)
         .then((image) => {
-          if (drag !== pending || signal.aborted) return;
+          if (drag !== preview || signal.aborted) return;
           drag.image = image;
           scrub();
         })
         .catch(() => {
           // A preview is speculative. Retry on release and only announce a committed failure.
-          if (drag !== pending || !target) return;
-          frames.get(target)?.remove();
-          frames.delete(target);
         });
     },
     release(side) {
@@ -188,7 +248,7 @@ export function installPlates() {
     if (target >= 0) void change(target - requested);
   });
   signal.addEventListener('abort', unlisten, { once: true });
-  dial.hidden = false;
+  dial.inert = false;
   document.addEventListener('astro:before-swap', () => controller.abort(), { once: true });
   dial.addEventListener('click', (event) => {
     const button = (event.target as Element).closest('button');

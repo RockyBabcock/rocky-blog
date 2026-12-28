@@ -77,20 +77,28 @@ const archiveSpanLabel = years.length > 1 ? `${Math.min(...years)}–${Math.max(
     isHomepageHero && 'cover-hero--homepage',
     data ? 'article-cover' : compact
       ? 'h-[36svh] min-h-64 max-h-96 tablet:h-[32svh] tablet:min-h-56'
-      : isHomepageHero
-        ? 'min-h-[clamp(25.5rem,54svh,34.5rem)] tablet:min-h-[clamp(22.5rem,52svh,34.5rem)]'
-        : 'h-[50svh] min-h-[22.5rem] max-h-[34rem] md:h-[44svh] md:min-h-[19rem]',
+      : !isHomepageHero && 'h-[50svh] min-h-[22.5rem] max-h-[34rem] md:h-[44svh] md:min-h-[19rem]',
   ]}
 >
   <div class:list={['cover-scrim absolute inset-0 h-full', isHomepageHero && 'cover-scrim--homepage']}></div>
   <div class="cover-grain-overlay" aria-hidden="true"></div>
-  {!compact && <BotanicalMarks variant="hero-celestial" />}
+  {isHomepageHero && (
+    <svg class="cover-contours" viewBox="0 0 640 560" fill="none" preserveAspectRatio="none" aria-hidden="true">
+      <defs>
+        <path id="ridge" d="M-130 490C-38 488 29 437 23 361S-1 238 52 191C128 124 110 87 202 66S305 69 370 27S428-30 542-39" />
+      </defs>
+      {Array.from({ length: 26 }, (_, i) => (
+        <use href="#ridge" transform={`translate(${i * 10} ${i * 5}) rotate(${i * .48} 100 255)`} stroke="currentColor" stroke-width={i % 5 ? .65 : 1.25} />
+      ))}
+    </svg>
+  )}
+  {!compact && !isHomepageHero && <BotanicalMarks variant="hero-celestial" />}
   {!compact && !isHomepageHero && <div class="hero-editorial-frame" aria-hidden="true" />}
 
   {
     isHomepageHero ? (
-      <div class="cover-copy cover-copy--homepage relative w-full z-[3] flex items-end pb-11 pt-20 text-white tablet:pb-10 md:pb-8 md:pt-18">
-        <div class={`hero-masthead-inner mx-auto flex w-full items-end justify-between gap-8 px-10 tablet:px-6 md:flex-col md:items-start md:gap-5 md:px-5 ${MAX_WIDTH.editorial}`}>
+      <div class="cover-copy cover-copy--homepage relative w-full z-[3] flex items-end text-white">
+        <div class={`hero-masthead-inner mx-auto flex w-full items-end justify-between ${MAX_WIDTH.editorial}`}>
           <div class="masthead-signature flex min-w-0 flex-col items-start text-left md:w-full">
             {archivePosts.length > 0 && (
               <a

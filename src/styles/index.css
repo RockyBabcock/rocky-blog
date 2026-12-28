@@ -32,6 +32,7 @@
 @import "./components/post.css";
 @import "./components/toc.css";
 @import "./components/home-editorial.css";
+@import "./components/home-cover.css";
 @import "./theme/editorial-system.css";
 @import "./theme/focus-mode.css";
 @import "./components/lqip.css";

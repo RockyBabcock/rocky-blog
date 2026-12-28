@@ -162,11 +162,12 @@ export default function FloatingGroup() {
       <m.div
         data-focus-hide
         data-floating-tools
+        // The exiting menu can still sit over the home reading shelf.
+        style={{ pointerEvents: isHidden || !isExpanded ? 'none' : 'auto' }}
         className="text-primary fixed right-4 bottom-[max(1rem,env(safe-area-inset-bottom))] z-50 flex flex-col items-center gap-2"
         animate={{
           transform: isHidden ? 'translateX(200px)' : 'translateX(0px)',
           opacity: isHidden ? 0 : 1,
-          pointerEvents: isHidden ? 'none' : 'auto',
         }}
         transition={reduced ? { duration: 0 } : { duration: 0.35, ease: animation.bezier.outQuart }}
       >
@@ -223,6 +224,7 @@ export default function FloatingGroup() {
 
         <FloatingButton
           onClick={toggleExpand}
+          className={isHidden ? undefined : 'pointer-events-auto'}
           ariaLabel={t('floating.toggleToolbar')}
           title={t('floating.toggleToolbar')}
           ariaExpanded={isExpanded}

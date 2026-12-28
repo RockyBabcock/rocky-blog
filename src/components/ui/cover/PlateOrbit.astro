@@ -43,11 +43,8 @@ const stops = plates.map((_, index) => start + step * index);
   .plate-orbit {
     fill: none;
     pointer-events: none;
-    position: absolute;
-    width: clamp(17rem, 33vw, 34rem);
-    left: 59%;
-    top: 17%;
-    color: #fff1cf;
+    width: 100%;
+    color: var(--sun);
     filter: drop-shadow(0 1px 3px rgb(53 25 8 / .42));
   }
   .orbit-hand, .orbit-glyph {
@@ -60,14 +57,8 @@ const stops = plates.map((_, index) => start + step * index);
     transform: rotate(calc(-1 * var(--angle)));
   }
   .orbit-moon { display: none; }
-  :global(.cover-hero--homepage:has([data-plate-id="glacier-night-sky"]:not([hidden]))) .orbit-sun { display: none; }
-  :global(.cover-hero--homepage:has([data-plate-id="glacier-night-sky"]:not([hidden]))) .orbit-moon { display: inline; }
-  @media (min-width: 993px) and (max-height: 820px) {
-    .plate-orbit { width: min(24vw, 16.5rem); left: 59%; top: 4.25rem; }
-  }
-  @media (max-width: 768px) {
-    .plate-orbit { width: clamp(9rem, 42vw, 13rem); left: auto; right: 6%; top: 4.1rem; }
-  }
+  :global(.cover-hero--homepage:has([data-plate-id="glacier-night-sky"]:not([inert]))) .orbit-sun { display: none; }
+  :global(.cover-hero--homepage:has([data-plate-id="glacier-night-sky"]:not([inert]))) .orbit-moon { display: inline; }
   @media (prefers-reduced-motion: no-preference) {
     :global(html[data-motion="lively"]) :is(.orbit-hand, .orbit-glyph) {
       transition: transform 820ms var(--ease-out-quart);
