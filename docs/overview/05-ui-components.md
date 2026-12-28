@@ -29,7 +29,7 @@
 
 [文章扉页](../ROUND-02.md#r02-2)用 `ArticleTitleText.astro` 保持短包名与版本号完整。封面传入文章原语言，在构建时用 `Intl.Segmenter` 处理汉字短词。`SeriesContextBanner.astro` 的数字来自实际系列顺序，窄屏上的前后篇和系列目录图标保留可访问名称。书脊刻度标识本篇位置，超过 12 篇或宽度小于 390 像素时仅保留数字。
 
-`.article-intro` 将署名、续读和导读开关排在同一行。`SummaryPanel` 的根元素采用 `display: contents`，没有可供交叉观察器检测的边框，因此使用 `client:content=":idle"`。导读由服务端完整输出。手机端书架与工具栏仍由 `PageMargins` 和 `FloatingGroup` 管理，跟随文章常驻顶栏布局。调整菜单或目录宽度后运行 `pnpm test:opening:browser` 核对章节态和触控范围。
+`.article-intro` 将署名、续读和导读开关排在同一行。`SummaryPanel` 的根元素采用 `display: contents`，没有可供交叉观察器检测的边框，因此使用 `client:content=":idle"`。导读由服务端完整输出。折叠按钮在 `useIsMounted` 就绪后启用，脚本延迟或不可用时全文保持展开，箭头保留位置并隐藏。手机端书架与工具栏仍由 `PageMargins` 和 `FloatingGroup` 管理，跟随文章常驻顶栏布局。调整菜单或目录宽度后运行 `pnpm test:opening:browser` 核对章节态和触控范围。
 
 公开文章的 `Cover.astro` 预留隐藏的返回签。由 `AppShell.astro` 初始化 `setupReadingOrigin`，从最近一次打开这篇文章的目录获取栏目名和选文信息。直接访问和刷新时不猜测来源。详见[沿照片返回](../PHASE-07-RETURN.md#cinema)。
 

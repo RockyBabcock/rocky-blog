@@ -232,8 +232,8 @@
     font-size: 0.88em;
     font-weight: 500;
     word-break: break-word;
-    -webkit-box-decoration-break: clone;
-    box-decoration-break: clone;
+    /* Slicing leaves room at a wrap for the last glyph instead of duplicating the end padding. */
+    box-decoration-break: slice;
     transition:
       background-color 0.2s ease,
       border-color 0.2s ease,
@@ -351,6 +351,7 @@
     @apply opacity-0 transition-opacity duration-300;
   }
 
+  a.anchor-link:focus-visible > span::before,
   h1:hover .anchor-link > span::before,
   h2:hover .anchor-link > span::before,
   h3:hover .anchor-link > span::before,
@@ -584,14 +585,6 @@
     margin-block: 1.5rem;
   }
 
-  @media (max-width: 767px) {
-    table {
-      display: block;
-      overflow-x: auto;
-      -webkit-overflow-scrolling: touch;
-    }
-  }
-
   thead th {
     background: hsl(var(--primary) / 0.055);
     padding: 0.6875rem 0.9375rem;
@@ -647,16 +640,13 @@
 
 /* ========== Markdown 图片占位符和加载样式 ========== */
 
-/* 图片容器 — 画廊细线装帧 */
+/* The photograph and its caption share the article's paper. */
 .prose .markdown-image-wrapper {
   position: relative;
   display: block;
   margin: 1.75rem auto;
   overflow: hidden;
-  border: 1px solid hsl(var(--border) / 0.78);
-  border-radius: 0.625rem;
-  background-color: hsl(var(--muted));
-  box-shadow: var(--ed-surface-shadow);
+  border-bottom: 1px solid hsl(var(--foreground) / 0.22);
 }
 
 /* Image styles — default 4:3 placeholder aspect ratio */
@@ -687,13 +677,13 @@
 /* 全屏按钮样式 */
 .prose .markdown-image-fullscreen {
   position: absolute;
-  bottom: 0.5rem;
+  top: 0.5rem;
   right: 0.5rem;
   display: flex;
   align-items: center;
   justify-content: center;
-  width: 2rem;
-  height: 2rem;
+  width: 44px;
+  height: 44px;
   padding: 0;
   border: none;
   border-radius: 0.375rem;
@@ -718,27 +708,36 @@
   transform: scale(0.95);
 }
 
-/* 悬停时显示按钮 */
-.prose .markdown-image-wrapper:hover .markdown-image-fullscreen {
+.prose .markdown-image-wrapper:is(:hover, :focus-within) .markdown-image-fullscreen {
   opacity: 1;
 }
-
-/* Image caption */
-/* Hide caption before image loads but preserve space to reduce CLS */
-.prose .markdown-image-caption {
-  visibility: hidden;
-  margin-top: 0;
-  padding: 0.5rem 0.75rem;
-  border-top: 1px solid hsl(var(--border) / 0.5);
-  background: hsl(var(--card) / 0.78);
-  font-size: 0.8125rem;
-  line-height: 1.45;
-  color: hsl(var(--muted-foreground));
-  text-align: center;
+@media (hover: none) {
+  .prose .markdown-image-fullscreen {
+    opacity: 1;
+  }
 }
 
-.prose .markdown-image.loaded ~ .markdown-image-caption {
-  visibility: visible;
+/* The label is useful even if decoding fails. Keep it below the image or its placeholder. */
+.prose .markdown-image-caption {
+  display: flex;
+  align-items: baseline;
+  gap: 0.8em;
+  margin: 0;
+  padding-block: 0.85em;
+  font-size: 0.875em;
+  line-height: 1.55;
+  text-align: start;
+  color: hsl(var(--foreground) / 0.8);
+}
+.prose .markdown-image-caption::before {
+  content: "";
+  flex: 0 0 1.75em;
+  height: 0.52em;
+  border-top: 1px solid var(--ink-copper, hsl(var(--primary)));
+}
+.prose .markdown-image-wrapper:has(.markdown-image-error) {
+  display: flex;
+  flex-direction: column;
 }
 
 /* ========== 竖图并排显示与居中 ========== */
@@ -789,6 +788,7 @@
 
 /* 图片加载失败占位符 */
 .prose .markdown-image-error {
+  order: -1;
   display: flex;
   flex-direction: column;
   align-items: center;

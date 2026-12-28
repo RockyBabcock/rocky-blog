@@ -127,6 +127,29 @@ async function measure(width, height, maxEssayTop) {
   await page.close();
 }
 
+async function delayedDeck() {
+  const page = await open(1440, 900);
+  const { promise, resolve } = Promise.withResolvers();
+  await page.route('**/SummaryPanel.*.js', async (route) => {
+    await promise;
+    await route.fallback();
+  });
+  const toggle = page.locator('.article-deck button');
+  try {
+    await page.goto(`${origin}/post/getting-started/`, { waitUntil: 'domcontentloaded' });
+    await expect(page.locator('#summary-panel-content p')).toBeVisible();
+    await expect(toggle).toBeDisabled();
+  } finally {
+    resolve();
+  }
+  await expect(toggle).toBeEnabled();
+  await toggle.click();
+  await expect(toggle).toHaveAttribute('aria-expanded', 'false');
+  await toggle.press('Enter');
+  await expect(toggle).toHaveAttribute('aria-expanded', 'true');
+  await page.close();
+}
+
 async function equations() {
   const page = await open(320, 568, { javaScriptEnabled: false });
   await visit(page, '/post/bayes-quiz/');
@@ -170,6 +193,7 @@ try {
   await measure(390, 844, 671);
   await measure(1280, 720, 592);
   await measure(320, 568, 662);
+  await delayedDeck();
   await equations();
   await translated(768, 'fr');
   await translated(993, 'en');
@@ -177,6 +201,7 @@ try {
   const plain = await open(390, 844, { javaScriptEnabled: false });
   await visit(plain, '/post/astro-6-migration/');
   await expect(plain.locator('#summary-panel-content p')).toBeVisible();
+  await expect(plain.locator('.article-deck button')).toBeDisabled();
   await expect(plain.locator('.reading-byline a')).toHaveAttribute('href', /about/);
   await expect(plain.locator('.article-series a').first()).toHaveAttribute('href', /.+/);
   await plain.close();

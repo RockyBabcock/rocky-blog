@@ -7,6 +7,7 @@
 
 import { ErrorBoundary, InlineErrorFallback } from '@components/common';
 import { Icon } from '@components/ui/icon';
+import { useIsMounted } from '@hooks/useIsMounted';
 import { useMotionLevel } from '@hooks/useMotionLevel';
 import { useTranslation } from '@hooks/useTranslation';
 import { cn } from '@lib/utils';
@@ -63,6 +64,8 @@ export interface SummaryPanelProps {
 }
 
 function SummaryPanel({ summary, typingSpeed = 25, className, locale }: SummaryPanelProps) {
+  // The full deck is in the static HTML. Offer collapse only once React can handle it.
+  const ready = useIsMounted();
   const [isExpanded, setIsExpanded] = useState(true);
   const [isTyping, setIsTyping] = useState(false);
   const hasAnimatedRef = useRef(false);
@@ -160,6 +163,7 @@ function SummaryPanel({ summary, typingSpeed = 25, className, locale }: SummaryP
         {/* 触发按钮 */}
         <button
           type="button"
+          disabled={!ready}
           onClick={handleToggle}
           className={cn(
             'flex w-full cursor-pointer items-center justify-between px-4 py-2.5 transition-colors duration-200',

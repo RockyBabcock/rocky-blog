@@ -29,6 +29,7 @@ import { rehypeEncryptedPost } from './src/lib/markdown/rehype-encrypted-post.ts
 import { rehypeImagePlaceholder } from './src/lib/markdown/rehype-image-placeholder.ts';
 import { rehypeParagraphFolds } from './src/lib/markdown/rehype-paragraph-folds.ts';
 import { rehypeShokaAttrs } from './src/lib/markdown/rehype-shoka-attrs.ts';
+import { rehypeTableScroll } from './src/lib/markdown/rehype-table-scroll.ts';
 import { rehypeTaskLabels } from './src/lib/markdown/rehype-task-labels.ts';
 import { remarkEncryptedDirective } from './src/lib/markdown/remark-encrypted-directive.ts';
 import { remarkLiteralDirectives } from './src/lib/markdown/remark-literal-directives.ts';
@@ -121,7 +122,7 @@ const rehypePlugins = [
   ],
 ];
 if (contentConfig.enableShokaAttrs) rehypePlugins.push(rehypeShokaAttrs);
-rehypePlugins.push(rehypeImagePlaceholder, rehypeTaskLabels);
+rehypePlugins.push(rehypeImagePlaceholder, rehypeTableScroll, rehypeTaskLabels);
 if (contentConfig.enableMath) rehypePlugins.push(rehypeKatex);
 rehypePlugins.push(rehypeParagraphFolds);
 // Encrypted block/post MUST be last rehype plugins — encrypt fully-rendered children

@@ -2,7 +2,7 @@
 
 > 2026-12-27（洛杉矶）更新 · [imrocky.cv](https://imrocky.cv/) · 目标分支 `main`<br>
 > **已完成**　02.1 首页封面与选文 · [02.2-A 文章扉页与正文起点](#r02-2)<br>
-> **进行中**　02.2 文章阅读体验 · A 已上线，正在做 B 长文与短文排版<br>
+> **进行中**　02.2 文章阅读体验 · A 已上线，B 长文与短文排版待发布核验<br>
 > **下一项**　[02.2-C 阅读工具](#r02-2) · **阻塞**　无
 
 [任务顺序](#queue) · [每次怎么做](#run) · [共同验收](#check) · [执行记录](#history)
@@ -81,8 +81,8 @@
 - [ ] **02.2-B　优化长文和短文的排版。** 统一章标题、正文、引文、图注及代码块的段前段后距离。用以上三篇和 [Markdown 示例](https://imrocky.cv/post/markdown-features/)复测四套字体、放大字号、长代码、表格和图片。长内容只能在自己的容器内横向滚动。A 的复测已加入[贝叶斯公式](https://imrocky.cv/post/bayes-quiz/)，B 继续覆盖各字体、窄栏和行内公式。
 - [ ] **02.2-C　整理阅读工具。** 复查导读展开、续读出现、折角、分享、目录和专注模式的碰撞。切换状态后保留所在段落，键盘关闭后返回原控件。短文无目录时不留空栏，加密内容维持原有可见范围。
 
-入口　`src/pages/post/[...slug].astro`、`Cover.astro`、`ArticleTitleText.astro`、`SeriesContextBanner.astro`、`SummaryPanel.tsx`、`cover.css`、`post.css`、`markdown.css`。<br>
-专项　`opening`、`reader`、`immersion`、`folds`、`horizon`。触及图表排版时加跑 `diagram`。`opening` 以浏览器实际字形行框为准，检查首行下沿、点击区域、导读开合、窄屏章节态、已保存偏好和无脚本正文。
+入口　`src/pages/post/[...slug].astro`、`Cover.astro`、`ArticleTitleText.astro`、`SeriesContextBanner.astro`、`SummaryPanel.tsx`、`cover.css`、`post.css`、`markdown.css`、`editorial-system.css`、`rehype-table-scroll.ts`、`BootScripts.astro`。<br>
+专项　`opening`、`typography`、`reader`、`immersion`、`folds`、`horizon`。触及图表排版时加跑 `diagram`。`opening` 以浏览器实际字形行框为准，检查首行下沿、点击区域、导读开合、窄屏章节态、已保存偏好和无脚本正文。
 
 <a id="r02-3"></a>
 
@@ -163,7 +163,7 @@ pnpm audit:links
 pnpm audit:content
 ```
 
-**专项命令**　`opening`、`frontispiece`、`prints`、`immersion`、`flight`、`horizon`、`indexes`、`discovery`、`continuity`、`folds` 在构建后按名称运行。以 `flight` 为例，执行 `pnpm test:flight:browser`。其余入口如下。
+**专项命令**　`opening`、`typography`、`frontispiece`、`prints`、`immersion`、`flight`、`horizon`、`indexes`、`discovery`、`continuity`、`folds` 在构建后按名称运行。以 `flight` 为例，执行 `pnpm test:flight:browser`。其余入口如下。
 
 | 简称 | 运行方式 |
 | --- | --- |
@@ -182,11 +182,32 @@ pnpm audit:content
 
 ### 2026-12-27　02.2-B　长文与短文排版
 
-进行中。起点 `e4d39d8`。构建后以默认字体、浅色、减弱动效打开 [Markdown 示例](https://imrocky.cv/post/markdown-features/)，等待字体就绪。在 [390 × 844](./assets/showcase/round-02-type-before-390.jpg) 将首张表顶对准视口 169 px，在 [1280 × 720](./assets/showcase/round-02-type-before-1280.jpg) 将首个引文顶对准 174 px。改后沿用相同位置。
+进行中 · 待核验。起点 `e4d39d8`，[开工记录](https://github.com/RockyBabcock/rocky-blog/commit/83d0713513ebe49865afb579e72d2210c4194758)先于实现进入 `main`。构建后以默认字体、浅色、减弱动效打开 [Markdown 示例](https://imrocky.cv/post/markdown-features/)，等待字体就绪。在 [390 × 844](./assets/showcase/round-02-type-before-390.jpg) 将首张表顶对准视口 169 px，在 [1280 × 720](./assets/showcase/round-02-type-before-1280.jpg) 将首个引文顶对准 174 px。改后沿用相同位置。
 
 - 标题层级倒置。三级为 18.24 px，四级达 20 px，手机上章标题还为隐藏的链接留出了换行空间。保留铜色章号与日出横线，明确二至四级递减关系，统一章前、章后与正文中各类块的距离。短随笔第一段的折角高于首行，需对齐行心并检查署名下的重叠分隔。
 - 手机表框宽 342 px，表头只铺了约 275 px。短表铺满栏宽，长表、代码与公式可以在块内读到末尾。让单段和多段引用沿用相同的引号及缩进，图注与照片成组，保留署名、放大、代码工具及所有锚点。
 - 入口为 `post.css`、`markdown.css`、`editorial-system.css`、`paragraph-folds.css`，按需调整 Markdown 构建结构。在 `tests/site` 补排版回归。用本阶段五篇样文、六档宽度、四套字体、默认与放大字号检查宽度和字级，另查窄栏、明暗、键盘、触屏、禁用脚本和四语页面。复跑 A 的首行与阅读专项，按共同验收发布。正文和路由保持原样。
+
+**开发复测**　320 宽禁用脚本，示例图原宽已读到 2182 px，样式仍为 `opacity: 0`、图注 `visibility: hidden`。在 `BootScripts.astro` 已有的无脚本样式中恢复原图，保留加载失败时的说明，把放大按钮移出图注并补键盘可见性。另见 GFM 表头三列都被强制左对齐。用构建期 rehype 插件在表格外加独立滚动容器，保留原表头、列对齐与单元格，避免转为块元素后表头留白。只改呈现，沿用现有资源和加载流程。
+
+**第二次复测**　240 组无脚本布局里，Astro 迁移文有 6 组正文栏多出 4 px，包括 390 宽、22 px 衬线的 `ANALYZE=true pnpm build` 和 1280 宽、16 px 衬线的 `my-stable-url`。逐个测量行内代码的换行片段，发现 `box-decoration-break: clone` 重复绘制了行尾内边距。去掉重复装饰，让代码仍能随段落折行。页面宽度和正文栏宽度分别检查。
+
+**交互回归**　`horizon` 从篇末跳回第二章时，标题停在 88 px 左右，偏离原有 96 px 约 8 px。新写的 5.5 rem 规则盖过了已有的 6 rem。删除重复声明，二至六级标题共用原来的 6 rem，并保留专项中误差小于 6 px 的断言。
+
+**验收范围补充**　`reader` 在 1440 宽的 `getting-started` 首次点击导读时偶发无法收起。单独延迟 `SummaryPanel` 脚本，按钮在客户端接管前已可点击，第一次点击确实丢失。此问题影响本项首段可达性。在 `SummaryPanel.tsx` 中保留静态全文，响应事件前禁用折叠并隐藏箭头，避免布局移动。在 `opening` 中加入延迟加载回归，原 `reader` 断言不变。导读与续读、专注、书签之间的切换仍归 C。
+
+**改前与改后**　默认字号、同页同位置。章号使用原有链接，按 Tab 或将鼠标移到编号上可见链接符号。正文按读者字号调整间距，章标题后默认 20 px，正文之间的图、表、代码块和引文通常留约 26 px。带类名的提示框、嵌套内容和代码工具保留各自排版。
+
+| 页面与视口 | 改前 | 改后 | 实测变化 |
+| --- | --- | --- | --- |
+| Markdown 示例 · 390 × 844 | [表格](./assets/showcase/round-02-type-before-390.jpg) | [表格](./assets/showcase/round-02-type-after-390.jpg) | 表头约 275 → 342 px，三列重新按左、中、右对齐。320 宽放大后可用方向键横移。 |
+| Markdown 示例 · 1280 × 720 | [引文和标题](./assets/showcase/round-02-type-before-1280.jpg) | [引文和标题](./assets/showcase/round-02-type-after-1280.jpg) | 单段与多段共用悬挂引号。二至四级从 24.8 / 18.24 / 20 调为 25.6 / 19.52 / 17.6 px。 |
+| 下雨的周六下午 · 390 × 844 | [首段](./assets/showcase/round-02-essay-before-390.jpg) | [首段](./assets/showcase/round-02-essay-after-390.jpg) | 首段上沿对准 128 px，去掉署名下重复横线，折角与首行中心相差不到 1 px。无需改折角组件。 |
+| Markdown 示例 · 390 × 844 | [图片](./assets/showcase/round-02-caption-before-390.jpg) | [图片](./assets/showcase/round-02-caption-after-390.jpg) | 图顶对准 154 px。图注靠左，保留摄影出处。放大按钮 44 × 44 px，关闭灯箱后焦点回到按钮。 |
+
+**排版验收**　[新增专项](../tests/site/typography.browser.mjs)检查五篇样文 × 六档宽度 × 四种字体设置 × 两档字号，共 240 组。16 px 自动栏宽，22 px 加 440 px 栏宽上限。禁用脚本时四套字体使用本机字体栈，文楷覆盖回退情形。另以站点配置的 `lxgw-wenkai-webfont@1.7.0` 本地临时副本加载真实字形，五篇 × 六宽 × 两字号，共 60 组通过。未向仓库添加字体。正文栏与页面无横向溢出，长代码、表格及独立公式可滚到末尾，行内公式留在段内。另测四语暗色大字、触屏、键盘、禁用脚本和图片失败。Chromium 模拟视口，未测实体手机与 Safari。
+
+**构建与回归**　执行 `pnpm lint`、`pnpm knip:strict`、`pnpm check`、`pnpm test`、`pnpm build`、`pnpm audit:links`、`pnpm audit:content`。本机 `tsx` 的 IPC 管道报 `EPERM`，改用 `node --import tsx --test` 跑相同文件，254 项通过。构建和 Pagefind 各 161 页。23,848 处站内引用无缺失，四语首页与分页各 14 篇。专项用 `typography`、`opening`、`reader`、`immersion`、`folds` 和 `horizon`。未改图表布局与动效实现。更新[组件](./overview/05-ui-components.md)、[样式](./overview/09-styling.md)和 [Markdown](./overview/10-markdown-system.md) 维护说明。
 
 ### 2026-12-26 至 27 日　02.2-A　文章扉页与正文起点
 

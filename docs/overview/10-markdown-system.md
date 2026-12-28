@@ -27,6 +27,10 @@ Frontmatter 字段见 [02 — 内容系统](./02-content-system.md)。
 
 具体启用项位于 `config/site.yaml` 的 `content` 区域。写作语法以当前处理插件和 [使用指南](../../src/content/blog/tools/astro-koharu-guide.md) 为准。
 
+## 表格
+
+`rehypeTableScroll` 在构建阶段为表格添加可聚焦的 `.table-scroll` 容器。原始 `table` 继续负责列宽、表头和 GFM 对齐，滚动只发生在外层。`editorial-system.css` 负责表头与单元格，`post.css` 负责表格和前后正文的距离。行内代码换行时只在整段代码两端保留内边距。
+
 ## 段落链接
 
 `rehypeParagraphFolds` 在处理数学公式之后、加密插件之前为语法树中的顶层候选段落生成 ID。只允许纯文字与基础行内排版，已有 ID 的节点保持原样。部分提示框和折叠区的原始 HTML 在生成锚点之后才由浏览器解析。客户端再按实际层级检查，只给正文容器直接包含的候选段落添加折角。嵌套容器、图片、公式、剧透、加密块和整篇受保护的文章均不进入折角索引。作者无需增补 frontmatter。
@@ -41,7 +45,7 @@ Frontmatter 字段见 [02 — 内容系统](./02-content-system.md)。
 
 ## 图片
 
-文章图片应提供可访问的 alt 文本和合适尺寸。现有图片体验包含响应式资源、懒加载、LQIP 占位与灯箱 / 缩放。新增图片增强时应避免重复绑定事件，兼容 Astro 客户端路由。
+文章图片应提供可访问的 alt 文本和合适尺寸。现有图片体验包含响应式资源、懒加载、LQIP 占位与灯箱 / 缩放。新增图片增强时应避免重复绑定事件，兼容 Astro 客户端路由。图注直接随静态页面显示，图片失败时仍保留。`BootScripts.astro` 的 `noscript` 样式让原图在没有 `.loaded` 标记时也可见。
 
 ## Mermaid 源码与错误状态
 

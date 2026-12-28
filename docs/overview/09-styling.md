@@ -34,6 +34,12 @@
 3. **四档零特异性阅读预设（`:where(html[data-font-preset="..."])`）**：
    - `editorial`（默认，画报混排）、`serif`（典藏衬线）、`system`（现代黑体 / Sans）、`wenkai`（人文文楷）仅在零特异性选择器中重绑定 `--reader-font-heading`、`--reader-font-body`、`--reader-body-weight` 与 `--reader-prose-features`，保持 Biome `noDescendingSpecificity` 零警告；旧版 `'round'` 预设与 `font_cache_*` 本地缓存会在启动阶段平滑迁移并清理。
 
+## 文章正文
+
+- `src/styles/components/post.css` 按阅读器字号设置段间距。默认 16 px 时，章题后与普通段间留 20 px，图、表、引文、公式和代码块的通常间隔约 26 px。块紧接标题时由标题决定距离。正文只用相邻块折叠后的实际距离验收。
+- 顶层章号与原有章节链接共用左侧位置，悬停或键盘聚焦可见链接符号。三级标题以下按字号递减。普通引文使用悬挂引号，带类名的提示块保留自身样式。短随笔直接从署名过渡到首段，折角相对第一行居中。
+- `pnpm build` 后执行 `pnpm test:typography:browser`。静态测试只用本地资源，覆盖四种字体设置及文楷不可用时的回退。新增阅读预设或修改行宽时，同时复测真实字体和 `pnpm test:opening:browser` 的首行可见性。
+
 ## Design tokens
 
 新样式优先使用已有 CSS custom properties、Tailwind utilities 和主题变量。不要在组件里硬编码独立配色、阴影、圆角或字体系统。

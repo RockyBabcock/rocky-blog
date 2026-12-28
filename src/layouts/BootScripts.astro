@@ -163,6 +163,12 @@ import {
 
 <noscript>
   <style is:inline>
+    /* Native lazy images still load without the enhancer that sets .loaded. */
+    html .prose .markdown-image {
+      opacity: 1;
+      aspect-ratio: auto;
+      max-height: 70vh;
+    }
     /* Long code blocks ship pre-collapsed; without JS the toolbar never hydrates, so force them open. */
     html .prose .code-block-wrapper > pre {
       grid-template-rows: 1fr;

@@ -139,15 +139,12 @@
 }
 [data-post-encrypted="false"] .custom-content:not(:has(h1, h2, h3, h4, h5, h6)) > p[data-fold-target] {
   scroll-margin-top: 5.5rem;
-  margin-block: 1.35em;
   line-break: strict;
 }
 [data-post-encrypted="false"] .custom-content:not(:has(h1, h2, h3, h4, h5, h6)) > p:first-of-type[data-fold-target] {
   font: 500 1.23em / 1.72 var(--reader-font-heading, var(--font-editorial-display));
   text-wrap: pretty;
-  padding-top: 0.95em;
-  border-top: 1px solid hsl(var(--foreground) / 0.24);
-  margin-top: 0.55em;
+  margin-block: 0.55em 1.35em;
 }
 [data-reading-post] .custom-content > :is(h2, h3, p[data-fold-target]):focus-visible {
   outline: 2px solid var(--ink-copper);
@@ -247,11 +244,17 @@
   padding: 0;
   color: var(--ink-copper);
 }
+[data-reading-post] .article-deck > button:disabled {
+  cursor: default;
+}
 .article-deck > button :is(div, svg) {
   color: inherit;
 }
 .article-deck > button > div svg {
   display: none;
+}
+.article-deck > button:disabled > svg {
+  visibility: hidden;
 }
 .article-deck #summary-panel-content {
   grid-column: 1 / -1;
@@ -351,7 +354,7 @@
   text-decoration-color: var(--ink-copper);
   border-bottom-color: var(--ink-copper);
 }
-[data-reading-post] .custom-content > :is(h2, h3) {
+[data-reading-post] .custom-content > :is(h2, h3, h4, h5, h6) {
   scroll-margin-top: 6rem;
 }
 @media (prefers-reduced-motion: no-preference) {
@@ -363,16 +366,54 @@
   }
 }
 
+/* Use the reader's body size for spacing even when adjacent blocks change type size. */
+[data-reading-post] article.prose > .custom-content {
+  --prose-unit: var(--reader-font-size, 1rem);
+  --prose-gap: calc(1.25 * var(--prose-unit));
+  --prose-inset: calc(1.65 * var(--prose-unit));
+  --prose-section: calc(2.2 * var(--prose-unit));
+
+  > p {
+    margin-block: var(--prose-gap);
+    text-wrap: pretty;
+  }
+  > :is(.code-block-wrapper, .table-scroll, .markdown-image-wrapper, blockquote:not([class]), .katex-display) {
+    margin-block: var(--prose-inset);
+  }
+  > :is(h3, h4, h5, h6) {
+    margin-block: var(--prose-section) calc(0.75 * var(--prose-unit));
+    font: 600 1.22em / 1.5 var(--reader-font-heading, var(--font-editorial-display));
+  }
+  > h4 {
+    font-size: 1.1em;
+  }
+  > h5 {
+    font-size: 1.04em;
+  }
+  > h6 {
+    font-size: 1em;
+    color: hsl(var(--foreground) / 0.78);
+  }
+  > :is(h2, h3, h4, h5, h6)
+    + :is(p, ul, ol, .code-block-wrapper, .table-scroll, .markdown-image-wrapper, blockquote, .katex-display) {
+    margin-top: 0;
+  }
+  > :is(h2, h3, h4, h5) + :is(h3, h4, h5, h6) {
+    margin-top: var(--prose-gap);
+  }
+}
+
 /* A chapter number in the margin of the title, with a sun over the baseline. */
 [data-post-encrypted="false"] article.prose > .custom-content {
   counter-reset: chapter;
 }
 [data-post-encrypted="false"] article.prose > .custom-content > h2[id] {
   counter-increment: chapter;
-  padding-inline-start: 2.24em;
-  padding-block: 0.22em 0.57em;
-  margin-block: 2.35em 0.84em;
-  font: 600 clamp(1.55rem, 1.48em, 2.5rem) / 1.4 var(--reader-font-heading, var(--font-editorial-display));
+  --chapter-margin: max(44px, 2.1em);
+  padding-inline-start: var(--chapter-margin);
+  padding-block: 0.22em 0.52em;
+  margin-block: clamp(1.8em, 4vw, 2.25em) var(--prose-gap);
+  font: 600 clamp(1.36em, 1.2em + 0.65vw, 1.6em) / 1.4 var(--reader-font-heading, var(--font-editorial-display));
   border-color: hsl(var(--foreground) / 0.22);
   overflow-wrap: anywhere;
 }
@@ -396,44 +437,81 @@
   left: 0;
   width: 1.63em;
   height: 0.3em;
+  pointer-events: none;
   border-bottom: 1px solid var(--ink-copper);
   background: radial-gradient(circle at 50% 100%, var(--ink-copper) 0.205em, transparent 0.23em);
 }
+/* The chapter number is also its permalink. Don't spend a line on an invisible icon. */
+[data-post-encrypted="false"] article.prose > .custom-content > h2[id] {
+  > a.anchor-link {
+    position: absolute;
+    inset: 0 auto auto 0;
+    width: var(--chapter-margin);
+    height: max(44px, 1.8em);
+    color: var(--ink-copper);
+  }
+  > a.anchor-link > span::before {
+    margin: 0;
+    opacity: 0;
+    transition: none;
+  }
+  &:has(> .anchor-link:is(:hover, :focus-visible))::before {
+    opacity: 0;
+    transition: none;
+  }
+  > a.anchor-link:is(:hover, :focus-visible) > span::before {
+    opacity: 1;
+  }
+}
 [data-reading-post] .custom-content > h3 {
-  font: 600 1.14em / 1.53 var(--reader-font-heading, var(--font-editorial-display));
-  padding-left: 0.98em;
+  padding-left: 0.95em;
 }
 [data-reading-post] .custom-content > h3::before {
+  display: block;
   color: var(--ink-copper);
   background: currentColor;
   opacity: 1;
-  top: 0.61em;
+  font-size: inherit;
+  top: calc(0.75em - 2.5px);
 }
-[data-reading-post] .custom-content > p {
-  text-wrap: pretty;
-}
-@media (width <= 540px) {
-  [data-post-encrypted="false"] article.prose > .custom-content > h2[id] {
-    font-size: 1.28em;
-    padding-inline-start: 1.96em;
-    text-wrap: balance;
-    margin-block-start: 1.7em;
-  }
+[data-reading-post] .custom-content > :is(h4, h5, h6)::before {
+  top: 50%;
+  bottom: auto;
+  transform: translateY(-50%);
+  left: -2.1em;
+  color: var(--ink-copper);
+  opacity: 0.85;
 }
 
-/* Unboxed quotations with a hanging opening mark. Keep alerts and nested lists intact. */
-[data-reading-post] .custom-content > blockquote:not([class]):has(> p:only-child) {
-  padding: 1.5rem 1rem 1.5rem clamp(2.7rem, 5vw, 4.25rem);
+/* Single and multi-paragraph quotations share a hanging mark and a quiet closing rule. */
+[data-reading-post] .custom-content > blockquote:not([class]) {
+  padding: 1.05em 0 1.12em clamp(2.25em, 5vw, 3.2em);
   background: none;
+  border-top: 0;
+  border-bottom-color: hsl(var(--foreground) / 0.22);
   color: hsl(var(--foreground) / 0.87);
-  font: 500 1.13em / 1.8 var(--reader-font-heading, var(--font-editorial-display));
+  font: 500 1.13em / 1.75 var(--reader-font-heading, var(--font-editorial-display));
   text-wrap: pretty;
-}
-[data-reading-post] .custom-content > blockquote:not([class]):has(> p:only-child)::before {
-  content: "“";
-  position: absolute;
-  top: 0.25rem;
-  left: 0;
-  color: var(--ink-copper);
-  font: italic 3.7rem / 1.2 var(--font-editorial-display);
+
+  > p {
+    margin-block: 0;
+  }
+  > p + p {
+    margin-top: 0.72em;
+  }
+  &::before {
+    content: "“" / "";
+    top: 0.16em;
+    left: 0;
+    color: var(--ink-copper);
+    font: 500 3.8em / 1 var(--font-editorial-display);
+  }
+  &::after {
+    content: "";
+    position: absolute;
+    bottom: -1px;
+    left: 0;
+    width: 1.5em;
+    border-bottom: 1px solid var(--ink-copper);
+  }
 }
