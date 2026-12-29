@@ -33,6 +33,7 @@ export { getPostLocale, getPostSlug } from './content/locale';
 // Post Utilities
 // =============================================================================
 export {
+  getArchivePosts,
   getPostAvailableLocales,
   getPostById,
   getPostCount,

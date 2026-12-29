@@ -31,7 +31,8 @@ function topicOf(entry: BlogPost): ReadingTopic & { entry: BlogPost } {
 // Only build-time gallery URLs and public metadata reach the client, never Markdown or saved cover URLs.
 export function readingPlate(post: BlogPost, locale: string) {
   const slug = getPostSlug(post);
-  return memoize('reading-plate', `${locale}:${slug}`, async () => {
+  // A calendar preview can show the subject date of a retrospective.
+  return memoize('reading-plate', `${locale}:${slug}:${post.data.date.getTime()}`, async () => {
     const { file, entry } = getCoverSelectionForKey(slug);
     const image = await resolveResponsiveImage(file, 800);
     const resize = async (width: number) =>

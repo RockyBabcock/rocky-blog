@@ -53,6 +53,12 @@ src/content/blog/
 
 `config/site.yaml` 的 `site.timezone` 使用 IANA 时区名称。修改时区前应检查历史文章的显示是否符合预期。
 
+### 事后补写的文章
+
+`date` 保留发布日。回顾稿如需编入事件当日的归档，在 [archive-dates.json](../../src/content/archive-dates.json) 以已有 `translationKey` 关联 `YYYY-MM-DD`，正文或标签标出「补记」，日期应有可核验的事件或文内算例。普通文章无需登记。请勿把过去的日期写入发布日期来挪动归档。
+
+`getArchivePosts` 为归档日历、年份计数和首页时间线生成单独的日期副本，按站点时区校验日历日，拒绝晚于发布日的事件。正文、最新文章、分类、标签、Pagefind 和结构化数据仍使用原日期。带日期的摄影题签按文章、语言和日期分别缓存。新稿和译文共用同一个键。见[本批内容与核验](../ROUND-02.md#archive-notes)。
+
 ## 分类和标签
 
 - `tags` 为字符串数组。

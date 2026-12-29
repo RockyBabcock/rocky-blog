@@ -1,8 +1,26 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
-import { bucketPostsByMonth, groupPostsByYear, monthIntensity } from './index-groups';
+import { archiveEntries, bucketPostsByMonth, groupPostsByYear, monthIntensity } from './index-groups';
 
 const post = (id: string, date: string) => ({ id, data: { date: new Date(date) } });
+test('retrospectives group by event day without changing publication dates', () => {
+  const tz = 'Asia/Shanghai';
+  const date = new Date('2026-12-28T00:00:00Z');
+  const published = { data: { date, translationKey: 'demo' } };
+  const regular = post('regular', date.toISOString());
+  const entries = archiveEntries([published, regular], { demo: '2024-01-01' }, tz);
+  assert.deepEqual(
+    bucketPostsByMonth(entries, tz).map(({ key }) => key),
+    ['2026-12', '2024-01'],
+  );
+  assert.equal(entries[0].data.date.toISOString(), '2023-12-31T16:00:00.000Z');
+  assert.equal(published.data.date, date);
+  assert.equal(entries[1], regular);
+  for (const demo of ['2024-02-30', '2027-01-01']) {
+    assert.throws(() => archiveEntries([published], { demo }, tz), /Invalid archive date/);
+  }
+});
+
 test('buckets follow site timezone at year/month boundaries and keep newest first', () => {
   const posts = [
     post('old', '2023-12-31T15:59:59Z'),

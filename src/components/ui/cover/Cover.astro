@@ -3,7 +3,13 @@ import ArticleTitleText from '@components/common/ArticleTitleText.astro';
 import BotanicalMarks from '@components/common/BotanicalMarks.astro';
 import { siteConfig } from '@constants/site-config';
 import { siteTimezone } from '@lib/config/site';
-import { getPostLastCategory, getSortedPosts, translateCategoryName, translateSeriesField } from '@lib/content';
+import {
+  getArchivePosts,
+  getPostLastCategory,
+  getSortedPosts,
+  translateCategoryName,
+  translateSeriesField,
+} from '@lib/content';
 import { groupPostsByYear } from '@lib/content/index-groups';
 import { getPostLocale, getPostSlug } from '@lib/content/locale';
 import { getPostReadingTime } from '@lib/content/posts';
@@ -65,7 +71,7 @@ const primarySeriesLabel = primarySeries
 const primarySeriesHref = primarySeries ? localizedPath(`/${primarySeries.slug}`, locale) : '';
 
 // Use the same publication years as the archive, including around New Year.
-const archivePosts = isHomepageHero ? await getSortedPosts(locale) : [];
+const archivePosts = isHomepageHero ? await getArchivePosts(locale) : [];
 const years = groupPostsByYear(archivePosts, siteTimezone).map(({ year }) => year);
 const archiveSpanLabel = years.length > 1 ? `${Math.min(...years)}–${Math.max(...years)}` : years[0];
 ---

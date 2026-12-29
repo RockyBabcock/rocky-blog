@@ -96,9 +96,19 @@ async function album(page, touch) {
 async function slowCover(page) {
   const gallery = page.locator('[data-section-sheet]:visible');
   const photos = page.locator('[data-proof]:visible');
-  const slug = await photos.nth(2).getAttribute('data-proof');
+  // Different posts can share a gallery image. A decoded cover won't issue a request to stall.
+  const index = await photos.evaluateAll((buttons) => {
+    const loaded = new Set([...document.images].map((img) => img.getAttribute('src')));
+    return buttons.findIndex((button) => {
+      const sheet = document.querySelector(`[data-section-sheet="${CSS.escape(button.dataset.proof)}"] img`);
+      return sheet && !loaded.has(sheet.dataset.cover);
+    });
+  });
+  expect(index).toBeGreaterThan(0);
+  const target = photos.nth(index);
+  const slug = await target.getAttribute('data-proof');
   const source = await page.locator(`[data-section-sheet="${slug}"] img`).first().getAttribute('data-cover');
-  const thumb = await photos.nth(2).locator('img').getAttribute('src');
+  const thumb = await target.locator('img').getAttribute('src');
   expect(source).not.toBe(thumb);
   let release;
   const stalled = new Promise((resolve) => {
@@ -110,7 +120,7 @@ async function slowCover(page) {
     await route.abort();
   });
   const requested = page.waitForRequest(url);
-  await photos.nth(2).click();
+  await target.click();
   await requested;
   const current = gallery.locator('img:not(.departing-print)');
   await expect(current).toHaveAttribute('src', thumb);
@@ -123,7 +133,7 @@ async function slowCover(page) {
   await expect(gallery).toHaveAttribute('data-section-sheet', first);
   await expect(page.locator('.departing-print')).toHaveCount(0);
   await page.unroute(url);
-  await photos.nth(2).click();
+  await target.click();
   await expect(current).toHaveAttribute('src', source);
   await current.evaluate((img) => img.decode());
 }

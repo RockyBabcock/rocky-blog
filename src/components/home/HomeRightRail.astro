@@ -3,11 +3,11 @@ import { Routes } from '@constants/router';
 import { siteTimezone } from '@lib/config/site';
 import {
   buildCategoryPath,
+  getArchivePosts,
   getCategoryList,
   getEnabledSeries,
   getPostSlug,
   getPostsBySeriesSlug,
-  getSortedPosts,
   translateCategoryName,
   translateSeriesField,
 } from '@lib/content';
@@ -23,7 +23,7 @@ interface Props {
 }
 
 const { locale } = Astro.props;
-const posts = await getSortedPosts(locale);
+const posts = await getArchivePosts(locale);
 
 // Collect all enabled series with real posts so each series tracks independent progress
 const enabledSeries = getEnabledSeries();

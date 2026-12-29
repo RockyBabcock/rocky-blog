@@ -5,6 +5,8 @@
  */
 
 import { type CollectionEntry, getCollection } from 'astro:content';
+import archiveDates from '@content/archive-dates.json';
+import { siteTimezone } from '@lib/config/site';
 import readingTime from 'reading-time';
 import type { BlogPost } from 'types/blog';
 import { t } from '@/i18n';
@@ -12,8 +14,14 @@ import { defaultLocale, localeList } from '@/i18n/config';
 import { extractTextFromMarkdown } from '../sanitize';
 import { memoize } from './cache';
 import { buildCategoryPath } from './category-path';
+import { archiveEntries } from './index-groups';
 import { filterPostsByLocale, getAvailablePostLocales } from './locale';
 import { isPostInCategory } from './post-helpers';
+
+/** For the archive, its year counters and the homepage timeline only. */
+export function getArchivePosts(locale: string): Promise<BlogPost[]> {
+  return memoize('archivePosts', locale, async () => archiveEntries(await getSortedPosts(locale), archiveDates, siteTimezone));
+}
 
 /** WeakMap-based cache for reading-time results — auto-GC when post objects are collected */
 const readingTimeCache = new WeakMap<CollectionEntry<'blog'>, { words: number; text: string; minutes: number }>();

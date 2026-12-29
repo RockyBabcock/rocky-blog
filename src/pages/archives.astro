@@ -7,7 +7,7 @@ import HomeSider from '@components/layout/HomeSider.astro';
 import Cover from '@components/ui/cover/Cover.astro';
 import { Layout, TwoColumnLayout } from '@layouts/index';
 import { siteConfig, siteTimezone } from '@lib/config/site';
-import { getSortedPosts } from '@lib/content';
+import { getArchivePosts } from '@lib/content';
 import { bucketPostsByMonth, groupPostsByYear, monthIntensity } from '@lib/content/index-groups';
 import { readingPlate } from '@lib/content/reading-plate';
 import { formatInTimeZone } from 'date-fns-tz';
@@ -17,7 +17,7 @@ interface Props {
   locale?: string;
 }
 const { locale = defaultLocale } = Astro.props;
-const posts = await getSortedPosts(locale);
+const posts = await getArchivePosts(locale);
 const months = bucketPostsByMonth(posts, siteTimezone);
 const years = groupPostsByYear(posts, siteTimezone);
 const peak = Math.max(0, ...months.map(({ posts }) => posts.length));

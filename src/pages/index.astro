@@ -13,7 +13,7 @@ import Cover from '@components/ui/cover/Cover.astro';
 import { PAGINATION } from '@constants/layout';
 import { siteConfig } from '@constants/site-config';
 import Layout from '@layouts/Layout.astro';
-import { getEnabledSeries, getHomePagePosts, getPostsBySeriesSlug, getSortedPosts } from '@lib/content';
+import { getArchivePosts, getEnabledSeries, getHomePagePosts, getPostsBySeriesSlug, getSortedPosts } from '@lib/content';
 import { toPostCardDataList } from '@lib/content/transforms';
 import type { Page } from 'astro';
 import { Icon } from 'astro-icon/components';
@@ -118,7 +118,7 @@ const timelineSectionNum = nextSectionNum();
       <div data-home-showcase-spread class="journal-spread">
         {hasSeriesSection && <SeriesShowcase locale={locale} sectionNumber={seriesSectionNum} />}
         <ExploreTopics posts={allPosts} locale={locale} sectionNumber={topicsSectionNum} />
-        <EditorialTimeline posts={allPosts} locale={locale} sectionNumber={timelineSectionNum} />
+        <EditorialTimeline posts={await getArchivePosts(locale)} locale={locale} sectionNumber={timelineSectionNum} />
       </div>
     </div>
     <Footer />

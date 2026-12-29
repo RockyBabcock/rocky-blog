@@ -1,6 +1,25 @@
-import { formatInTimeZone } from 'date-fns-tz';
+import { formatInTimeZone, fromZonedTime } from 'date-fns-tz';
 
 type DatedPost = { data: { date: Date } };
+
+/** A retrospective belongs to the event day only on calendar surfaces.
+ * Never mutate the cached publication date used for feeds, search and SEO. */
+export function archiveEntries<T extends DatedPost & { data: { translationKey?: string } }>(
+  posts: readonly T[],
+  days: Readonly<Record<string, string>>,
+  timezone: string,
+): T[] {
+  return posts.map((post) => {
+    const key = post.data.translationKey;
+    if (!key || !Object.hasOwn(days, key)) return post;
+    const day = days[key];
+    const date = fromZonedTime(`${day}T00:00:00`, timezone);
+    if (!Number.isFinite(date.getTime()) || formatInTimeZone(date, timezone, 'yyyy-MM-dd') !== day || date > post.data.date) {
+      throw new Error(`Invalid archive date for ${key}: ${day}`);
+    }
+    return { ...post, data: { ...post.data, date } };
+  });
+}
 
 /** Calendar buckets use the site's timezone, independent of the build machine's timezone. */
 export function bucketPostsByMonth<T extends DatedPost>(posts: readonly T[], timezone: string) {

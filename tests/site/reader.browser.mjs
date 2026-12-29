@@ -84,7 +84,20 @@ try {
     await expect(toolbar).toHaveAttribute('aria-expanded', 'true');
     await toolbar.click();
     await expect(page.locator('.topic-directory .topic-direct')).toHaveCount(4);
-    await expect(page.locator('.year-tail')).toHaveAttribute('href', /archives#year-\d{4}$/);
+    // A complete year (including exactly seven entries) needs no overflow link.
+    const years = page.locator('.editorial-timeline-year-group:visible');
+    expect(await years.count()).toBeGreaterThan(0);
+    for (const group of await years.all()) {
+      const year = await group.getAttribute('data-period');
+      const href = `/archives#year-${year}`;
+      await expect(group.locator('.editorial-timeline-year-rail a')).toHaveAttribute('href', href);
+      const entries = group.locator('[data-month-post]');
+      const shown = await group.locator('[data-month-post]:visible').count();
+      expect(shown).toBeGreaterThan(0);
+      const tail = group.locator('.year-tail');
+      if (shown < (await entries.count())) await expect(tail).toHaveAttribute('href', href);
+      else await expect(tail).toHaveCount(0);
+    }
     const shelf = page.locator('[data-reading-button]');
     await shelf.click();
     await expect(page.locator('#reading-drawer [data-rail-reading-history]')).toBeVisible();
