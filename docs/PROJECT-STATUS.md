@@ -123,6 +123,13 @@ Rocky Blog 是一个由外部 MuseAI 提供文章内容、以阅读和发现为�
 
 ## 4. 已确认的验证状态
 
+### 第二轮 02.1-A · 首页视觉精修 · 2026-12-28
+
+[实现 `38d528f`](https://github.com/RockyBabcock/rocky-blog/commit/38d528f67c9252fee3d590226e426b4aba5ed12b) 的 [CI 52291696420](https://github.com/RockyBabcock/rocky-blog/actions/runs/52291696420) 通过，含标准 `pnpm test`。[Vercel 生产部署](https://vercel.com/rockybabcocks-projects/rocky-blog/9MAeQPtzcGjB8g4q3rkcPgdcMK9T) 对应同一提交，状态 `READY`。[首屏前后对照与实测](./ROUND-02.md#cover-refinement)。
+
+- 桌面导航、封面和五个栏目使用同一版心。调整署名、摄影题签与小屏取景，日月和地貌合并为可跳到正文的题花。修复外链图标加载后导航标记偏移。
+- 中文 1440 × 900 和 1280 × 720 的第一篇精选标题完整可见。双浏览器各七档封面测试通过。复查四语正式页面，以正式资源验证换图、指示线与链接同步。手机为模拟视口，未验证 Safari 和实体手机。
+
 ### 第二轮 02.1-A / B · 首页封面返工与换图修复 · 2026-12-28
 
 [实现 `d5f54ac`](https://github.com/RockyBabcock/rocky-blog/commit/d5f54acf569fcd14f820655266f290eac70199ed) 的 [CI 52244105789](https://github.com/RockyBabcock/rocky-blog/actions/runs/52244105789) 通过，含标准 `pnpm test`。[Vercel 生产部署](https://vercel.com/rockybabcocks-projects/rocky-blog/4R4QuhVXVqrjkTuiJo2q2n73A9HM) 为同一提交，状态 `READY`。 [改前改后与复测记录](./ROUND-02.md#cover-review)。
