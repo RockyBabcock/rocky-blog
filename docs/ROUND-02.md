@@ -2,7 +2,8 @@
 
 > 2026-12-28（洛杉矶）更新 · [imrocky.cv](https://imrocky.cv/) · 目标分支 `main`<br>
 > **已完成**　[02.1 首页封面与选文](#r02-1)（含[视觉精修](#cover-refinement)和[换图修复](#cover-review)） · [02.2-A 文章扉页](#r02-2) · [02.2-B 长文与短文排版](#r02-type)<br>
-> **进行中**　[内容补编 01 · 2024 至今](#archive-notes) · 维护者指定插入项<br>
+> **已完成插入项**　[内容补编 01 · 2024 至今](#archive-notes) · 六篇中文稿<br>
+> **进行中**　[02.2 文章首屏与正文](#r02-2) · A、B 已核验，C 待开始<br>
 > **下一项**　[02.2-C 阅读工具](#r02-2) · **阻塞**　无
 
 [任务顺序](#queue) · [每次怎么做](#run) · [共同验收](#check) · [执行记录](#history)
@@ -185,7 +186,7 @@ pnpm audit:content
 
 ### 2026-12-28　内容补编 01 · 从 2024 年读起
 
-进行中 · 待核验。起点 `751539e`。维护者本次直接委托补文章，先于 02.2-C 执行。仅限本批，长期写作流程维持原约定。归档共 17 篇，2024 年的四篇都落在 1 月 1 至 4 日。技术稿主要讲前端工具，缺少给同一位读者看的后端设计与 AI 随笔。
+已完成。起点 `751539e`。维护者本次直接委托补文章，先于 02.2-C 执行。仅限本批，长期写作流程维持原约定。归档共 17 篇，2024 年的四篇都落在 1 月 1 至 4 日。技术稿主要讲前端工具，缺少给同一位读者看的后端设计与 AI 随笔。
 
 | 归档位置 | 中文主稿 | 读者可以带走什么 |
 | --- | --- | --- |
@@ -212,6 +213,16 @@ pnpm audit:content
 - 从稿件抽取 SQL，使用 SQLite 3.54.1 验证七组查询结果。Chromium、Firefox 运行按钮示例并比较三档标题宽度。约 293 px 宽时，`pretty` 的末行在两种浏览器中分别为「的山」和「山」，已将观察结果和适用条件写进文章。两篇 AI 随笔核对 OpenAI 2024 年发布原文、METR 2025 年实验及 2026 年跟进说明。站内导航案例有对应提交，不推算节省的时间。
 - 六篇单独运行 `lint-md` 通过。整库 `pnpm lint-md` 仍有原日文 `ja/tools/getting-started.md` 第 74 行的数字间距提示，写入前后相同，未改旧稿。`pnpm lint` 通过并保留两条既有警告，`pnpm knip:strict` 通过，`pnpm check` 无错误。沙箱限制 `tsx` 创建 IPC 管道，等价的 `node --import tsx --test` 通过 255 项。
 - `pnpm build` 与 Pagefind 各处理 209 页，比之前多 24 个文章路由和 24 个共享标签路由。`pnpm audit:links` 的 31,856 处站内引用无缺失。`pnpm audit:content` 每种界面语言有 20 篇独立精选与分页文章。`indexes`、`reader` 和 `tests/search/discovery.browser.mjs` 通过。另查四语首页、归档与新正文共 32 页，六篇正文用 320、390、768、993、1280、1440 六档宽度检查，无页面横向溢出。Pagefind 用正文中的关键词均能找到对应新稿。未用实体手机和 Safari 测试。
+
+**发布核验**　[实现 `fe3994b`](https://github.com/RockyBabcock/rocky-blog/commit/fe3994b7ce7e4b889fd7d9f9eceec290cfcd3e25) 的 [CI 52428508026](https://github.com/RockyBabcock/rocky-blog/actions/runs/52428508026) 通过，含标准 `pnpm test`。[Vercel 生产部署](https://vercel.com/rockybabcocks-projects/rocky-blog/8GvtVcy3CLTXvYsaV44JemXRHHxf) 与提交一致，状态为 `READY`。正式站四语首页、归档和六篇文章共 32 个页面通过复查。核对 23 个归档入口、各篇所属月份、正文、封面、中文原稿标记和发布日。下表链接打开中文原稿。
+
+| 归档年份 | 前端与界面设计 | 后端设计 | AI 随笔 |
+| --- | --- | --- | --- |
+| 2024 | [按钮明明变了，为什么我还想再点一次？](https://imrocky.cv/post/next-paint/) | [十二月的两篇文章，怎么跑进了明年第一周](https://imrocky.cv/post/iso-week-year/) | [AI 接得上话了，能不能等我说完](https://imrocky.cv/post/the-space-between-words/) |
+| 2025 | [标题最后一行，只剩下一个「山」字](https://imrocky.cv/post/a-mountain-on-the-last-line/) | | [AI 写得这么快，省下来的时间去哪了](https://imrocky.cv/post/whose-clock/) |
+| 2026 | | [为什么翻到第二页，又看见了上一篇](https://imrocky.cv/post/cursor-pagination/) | |
+
+**交接**　回到 [02.2-C 阅读工具](#r02-2)。新增稿中，语音随笔适合验无小标题短文，分页笔记适合验连续代码块和窄屏阅读。
 
 <a id="cover-refinement"></a>
 

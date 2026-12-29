@@ -1,6 +1,6 @@
 # Rocky Blog — 项目需求、状态与 Agent 交接
 
-> **最后核对日期：** 2026-12-27（Pacific）<br>
+> **最后核对日期：** 2026-12-28（Pacific）<br>
  > **原始代码 / 图库基线（2026-12-08）：** `main`，`7dafc677402bd1bacee50b95ae2f5ee040c6cfaf`<br>
  > **设计参考与 Agent 规范基线：** `main`，本轮同步更新<br>
  > **第二轮优化**　[执行总表](./ROUND-02.md) · [任务顺序](./ROUND-02.md#queue) · [交接步骤](./ROUND-02.md#run)<br>
@@ -122,6 +122,13 @@ Rocky Blog 是一个由外部 MuseAI 提供文章内容、以阅读和发现为�
 实现细节必须以当前源代码为准，入口索引见 [架构总览](./overview/00-overview.md)。
 
 ## 4. 已确认的验证状态
+
+### 2024 至今 · 六篇工程与 AI 补稿 · 2026-12-28
+
+[实现 `fe3994b`](https://github.com/RockyBabcock/rocky-blog/commit/fe3994b7ce7e4b889fd7d9f9eceec290cfcd3e25) 的 [CI 52428508026](https://github.com/RockyBabcock/rocky-blog/actions/runs/52428508026) 通过，含标准 `pnpm test`。[Vercel 生产部署](https://vercel.com/rockybabcocks-projects/rocky-blog/8GvtVcy3CLTXvYsaV44JemXRHHxf) 与提交一致，状态为 `READY`。[完整清单、截图与复测记录](./ROUND-02.md#archive-notes)。
+
+- 本次按维护者委托新增六篇中文稿，前端设计、后端设计和 AI 随笔各两篇。归档共 23 篇。五篇回顾按事件日期展示，发布和检索使用真实日期。未新增译文、分类或媒体。
+- 构建与 Pagefind 各处理 209 页，站内引用无缺失，正式站四语 32 页核验通过。新稿 Markdown 检查通过，整库仍有一处原日文入门稿数字间距提示。实体手机及 Safari 未验。
 
 ### 第二轮 02.1-A · 首页视觉精修 · 2026-12-28
 
