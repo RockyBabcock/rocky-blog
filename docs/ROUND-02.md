@@ -2,8 +2,8 @@
 
 > 2026-12-28（洛杉矶）更新 · [imrocky.cv](https://imrocky.cv/) · 目标分支 `main`<br>
 > **已完成**　[02.1 首页封面与选文](#r02-1)（含[视觉精修](#cover-refinement)和[换图修复](#cover-review)） · [02.2-A 文章扉页](#r02-2) · [02.2-B 长文与短文排版](#r02-type)<br>
-> **已完成插入项**　[内容补编 01 · 2024 至今](#archive-notes) · 六篇中文稿<br>
-> **进行中**　[内容补编 02 · 六篇新稿](#archive-notes-02) · 延续维护者最近的补稿要求<br>
+> **已完成插入项**　[内容补编 01](#archive-notes) · [内容补编 02](#archive-notes-02) · 共十二篇中文稿<br>
+> **进行中**　[02.2 文章首屏与正文](#r02-2) · A、B 已核验，C 待开始<br>
 > **下一项**　[02.2-C 阅读工具](#r02-2) · **阻塞**　无
 
 [任务顺序](#queue) · [每次怎么做](#run) · [共同验收](#check) · [执行记录](#history)
@@ -186,7 +186,7 @@ pnpm audit:content
 
 ### 2026-12-28　内容补编 02 · 六篇新稿
 
-进行中，已完成本地验收，待核验生产部署。起点 `c55c0a0`，23 篇。维护者接续上批补稿，按刚讨论的六个方向执行。沿用[首批补记方法](#archive-notes)。本次委托只涉及这批稿件及其归档和验收，常规内容生产分工不变，阅读工具 02.2-C 仍排在后面。
+已完成。起点 `c55c0a0`，23 篇。维护者接续上批补稿，按刚讨论的六个方向执行。沿用[首批补记方法](#archive-notes)。本次委托只涉及这批稿件及其归档和验收，常规内容生产分工不变，阅读工具 02.2-C 仍排在后面。
 
 | 归档 | 主稿相对 `src/content/blog/` | 问题与取材 |
 | --- | --- | --- |
@@ -211,6 +211,16 @@ pnpm audit:content
 - 六篇单独 `lint-md` 通过。整库 `pnpm lint-md` 前后均只有 `ja/tools/getting-started.md` 第 74 行数字间距问题。`pnpm lint` 通过，保留两条已有警告。`pnpm knip:strict` 通过。`pnpm check` 无错误、两条提示。沙箱禁止 `tsx` 创建 IPC 管道，等价的 `node --import tsx --test` 运行 255 项，全部通过。
 - `pnpm build` 和 Pagefind 各处理 249 页。四语各增加六篇、第三页和三个共享标签页（Python、分布式系统、博客），共增加 40 个路由。`audit:links` 检查 39,678 处站内引用，无缺失。`audit:content` 各界面有 26 篇独立精选与分页文章。`indexes`、`reader` 和 `tests/search/discovery.browser.mjs` 通过。
 - 本地四语首页、归档和六篇正文共 32 个页面核对通过。Chromium 在 320、390、768、993、1280、1440 六档宽度检查六篇文章，含明暗主题、1280 × 720 短屏，无页面横向溢出，两张插图均能解码。用 `Dencun`、`Anthropic`、`GPT`、`SQLite`、`MLPClassifier`、`Babcock` 检索到对应稿件。未测试实体手机或 Safari。
+
+**发布核验**　[实现 `fc84d17`](https://github.com/RockyBabcock/rocky-blog/commit/fc84d17c79ae83429d6cc98ed24810216d01ce42) 的 [CI 52468837180](https://github.com/RockyBabcock/rocky-blog/actions/runs/52468837180) 通过，含标准 `pnpm test`。[Vercel 生产部署](https://vercel.com/rockybabcocks-projects/rocky-blog/716776hwYYEJgDHCEGLbhb1DMKwu) 与提交一致，状态为 `READY`。正式站逐一核验四语首页、归档和新正文共 32 页，包括发布日期、归档月份与中文原稿标记。另比对四语第三页及三个新增标签入口共 16 页的标题和文章链接。两张插图与仓库文件逐字节一致。
+
+| 归档年份 | 第一篇 | 第二篇 |
+| --- | --- | --- |
+| 2024 | [一张照片放上链，明年还能打开吗？](https://imrocky.cv/post/how-long-is-on-chain/) | [查到第几页，该让 Agent 停下来？](https://imrocky.cv/post/agent-stop-rules/) |
+| 2025 | [关掉对话框，给自己留一道没见过的题](https://imrocky.cv/post/the-blank-editor/) | [投稿超时了，再按一次会发出几份？](https://imrocky.cv/post/idempotent-submissions/) |
+| 2026 | [把标签打乱，神经网络怎么还能考到 89 分？](https://imrocky.cv/post/validation-leakage/) | [为什么把姓氏的颜色，留给了一个句点](https://imrocky.cv/post/the-copper-period/) |
+
+**交接**　回到 [02.2-C 阅读工具](#r02-2)。新增的设计随笔适合复测插图放大和关闭后的阅读位置，神经网络实验适合复测表格、长代码和目录定位。
 
 <a id="archive-notes"></a>
 

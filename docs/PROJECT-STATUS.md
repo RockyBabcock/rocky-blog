@@ -123,6 +123,14 @@ Rocky Blog 是一个由外部 MuseAI 提供文章内容、以阅读和发现为�
 
 ## 4. 已确认的验证状态
 
+### 内容补编 02 · 四篇笔记与两篇随笔 · 2026-12-28
+
+[实现 `fc84d17`](https://github.com/RockyBabcock/rocky-blog/commit/fc84d17c79ae83429d6cc98ed24810216d01ce42) 的 [CI 52468837180](https://github.com/RockyBabcock/rocky-blog/actions/runs/52468837180) 通过，含标准 `pnpm test`。[Vercel 生产部署](https://vercel.com/rockybabcocks-projects/rocky-blog/716776hwYYEJgDHCEGLbhb1DMKwu) 与提交一致，状态为 `READY`。[清单、对照截图与复查记录](./ROUND-02.md#archive-notes-02)
+
+- 按维护者要求接续补写六篇中文稿，覆盖 Web3、AI Agent、学习、投稿重试、深度学习与本站设计。归档共 29 篇，含三篇周刊。四篇历史补记采用事件日归档，正文与搜索保留真实发布日期。未增加译文。两张正文插图复用仓库截图。
+- 从正文提取代码重跑。重现五组神经网络实验分数，核对查稿停止条件和 SQLite 重试路径。六篇 Markdown 检查通过，整库仍有原日文稿第 74 行的数字间距提示。浏览器检查覆盖六档宽度、归档、搜索、分页与阅读。未在实体手机或 Safari 上测试。
+- 构建与 Pagefind 各 249 页，39,678 个站内引用无缺失。四语各 26 篇独立精选与分页文章。正式站复查 48 个页面和两张正文插图。
+
 ### 2024 至今 · 六篇工程与 AI 补稿 · 2026-12-28
 
 [实现 `fe3994b`](https://github.com/RockyBabcock/rocky-blog/commit/fe3994b7ce7e4b889fd7d9f9eceec290cfcd3e25) 的 [CI 52428508026](https://github.com/RockyBabcock/rocky-blog/actions/runs/52428508026) 通过，含标准 `pnpm test`。[Vercel 生产部署](https://vercel.com/rockybabcocks-projects/rocky-blog/8GvtVcy3CLTXvYsaV44JemXRHHxf) 与提交一致，状态为 `READY`。[完整清单、截图与复测记录](./ROUND-02.md#archive-notes)。
