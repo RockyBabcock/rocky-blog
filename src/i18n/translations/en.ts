@@ -142,6 +142,7 @@ export const uiStrings: UIStrings = {
   'folds.temporary': 'Storage unavailable. Marks will last only until you leave this page.',
   'folds.failed': 'Copy failed. Select the text below.',
   'image.album': 'Cover gallery',
+  'focus.preview': 'Text preview',
   'focus.prev': 'Previous section',
   'focus.next': 'Next section',
   'code.pick': 'Select line {n}',

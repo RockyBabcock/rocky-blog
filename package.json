@@ -54,6 +54,7 @@
     "test:continuity:browser": "node tests/site/continuity.browser.mjs",
     "test:opening:browser": "node tests/site/opening.browser.mjs",
     "test:typography:browser": "node tests/site/typography.browser.mjs",
+    "test:reading-tools:browser": "node tests/site/reading-tools.browser.mjs",
     "test:immersion:browser": "node tests/site/immersion.browser.mjs",
     "test:folds:browser": "node tests/site/folds.browser.mjs",
     "test:prints:browser": "node tests/site/print-motion.browser.mjs",

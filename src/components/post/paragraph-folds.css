@@ -47,10 +47,10 @@
 }
 .fold-tab {
   position: absolute;
-  right: -2.25rem;
-  top: calc(0.5lh - 1.125rem);
-  width: 2.25rem;
-  height: 2.25rem;
+  right: -2.75rem;
+  top: calc(0.5lh - 1.375rem);
+  width: 2.75rem;
+  height: 2.75rem;
   display: grid;
   place-items: center;
   color: var(--ink-copper);
@@ -79,7 +79,7 @@
     padding-right: 1.25rem;
   }
   .fold-tab {
-    right: -1rem;
+    right: -1.5rem;
   }
   [data-reading-post] .custom-content > p[data-folded] {
     box-shadow: none;

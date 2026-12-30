@@ -8,6 +8,7 @@
 
 import { isMotionLevel } from '@lib/config/motion';
 import type { MotionLevel } from '@lib/config/types';
+import { preserveReadingPosition } from '@lib/reading-position';
 import { atom } from 'nanostores';
 import {
   type FontPreset,
@@ -54,6 +55,10 @@ function loadWenkaiFont(): void {
  */
 function applyReaderPreferences(): void {
   if (typeof document === 'undefined') return;
+  preserveReadingPosition(writeReaderStyles);
+}
+
+function writeReaderStyles(): void {
   const root = document.documentElement;
   const fontSize = readerFontSize.get();
   root.style.setProperty('--reader-font-size', `${fontSize}px`);
@@ -231,6 +236,6 @@ export function initSettings(): void {
   motionLevel.set(readStoredMotionLevel());
   waveEnabled.set(readBoolean(STORAGE_KEYS.wave, GENERAL_DEFAULTS.wave));
 
-  applyReaderPreferences();
+  writeReaderStyles();
   applyGeneralPreferences();
 }

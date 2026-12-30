@@ -142,6 +142,7 @@ export const uiStrings: UIStrings = {
   'folds.temporary': 'Stockage indisponible. Les signets disparaîtront en quittant la page.',
   'folds.failed': 'Échec de la copie. Sélectionnez le texte ci-dessous.',
   'image.album': 'Portfolio',
+  'focus.preview': 'Aperçu du texte',
   'focus.prev': 'Section précédente',
   'focus.next': 'Section suivante',
   'code.pick': 'Sélectionner la ligne {n}',

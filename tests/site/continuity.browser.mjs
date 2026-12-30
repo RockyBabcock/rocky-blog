@@ -86,11 +86,18 @@ try {
     await page.locator('[data-shelf-no-matches] button').click();
     await search.fill(slug);
     await page.locator('[data-shelf-sort]').selectOption('read-desc');
+    // Catch an immediate Back while the article's React islands are still committing.
+    const slow = process.env.CONTINUITY_SLOW_BACK === '1' ? await page.context().newCDPSession(page) : null;
+    await slow?.send('Emulation.setCPUThrottlingRate', { rate: 4 });
     await page.locator('[data-shelf-card] h2 a').click();
     await page.waitForURL((url) => url.pathname.includes(slug));
     await page.locator('[data-reading-post]').waitFor();
     await page.waitForFunction(() => !document.querySelector('astro-island[ssr][component-url*="FloatingGroup"]'));
     await page.goBack();
+    if (slow) {
+      await slow.send('Emulation.setCPUThrottlingRate', { rate: 1 });
+      await slow.detach();
+    }
     await expect(search).toHaveValue(slug);
     await expect(page.locator('[data-shelf-list]')).toHaveAttribute('data-layout', 'list');
     await expect(page.locator('[data-shelf-sort]')).toHaveValue('read-desc');

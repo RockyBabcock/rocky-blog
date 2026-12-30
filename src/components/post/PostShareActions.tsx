@@ -41,14 +41,14 @@ export default function PostShareActions({ locale, title, description }: PostSha
   const closeMenu = useCallback((returnFocus = false) => {
     setOpen(false);
     if (returnFocus) {
-      requestAnimationFrame(() => triggerRef.current?.focus());
+      triggerRef.current?.focus({ preventScroll: true });
     }
   }, []);
 
   useEffect(() => {
     if (!open) return;
 
-    const handlePointerDown = (event: PointerEvent) => {
+    const dismissOutside = (event: Event) => {
       if (!containerRef.current?.contains(event.target as Node)) {
         closeMenu(false);
       }
@@ -61,11 +61,13 @@ export default function PostShareActions({ locale, title, description }: PostSha
     };
     const handleNavigation = () => closeMenu(false);
 
-    document.addEventListener('pointerdown', handlePointerDown);
+    document.addEventListener('focusin', dismissOutside);
+    document.addEventListener('pointerdown', dismissOutside);
     document.addEventListener('keydown', handleKeyDown);
     document.addEventListener('astro:before-preparation', handleNavigation);
     return () => {
-      document.removeEventListener('pointerdown', handlePointerDown);
+      document.removeEventListener('focusin', dismissOutside);
+      document.removeEventListener('pointerdown', dismissOutside);
       document.removeEventListener('keydown', handleKeyDown);
       document.removeEventListener('astro:before-preparation', handleNavigation);
     };

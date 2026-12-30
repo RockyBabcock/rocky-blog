@@ -9,6 +9,51 @@ declare module 'astro' {
 const DEFAULT_CONTENT_SELECTOR =
   'pre, .note-block:not(.no-icon), .encrypted-post[data-cipher], .encrypted-block[data-cipher], details.collapse-block';
 
+// Astro considers an island hydrated when React has scheduled its first render.
+// An immediate history traversal can otherwise unmount the article tools before
+// React commits. Share one short idle window, overlapping it with the fetch.
+let finishBatch: (() => void) | undefined;
+function protectArticleMount() {
+  if (!document.querySelector('[data-reading-post]')) return;
+  finishBatch?.();
+  const controller = new AbortController();
+  let finish: () => void;
+  const ready = new Promise<void>((resolve) => {
+    finish = () => {
+      controller.abort();
+      resolve();
+      finishBatch = undefined;
+    };
+    finishBatch = finish;
+    if (window.requestIdleCallback) {
+      const id = window.requestIdleCallback(finish);
+      controller.signal.addEventListener('abort', () => window.cancelIdleCallback(id), { once: true });
+    } else {
+      const id = window.setTimeout(finish, 32);
+      controller.signal.addEventListener('abort', () => window.clearTimeout(id), { once: true });
+    }
+    document.addEventListener('astro:before-swap', finish, { once: true, signal: controller.signal });
+  });
+  document.addEventListener(
+    'astro:before-preparation',
+    (event) => {
+      if (event.navigationType !== 'traverse') return;
+      const load = event.loader;
+      event.loader = async () => {
+        // Bound the navigation, not hydration: under load a whole frame can
+        // take longer than a timer set back when the chunks first arrived.
+        const timeout = window.setTimeout(finish, 350);
+        try {
+          await Promise.all([load(), ready]);
+        } finally {
+          window.clearTimeout(timeout);
+        }
+      };
+    },
+    { signal: controller.signal },
+  );
+}
+
 /** Share the navigation guard between idle UI, visible introductions and nearby content tools. */
 const contentDirective: ClientDirective = (load, options, island) => {
   const self = options.value === ':scope';
@@ -44,6 +89,7 @@ const contentDirective: ClientDirective = (load, options, island) => {
       if (signal.aborted || pending || !island.isConnected) return;
       await start();
       cleanup();
+      protectArticleMount();
     } catch (error) {
       cleanup();
       console.error('Content enhancement failed to load:', error);

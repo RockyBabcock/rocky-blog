@@ -217,6 +217,7 @@ export default function SettingsPanelContent() {
         {open && (
           <FloatingFocusManager key="settings-panel" context={context} modal={false}>
             <m.div
+              data-settings-panel
               ref={refs.setFloating}
               {...getFloatingProps()}
               className="fixed right-16 bottom-20 z-40 w-[320px] max-w-[calc(100vw-5rem)] origin-bottom-right"
@@ -230,7 +231,7 @@ export default function SettingsPanelContent() {
             >
               <div className="modal-editorial-shell border-border bg-popover text-popover-foreground flex h-[calc(100dvh-6rem)] max-h-96 flex-col overflow-hidden rounded-xl border p-4 shadow-xl">
                 {/* Header */}
-                <div className="mb-3 flex items-center justify-between">
+                <div data-settings-heading className="mb-3 flex items-center justify-between">
                   <h2 className="flex items-center gap-1.5 text-sm font-semibold">
                     <Icon icon="ri:equalizer-line" className="text-primary size-4" aria-hidden="true" />
                     <span>{t('settings.title')}</span>
@@ -291,7 +292,7 @@ export default function SettingsPanelContent() {
                           const disabled = Boolean(item.disabledByReducedMotion && shouldReduceMotion);
                           return (
                             <div key={item.key} className="py-2.5 first:pt-1 last:pb-1">
-                              <div className="flex items-center justify-between gap-3">
+                              <div data-setting-type={item.type} className="flex items-center justify-between gap-3">
                                 <span
                                   className={cn(
                                     'inline-flex shrink-0 items-center gap-2 text-sm whitespace-nowrap',

@@ -140,6 +140,7 @@ export const uiStrings = {
   'folds.temporary': '浏览器未允许保存，折角仅在本页有效。',
   'folds.failed': '复制失败，请手动选择下方文字。',
   'image.album': '封面影集',
+  'focus.preview': '原文预览',
   'focus.prev': '上一节',
   'focus.next': '下一节',
   'code.pick': '选择第 {n} 行',

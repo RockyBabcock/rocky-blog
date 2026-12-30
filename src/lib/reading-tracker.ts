@@ -8,9 +8,8 @@
 
 import { getScrollBehavior } from '@lib/motion-level';
 import { calculateScrollProgress, isEntryCompleted, type ReadingAnchor } from '@lib/reading-history';
+import { READING_LINE } from '@lib/reading-position';
 import { $readingHistory, initReadingHistory, recordReadingEntry } from '@store/reading-history';
-
-const READING_LINE = 112;
 
 // Only direct, public headings are eligible. Decrypted blocks and embedded tools are never inspected.
 function chapterPositions(article: Element) {

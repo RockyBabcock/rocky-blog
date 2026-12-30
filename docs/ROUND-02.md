@@ -83,7 +83,7 @@
 - [ ] **02.2-C　整理阅读工具。** 复查导读展开、续读出现、折角、分享、目录和专注模式的碰撞。切换状态后保留所在段落，键盘关闭后返回原控件。短文无目录时不留空栏，加密内容维持原有可见范围。
 
 入口　`src/pages/post/[...slug].astro`、`Cover.astro`、`ArticleTitleText.astro`、`SeriesContextBanner.astro`、`SummaryPanel.tsx`、`cover.css`、`post.css`、`markdown.css`、`editorial-system.css`、`rehype-table-scroll.ts`、`BootScripts.astro`。<br>
-专项　`opening`、`typography`、`reader`、`immersion`、`folds`、`horizon`。触及图表排版时加跑 `diagram`。[`typography` 的五篇样文和同尺寸对照](#r02-type)覆盖字号、栏宽、标题层级、块内滚动和图片状态。`opening` 以浏览器实际字形行框为准，检查首行下沿、点击区域、导读开合、窄屏章节态、已保存偏好和无脚本正文。
+专项　`opening`、`typography`、`reader`、`immersion`、`folds`、`horizon`、[`reading-tools` 和快速后退](#r02-tools)。触及图表排版时加跑 `diagram`。[`typography` 的五篇样文和同尺寸对照](#r02-type)覆盖字号、栏宽、标题层级、块内滚动和图片状态。`opening` 以浏览器实际字形行框为准，检查首行下沿、点击区域、导读开合、窄屏章节态、已保存偏好和无脚本正文。
 
 <a id="r02-3"></a>
 
@@ -170,6 +170,8 @@ pnpm audit:content
 | --- | --- |
 | `cover` | `pnpm test:cover:browser`，另设环境变量 `COVER_BROWSER=firefox` 复测 Firefox，需要安装相应的 Playwright 浏览器。 |
 | `reader` | `node tests/site/reader.browser.mjs`，读取生产构建 |
+| `reading-tools` | `pnpm test:reading-tools:browser`，另用 `READING_TOOLS_BROWSER=firefox pnpm test:reading-tools:browser` 复查 Firefox。 |
+| 快速后退 | `CONTINUITY_SLOW_BACK=1 pnpm test:continuity:browser`，Chromium 在从阅读架进入文章并立即后退时模拟 4 倍 CPU 降速。 |
 | `search` | `SEARCH_TEST_DIST=1 SEARCH_TEST_ENGINE=chromium pnpm test:search:browser`，记录实际浏览器 |
 | `motion` | 按[动效测试说明](../tests/motion/README.md)启动开发服务，运行 `pnpm test:motion:browser`。若只选部分用例须附筛选条件。 |
 | `diagram` | 启动 `pnpm preview`，将 `DIAGRAM_TEST_ORIGIN` 设为实际预览地址，运行 `pnpm test:diagram:browser`。 |
@@ -186,11 +188,33 @@ pnpm audit:content
 
 ### 2026-12-29　02.2-C · 阅读工具与章节预览
 
-进行中。起点 `703340e`，承接上批交接。用[手写数字实验](https://imrocky.cv/post/validation-leakage/)滚到第二节标题顶端距视口 102 px 处，按 Shift + F。320 × 568 下章名「五组对照，四列分数」只能看见「五…」，390 × 844 也看不到后半截。展开目录，只能看标题，键盘逐行移动需要多次 Tab，退出专注时焦点可能落回页面。已留同尺寸本地对照。另查续读按钮撤下时的正文坐标、分享菜单触控高度和多层工具同时打开时的退出顺序。
+进行中 · 待核验。起点 `703340e`，承接上批交接。用[手写数字实验](https://imrocky.cv/post/validation-leakage/)滚到第二节标题顶端距视口 102 px 处，按 Shift + F。320 × 568 下章名「五组对照，四列分数」只能看见「五…」，390 × 844 也看不到后半截。展开目录，只能看标题，键盘逐行移动需要多次 Tab，退出专注时焦点可能落回页面。已留同尺寸本地对照。另查续读按钮撤下时的正文坐标、分享菜单触控高度和多层工具同时打开时的退出顺序。
 
 - 改动限于 `FocusBar`、专注样式、与实测问题相关的按钮、阅读定位和浏览器回归。复用本站山脊线、纸色与铜色、`readingStops` 和 `stopPreview`。窄屏把章名和操作分开，保留进度、翻节、折角、设置与退出。宽屏用目录和原文并排。短随笔沿用公开段落，无可用目录不占空栏。没有可读片段就不摘录，不读取加密正文。
 - 预览时页面与真实阅读进度不变。按方向键、Home 和 End 可定位，确认才跳转。Esc 逐层关闭，焦点回到入口，切换专注前后的阅读位置不漂移。检查导读、继续阅读、分享、折角、长代码与插图放大，保持四语、双主题和减弱动效。
 - 按[共同验收](#check)复测六档宽度、44 px 点击区、桌面和手机模拟对照。运行 `opening`、`typography`、`reader`、`immersion`、`folds`、`horizon` 及新场景。核实 CI、生产部署和线上资源后关闭。下一项 02.3-A。
+
+**复现补记**　320 法文、390 中文和 1440 中文，以手写数字第二节为样本，开启续读能回到距顶部 101 px 的原节。此时进入专注并展开目录，按 ↓ 后标题跑到约 61 px，连按两次 Esc 没有可见的焦点目标。普通分享菜单首项高度分别为 29、29、28 px。将上述场景加入回归。保留现有续读算法。
+
+**设置复查**　首版 320 × 568 法文设置面板宽度只有 240 px，数值加号超出可见范围。768 × 370 横屏时关闭键上沿 33 px，落入 59 px 的专注栏。第二节顶端距视口 105 px，字号从 16 改到 20 后，320、390、768 视口分别跑到 395、274、308 px。纳入阅读设置面板、折角按钮与阅读位置处理，复用专注模式已有的块内比例定位，不改初始加载、存储格式和历史记录算法。
+
+**快速返回补记**　并行回归时在阅读架刚进文章立即后退，出现 React 424，单独运行 `continuity` 通过。用相同的 4 倍 CPU 降速脚本重建 `703340e` 和候选版，两者都能复现。追踪到分享、收藏、导读等工具刚请求挂载就被卸载。把这条路径补进本项，检查 `client-content.ts` 的文章挂载与后退时序，不改转场设计。保留错误捕获和原有快速后退条件，取消导航仍须能操作。
+
+**实现与取舍**　专注栏保留翻节、进度、剩余时间、折角、设置和退出。窄屏把章名和操作分成两行，正文下移避开工具。桌面目录左边排章节，右边显示原文，窄屏或触控设备把摘录排在章名下。山脊上的太阳随预览章节移动，进度线只跟随实际阅读位置。方向键、Home 和 End 可以先浏览，按 Enter 或点击才跳转。Esc 逐层关闭并恢复焦点。无小标题的随笔仍沿用公开段落，整篇加密时不提供目录、翻节和折角。
+
+| 手写数字实验第二节 · 中文 | 改前 | 改后 | 观察 |
+| --- | --- | --- | --- |
+| 320 × 568 浅色 | [专注栏](./assets/showcase/round-02-tools-before-320-focus.jpg) | [专注栏](./assets/showcase/round-02-tools-after-320-focus.jpg) | 从「五…」到完整的「五组对照，四列分数」，表格在栏内横向滚动 |
+| 390 × 844 深色 | [目录](./assets/showcase/round-02-tools-before-390-toc.jpg) | [目录](./assets/showcase/round-02-tools-after-390-toc.jpg) | 点击跳转前可以读到各节开头 |
+| 1440 × 900 浅色 | [目录](./assets/showcase/round-02-tools-before-1440-toc.jpg) | [目录](./assets/showcase/round-02-tools-after-1440-toc.jpg) | 并排比较章名和原文，当前章与待选章分别标记 |
+
+**位置和触控**　`reading-position.ts` 在切换专注和调整排版时，以视口 112 px 处为参照。标题保留首行位置，普通段落保留块内比例，段前空白保留原距离。复测字号 16 → 20 px 后退出专注，两种浏览器七组样本的章节标题距原来 105 px 的位置都不到 1 px。分享菜单、折角和设置关闭按钮点击区至少 44 px，法文设置可换行，横屏关闭键位于专注栏下方。
+
+**后退处理**　仅在文章工具刚开始挂载、浏览器还未空闲时，让历史前进后退的加载与挂载并行。额外等待从导航开始计时，上限 350 ms。正常链接沿用原流程。两次并行降速复查均未捕获页面错误，保留 `continuity` 和单元测试的报错断言。
+
+**本地核验**　`pnpm lint` 留两条既有提示，`pnpm knip:strict` 通过，`pnpm check` 的 441 个文件无错误，留两条提示。`pnpm test` 在本机受 `tsx` 建立 IPC 管道的 `EPERM` 限制，以 `node --import tsx --test` 运行同组 256 项全部通过。`pnpm build` 和 Pagefind 均为 249 页，`pnpm audit:links` 检查 39,678 个引用，无缺失，`pnpm audit:content` 四语各命中 26 篇首页与分页文章。
+
+**浏览器核验**　按[专项命令](#check)运行 `opening`、`typography`、`reader`、`immersion`、`folds`、`horizon`、`flight`、`continuity` 及其降速变体。`reading-tools` 在 Chromium 与 Firefox 覆盖 320、390、768 × 370、993、1280 × 720、1440 和 1800，含四语、明暗、触控模拟、键盘、减弱动效和插图放大返回。整篇加密只在局部加密示例上模拟锁定标记，未解锁或新增私密文章。未验实体手机和 Safari。
 
 <a id="archive-notes-02"></a>
 
