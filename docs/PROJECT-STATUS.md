@@ -1,6 +1,6 @@
 # Rocky Blog — 项目需求、状态与 Agent 交接
 
-> **最后核对日期：** 2026-12-28（Pacific）<br>
+> **最后核对日期：** 2026-12-29（Pacific）<br>
  > **原始代码 / 图库基线（2026-12-08）：** `main`，`7dafc677402bd1bacee50b95ae2f5ee040c6cfaf`<br>
  > **设计参考与 Agent 规范基线：** `main`，本轮同步更新<br>
  > **第二轮优化**　[执行总表](./ROUND-02.md) · [任务顺序](./ROUND-02.md#queue) · [交接步骤](./ROUND-02.md#run)<br>
@@ -122,6 +122,13 @@ Rocky Blog 是一个由外部 MuseAI 提供文章内容、以阅读和发现为�
 实现细节必须以当前源代码为准，入口索引见 [架构总览](./overview/00-overview.md)。
 
 ## 4. 已确认的验证状态
+
+### 02.2-C · 专注目录与阅读工具 · 2026-12-29
+
+[实现 `0b16a8b`](https://github.com/RockyBabcock/rocky-blog/commit/0b16a8b269de9db051cb272692185940b0194052) 的 [CI 52646155581](https://github.com/RockyBabcock/rocky-blog/actions/runs/52646155581) 通过，含标准 `pnpm test`。[Vercel 生产部署](https://vercel.com/rockybabcocks-projects/rocky-blog/8mZQFaayRPEK76JcNcN98zjy69c7) 与提交一致，状态为 `READY`。[三组对照、复测数据与后续观察](./ROUND-02.md#r02-tools)
+
+- 专注目录增加公开段落预览。窄屏分行，宽屏分栏。统一焦点返回、字号调整和进出专注的阅读位置。修复从阅读架进入文章立即后退时的 React 424，四倍 CPU 降速复测通过。
+- 256 项单元测试通过。构建与 Pagefind 各 249 页，39,678 个站内引用无缺失。四语共 16 个正式页面核对通过。Chromium 与 Firefox 本地各验七档尺寸，并在 390、1440 两档重放正式站资源。Firefox 手机模拟有一次折角弹窗超时，原脚本复测和本地连续 50 次未复现，原因未确定。未测实体手机和 Safari。
 
 ### 内容补编 02 · 四篇笔记与两篇随笔 · 2026-12-28
 
