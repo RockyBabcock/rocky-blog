@@ -125,6 +125,7 @@ const stories = posts.slice(0, 4).map((post) => ({ post, meta: resolvePostMeta(p
 
 <script>
   import { journalMotion, revealStory } from '@lib/journal-motion';
+  import { articleSource } from '@lib/reading-origin';
   import { resolveLightboxSwipe } from '@lib/lightbox-gestures';
 
   function selectStory(section: Element, index: number) {
@@ -138,8 +139,8 @@ const stories = posts.slice(0, 4).map((post) => ({ post, meta: resolvePostMeta(p
     const section = event.newDocument.querySelector('[data-home-featured]');
     if (!section) return;
     const links = [...section.querySelectorAll<HTMLAnchorElement>('.feature-choice a')];
-    const target = links.findIndex(
-      link => link.pathname.replace(/\/$/,'') === event.from.pathname.replace(/\/$/,''));
+    const source = articleSource(event.newDocument, history.state?.index, event.to, event.from);
+    const target = source && section.contains(source) ? links.findIndex(link => link.pathname === source.pathname) : -1;
     const index = target >= 0 ? target : links.findIndex(link => link.pathname === history.state?.featuredPath);
     if (index >= 0) selectStory(section, index);
   });

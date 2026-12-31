@@ -41,7 +41,13 @@
 
 ## 分类、标签与归档
 
-`onIndexReady` 在 `astro:after-swap` 捕获阶段还原选文，早于滚动定位和新画面采样。首次下载脚本时也能通过 `astro:page-load` 初始化，每个 body 只运行一次。完整动效下 `journal-photo` 独立控制照片的取景和交叠，`journal-copy`、`journal-credit`、`journal-origin` 和 `journal-album` 各自排印。配对只发生在可见选图和对应文章之间。文章加载分块与动画并行，`client:content` 等此次封面转场结束再检查导航信号并挂载。使用 `pnpm test:flight:browser` 复查双向截图时机。
+`onIndexReady` 在 `astro:after-swap` 捕获阶段还原选文，早于滚动定位和新画面采样。首次下载脚本时也能通过 `astro:page-load` 初始化，每个 body 只运行一次。`morph-transitions.ts` 只在可见的选图和对应文章间配对。历史前进或后退时，`articleSource` 根据原链接在同名链接中的次序找到入口，区分同篇文章在卷首语和精选里的不同照片。`client:content` 并行下载组件，等封面转场结束再检查导航信号并挂载。
+
+[选文与封面](../ROUND-02.md#r02-flight)在完整动效下使用以下顺序。
+
+- 新旧照片由 `journal-photo` 配对，保留各自取景。两次测量分别来自换页前和恢复滚动后的实际布局。小于 240 px 的相纸在靠近缩略图的位置切换画面，大幅相纸在接近封面的位置切换。新画面完全可见后再撤旧画面。
+- `--print-travel` 记录相纸和封面下边缘的距离。正文快照与照片下沿同步移动，`unfold-page` 裁切两页交界处。动画没有改变滚动坐标。封面标题只参与 `journal-copy` 一次，随后分别出现分类与日期、影集、返回签和署名。没有照片配对时仍沿用原来的标题转场。
+- 返回精选、分类、标签和归档时，`journal-selection` 让落点的文字稍后出现。换页结束或被跳过时，清理本次标记及偏移。克制和减弱动效不使用这套时序。使用 `pnpm test:flight:browser` 核对配对、时序、位置、焦点与清理。
 
 分类选文复用 `bindPrintDrag` 与 `printMotion`。横向拖动复用暂停的动画，松手不足阈值时回弹。完整动效用旧照片的临时副本从一侧揭开新图。翻页、切换强度和离开页面都会取消旧动画并移除副本。标签结果和月度题名由 `journalMotion` 管理。轻动效只保留淡入，减弱动效下直接更新内容。
 

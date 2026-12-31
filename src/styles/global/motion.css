@@ -338,75 +338,197 @@ html.motion-off [data-astro-transition-scope] {
   html[data-motion="lively"] [data-photo-flight] .motion-rise {
     animation: none;
   }
-  html[data-motion="lively"]::view-transition-group(journal-photo) {
-    animation-duration: 640ms;
-    animation-timing-function: cubic-bezier(0.46, 0.02, 0.13, 1);
+  /* Only a visible pair gets this timeline. Hand the image over near
+     the wide end of the move. A tiny contact print needs the sharper
+     cover almost immediately instead. Never fade both exposures out. */
+  html[data-photo-turn="open"] {
+    --print-exposure: 305ms;
+    --print-ease: cubic-bezier(0.4, 0.02, 0.12, 1);
+    --print-lag: 0ms;
   }
-  html[data-motion="lively"]::view-transition-new(journal-photo) {
+  html[data-photo-turn="return"] {
+    --print-exposure: 58ms;
+    --print-ease: cubic-bezier(0.54, 0, 0.18, 1);
+    --print-lag: 75ms;
+  }
+  html[data-photo-turn="open"][data-photo-thumb] {
+    --print-exposure: 18ms;
+  }
+  html[data-photo-turn="return"][data-photo-thumb] {
+    --print-exposure: 411ms;
+  }
+  html[data-photo-turn]::view-transition-group(journal-photo) {
+    animation-duration: 455ms;
+    animation-delay: var(--print-lag);
+    animation-fill-mode: both;
+    animation-timing-function: var(--print-ease);
+  }
+  html[data-photo-turn]::view-transition-new(journal-photo) {
     mix-blend-mode: normal;
-    animation: resolve-print 640ms both;
+    animation: resolve-print 90ms ease-in-out var(--print-exposure) both;
   }
-  html[data-motion="lively"]::view-transition-old(journal-photo) {
+  html[data-photo-turn]::view-transition-old(journal-photo) {
     mix-blend-mode: normal;
-    animation: leave-print 640ms both;
+    animation: leave-print 1ms linear calc(var(--print-exposure) + 90ms) both;
   }
-  html[data-motion="lively"]::view-transition-new(journal-photo):only-child,
-  html[data-motion="lively"]::view-transition-old(journal-photo):only-child {
+  html[data-photo-turn]::view-transition-new(journal-photo):only-child,
+  html[data-photo-turn]::view-transition-old(journal-photo):only-child {
     animation: none;
   }
+
+  /* The two pages never cross-fade through one another. The article
+     follows the lower edge of the photograph on top of the index. */
+  html[data-photo-turn]::view-transition-group(root) {
+    background: hsl(var(--background));
+  }
+  html[data-photo-turn="open"]::view-transition-old(root),
+  html[data-photo-turn]::view-transition-old(page-home-sider) {
+    animation: clear-edition 198ms ease-in 72ms both;
+    mix-blend-mode: normal;
+  }
+  html[data-photo-turn="return"]::view-transition-new(root) {
+    animation: set-edition 195ms ease-out 78ms both;
+    mix-blend-mode: normal;
+  }
+  html[data-photo-turn]::view-transition-new(page-home-sider) {
+    animation: set-edition 178ms ease-out 324ms both;
+  }
+  html[data-photo-turn="open"]::view-transition-new(root) {
+    mix-blend-mode: normal;
+    animation:
+      unfold-page 254ms var(--ease-out-quart) 110ms both,
+      follow-print 455ms var(--print-ease) var(--print-lag) both;
+  }
+  html[data-photo-turn="return"]::view-transition-old(root) {
+    z-index: 1;
+    mix-blend-mode: normal;
+    animation:
+      unfold-page 235ms ease-in-out 83ms reverse both,
+      release-print 455ms var(--print-ease) var(--print-lag) both;
+  }
+  /* Keep the focus outline and the headline in one piece on return. */
+  .featured-lead-card:has([data-return-print]) .feature-text,
+  .tag-photo[data-return-print] + span,
+  .album-frame[data-return-print] + .section-caption,
+  .archive-calendar:has([data-return-print]) .archive-caption {
+    view-transition-name: journal-selection;
+  }
+  ::view-transition-new(journal-selection) {
+    animation: set-caption 172ms var(--ease-out-quart) 366ms both;
+  }
+  html[data-photo-turn]::view-transition-old(site-header),
+  html[data-photo-turn]::view-transition-old(home-menu-icon),
+  html[data-photo-turn]::view-transition-old(menu-icon) {
+    animation: clear-edition 150ms ease-out both;
+  }
+  html[data-photo-turn]::view-transition-new(site-header),
+  html[data-photo-turn]::view-transition-new(home-menu-icon),
+  html[data-photo-turn]::view-transition-new(menu-icon) {
+    animation: set-edition 187ms ease-out 285ms both;
+  }
+  html[data-motion="lively"] [data-photo-flight] .article-imprint {
+    view-transition-name: journal-imprint;
+  }
+  html[data-motion="lively"] [data-photo-flight] .article-dates {
+    view-transition-name: journal-dates;
+  }
   ::view-transition-group(journal-copy),
+  ::view-transition-group(journal-imprint),
+  ::view-transition-group(journal-dates),
   ::view-transition-group(journal-album),
   ::view-transition-group(journal-credit),
   ::view-transition-group(journal-origin) {
     z-index: 2;
   }
-  /* A wide title needs both page margins. Wait until the photograph has
-     crossed them, then set the byline close to the trailing edge last. */
-  ::view-transition-new(journal-copy),
-  ::view-transition-new(journal-credit),
-  ::view-transition-new(journal-origin),
+  ::view-transition-new(journal-copy) {
+    animation: set-cover-type 290ms var(--ease-out-expo) 297ms both;
+  }
+  ::view-transition-new(journal-imprint),
+  ::view-transition-new(journal-dates),
   ::view-transition-new(journal-album) {
-    animation: set-cover-type 246ms cubic-bezier(0.18, 0.78, 0.2, 1) 394ms both;
+    animation: set-caption 222ms var(--ease-out-quart) 362ms both;
+  }
+  ::view-transition-new(journal-dates) {
+    animation-delay: 391ms;
   }
   ::view-transition-new(journal-album) {
-    animation-duration: 220ms;
-    animation-delay: 420ms;
+    animation-delay: 418ms;
   }
   ::view-transition-new(journal-credit) {
-    animation-name: set-credit;
-    animation-duration: 175ms;
-    animation-delay: 465ms;
+    animation: set-credit 175ms var(--ease-out-quart) 465ms both;
   }
   ::view-transition-new(journal-origin) {
-    animation-name: set-origin;
-    animation-duration: 205ms;
-    animation-delay: 435ms;
+    animation: set-origin 205ms var(--ease-out-quart) 425ms both;
   }
   ::view-transition-old(journal-copy),
+  ::view-transition-old(journal-imprint),
+  ::view-transition-old(journal-dates),
   ::view-transition-old(journal-credit),
   ::view-transition-old(journal-origin),
   ::view-transition-old(journal-album) {
-    animation: lift-cover-type 125ms ease-out both;
+    animation: lift-cover-type 110ms ease-out both;
   }
 }
 @keyframes resolve-print {
-  0%,
-  20% {
+  from {
     opacity: 0;
   }
-  70%,
-  100% {
+  to {
     opacity: 1;
   }
 }
 @keyframes leave-print {
-  0%,
-  68% {
+  from {
     opacity: 1;
   }
-  86%,
-  100% {
+  to {
     opacity: 0;
+  }
+}
+@keyframes unfold-page {
+  from {
+    clip-path: inset(100% 0 0);
+  }
+  to {
+    clip-path: inset(0);
+  }
+}
+@keyframes release-print {
+  from {
+    translate: 0 0;
+  }
+  to {
+    translate: 0 var(--print-travel);
+  }
+}
+@keyframes follow-print {
+  from {
+    translate: 0 var(--print-travel);
+  }
+  to {
+    translate: 0 0;
+  }
+}
+@keyframes set-edition {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+@keyframes clear-edition {
+  from {
+    opacity: 1;
+  }
+  to {
+    opacity: 0;
+  }
+}
+@keyframes set-caption {
+  from {
+    opacity: 0;
+    transform: translateY(6px);
   }
 }
 @keyframes set-cover-type {

@@ -387,6 +387,9 @@
     max-width: calc(100% - var(--folio-inset) * 2);
     padding-block: 6rem 5rem;
   }
+  .article-cover:has(.origin-slip:not([hidden])) .article-cover-copy {
+    padding-top: 6.75rem;
+  }
   .article-cover-copy h1 {
     font-size: clamp(1.9rem, 7.6vw, 2.7rem);
     margin-block: 0.75rem 0.95rem;
@@ -468,7 +471,7 @@
   display: inline-flex;
   align-items: center;
   gap: 0.62rem;
-  height: 42px;
+  min-height: 44px;
   max-width: calc(100% - 2 * var(--folio-inset));
   font: 500 0.89rem / 1.2 var(--font-editorial-display);
   color: #fffaf1;
@@ -479,8 +482,11 @@
   content: "";
   position: absolute;
   z-index: -1;
-  inset: 3px -1.2rem 3px -0.75rem;
-  background: linear-gradient(100deg, #0b191bd6, #1021228f);
+  inset: 5px -1.15rem 5px -0.62rem;
+  background: linear-gradient(100deg, #0b191bd9, #102122b8);
+  box-shadow:
+    inset 0 1px #fffaf129,
+    inset 0 -1px #fffaf129;
   clip-path: polygon(0 0, 100% 0, calc(100% - 0.48rem) 50%, 100% 100%, 0 100%);
   border-left: 2px solid #efb487;
 }
@@ -497,7 +503,8 @@
   font: 500 0.75rem / 1.5 var(--font-editorial-mono);
   font-variant-numeric: tabular-nums;
   padding-inline-start: 0.7rem;
-  border-inline-start: 1px solid #fffaf17d;
+  color: #ffdbb8;
+  border-inline-start: 1px solid #fffaf15c;
   white-space: nowrap;
   text-overflow: ellipsis;
   overflow: hidden;
@@ -512,8 +519,7 @@ html.focus-mode .origin-slip:not([hidden]) {
 }
 @media (width <= 800px) {
   .origin-slip:not([hidden]) {
-    top: 3.48rem;
-    height: 36px;
+    top: 3.5rem;
     font-size: 0.81rem;
   }
   .origin-slip small {

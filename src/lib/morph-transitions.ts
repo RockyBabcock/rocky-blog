@@ -9,6 +9,7 @@
  */
 
 import { isMotionDisabled, readMotionLevel, subscribeMotionLevel } from '@lib/motion-level';
+import { articleSource } from '@lib/reading-origin';
 
 const MORPH_SELECTOR = '[data-morph]';
 
@@ -35,6 +36,7 @@ function isOnScreen(element: Element): boolean {
 function unname(element: HTMLElement): void {
   element.style.viewTransitionName = 'none';
   element.removeAttribute('data-photo-flight');
+  element.removeAttribute('data-return-print');
 }
 
 // The photograph travels, while captions and credits stay in their own type size.
@@ -46,12 +48,16 @@ function visiblePlate(element: HTMLElement) {
   return !element.closest('[hidden], [inert]') && isOnScreen(element);
 }
 
-function pairPhoto(incoming: Document, traverse: boolean, source?: Element): HTMLElement | undefined {
+const printArea = (link?: Element) =>
+  link?.closest('[data-shelf-card], [data-folio], .note-side, .post-pagination-card, .featured-lead-card');
+
+function pairPhoto(incoming: Document, traverse: boolean, source?: Element, returning?: Element) {
   const current = document.querySelectorAll<HTMLElement>(PHOTO_SELECTOR);
   for (const plate of current) unname(plate);
   if (isMotionDisabled() || document.documentElement.classList.contains('focus-mode')) return;
   // A saved article may appear in both the reading spread and the grid.
-  const origin = source?.closest('[data-shelf-card], [data-folio], .note-side, .post-pagination-card');
+  const origin = printArea(source);
+  const destination = printArea(returning);
   const targets = Array.from(incoming.querySelectorAll<HTMLElement>(PHOTO_SELECTOR));
   for (const plate of current) {
     const key = plate.dataset.photoKey;
@@ -62,6 +68,7 @@ function pairPhoto(incoming: Document, traverse: boolean, source?: Element): HTM
     const target = targets.find(
       (other) =>
         other.dataset.photoKey === key &&
+        (!destination || destination.contains(other)) &&
         other.classList.contains('cover-hero') !== plate.classList.contains('cover-hero') &&
         // A history traversal restores the selected spread before the swap.
         (!other.closest('[hidden], [inert]') ||
@@ -78,7 +85,7 @@ function pairPhoto(incoming: Document, traverse: boolean, source?: Element): HTM
     if (incomingImage) incomingImage.loading = 'eager';
     plate.style.viewTransitionName = PHOTO;
     target.style.viewTransitionName = PHOTO;
-    return target;
+    return { target, sourceRect: plate.getBoundingClientRect() };
   }
 }
 
@@ -126,8 +133,14 @@ function compositeGroupMorphs(transition: ViewTransition): void {
 }
 
 export function setupMorphTransitions(): void {
+  const clearTurn = () => {
+    const root = document.documentElement;
+    delete root.dataset.photoTurn;
+    delete root.dataset.photoThumb;
+    root.style.removeProperty('--print-travel');
+  };
   let pairs = new Set<string>();
-  let incomingPhoto: HTMLElement | undefined;
+  let incomingPhoto: ReturnType<typeof pairPhoto>;
   let destination: { scrollY: number; scrollX: number } | undefined;
   let generation = 0;
 
@@ -146,8 +159,18 @@ export function setupMorphTransitions(): void {
       if (event.signal.aborted) return;
       generation++;
       destination = position;
-      incomingPhoto = !traversing && event.to.hash ? undefined : pairPhoto(event.newDocument, traversing, event.sourceElement);
-      const incoming = new Set(Array.from(morphElements(event.newDocument), (element) => element.dataset.morph));
+      const index = history.state?.index;
+      const back = traversing && event.direction === 'back';
+      const returning = back ? articleSource(event.newDocument, index, event.to, event.from) : undefined;
+      const source = traversing && !back ? articleSource(document, index - 1, event.from, event.to) : event.sourceElement;
+      incomingPhoto = !traversing && event.to.hash ? undefined : pairPhoto(event.newDocument, traversing, source, returning);
+      // A full spread sets the title once, at the cover's final line breaks.
+      // Leave it in the page on the print side, including its keyboard outline.
+      const incoming = new Set(
+        incomingPhoto && readMotionLevel() === 'lively'
+          ? []
+          : Array.from(morphElements(event.newDocument), (element) => element.dataset.morph),
+      );
       pairs = new Set();
       for (const element of morphElements(document)) {
         element.style.viewTransitionName = '';
@@ -160,7 +183,7 @@ export function setupMorphTransitions(): void {
 
   document.addEventListener('astro:before-swap', (event) => {
     const transition = event.viewTransition;
-    const photo = incomingPhoto;
+    const photo = incomingPhoto?.target;
     const current = generation;
     if (photo?.hasAttribute('data-photo-flight')) {
       // Load enhancement chunks in parallel, but leave the camera move to
@@ -169,6 +192,7 @@ export function setupMorphTransitions(): void {
     }
     const clearPhoto = () => {
       if (photo && generation === current) {
+        clearTurn();
         unname(photo);
         if (photo.classList.contains('cover-hero'))
           for (const el of photo.querySelectorAll('.motion-rise')) el.classList.remove('motion-rise');
@@ -209,7 +233,21 @@ export function setupMorphTransitions(): void {
         .querySelector('article.prose :is(h2, h3, p[data-fold-target]):target')
         ?.scrollIntoView({ block: 'start', behavior: 'instant' });
     }
-    if (incomingPhoto && !visiblePlate(incomingPhoto)) unname(incomingPhoto);
+    clearTurn();
+    if (incomingPhoto) {
+      const { target, sourceRect } = incomingPhoto;
+      if (!visiblePlate(target)) unname(target);
+      else if (readMotionLevel() === 'lively') {
+        const root = document.documentElement;
+        const opening = target.classList.contains('cover-hero');
+        const end = target.getBoundingClientRect();
+        const [print, cover] = opening ? [sourceRect, end] : [end, sourceRect];
+        root.dataset.photoTurn = opening ? 'open' : 'return';
+        if (!opening) target.dataset.returnPrint = '';
+        if (print.width < 240) root.dataset.photoThumb = '';
+        root.style.setProperty('--print-travel', `${print.bottom - cover.bottom}px`);
+      }
+    }
     incomingPhoto = undefined;
     for (const element of morphElements(document)) {
       if (pairs.has(element.dataset.morph ?? '') && !isOnScreen(element)) unname(element);

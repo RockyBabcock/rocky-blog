@@ -188,12 +188,37 @@ pnpm audit:content
 
 ### 2026-12-30　02.3-A · 从选文到封面，再回到原图
 
-进行中。起点 `de3db74`。在 Chromium 的 `ViewTransition.ready` 暂停原生动画，按毫秒定位截图，另让完整动画自然播放。已采集首页第二篇、分类第三篇、Astro × Markdown 双标签和归档月历的往返画面。
+进行中 · 待核验。起点 `de3db74`。在 Chromium 的 `ViewTransition.ready` 暂停原生动画，按毫秒定位截图，另让完整动画自然播放。已采集首页第二篇、分类第三篇、Astro × Markdown 双标签和归档月历的往返画面。
 
 - **改前观察**　1440 × 900 从首页第二篇《一篇 Markdown 在构建时经过了什么》进入，265 ms 时照片还悬在正文工具上，下面已露出导读。返回同一时刻山峰有两道轮廓，右边只剩焦点框。390 × 844 从双标签点同一篇，265 ms 时小图放大，边缘横切工具栏。精选题签缺少落点编号，手机返回签高 36 px。
 - **决定**　保留现有本地照片、选图状态、纸色、铜色、双侧栏与四语。让照片只在取景相近时交接，优先用清晰图像。将进入与返回分开安排，照片先到，标题、出处和正文分次出现。避免标题变形或出现两次，手机返回签与桌面都至少 44 px 高，精选带出实际篇序。仅完整动效使用分段转场，普通链接、直达、锚点和减弱动效沿用现有路径。
 - **范围**　`src/lib/morph-transitions.ts`、`src/lib/reading-origin.ts`、`src/styles/global/motion.css`、`src/styles/components/cover.css` 与 `tests/site/flight.browser.mjs`。按复现结果调整，优先复用浏览器快照，不新增图片请求、依赖或历史字段。
 - **验收**　四个入口往返确认真实选图、标题、返回签、焦点和滚动误差，首页必须选第二篇。保留桌面和手机的同毫秒对照及落定画面。按[共同验收](#check)测六档宽度、明暗、四语、键盘、触屏模拟和动效偏好，运行 `flight`、`horizon`、`frontispiece` 与相关 `motion` 检查。查实提交、CI、部署和线上资源后交接 [02.3-B](#r02-3)。
+
+**同篇多入口复现**　首页保持默认第一篇，在卷首语点第二张照片，再从文章返回。同一篇也出现在精选第二位。1440 宽回程选中的精选大图顶端为 −377 px，只有 27 px 在视口内，实际来源是顶端 405 px 的卷首语小图。390 宽回程未找到可见目标。额外检查 `FeaturedShowcase.astro`，让它与照片、焦点共用当前条目原链接的次序。防止返回卷首语时改选精选。
+
+**逐帧复查**　第一版将两页完全分开淡出淡入，在 265 ms 留下一片空纸，侧栏单独浮在相纸下。改为让正文随照片下缘入场，稍后显示侧栏，缩短前后页交接。检查同一位置和反方向的中间帧，避免用整页空场消除重影。
+
+**卷首语测量**　找回正确的小图后，390 宽试验在图片宽度断言上相差 1.54 px。卷首语有 4° 的印相纸倾角，键盘聚焦会将它转正并放大到 1.07 倍。回程在 `EditorsNote.astro` 里让该图的焦点样式直接落定，避免与照片归位时的缩放叠加。测量照片原始排版宽度与链接位置，另核对实际所属入口、结束焦点和滚动坐标。
+
+**实现**　使用现有快照，不另外下载大图。小于 240 px 的缩略图在放大初期就交给封面，返回时保留清晰的大图到最后一段。较大的相纸在两幅图接近封面取景时交接。正文快照跟着照片的下边缘展开，标题用封面自己的换行，分类、日期、影集、返回签和署名依次落定。回程将落点标题及其焦点框一起显示。保留普通链接和三档动效偏好。[动效说明](./overview/08-animation-system.md)和[历史定位](./overview/06-state-management.md)已同步。
+
+**同帧对照**　同一篇[Markdown 构建笔记](https://imrocky.cv/post/markdown-pipeline/)，在 Chromium 的 `ViewTransition.ready` 暂停原生动画并设置 `currentTime`。落定截图在恢复播放并结束后采集。毫秒数是动画内的位置，不代表网络耗时。
+
+| 入口与时刻 | 改前 | 改后 | 观察 |
+| --- | --- | --- | --- |
+| 首页精选 02 · 1440 × 900 浅色 · 进入 380 ms | [改前](./assets/showcase/round-02-flight-desktop-title-before.jpg) | [改后](./assets/showcase/round-02-flight-desktop-title-after.jpg) | 标题按扉页宽度出现，正文工具位于照片下方 |
+| 同上 · 进入完成 | [改前](./assets/showcase/round-02-flight-desktop-settled-before.jpg) | [改后](./assets/showcase/round-02-flight-desktop-settled-after.jpg) | 返回签显示实际选中的 `02 / 02` |
+| 同上 · 返回 265 ms | [改前](./assets/showcase/round-02-flight-desktop-return-before.jpg) | [改后](./assets/showcase/round-02-flight-desktop-return-after.jpg) | 山峰轮廓清楚，右栏不再提前出现空焦点框 |
+| 双标签 · 390 × 844 深色 · 进入 265 ms | [改前](./assets/showcase/round-02-flight-mobile-print-before.jpg) | [改后](./assets/showcase/round-02-flight-mobile-print-after.jpg) | 照片下沿不再横穿工具栏 |
+| 同上 · 进入 380 ms | [改前](./assets/showcase/round-02-flight-mobile-title-before.jpg) | [改后](./assets/showcase/round-02-flight-mobile-title-after.jpg) | 两行中文标题在最终位置显现 |
+| 同上 · 进入完成 | [改前](./assets/showcase/round-02-flight-mobile-settled-before.jpg) | [改后](./assets/showcase/round-02-flight-mobile-settled-after.jpg) | 保留标签组合与署名，返回签点击区增至 44 px |
+
+**本地核验**　`pnpm lint` 保留两条既有提示，`pnpm knip:strict` 通过，`pnpm check` 检查 441 个文件，0 错误、2 提示。`pnpm test:motion` 通过。`pnpm test` 在本地因 `tsx` 建立 IPC 管道受到 `EPERM` 限制。用 `node --import tsx --test` 直接运行同组 256 项，全部通过。`pnpm build` 与 Pagefind 均为 249 页。`pnpm audit:links` 检查 39,678 个引用，缺失 0。`pnpm audit:content` 四语各有 26 篇精选与分页文章。
+
+**浏览器核验**　生产构建在 Chromium 运行 `flight`、`horizon`、`frontispiece` 与 `CONTINUITY_SLOW_BACK=1 pnpm test:continuity:browser` 均通过。`flight` 检查 11 组往返，覆盖 320、390、768、993、1280 × 720、1440，四语、明暗、键盘、触控模拟、三档动效与关闭脚本。对照源图及回程快照，检查所属入口、宽度、落点和滚动误差（位置不超过 3 px），额外复查分类与卷首语前进再后退。并行跑检查时，`flight` 和 `frontispiece` 都遇到过换页尚未完成、5 秒内找不到目标控件的情况。`flight` 现先单独核对目标 URL，再保留原可见性断言。`frontispiece` 独立重跑原脚本，五档宽度及无脚本场景通过。
+
+开发服务用 `pnpm test:motion:browser --grep "cover geometry stays stable|cover responds to a real window|banner animation respects|system reduce applies on first load|site motion setting survives|subtle motion preserves|runtime system changes" --workers=1`。15 项通过，桌面项目按条件跳过 1 项移动端视口测试。未跑全量动效套件，未测试真实手机、Firefox 和 Safari。
 
 <a id="r02-tools"></a>
 

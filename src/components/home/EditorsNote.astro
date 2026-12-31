@@ -124,6 +124,10 @@ const sides = await Promise.all(
     html[data-motion="lively"] .note-side :is(.note-print, strong, [aria-hidden]) {
       transition: transform 480ms var(--ease-out-quart), background-size 420ms var(--ease-out-quart);
     }
+    /* Let the return snapshot capture the final focus angle. */
+    html[data-motion="lively"] .note-side .note-print[data-return-print] {
+      transition: none;
+    }
     html[data-motion="lively"] .note-side:is(:hover,:focus-visible) .note-print {
       transform: rotate(0) translateY(-3px) scale(1.07);
     }
