@@ -9,7 +9,7 @@
  *
  * @example
  * ```tsx
- * const { flat, activeIndex, subscribeFrame } = useReadingProgress(headings, 120);
+ * const { flat, activeIndex, subscribeFrame } = useReadingProgress(headings, READING_LINE);
  * ```
  */
 
@@ -125,10 +125,14 @@ export function useReadingProgress(headings: Heading[], offsetTop: number, enabl
       const chapterPosition = locateReading(chapterStarts, end, line);
       let chapterIndex = chapterPosition.index;
       if (lockedVisibleIndex >= 0) chapterIndex = chapterIndexes.indexOf(chapterForIndex[lockedIndex]);
+      const chapterId = flat[chapterIndexes[chapterIndex]]?.id ?? '';
+      if (chapterId !== latest.current.chapterId) {
+        article.dispatchEvent(new CustomEvent('reading:chapter', { detail: chapterId }));
+      }
       latest.current = {
         id: flat[index]?.id ?? '',
         progress: position.progress,
-        chapterId: flat[chapterIndexes[chapterIndex]]?.id ?? '',
+        chapterId,
         chapterProgress: chapterIndex === chapterPosition.index ? chapterPosition.progress : 0,
       };
       for (const listener of listeners.current) listener(latest.current);

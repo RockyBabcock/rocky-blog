@@ -7,11 +7,12 @@
  *
  * @example
  * ```tsx
- * const { headings, toc } = useTocController({ offsetTop: 120 });
+ * const { headings, toc } = useTocController();
  * return <TocProvider value={toc}><HeadingList headings={headings} /></TocProvider>;
  * ```
  */
 
+import { READING_LINE } from '@lib/reading-position';
 import type { Heading, TocContextValue } from '@lib/toc';
 import { useMemo } from 'react';
 import { useExpandedState } from './useExpandedState';
@@ -38,7 +39,7 @@ export interface UseTocControllerReturn {
 
 export function useTocController({
   enabled = true,
-  offsetTop = 120,
+  offsetTop = READING_LINE,
   defaultExpanded = false,
 }: UseTocControllerOptions = {}): UseTocControllerReturn {
   const headings = useHeadingTree();

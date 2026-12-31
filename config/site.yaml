@@ -288,7 +288,7 @@ navigation:
   - name: WorldSignal
     nameKey: nav.worldSignal
     external: true
-    url: null
+    url: https://worldsignal.report/
     icon: ri:global-line
 
 # =============================================================================

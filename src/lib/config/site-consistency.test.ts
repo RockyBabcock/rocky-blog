@@ -115,7 +115,7 @@ describe('config/site.yaml consistency', () => {
     }
   });
 
-  it('configures Homepage and WorldSignal as external project navigation entries without fabricated URLs', () => {
+  it('links WorldSignal to its confirmed domain and keeps the unconfigured Homepage unavailable', () => {
     const warnings: string[] = [];
     const navigation = normalizeNavigation(rawYaml.navigation, (msg) => warnings.push(msg));
     const homepage = navigation.find((item) => item.nameKey === 'nav.projectHomepage');
@@ -129,7 +129,7 @@ describe('config/site.yaml consistency', () => {
     assert.ok(worldSignal, 'WorldSignal external navigation entry must be configured');
     assert.equal(worldSignal.external, true);
     assert.equal(worldSignal.path, undefined);
-    assert.equal(worldSignal.url, null);
+    assert.equal(worldSignal.url, 'https://worldsignal.report/');
 
     assert.deepEqual(warnings, []);
   });

@@ -462,6 +462,7 @@ export const uiStrings = {
   'about.credit': '本站使用 Astro、React 和 Tailwind CSS 构建，部分设计与实现参考了',
   'about.languages': '界面支持中文、英语、日语和法语。没有译文的文章会显示原文，收藏和阅读进度保存在当前浏览器中。',
   'home.latestSubtitle': '按时间整理的最新文章与随笔',
+  'home.issueCount': '{count} 期',
   'home.seriesSection': '系列与周刊',
   'home.seriesSubtitle': '按主题持续更新的专题阅读路线',
   'home.exploreTopics': '内容探索',

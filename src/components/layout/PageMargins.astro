@@ -63,6 +63,7 @@ const locale = getLocaleFromUrl(Astro.url.pathname);
 
 <script>
   import { readingStops, stopTitle } from '@lib/reading-landmarks';
+  import { currentReadingStop } from '@lib/reading-position';
   import { isEntryCompleted } from '@lib/reading-history';
   import { scrollProgressEnabled } from '@store/settings';
   import { $isReadingOpen, openModal } from '@store/modal';
@@ -138,7 +139,7 @@ const locale = getLocaleFromUrl(Astro.url.pathname);
           const rect = body.getBoundingClientRect();
           const fraction = Math.max(0, Math.min(1, (rect.bottom - innerHeight) / Math.max(1, rect.bottom + scrollY - innerHeight)));
           const left = Math.ceil(fraction * minutes);
-          const heading = headings.find(item => item.getBoundingClientRect().top > 128);
+          const heading = headings[currentReadingStop(headings) + 1];
           rail.style.setProperty('--guide-top', top + 'px');
           time.hidden = !scrollProgressEnabled.get() || !minutes;
           time.style.setProperty('--read', (1 - fraction) * 100 + '%');

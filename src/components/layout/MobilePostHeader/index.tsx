@@ -37,9 +37,6 @@ interface MobilePostHeaderProps {
   locale?: string;
 }
 
-// Scroll offset for detecting active heading
-const SCROLL_OFFSET_TOP = 80;
-
 function Logo({
   logoElement,
   logoText,
@@ -76,7 +73,6 @@ export function MobilePostHeader({
 
   // The header title and dropdown follow the same reading position.
   const { headings, toc, subscribeFrame } = useTocController({
-    offsetTop: SCROLL_OFFSET_TOP + 40,
     enabled: isMobile && isPostPage,
   });
   const currentHeading = findHeadingById(headings, toc.activeId);

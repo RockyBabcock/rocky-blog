@@ -142,11 +142,14 @@
     background-color: var(--color-pink-a3);
   }
 
-  @media (prefers-reduced-motion: no-preference) {
+  /* Without scripts use ordinary document navigation, including on slow article loads. */
+  @media (scripting: enabled) and (prefers-reduced-motion: no-preference) {
     @view-transition {
       navigation: auto;
     }
+  }
 
+  @media (prefers-reduced-motion: no-preference) {
     html {
       interpolate-size: allow-keywords;
       /* Not while ClientRouter restores the scroll position: focus can stay inside a persisted island. */

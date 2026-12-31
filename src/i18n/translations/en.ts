@@ -467,6 +467,7 @@ export const uiStrings: UIStrings = {
   'about.languages':
     'The interface is available in Chinese, English, Japanese and French. Untranslated articles appear in their original language. Bookmarks and reading progress stay in this browser.',
   'home.latestSubtitle': 'Recent engineering notes & essays',
+  'home.issueCount': '{count} issues',
   'home.seriesSection': 'Series & Weekly',
   'home.seriesSubtitle': 'Curated multi-part reading routes',
   'home.exploreTopics': 'Explore Topics',

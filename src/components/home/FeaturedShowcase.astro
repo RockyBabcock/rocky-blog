@@ -52,7 +52,7 @@ const stories = posts.slice(0, 4).map((post) => ({ post, meta: resolvePostMeta(p
       <div class="editorial-section-head">
         <div class="editorial-section-title-group">
           <EditorialKicker label="FEATURED" number={sectionNumber} variant="numbered" />
-          <h2 id="home-featured-heading" class="editorial-section-title">
+          <h2 tabindex="-1" id="home-featured-heading" class="editorial-section-title">
             <Icon name="ri:bookmark-3-line" class="text-primary size-5 shrink-0" aria-hidden="true" />
             <span>{t(locale, 'home.featuredSection')}</span>
           </h2>

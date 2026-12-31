@@ -11,6 +11,7 @@
 
 import { lockHeadingTo } from '@lib/heading-scroll-lock';
 import { getScrollBehavior } from '@lib/motion-level';
+import { focusReadingTarget } from '@lib/reading-position';
 import { useCallback } from 'react';
 
 export interface UseHeadingClickHandlerOptions {
@@ -26,6 +27,7 @@ export function useHeadingClickHandler({ revealTo }: UseHeadingClickHandlerOptio
 
       // Pin the active heading until the smooth scroll settles
       lockHeadingTo(id);
+      focusReadingTarget(element);
       element.scrollIntoView({ behavior: getScrollBehavior(), block: 'start' });
       revealTo(id);
     },

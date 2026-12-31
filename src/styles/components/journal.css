@@ -346,36 +346,50 @@ body:has(.journal-home) {
 .editors-note {
   grid-column: 1 / -1;
   display: grid;
-  grid-template-columns: 1fr 3fr;
+  grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
   align-items: center;
   gap: var(--gutter);
   border-block: var(--rule);
   padding: clamp(1.4rem, 3vw, 2.5rem) 0;
   margin-block: -1rem;
 }
-.editors-note > :first-child {
-  display: flex;
-  gap: 0.65rem;
-  flex-direction: column;
-  font-size: 0.8rem;
+.note-copy {
+  display: grid;
+  justify-items: start;
+  gap: 0.7rem;
 }
-.editors-note em {
-  font: italic 1.6rem var(--font-editorial-serif);
+.note-copy:only-child {
+  grid-column: 1 / -1;
+}
+.note-author {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  font-size: 0.84rem;
+}
+.note-copy em {
+  font: italic 500 clamp(2rem, 3.3vw, 3.4rem) / 1 var(--font-editorial-serif);
+  letter-spacing: -0.035em;
   color: var(--copper);
 }
-.editors-note p {
-  max-width: 36em;
-  font: clamp(1.16rem, 1.7vw, 1.6rem) / 1.8 var(--font-editorial-display);
+.note-copy p {
+  max-width: 32em;
+  font: clamp(1.1rem, 1.42vw, 1.38rem) / 1.8 var(--font-editorial-display);
   text-wrap: pretty;
 }
-@media (max-width: 768px) {
+@media (max-width: 850px) {
   .editors-note {
-    grid-template-columns: 1fr;
+    grid-template-columns: minmax(0, 1fr);
   }
-  .editors-note > :first-child {
-    flex-direction: row;
+  .note-copy {
+    grid-template-columns: 1fr auto;
     align-items: center;
-    justify-content: space-between;
+  }
+  .note-author {
+    grid-area: 1 / 2;
+  }
+  .note-copy p {
+    grid-column: 1 / -1;
   }
 }
 

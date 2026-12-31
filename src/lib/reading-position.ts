@@ -1,7 +1,21 @@
-/** Keep the same point within the visible block through a synchronous layout change.
- * Geometry only, never store text or move focus. */
+import { readingLineAt } from '@lib/toc';
+
 export const READING_LINE = 112;
 
+/** Match the directory's sweep at the very bottom, where the last stop cannot reach the usual line. */
+export function currentReadingStop(stops: HTMLElement[]) {
+  const line = readingLineAt(scrollY, innerHeight, document.documentElement.scrollHeight - innerHeight, READING_LINE) - scrollY;
+  return stops.findLastIndex((stop) => stop.getBoundingClientRect().top <= line);
+}
+
+/** Move the keyboard's next Tab stop into the text without initiating a second scroll. */
+export function focusReadingTarget(target: HTMLElement) {
+  if (!target.hasAttribute('tabindex')) target.tabIndex = -1;
+  target.focus({ preventScroll: true });
+}
+
+/** Keep the same point within the visible block through a synchronous layout change.
+ * Geometry only, never store text or move focus. */
 export function preserveReadingPosition(change: () => void): void {
   const content = document.querySelector('[data-reading-post] article.prose > .custom-content');
   const bounds = content?.getBoundingClientRect();

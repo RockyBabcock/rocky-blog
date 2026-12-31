@@ -38,6 +38,7 @@ export function HeadingTreeItem({ heading, depth = 0, numberPath, numbered, chil
         <a
           href={`#${heading.id}`}
           onClick={(event) => {
+            if (event.button || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
             event.preventDefault();
             onHeadingClick(heading.id);
           }}

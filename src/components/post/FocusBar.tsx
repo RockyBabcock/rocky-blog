@@ -4,7 +4,7 @@ import { ridgeline } from '@lib/brand';
 import { getScrollBehavior } from '@lib/motion-level';
 import { calculateScrollProgress } from '@lib/reading-history';
 import { readingStops, stopPreview, stopTitle } from '@lib/reading-landmarks';
-import { READING_LINE } from '@lib/reading-position';
+import { currentReadingStop, focusReadingTarget } from '@lib/reading-position';
 import { useStore } from '@nanostores/react';
 import { exitFocusMode } from '@store/focus-mode';
 import { $isSettingsOpen, toggleSettings } from '@store/modal';
@@ -58,7 +58,7 @@ export function FocusBar({ locale }: { locale: string }) {
       const rect = article.getBoundingClientRect();
       const y = window.scrollY;
       const progress = calculateScrollProgress(y, rect.bottom + y, window.innerHeight);
-      setIndex(sections.findLastIndex((heading) => heading.getBoundingClientRect().top <= READING_LINE));
+      setIndex(currentReadingStop(sections));
       setPercent(progress);
     };
     update();
@@ -127,7 +127,7 @@ export function FocusBar({ locale }: { locale: string }) {
   const go = (i: number) => {
     const heading = sections[i];
     if (!heading) return;
-    if (open) trigger.current?.focus({ preventScroll: true });
+    if (open) focusReadingTarget(heading);
     setOpen(false);
     heading.scrollIntoView({ block: 'start', behavior: getScrollBehavior() });
   };

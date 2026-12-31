@@ -4,6 +4,7 @@ import EditorialTimeline from '@components/home/EditorialTimeline.astro';
 import EditorsNote from '@components/home/EditorsNote.astro';
 import ExploreTopics from '@components/home/ExploreTopics.astro';
 import FeaturedShowcase from '@components/home/FeaturedShowcase.astro';
+import JournalContents from '@components/home/JournalContents.astro';
 import LeadChapters from '@components/home/LeadChapters.astro';
 import SeriesShowcase from '@components/home/SeriesShowcase.astro';
 import Footer from '@components/layout/Footer.astro';
@@ -13,7 +14,15 @@ import Cover from '@components/ui/cover/Cover.astro';
 import { PAGINATION } from '@constants/layout';
 import { siteConfig } from '@constants/site-config';
 import Layout from '@layouts/Layout.astro';
-import { getArchivePosts, getEnabledSeries, getHomePagePosts, getPostsBySeriesSlug, getSortedPosts } from '@lib/content';
+import {
+  getAllTags,
+  getArchivePosts,
+  getEnabledSeries,
+  getHomePagePosts,
+  getPostReadingTime,
+  getPostsBySeriesSlug,
+  getSortedPosts,
+} from '@lib/content';
 import { toPostCardDataList } from '@lib/content/transforms';
 import type { Page } from 'astro';
 import { Icon } from 'astro-icon/components';
@@ -64,9 +73,11 @@ const page: Page<BlogPost> = {
 
 // Compute accurate sequential editorial numbering based on actually rendered homepage sections
 const enabledSeries = getEnabledSeries();
-const hasSeriesSection = (await Promise.all(enabledSeries.map((s) => getPostsBySeriesSlug(s.slug, locale)))).some(
-  (list) => list.length > 0,
-);
+const issues = (await Promise.all(enabledSeries.map((s) => getPostsBySeriesSlug(s.slug, locale)))).flat();
+const hasSeriesSection = issues.length > 0;
+const tags = Object.keys(getAllTags(allPosts)).length;
+const hasTopicsSection = Boolean(siteConfig.featuredCategories?.length || tags);
+const archive = await getArchivePosts(locale);
 const hasFeaturedSection = stickyPosts.length > 0;
 
 let sectionCounter = 0;
@@ -74,12 +85,35 @@ const nextSectionNum = () => String(++sectionCounter).padStart(2, '0');
 const featuredSectionNum = hasFeaturedSection ? nextSectionNum() : undefined;
 const latestSectionNum = nextSectionNum();
 const seriesSectionNum = hasSeriesSection ? nextSectionNum() : undefined;
-const topicsSectionNum = nextSectionNum();
-const timelineSectionNum = nextSectionNum();
+const topicsSectionNum = hasTopicsSection ? nextSectionNum() : undefined;
+const timelineSectionNum = archive.length ? nextSectionNum() : undefined;
+const postCount = (count: number) => t(locale, 'post.yearPosts', { count });
+const contents = [
+  {
+    id: 'featured',
+    number: featuredSectionNum,
+    title: t(locale, 'home.featuredSection'),
+    detail: postCount(Math.min(stickyPosts.length, 4)),
+  },
+  { id: 'latest', number: latestSectionNum, title: t(locale, 'post.latestPosts'), detail: postCount(totalRegularPosts) },
+  {
+    id: 'series',
+    number: seriesSectionNum,
+    title: t(locale, 'home.seriesSection'),
+    detail: t(locale, 'home.issueCount', { count: issues.length }),
+  },
+  {
+    id: 'topics',
+    number: topicsSectionNum,
+    title: t(locale, 'home.exploreTopics'),
+    detail: tags ? t(locale, 'tag.totalTags', { count: tags }) : t(locale, 'home.allCategories'),
+  },
+  { id: 'timeline', number: timelineSectionNum, title: t(locale, 'home.timelineSection'), detail: postCount(archive.length) },
+].filter((section) => section.number);
 ---
 
 <Layout locale={locale} openGraph={{ image: '/rocky-blog.jpg' }} title={`${siteConfig.title} · ${locale === 'zh' ? siteConfig.subtitle : t(locale, 'home.subtitle')}`} description={t(locale, 'about.intro')}>
-  <div class="journal-home" data-reading-origin={t(locale,'nav.home')}>
+  <div class="journal-home" id="journal-cover" tabindex="-1" data-reading-origin={t(locale,'nav.home')}>
     <Cover />
     <div id="main-content" tabindex="-1" class="scroll-mt-20">
     <PageMargins home />
@@ -91,7 +125,7 @@ const timelineSectionNum = nextSectionNum();
         <div class="editorial-section-head">
           <div class="editorial-section-title-group">
             <EditorialKicker label="WRITING" number={latestSectionNum} variant="numbered" />
-            <h2 id="home-latest-heading" class="editorial-section-title">
+            <h2 tabindex="-1" id="home-latest-heading" class="editorial-section-title">
               <Icon name="ri:quill-pen-line" class="text-primary size-5 shrink-0" aria-hidden="true" />
               <span>{t(locale, 'post.latestPosts')}</span>
             </h2>
@@ -118,8 +152,9 @@ const timelineSectionNum = nextSectionNum();
       <div data-home-showcase-spread class="journal-spread">
         {hasSeriesSection && <SeriesShowcase locale={locale} sectionNumber={seriesSectionNum} />}
         <ExploreTopics posts={allPosts} locale={locale} sectionNumber={topicsSectionNum} />
-        <EditorialTimeline posts={await getArchivePosts(locale)} locale={locale} sectionNumber={timelineSectionNum} />
+        <EditorialTimeline posts={archive} locale={locale} sectionNumber={timelineSectionNum} />
       </div>
+      <JournalContents locale={locale} entries={contents} words={archive.reduce((total, post) => total + getPostReadingTime(post).words, 0)} />
     </div>
     <Footer />
     </div>

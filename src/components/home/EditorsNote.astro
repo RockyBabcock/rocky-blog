@@ -26,8 +26,11 @@ const sides = await Promise.all(
 ---
 
 <aside class="editors-note">
-  <div><em>Editor’s Note.</em><a href={localizedPath('/about',locale)}>{t(locale,'nav.about')} Rocky ↗</a></div>
-  <p>{t(locale,'home.editorsNote')}</p>
+  <div class="note-copy">
+    <em lang="en">Editor’s Note.</em>
+    <p>{t(locale,'home.editorsNote')}</p>
+    <a class="note-author" href={localizedPath('/about',locale)}>{t(locale,'nav.about')} Rocky ↗</a>
+  </div>
   {sides.length > 0 && (
     <div class="note-pair">
       {sides.map(side => (
@@ -49,24 +52,23 @@ const sides = await Promise.all(
 <style>
   .note-pair {
     display: grid;
-    grid-column: 1 / -1;
-    grid-template-columns: 1fr 1fr;
-    gap: var(--gutter);
-    padding-top: 0.35rem;
+    gap: 0.7rem;
+    border-left: var(--rule);
+    padding-left: var(--gutter);
   }
   .note-side {
     display: grid;
-    grid-template-columns: clamp(4rem, 8vw, 7.5rem) minmax(0,1fr) auto;
+    grid-template-columns: clamp(4.75rem, 9vw, 8.5rem) minmax(0,1fr) auto;
     gap: clamp(0.75rem, 1.6vw, 1.45rem);
     align-items: center;
     padding: 0.3rem 0.6rem;
   }
   .note-side:only-child {
-    grid-column: 1 / -1;
+    grid-column: 1;
   }
   .note-side + .note-side {
-    border-left: var(--rule);
-    padding-left: var(--gutter);
+    border-top: var(--rule);
+    padding-top: 1rem;
   }
   .note-print {
     display: block;
@@ -111,13 +113,8 @@ const sides = await Promise.all(
   }
   @media (max-width: 850px) {
     .note-pair {
-      grid-template-columns: 1fr;
-    }
-    .note-side + .note-side {
-      border-left: none;
-      border-top: var(--rule);
-      padding-left: 0.6rem;
-      padding-top: 1rem;
+      border-left: 0;
+      padding-left: 0;
     }
   }
   @media (prefers-reduced-motion: no-preference) {

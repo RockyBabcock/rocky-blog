@@ -465,6 +465,7 @@ export const uiStrings: UIStrings = {
   'about.languages':
     '表示言語は中国語、英語、日本語、フランス語です。未翻訳の記事は原文で表示されます。ブックマークと読書の進捗はこのブラウザに保存されます。',
   'home.latestSubtitle': '最新の技術ノートと日々の記録',
+  'home.issueCount': '全 {count} 号',
   'home.seriesSection': 'シリーズ・週刊',
   'home.seriesSubtitle': 'テーマ別に読み進める連載ルート',
   'home.exploreTopics': 'トピック探索',

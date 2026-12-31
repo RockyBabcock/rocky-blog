@@ -467,6 +467,7 @@ export const uiStrings: UIStrings = {
   'about.languages':
     'L’interface existe en chinois, en anglais, en japonais et en français. Les articles sans traduction restent dans leur langue d’origine. Les favoris et la progression de lecture sont enregistrés dans ce navigateur.',
   'home.latestSubtitle': 'Derniers articles et notes techniques',
+  'home.issueCount': '{count} numéros',
   'home.seriesSection': 'Séries & Hebdo',
   'home.seriesSubtitle': 'Parcours de lecture thématiques',
   'home.exploreTopics': 'Explorer les sujets',

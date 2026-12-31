@@ -61,7 +61,7 @@ const archivesHref = localizedPath('/archives', locale);
       <div class="editorial-section-head">
         <div class="editorial-section-title-group">
           <EditorialKicker label="ARCHIVE" number={sectionNumber} variant="numbered" />
-          <h2 id="home-timeline-heading" class="editorial-section-title">
+          <h2 tabindex="-1" id="home-timeline-heading" class="editorial-section-title">
             <Icon name="ri:calendar-schedule-line" class="text-primary size-5 shrink-0" aria-hidden="true" />
             <span>{t(locale, 'home.timelineSection')}</span>
           </h2>

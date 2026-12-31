@@ -12,3 +12,16 @@ export const ridgeline = {
   foothills:
     'm122 73 26-4 34 5 21-4 14 3 24-6 12 3 12-10 13 10 12 1 13 4 42-7 22 4 25-4 21 6M225 80h75m-91-3h32m58 0h50M60 79h46m329 0h31',
 };
+
+// The same daylight phases identify each section in the heading and closing index.
+export const journalSignatures: Record<string, [string, string, string]> = {
+  FEATURED: ['Selected', 'Works', 'M1 11H23M5 11a7 7 0 0 1 14 0M8 14h8'],
+  WRITING: ['Writing', 'Index', 'M2 12h20M6 12a6 6 0 1 1 12 0M2 8H4m16 0h2M4 2l2 2m14-2-2 2M9 15h6'],
+  SERIES: [
+    'Weekly',
+    'Edition',
+    'M17 8a5 5 0 1 1-10 0 5 5 0 1 1 10 0ZM12 0v2m0 12v2M2 8h3m14 0h3M5 1l2 2m10 10 2 2M5 15l2-2M17 3l2-2',
+  ],
+  EXPLORE: ['Subject', 'Index', 'M1 9h22M5 9a7 7 0 0 1 14 0M5 12h14M9 15h6'],
+  ARCHIVE: ['Writing', 'Archive', 'M14 1a7 7 0 1 0 5 10A7 7 0 0 1 14 1ZM18 5h5m-2.5-2.5v5'],
+};

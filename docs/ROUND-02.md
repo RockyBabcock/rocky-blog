@@ -170,6 +170,8 @@ pnpm audit:content
 | --- | --- |
 | `cover` | `pnpm test:cover:browser`，另设环境变量 `COVER_BROWSER=firefox` 复测 Firefox，需要安装相应的 Playwright 浏览器。 |
 | `reader` | `node tests/site/reader.browser.mjs`，读取生产构建 |
+| 章节与首页 | `node tests/site/chapters.browser.mjs`，可加 `CHAPTERS_BROWSER=firefox`。核对项目链接、首尾目录、定位分界线、专注、相同片段的回望和后退。 |
+| 打断与降级 | `node tests/site/interruptions.browser.mjs`，覆盖封面挂起与失败、连续前进后退中途切换减弱动效、滚动恢复与无脚本。 |
 | `reading-tools` | `pnpm test:reading-tools:browser`，另用 `READING_TOOLS_BROWSER=firefox pnpm test:reading-tools:browser` 复查 Firefox。 |
 | 快速后退 | `CONTINUITY_SLOW_BACK=1 pnpm test:continuity:browser`，Chromium 在从阅读架进入文章并立即后退时模拟 4 倍 CPU 降速。 |
 | `search` | `SEARCH_TEST_DIST=1 SEARCH_TEST_ENGINE=chromium pnpm test:search:browser`，记录实际浏览器 |
@@ -188,7 +190,7 @@ pnpm audit:content
 
 ### 2026-12-30　从首页到章节，再回到目录
 
-进行中。起点 `b772ddc`，按维护者要求将四项工作合并到第二轮现有队列。沿用纸色、铜色、摄影、日照刻度、双侧栏和四语，不改文章、周刊内容与阅读记录格式。
+进行中 · 待核验。起点 `b772ddc`，按维护者要求将四项工作合并到第二轮现有队列。沿用纸色、铜色、摄影、日照刻度、双侧栏和四语，不改文章、周刊内容与阅读记录格式。
 
 | 顺序 | 改前与决策 | 改动范围与验收 |
 | --- | --- | --- |
@@ -198,6 +200,30 @@ pnpm audit:content
 | 04　[02.4-A](#r02-4) | 卷首语与两篇文章横跨整页，视线要跨过很长的空隙。到时间线底部后，窄屏读者要打开抽屉才能找回上面的各栏。 | 调整 `EditorsNote.astro` 和首页排版，正反两篇形成对照。用现有栏目与真实数据在页尾编排可键盘直达的目录。复查精选、最新、周刊选期与章节、主题翻图、月份和字数，沿用首尾同一组锚点。 |
 
 **验收**　留存 390 深色和 1440 浅色改前图，再对比同尺寸改后图。按[共同验收](#check)查六档宽度、四语、明暗、键盘、触屏模拟、减弱动效和关闭脚本。执行基础命令与受影响的浏览器专项，按实测更新计划、核验发布后逐项勾选。
+
+**开发复核**　第二章距顶部 116 px 时，桌面与手机目录使用 120 px，专注栏使用 112 px，宽屏下一章使用 128 px。统一到续读已有的 112 px，直达标题仍保留 96 px 顶部间距。文末山脊随章切换，读者选过预览后保留选择，用另一枚刻度标出阅读位置。额外复测从同一个章节链接直达、下滑后又回望该章节、再后退的场景。
+
+**首页复核**　第一版把同一座山和落日连续印在尾目录和页脚，390 与 1440 宽均能看到重复构图。保留原页脚，目录改用栏目题签现有日出至月夜的五枚图标，键盘或悬停对应当前行。菜单沿用原文案与链接，关闭脚本也可跳转。
+
+**打断复核**　分类页第三篇在封面请求挂起或失败时都能返回。连续三次前进后退时，系统改用减弱动效，`motion-off` 生效且保留站内偏好 `lively`。执行时捕获到 React 424。将 `src/lib/markdown/client-content.ts` 的快速切页保护纳入检查，追踪离开前后各组件的首次挂载和卸载，保留未捕获异常断言。另一次《迁移实录》测试在回望后退时偏离原位，需分开量取选章、按下链接、后退三个时点，保留原有小于 4 px 的误差检查。
+
+**降级与降速**　分开记录每个页面的错误。Chromium 在无脚本分类页点击原生链接到文章时报告 `ViewTransition opt-in disabled`，单独打开首页依然能复现前一页的报错。将跨文档动效限定为浏览器支持脚本且用户未选择减弱动效时启用。普通锚点不受影响。另以四倍 CPU 降速在手机阅读架进文章后立即后退，导读等组件在 533–562 ms 时仍未完成首次渲染。将空闲保护扩展至往返两端，历史切页的兜底上限从 350 ms 调至 1 秒，下载仍然并行。空闲就绪立即放行，普通点击不增加等待。保留原断言复测。
+
+**交付与对照**　[计划提交](https://github.com/RockyBabcock/rocky-blog/commit/7493dc423f64641ada5ec890d6898d25a15fc21b)先于实现。保留精选、最新文章、周刊、主题、时间线及双侧栏。以下图片均为 Chromium 模拟视口。页尾一组以时间线末尾为参照，改后向下滚动到新目录。
+
+| 位置 | 390 × 844 深色 | 1440 × 900 浅色 | 验收观察 |
+| --- | --- | --- | --- |
+| 卷首语 | [改前](./assets/showcase/round-02-contents-390-note-before.jpg) · [改后](./assets/showcase/round-02-contents-390-note-after.jpg) | [改前](./assets/showcase/round-02-contents-1440-note-before.jpg) · [改后](./assets/showcase/round-02-contents-1440-note-after.jpg) | 随笔和 Markdown 技术文各有照片、阅读时间与直达入口，窄屏依次接在导语下 |
+| 文末回望 | [改前](./assets/showcase/round-02-contents-390-horizon-before.jpg) · [改后](./assets/showcase/round-02-contents-390-horizon-after.jpg) | [改前](./assets/showcase/round-02-contents-1440-horizon-before.jpg) · [改后](./assets/showcase/round-02-contents-1440-horizon-after.jpg) | 自动跟读和手动选章分开，直接打开第二章后可以回望同一章，再后退到刚才的预览 |
+| 时间线末尾 | [改前](./assets/showcase/round-02-contents-390-end-before.jpg) · [改后](./assets/showcase/round-02-contents-390-end-after.jpg) | [改前](./assets/showcase/round-02-contents-1440-end-before.jpg) · [改后](./assets/showcase/round-02-contents-1440-end-after.jpg) | 五个栏目复用首页锚点和图标。构建时读出 2 篇精选、24 篇普通文章、3 期周刊、45 个标签，归档共 29 篇、33,860 字。标签与文章有重叠，不相加 |
+
+**回望复查**　《迁移实录》用右箭头选章后立即点击，曾在点击前发生 473 px 位移。将横移动画放在题名与摘录上，链接与焦点框原地不动。分别在按下前、点击时、后退后量到 254、254、253.81 px。页面上方图文重新排版令文档坐标改变约 53 px，仍按预览在视口中的位置还原。原有回望套件还检查短随笔段落、三组周刊触屏拖动、相邻文章与无脚本尾注。
+
+**已有验证**　Chromium 和 Firefox 各测 320、390、768、993、1280、1440 px，包括法语、日语、英语回退与中文短屏。项目入口、命令检索、栏目锚点、键盘高亮、116 与 105 px 的分界、章节直达、进入和退出专注、后退焦点都通过。`flight` 11 条往返、`frontispiece`、`prints`、`reader`、`reading-tools`、`horizon` 和四倍 CPU 降速的 `continuity` 通过，跨宽度续读的实测误差约 0.25 px。`reader` 覆盖主题翻面、月份与归档入口，`prints` 覆盖周刊选期、取消与历史返回。实体 iOS Safari 未测。
+
+**候选构建**　`interruptions` 在慢图、坏图、三次连续往返、实时切换减弱动效与无脚本两条原生路径上均通过。保留原位误差 ≤ 3 px、焦点、滚轮、无弹层、无残留标记和零未捕获异常断言。四语共生成 249 页，Pagefind 收录 249 页。`pnpm audit:links` 核对 39,678 个站内引用，缺失 0。`pnpm audit:content` 四种语言各找到 26 篇不重复的精选与分页文章。
+
+`pnpm lint` 仅留 `date.ts` 和 `fullscreen.spec.ts` 两条既有提示，`pnpm knip:strict` 和 `pnpm test:motion` 通过。`pnpm check` 的 444 个文件无错误、无警告，留两条提示。本机 `pnpm test` 受 `tsx` 的 IPC 权限限制，以 `node --import tsx --test` 执行同组 256 项全部通过。发布后复核标准 CI 和线上版本。
 
 <a id="r02-flight"></a>
 

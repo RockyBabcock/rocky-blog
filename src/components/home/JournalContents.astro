@@ -1,0 +1,176 @@
+---
+import { journalSignatures } from '@lib/brand';
+import { t } from '@/i18n';
+
+interface Props {
+  locale: string;
+  entries: { id: string; number?: string; title: string; detail: string }[];
+  words: number;
+}
+const { locale, entries, words } = Astro.props;
+const phases: Record<string, string> = {
+  featured: 'FEATURED',
+  latest: 'WRITING',
+  series: 'SERIES',
+  topics: 'EXPLORE',
+  timeline: 'ARCHIVE',
+};
+// Place each existing section mark on the quadratic daylight arc below.
+const point = (t: number) => `translate(${36 + 468 * t}, ${92 - 244 * t * (1 - t)})`;
+---
+
+<nav class="closing-index" aria-label={t(locale, 'drawer.index')}>
+  <div class="closing-imprint">
+    <div>
+      <em lang="en">Contents<span>.</span></em>
+      <small>{t(locale, 'drawer.index')} · {t(locale, 'post.wordCount', { count: words.toLocaleString(locale) })}</small>
+    </div>
+    <svg viewBox="0 0 540 126" stroke="currentColor" stroke-width="1.45" aria-hidden="true">
+      <path d="M36 92Q270 -30 504 92" opacity=".72" />
+      <path d="M36 100Q270 -22 504 100" opacity=".5" stroke-dasharray="1 6" />
+      <path d="M3 114H537m-496-5v10m458-10v10M270 104v20" opacity=".36" />
+      {Array.from({ length: 39 }, (_, i) => <path d={`M${42 + i * 12} 114v${i % 5 === 4 ? -7 : -3}`} opacity=".48" />)}
+      {entries.map((entry, i) => (
+        <g class="phase" transform={point(entries.length === 1 ? 0.5 : i / (entries.length - 1))}>
+          <circle r="24" />
+          <path transform="scale(1.5) translate(-12 -8)" d={journalSignatures[phases[entry.id]][2]} />
+        </g>
+      ))}
+    </svg>
+    <a href="#journal-cover">{t(locale, 'common.backToTop')} <span aria-hidden="true">↑</span></a>
+  </div>
+  <ol>
+    {entries.map(entry => (
+      <li>
+        <a href={'#home-' + entry.id + '-heading'}>
+          <span class="folio" aria-hidden="true">{entry.number}</span>
+          <strong>{entry.title}</strong>
+          <span class="leader"></span>
+          <small>{entry.detail}</small>
+          <span class="arrow" aria-hidden="true">↗</span>
+        </a>
+      </li>
+    ))}
+  </ol>
+</nav>
+
+<style>
+  .closing-index {
+    grid-column: 1/-1;
+    display: grid;
+    grid-template-columns: minmax(0, 4fr) minmax(0, 7fr);
+    align-items: center;
+    gap: 8%;
+    padding-block: clamp(1.25rem, 3vw, 2.8rem);
+    border-top: 3px double color-mix(in srgb, var(--copper) 55%, transparent);
+    border-bottom: var(--rule);
+  }
+  .closing-imprint {
+    display: grid;
+    align-items: center;
+    justify-items: start;
+    gap: 0.8rem;
+  }
+  .closing-imprint em {
+    display: block;
+    font: italic 500 clamp(3rem, 6vw, 5.75rem) / 1 var(--font-editorial-serif);
+    letter-spacing: -0.055em;
+  }
+  .closing-imprint svg {
+    width: 100%;
+    color: hsl(var(--primary));
+    fill: none;
+  }
+  .phase circle {
+    fill: var(--paper);
+    stroke: color-mix(in srgb, currentColor 42%, transparent);
+  }
+  .phase path {
+    stroke-width: 1.25;
+  }
+  .closing-index:has(li:nth-child(1) a:is(:hover, :focus-visible)) .phase:nth-of-type(1),
+  .closing-index:has(li:nth-child(2) a:is(:hover, :focus-visible)) .phase:nth-of-type(2),
+  .closing-index:has(li:nth-child(3) a:is(:hover, :focus-visible)) .phase:nth-of-type(3),
+  .closing-index:has(li:nth-child(4) a:is(:hover, :focus-visible)) .phase:nth-of-type(4),
+  .closing-index:has(li:nth-child(5) a:is(:hover, :focus-visible)) .phase:nth-of-type(5) {
+    color: var(--paper);
+    & circle {
+      fill: var(--copper);
+      stroke: var(--copper);
+    }
+  }
+  .closing-index small, .closing-imprint a {
+    font: 500 0.82rem / 1.55 var(--font-body);
+    font-variant-numeric: tabular-nums;
+  }
+  .closing-imprint a, .closing-index li a {
+    display: flex;
+    gap: clamp(0.65rem, 1.5vw, 1.4rem);
+    align-items: center;
+    min-height: 44px;
+  }
+  .closing-index li a {
+    min-height: clamp(3.5rem, 5vw, 4.65rem);
+  }
+  .closing-index li + li {
+    border-top: var(--rule);
+  }
+  .closing-index strong {
+    font: 550 clamp(1.05rem, 1.55vw, 1.48rem) / 1.4 var(--font-editorial-display);
+    overflow-wrap: anywhere;
+  }
+  .closing-index .leader {
+    flex: 1;
+    border-bottom: 1px dotted currentColor;
+    opacity: 0.28;
+  }
+  .closing-index .folio, .closing-imprint em span, .closing-index .arrow, .closing-imprint small {
+    color: var(--copper);
+  }
+  .closing-index .folio {
+    font: italic 500 1.65rem / 1 var(--font-editorial-serif);
+    font-variant-numeric: tabular-nums;
+    width: 1.25em;
+    flex: none;
+  }
+  .closing-index li small {
+    text-align: end;
+    flex-shrink: 0;
+  }
+  .closing-index a:is(:hover,:focus-visible) {
+    color: var(--copper);
+  }
+  .closing-index a:focus-visible {
+    outline: 2px solid var(--copper);
+    outline-offset: 3px;
+  }
+  @media (prefers-reduced-motion: no-preference) {
+    :global(html[data-motion="lively"]) .closing-index .arrow {
+      transition: transform 320ms var(--ease-out-quart);
+    }
+    :global(html[data-motion="lively"]) .closing-index a:is(:hover,:focus-visible) .arrow {
+      transform: translate(2px,-3px);
+    }
+  }
+  @media (max-width: 760px) {
+    .closing-index {
+      grid-template-columns: minmax(0,1fr);
+      gap: 0.6rem;
+    }
+    .closing-imprint {
+      grid-template-columns: 1fr auto;
+      gap: 0.25rem;
+    }
+    .closing-imprint svg {
+      grid-column: 1/-1;
+      width: min(100%, 26rem);
+      justify-self: center;
+    }
+    .closing-imprint a {
+      grid-area: 1 / 2;
+    }
+    .closing-index li a {
+      gap: 0.55rem;
+    }
+  }
+</style>

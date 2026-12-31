@@ -10,11 +10,11 @@ const DEFAULT_CONTENT_SELECTOR =
   'pre, .note-block:not(.no-icon), .encrypted-post[data-cipher], .encrypted-block[data-cipher], details.collapse-block';
 
 // Astro considers an island hydrated when React has scheduled its first render.
-// An immediate history traversal can otherwise unmount the article tools before
-// React commits. Share one short idle window, overlapping it with the fetch.
+// Immediate Back and Forward can unmount a new root on either side of the trip,
+// including the idle controls on a collection page. Share a bounded idle window
+// between those roots. The network request can proceed throughout.
 let finishBatch: (() => void) | undefined;
-function protectArticleMount() {
-  if (!document.querySelector('[data-reading-post]')) return;
+function protectInitialMount() {
   finishBatch?.();
   const controller = new AbortController();
   let finish: () => void;
@@ -40,9 +40,10 @@ function protectArticleMount() {
       if (event.navigationType !== 'traverse') return;
       const load = event.loader;
       event.loader = async () => {
-        // Bound the navigation, not hydration: under load a whole frame can
-        // take longer than a timer set back when the chunks first arrived.
-        const timeout = window.setTimeout(finish, 350);
+        // Start the deadline at traversal. On a busy mobile CPU the very
+        // first render can still be in progress after several hundred ms.
+        // Normally the idle callback wins before the fetch completes.
+        const timeout = window.setTimeout(finish, 1000);
         try {
           await Promise.all([load(), ready]);
         } finally {
@@ -89,7 +90,7 @@ const contentDirective: ClientDirective = (load, options, island) => {
       if (signal.aborted || pending || !island.isConnected) return;
       await start();
       cleanup();
-      protectArticleMount();
+      protectInitialMount();
     } catch (error) {
       cleanup();
       console.error('Content enhancement failed to load:', error);

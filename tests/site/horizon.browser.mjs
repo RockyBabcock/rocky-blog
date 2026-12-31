@@ -83,6 +83,8 @@ try {
   expect(await page.evaluate(() => sessionStorage.getItem('test:shared-photo'))).toBe(photoKey);
   await expect(print).toBeVisible();
   await center(print);
+  await expect(slide).toHaveValue(await slide.getAttribute('max'));
+  await slide.press('Home');
   await print.locator('button').last().click();
   await expect(slide).toHaveValue('2');
   await page.close();
@@ -118,6 +120,8 @@ try {
     const touch = await open(`${lang}/post/weekly-example-3/`, width);
     const input = touch.locator('.return-landscape input');
     await center(input);
+    await expect(input).toHaveValue(await input.getAttribute('max'));
+    await input.press('Home');
     await expect(touch.locator('.return-context')).not.toBeEmpty();
     const rect = await input.boundingBox();
     const cdp = await touch.context().newCDPSession(touch);

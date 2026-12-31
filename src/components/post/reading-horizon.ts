@@ -1,5 +1,6 @@
 import { journalMotion } from '@lib/journal-motion';
 import { readingStops, stopPreview, stopTitle } from '@lib/reading-landmarks';
+import { currentReadingStop } from '@lib/reading-position';
 
 const number = (value: number) => String(value).padStart(2, '0');
 
@@ -28,14 +29,19 @@ export function bindHorizon(root: HTMLElement, article: HTMLElement) {
   print.style.setProperty('--intervals', String(last));
   print.classList.toggle('return-passages', passages);
   let index = -1;
+  let previewing = false;
+  let here = -1;
+  const markReadingStop = () => print.toggleAttribute('data-preview', here >= 0 && here !== index);
 
   const select = (value: number, source: 'initial' | 'button' | 'range') => {
     const target = Math.max(0, Math.min(last, value));
+    if (source !== 'initial') previewing = true;
     if (index === target) return;
     const direction = Math.sign(target - index);
     index = target;
     const node = stops[index];
     const fraction = index / last;
+    markReadingStop();
     const caption = stopTitle(node);
     const preview = stopPreview(node);
     const folio = `${number(index + 1)} / ${number(stops.length)}`;
@@ -58,18 +64,18 @@ export function bindHorizon(root: HTMLElement, article: HTMLElement) {
     next.setAttribute('aria-disabled', String(index === last));
     if (source === 'button') status.textContent = `${folio} · ${passages ? preview : caption}`;
     if (source === 'initial') return;
+    // Keep the link and its focus ring stationary when stepping through previews.
     motion((full) =>
       source === 'range'
         ? []
-        : [
-            jump.animate(
+        : [title, excerpt].map((text) =>
+            text.animate(
               { opacity: [0.38, 1], transform: [full ? `translateX(${direction * 10}px)` : 'none', 'none'] },
               { duration: full ? 320 : 150, easing: 'ease-out' },
             ),
-          ],
+          ),
     );
   };
-  select(0, 'initial');
   print.hidden = false;
   // A native range can emit input on touch-down, before the browser knows
   // whether the reader is scrolling. Defer that value until a tap or horizontal drag.
@@ -118,15 +124,31 @@ export function bindHorizon(root: HTMLElement, article: HTMLElement) {
   range.addEventListener('pointercancel', finish, { signal });
   previous.addEventListener('click', () => select(index - 1, 'button'), { signal });
   next.addEventListener('click', () => select(index + 1, 'button'), { signal });
+  // Reuse the directory's chapter changes rather than measuring the entire post on each scroll.
+  // The reader's own preview survives a jump and Back, even as the reading line moves.
+  const follow = (current: number) => {
+    print.style.setProperty('--reading-stop', String(Math.max(0, current) / last));
+    here = current;
+    if (!previewing && !touch) select(current, 'initial');
+    markReadingStop();
+  };
+  follow(currentReadingStop(stops));
+  article.addEventListener(
+    'reading:chapter',
+    (event) => follow(stops.findIndex((stop) => stop.id === (event as CustomEvent<string>).detail)),
+    { signal },
+  );
   let returnPoint: { from: string; to: string; top: number } | undefined;
   jump.addEventListener(
     'click',
     (event) => {
       if (event.button || event.ctrlKey || event.metaKey || event.shiftKey || event.altKey) return;
       // Let ClientRouter register the fragment so Back stays in this document.
-      if (location.href !== jump.href) {
-        returnPoint = { from: location.href, to: jump.href, top: print.getBoundingClientRect().top };
+      if (location.href === jump.href) {
+        // A repeated fragment would otherwise leave this article on Back.
+        history.replaceState(history.state, '', location.pathname + location.search);
       }
+      returnPoint = { from: location.href, to: jump.href, top: print.getBoundingClientRect().top };
       stops[index].tabIndex = -1;
     },
     { signal },

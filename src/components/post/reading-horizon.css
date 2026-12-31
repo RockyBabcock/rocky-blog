@@ -81,6 +81,18 @@ reading-horizon:has(.return-print:not([hidden])) .article-end-colophon {
     repeating-linear-gradient(90deg, currentColor 0 1px, transparent 1px calc(100% / var(--intervals)));
   border-inline-end: 1px solid currentColor;
 }
+/* A fine notch keeps the reading stop visible while the copper disc previews another page. */
+.return-print[data-preview] .return-rule::after {
+  content: "";
+  position: absolute;
+  left: calc(100% * var(--reading-stop));
+  top: 12px;
+  width: 7px;
+  height: 7px;
+  border: solid currentColor;
+  border-width: 1.5px 0 0 1.5px;
+  transform: translateX(-50%) rotate(45deg);
+}
 .return-landscape input {
   appearance: none;
   position: absolute;
