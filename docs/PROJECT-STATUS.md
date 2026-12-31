@@ -1,6 +1,6 @@
 # Rocky Blog — 项目需求、状态与 Agent 交接
 
-> **最后核对日期：** 2026-12-30（Pacific）<br>
+> **最后核对日期：** 2026-12-31（Pacific）<br>
  > **原始代码 / 图库基线（2026-12-08）：** `main`，`7dafc677402bd1bacee50b95ae2f5ee040c6cfaf`<br>
  > **设计参考与 Agent 规范基线：** `main`，本轮同步更新<br>
  > **第二轮优化**　[执行总表](./ROUND-02.md) · [任务顺序](./ROUND-02.md#queue) · [交接步骤](./ROUND-02.md#run)<br>
@@ -122,6 +122,14 @@ Rocky Blog 是一个由外部 MuseAI 提供文章内容、以阅读和发现为�
 实现细节必须以当前源代码为准，入口索引见 [架构总览](./overview/00-overview.md)。
 
 ## 4. 已确认的验证状态
+
+### 02.3-B、02.3-C、02.4-A 与 WorldSignal · 2026-12-31
+
+[实现 `7c0371d`](https://github.com/RockyBabcock/rocky-blog/commit/7c0371d835de0754594edccd3f622069824b9fc6) 的 [CI 52917804787](https://github.com/RockyBabcock/rocky-blog/actions/runs/52917804787) 通过，含标准 `pnpm test`、生产构建与链接检查。[Vercel 生产部署](https://vercel.com/rockybabcocks-projects/rocky-blog/93KXgZsuPb3RL6ji6Cex8CKkm1Gy) 状态为 `READY`，提交与 `imrocky.cv` 生产别名核对一致。
+
+- [WorldSignal](https://worldsignal.report/) 已接入四语导航、手机菜单与命令面板。Homepage 仍未配置。卷首语保留两篇选文，时间线后可直接回到五栏或封面。
+- 目录、专注栏、页边和回望对齐阅读位置。复查快速往返、系统动效偏好变化、慢图、坏图、关闭脚本及降速后退。Chromium 和 Firefox 各覆盖六档宽度，四语共检查 16 个正式页面。
+- 单元测试 256 项通过，构建和索引各 249 页，39,678 个站内引用无缺失。实体 iOS Safari 尚未验证。[截图、复现条件、命令与结果](./ROUND-02.md#r02-contents)。
 
 ### 02.3-A · 选文与文章往返 · 2026-12-30
 
