@@ -1,6 +1,6 @@
 # Rocky Blog — 项目需求、状态与 Agent 交接
 
-> **最后核对日期：** 2026-12-29（Pacific）<br>
+> **最后核对日期：** 2026-12-30（Pacific）<br>
  > **原始代码 / 图库基线（2026-12-08）：** `main`，`7dafc677402bd1bacee50b95ae2f5ee040c6cfaf`<br>
  > **设计参考与 Agent 规范基线：** `main`，本轮同步更新<br>
  > **第二轮优化**　[执行总表](./ROUND-02.md) · [任务顺序](./ROUND-02.md#queue) · [交接步骤](./ROUND-02.md#run)<br>
@@ -122,6 +122,13 @@ Rocky Blog 是一个由外部 MuseAI 提供文章内容、以阅读和发现为�
 实现细节必须以当前源代码为准，入口索引见 [架构总览](./overview/00-overview.md)。
 
 ## 4. 已确认的验证状态
+
+### 02.3-A · 选文与文章往返 · 2026-12-30
+
+[实现 `1ae0991`](https://github.com/RockyBabcock/rocky-blog/commit/1ae0991c2a6bb0d2447e95734dadecdaec9c5b44) 的 [CI 52878774249](https://github.com/RockyBabcock/rocky-blog/actions/runs/52878774249) 通过，含标准 `pnpm test`。[Vercel 生产部署](https://vercel.com/rockybabcocks-projects/rocky-blog/Dy43VfYBtvz6yYbMJbXz2vrFDThH) 与提交一致，状态为 `READY`。[六组同帧对照、复测与交接](./ROUND-02.md#r02-flight)
+
+- 同篇文章从精选或卷首语进入，返回时找回实际点击的链接与照片，保留精选篇序。正文随照片下缘展开，标题按最终行宽出现。返回签至少 44 px 高，精选带出篇序。封面未就绪时直接返回。
+- 256 项单元测试通过。构建与 Pagefind 各 249 页，39,678 个站内引用无缺失。Chromium 本地 11 组往返通过，Firefox 四组首页往返滚动误差均为 0 px。另核对四语正式站共 20 页，在 Chromium 重放正式站资源验证五组往返。分类慢图与图片失败在本地单独验证。未测实体手机和 Safari。
 
 ### 02.2-C · 专注目录与阅读工具 · 2026-12-29
 

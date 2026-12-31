@@ -1,9 +1,9 @@
 # Rocky Blog · 第二轮优化执行总表
 
 > 2026-12-30（洛杉矶）更新 · [imrocky.cv](https://imrocky.cv/) · 目标分支 `main`<br>
-> **已完成**　[02.1 首页封面与选文](#r02-1)（含[视觉精修](#cover-refinement)和[换图修复](#cover-review)） · [02.2-A 文章扉页](#r02-2) · [02.2-B 长文与短文排版](#r02-type) · [02.2-C 阅读工具](#r02-tools)<br>
+> **已完成**　[02.1 首页封面与选文](#r02-1)（含[视觉精修](#cover-refinement)和[换图修复](#cover-review)） · [02.2-A 文章扉页](#r02-2) · [02.2-B 长文与短文排版](#r02-type) · [02.2-C 阅读工具](#r02-tools) · [02.3-A 选文与文章转场](#r02-flight)<br>
 > **已完成插入项**　[内容补编 01](#archive-notes) · [内容补编 02](#archive-notes-02) · 共十二篇中文稿<br>
-> **进行中**　[02.3-A 选文与文章转场](#r02-flight) · 照片、标题与返回签<br>
+> **进行中**　无 · 02.3-A 已核验<br>
 > **下一项**　[02.3-B 校准章节定位](#r02-3) · **阻塞**　无
 
 [任务顺序](#queue) · [每次怎么做](#run) · [共同验收](#check) · [执行记录](#history)
@@ -89,9 +89,9 @@
 
 ## 02.3　滚动、章节与跨页返回
 
-- [ ] **02.3-A　连接选文与文章。** 沿用现有照片配对，调整标题、照片、题签的出现顺序。首页第二篇精选、分类非首篇、双标签结果、归档月份各往返一次。转场开始和结束都需命中原图，无重复标题或闪白。
+- [x] **02.3-A　连接选文与文章。** 沿用现有照片配对，调整标题、照片、题签的出现顺序。首页第二篇精选、分类非首篇、双标签结果、归档月份各往返一次。转场开始和结束都需命中原图，无重复标题或闪白。
 - [ ] **02.3-B　校准章节定位。** 对齐桌面目录、手机标题栏、专注模式和文末山脊的当前位置。直达中段、切换模式、回望再后退，目标标题应露在固定栏下方，键盘焦点可见。
-- [ ] **02.3-C　验证打断和降级。** 连续快速前进后退三次，切换减弱动效，模拟慢图和图片失败。无重复弹层、浏览器未捕获错误或锁滚残留。无脚本时仍有正常文章链接。
+- [ ] **02.3-C　验证打断和降级。** 连续快速前进后退三次，切换减弱动效，模拟慢图和图片失败。沿用 [02.3-A 的分类第三篇](#r02-flight)，在封面未就绪时分别用浏览器后退和返回签，检查原链接、焦点与位置。无重复弹层、浏览器未捕获错误或锁滚残留。无脚本时仍有正常文章链接。
 
 入口　`reading-origin.ts`、`morph-transitions.ts`、`journal-motion.ts`、`useTocController.ts`、`reading-horizon.ts`。<br>
 专项　`flight`、`horizon`、`frontispiece`、`motion`。补充中间帧与最终帧对照。
@@ -188,7 +188,7 @@ pnpm audit:content
 
 ### 2026-12-30　02.3-A · 从选文到封面，再回到原图
 
-进行中 · 待核验。起点 `de3db74`。在 Chromium 的 `ViewTransition.ready` 暂停原生动画，按毫秒定位截图，另让完整动画自然播放。已采集首页第二篇、分类第三篇、Astro × Markdown 双标签和归档月历的往返画面。
+已完成。起点 `de3db74`。在 Chromium 的 `ViewTransition.ready` 暂停原生动画，按毫秒定位截图，另让完整动画自然播放。已采集首页第二篇、分类第三篇、Astro × Markdown 双标签和归档月历的往返画面。
 
 - **改前观察**　1440 × 900 从首页第二篇《一篇 Markdown 在构建时经过了什么》进入，265 ms 时照片还悬在正文工具上，下面已露出导读。返回同一时刻山峰有两道轮廓，右边只剩焦点框。390 × 844 从双标签点同一篇，265 ms 时小图放大，边缘横切工具栏。精选题签缺少落点编号，手机返回签高 36 px。
 - **决定**　保留现有本地照片、选图状态、纸色、铜色、双侧栏与四语。让照片只在取景相近时交接，优先用清晰图像。将进入与返回分开安排，照片先到，标题、出处和正文分次出现。避免标题变形或出现两次，手机返回签与桌面都至少 44 px 高，精选带出实际篇序。仅完整动效使用分段转场，普通链接、直达、锚点和减弱动效沿用现有路径。
@@ -218,7 +218,13 @@ pnpm audit:content
 
 **浏览器核验**　生产构建在 Chromium 运行 `flight`、`horizon`、`frontispiece` 与 `CONTINUITY_SLOW_BACK=1 pnpm test:continuity:browser` 均通过。`flight` 检查 11 组往返，覆盖 320、390、768、993、1280 × 720、1440，四语、明暗、键盘、触控模拟、三档动效与关闭脚本。对照源图及回程快照，检查所属入口、宽度、落点和滚动误差（位置不超过 3 px），额外复查分类与卷首语前进再后退。并行跑检查时，`flight` 和 `frontispiece` 都遇到过换页尚未完成、5 秒内找不到目标控件的情况。`flight` 现先单独核对目标 URL，再保留原可见性断言。`frontispiece` 独立重跑原脚本，五档宽度及无脚本场景通过。
 
-开发服务用 `pnpm test:motion:browser --grep "cover geometry stays stable|cover responds to a real window|banner animation respects|system reduce applies on first load|site motion setting survives|subtle motion preserves|runtime system changes" --workers=1`。15 项通过，桌面项目按条件跳过 1 项移动端视口测试。未跑全量动效套件，未测试真实手机、Firefox 和 Safari。
+开发服务用 `pnpm test:motion:browser --grep "cover geometry stays stable|cover responds to a real window|banner animation respects|system reduce applies on first load|site motion setting survives|subtle motion preserves|runtime system changes" --workers=1`。15 项通过，桌面项目按条件跳过 1 项移动端视口测试。另用 Firefox 在 390 和 1440 两档分别从精选第二篇与卷首语第二张照片进入同一篇文章。四次回程均恢复原图、精选篇序与键盘焦点，滚动误差为 0 px。未跑全量动效套件，未测试真实手机和 Safari。
+
+**快速返回**　在 Chromium 重放正式站资源，打开分类第三篇后立即后退，首次检查未找到回程照片。复查时，入场动画结束后封面仍在加载，`naturalWidth` 为 0，解码后为 1440。此时再后退、前进、点返回签，照片均能配对。保留未就绪时跳过照片动画的处理，避免让读者等图。用本地生产构建分别挂起该封面请求并按浏览器后退、让请求失败并点返回签。两次都回到原链接，焦点正确，滚动位置均从 287 px 回到 287 px，无残留转场标记或未捕获异常。连续打断留给 02.3-C。
+
+**发布核验**　[实现 `1ae0991`](https://github.com/RockyBabcock/rocky-blog/commit/1ae0991c2a6bb0d2447e95734dadecdaec9c5b44) 的 [CI 52878774249](https://github.com/RockyBabcock/rocky-blog/actions/runs/52878774249) 通过，含标准 `pnpm test`。[Vercel 生产部署](https://vercel.com/rockybabcocks-projects/rocky-blog/Dy43VfYBtvz6yYbMJbXz2vrFDThH) 与提交一致，状态为 `READY`。核对正式站中、英、日、法四语首页、分类、标签、归档和 Markdown 构建笔记共 20 页。确认共用脚本与两份样式表包含新转场。Chromium 重放正式站的页面、脚本、字体和图片。封面就绪后，首页精选第二篇、卷首语第二张、分类第三篇、Astro × Markdown 双标签和归档月历五组往返通过，检查原图、返回签、焦点与位置，无未捕获异常。
+
+**交接**　[02.3-B 校准章节定位](#r02-3) 从长文中段直达开始，对照桌面目录、手机标题栏、专注模式和文末山脊。记录标题与固定栏间距，并复查回望后退的焦点与位置。
 
 <a id="r02-tools"></a>
 
