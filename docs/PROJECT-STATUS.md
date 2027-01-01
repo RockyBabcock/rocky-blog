@@ -123,6 +123,14 @@ Rocky Blog 是一个由外部 MuseAI 提供文章内容、以阅读和发现为�
 
 ## 4. 已确认的验证状态
 
+### 02.4-A 写作时间线与三篇中文补稿 · 2026-12-31
+
+[实现 `a0ef25e`](https://github.com/RockyBabcock/rocky-blog/commit/a0ef25e156b8f40026d4211ba1b371c0dc556647) 的 [CI 53073937473](https://github.com/RockyBabcock/rocky-blog/actions/runs/53073937473) 通过，含标准 `pnpm test`、构建和链接审计。[生产部署](https://vercel.com/rockybabcocks-projects/rocky-blog/7Vg1fBrJEdBPiu26D6ycwU1vfEsC) 为 READY，提交一致，已绑定 `imrocky.cv` 和 `www.imrocky.cv`。
+
+- 首页时间线将年度摄影、按月归档字数和选文放在一起。点击文章后返回保留当时的年月与文章，支持键盘、触控、低动效和无脚本阅读。
+- 三篇中文稿于 12 月 31 日发布，两篇回顾稿按事件日进入 2024 与 2025 年。归档共 32 篇。构建与 Pagefind 各 265 页，43,635 处内部引用无缺失。复查四语正式页面共 20 个。
+- Chromium 和 Firefox 各测六档尺寸，未覆盖实体 iOS Safari。[对照图、交互验收与文章链接](./ROUND-02.md#r02-ridge)。
+
 ### 02.3-B、02.3-C、02.4-A 与 WorldSignal · 2026-12-31
 
 [实现 `7c0371d`](https://github.com/RockyBabcock/rocky-blog/commit/7c0371d835de0754594edccd3f622069824b9fc6) 的 [CI 52917804787](https://github.com/RockyBabcock/rocky-blog/actions/runs/52917804787) 通过，含标准 `pnpm test`、生产构建与链接检查。[Vercel 生产部署](https://vercel.com/rockybabcocks-projects/rocky-blog/93KXgZsuPb3RL6ji6Cex8CKkm1Gy) 状态为 `READY`，提交与 `imrocky.cv` 生产别名核对一致。
