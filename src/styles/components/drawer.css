@@ -34,10 +34,15 @@
   inset-block: 0;
   left: 0;
   z-index: 50;
-  width: min(86vw, 22.5rem);
+  width: min(94vw, 27.5rem);
+  --inset: clamp(1rem, 5.5vw, 1.65rem);
+  --pine: hsl(var(--primary));
+  --faint: 1px solid hsl(var(--foreground) / 0.14);
+  --book: var(--font-editorial-serif);
+  --mono: var(--font-editorial-mono);
   height: 100dvh;
   flex-direction: column;
-  padding-left: env(safe-area-inset-left);
+  padding-inline: env(safe-area-inset-left) env(safe-area-inset-right);
   color: hsl(var(--foreground));
   background: var(--paper);
   box-shadow:
@@ -106,7 +111,9 @@ html:is([data-motion="reduced"], .motion-off) .drawer-sheet[data-state="open"] {
   justify-content: space-between;
   gap: 0.5rem;
   /* Mirrors #mobile-menu-container (fixed, top-0, left-3, h-14) so the close X lands on the hamburger's X. */
-  height: calc(3.5rem + env(safe-area-inset-top));
+  position: relative;
+  z-index: 3;
+  min-height: calc(3.5rem + env(safe-area-inset-top));
   padding: env(safe-area-inset-top) 0.75rem 0;
 }
 
@@ -116,8 +123,9 @@ html:is([data-motion="reduced"], .motion-off) .drawer-sheet[data-state="open"] {
   cursor: pointer;
   align-items: center;
   justify-content: center;
-  width: 2.5rem;
-  height: 2.5rem;
+  width: 44px;
+  height: 44px;
+  flex-shrink: 0;
   border-radius: 9999px;
   background: rgb(255 255 255 / 0.2);
   opacity: 0;
@@ -136,10 +144,9 @@ html:is([data-motion="reduced"], .motion-off) .drawer-sheet[data-state="open"] {
   display: flex;
   align-items: center;
   gap: 0.375rem;
-  height: 2.5rem;
+  min-height: 44px;
   padding-inline: 0.875rem 0.625rem;
-  border-radius: 9999px;
-  background: hsl(var(--foreground) / 0.05);
+  border-bottom: var(--faint);
   color: hsl(var(--muted-foreground));
   font-size: 0.875rem;
   list-style: none;
@@ -168,7 +175,7 @@ html:is([data-motion="reduced"], .motion-off) .drawer-sheet[data-state="open"] {
   min-width: 8rem;
   flex-direction: column;
   padding: 0.25rem;
-  border-radius: 1rem;
+  border: var(--rule);
   background: hsl(var(--popover));
   box-shadow:
     0 0 0 1px hsl(var(--border)),
@@ -181,14 +188,14 @@ html:is([data-motion="reduced"], .motion-off) .drawer-sheet[data-state="open"] {
   align-items: center;
   min-height: 2.75rem;
   padding-inline: 0.875rem;
-  border-radius: 0.75rem;
+  border-radius: 0;
   color: hsl(var(--muted-foreground));
   font-size: 0.875rem;
 }
 
 .drawer-locale-menu > a[aria-current] {
-  background-image: var(--gradient-shoka-button);
-  color: #fff;
+  background: hsl(var(--primary) / 0.09);
+  color: var(--pine);
   font-weight: 500;
 }
 
@@ -256,12 +263,6 @@ html:has(#reading-drawer[data-state="open"]) #mobile-menu-container {
   background-color: rgb(255 255 255 / 0.08);
 }
 
-/* The wide journal keeps its page width while either margin opens. */
-.journal-menu,
-.reading-sheet {
-  width: min(92vw, 25.5rem);
-  padding-inline: max(0.6rem, env(safe-area-inset-left)) max(0.6rem, env(safe-area-inset-right));
-}
 .reading-sheet {
   --drawer-from: 1.25rem;
   --drawer-away: calc(100% + 3rem);
@@ -269,107 +270,6 @@ html:has(#reading-drawer[data-state="open"]) #mobile-menu-container {
   left: auto;
   right: 0;
   box-shadow: -1rem 0 3rem -1.5rem rgb(8 20 16 / 0.32);
-}
-.reading-sheet .drawer-head {
-  margin-inline: 1rem;
-  border-bottom: var(--rule);
-  padding-inline: 0;
-  min-height: 4.75rem;
-}
-.reading-scroll {
-  min-height: 0;
-  overflow-y: auto;
-  overscroll-behavior: contain;
-  padding-bottom: max(1.25rem, env(safe-area-inset-bottom));
-}
-.reading-scroll .rail-panel {
-  border: none;
-  box-shadow: none;
-  border-radius: 0;
-  background: transparent;
-}
-.reading-scroll .rail-panel::before {
-  display: none;
-}
-.reading-scroll .rail-section {
-  padding-block: 1.2rem;
-}
-.reading-scroll .rail-card-title {
-  font-size: 0.95rem;
-}
-.reading-scroll :is([data-rail-reading-shelf], [data-rail-reading-history]) li {
-  border: none;
-  border-radius: 0;
-  background: transparent;
-  padding: 0.5rem 0;
-}
-.reading-scroll :where(li) a {
-  font-size: 0.87rem;
-  line-height: 1.55;
-}
-.reading-scroll li button {
-  cursor: pointer;
-}
-.reading-scroll .empty-state-plate {
-  background: none;
-  border: 0;
-  align-items: start;
-  text-align: left;
-}
-.confirm-history,
-.history-more {
-  color: var(--copper);
-  font-size: 0.85rem;
-  padding: 0.45rem 0.75rem;
-  cursor: pointer;
-  border: 1px solid hsl(var(--border));
-}
-.journal-menu .home-stats .home-stat {
-  border-radius: 2px;
-}
-.journal-index {
-  margin-top: 1.3rem;
-  padding-block: 1rem;
-  border-top: var(--rule);
-}
-.journal-index h2 {
-  padding: 0 0.6rem 0.4rem;
-  font: 600 1.18rem var(--font-editorial-display);
-}
-.journal-index a {
-  display: flex;
-  gap: 1.2rem;
-  align-items: center;
-  padding: 0.65rem;
-  font-size: 0.95rem;
-}
-.journal-index a span {
-  font: 0.78rem var(--font-editorial-mono);
-  color: var(--copper);
-}
-.journal-index a::after {
-  content: "";
-  width: 1.4rem;
-  margin-left: auto;
-  border-top: 1px solid currentColor;
-  transform-origin: right;
-  scale: 0 1;
-}
-.journal-index a[aria-current],
-.journal-index a:is(:focus-visible, :hover) {
-  background: hsl(var(--accent-copper) / 0.09);
-  color: var(--copper);
-}
-.journal-index a:is([aria-current], :focus-visible, :hover)::after {
-  scale: 1 1;
-}
-.reading-scroll .rail-card-title > a:last-child,
-.reading-scroll .rail-card-title button {
-  font-size: 0.8rem;
-  min-height: 2rem;
-  display: inline-flex;
-  align-items: center;
-  cursor: pointer;
 }
 .journal-pages .editorial-section-title {
   scroll-margin-top: 6rem;
@@ -394,9 +294,6 @@ html:has(#reading-drawer[data-state="open"]) #mobile-menu-container {
 @media (prefers-reduced-motion: no-preference) {
   html[data-motion="lively"] .bookmark-total {
     animation: saved-mark 340ms var(--ease-out-expo);
-  }
-  html[data-motion="lively"] .journal-index a::after {
-    transition: scale 260ms var(--ease-out-quart);
   }
   html[data-motion="subtle"] .drawer-sheet {
     --drawer-dur: 240ms;

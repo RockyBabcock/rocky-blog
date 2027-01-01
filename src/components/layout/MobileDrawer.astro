@@ -1,4 +1,5 @@
 ---
+import BrandMark from '@components/common/BrandMark';
 import HomeRightRail from '@components/home/HomeRightRail.astro';
 import { HomeSiderType } from '@constants/enum';
 import { Icon } from 'astro-icon/components';
@@ -38,6 +39,7 @@ const languagePath = /^\/404(?:\.html)?\/?$/.test(Astro.url.pathname) ? '/' : As
         <line x1="18.36" y1="5.64" x2="5.64" y2="18.36" />
       </svg>
     </button>
+    <span class="drawer-imprint" aria-hidden="true"><BrandMark /><span>Journal</span></span>
     {
       localeEntries.length > 1 && (
         <details class="drawer-locale group relative">
@@ -67,7 +69,7 @@ const languagePath = /^\/404(?:\.html)?\/?$/.test(Astro.url.pathname) ? '/' : As
 <div id="reading-drawer" role="dialog" aria-modal="true" aria-labelledby="reading-title" tabindex="-1"
   class="drawer-sheet reading-sheet flex" data-state="closed" inert>
   <div class="drawer-head">
-    <h2 id="reading-title" class="editorial-display text-2xl">{t(locale, 'drawer.reading')}</h2>
+    <h2 id="reading-title"><em lang="en" aria-hidden="true">Reading<span>.</span></em>{t(locale, 'drawer.reading')}</h2>
     <button id="close-reading" type="button" class="drawer-close" aria-label={t(locale,'common.close')}>
       <Icon name="ri:close-line" class="size-6" aria-hidden="true" />
     </button>
@@ -85,7 +87,7 @@ const languagePath = /^\/404(?:\.html)?\/?$/.test(Astro.url.pathname) ? '/' : As
 
   /** Rows that follow the sheet in on open, in reading order. */
   const ENTRANCE_ROWS =
-    '.journal-index a, .rail-section, [data-home-profile] > *, [data-home-nav] > *, .sider-slot:not(.hidden) .toc-container > :not([data-toc-rail]), .sider-slot:not(.hidden) [data-series-list] > *, [data-sider-segmented]';
+    '.journal-index a, .reading-lead, .rail-section, [data-home-profile] > *, [data-home-nav] > *, .sider-slot:not(.hidden) .toc-container > :not([data-toc-rail]), .sider-slot:not(.hidden) [data-series-list] > *, [data-sider-segmented]';
 
   let lastInputWasKeyboard = false;
   document.addEventListener('keydown', () => (lastInputWasKeyboard = true), true);
@@ -158,6 +160,9 @@ const languagePath = /^\/404(?:\.html)?\/?$/.test(Astro.url.pathname) ? '/' : As
       this.drawer.dataset.state = 'open';
       this.trigger?.setAttribute('aria-expanded','true');
       this.markSection();
+      // Opening an index again should always expose its first action.
+      const scroller = this.drawer.querySelector<HTMLElement>('.reading-scroll, sider-content[data-type="home"]');
+      if (scroller) scroller.scrollTop = 0;
       this.overlay.classList.add('is-open');
       this.isolateBackground();
       // Keyboard users land on the close button; a tap or click focuses the sheet itself, so no focus
@@ -182,7 +187,11 @@ const languagePath = /^\/404(?:\.html)?\/?$/.test(Astro.url.pathname) ? '/' : As
       const fallback = this.direction === -1 ? '[data-reading-button]' : '#mobile-menu-container button';
       if (hadFocus) {
         const trigger = this.trigger?.getClientRects().length ? this.trigger : document.querySelector<HTMLElement>(fallback);
-        (this.returnFocus?.getClientRects().length ? this.returnFocus : trigger)?.focus({ preventScroll: true });
+        // The hamburger disappears at desktop width on article pages.
+        const visibleTrigger = trigger?.getClientRects().length ? trigger : document.querySelector<HTMLElement>('.site-logo');
+        const returnTo = this.returnFocus?.getClientRects().length ? this.returnFocus : visibleTrigger;
+        returnTo?.closest('.home-margins > *')?.setAttribute('data-dismissed', '');
+        returnTo?.focus({ preventScroll: true });
       }
       this.drawer.inert = true;
       this.trigger?.setAttribute('aria-expanded','false');
@@ -229,10 +238,18 @@ const languagePath = /^\/404(?:\.html)?\/?$/.test(Astro.url.pathname) ? '/' : As
 
     private onKeyDown = (event: KeyboardEvent) => {
       if (this.drawer.dataset.state !== 'open') return;
-      if (event.key === 'Escape') closeDrawer();
+      if (event.key === 'Escape') {
+        const languages = this.drawer.querySelector<HTMLDetailsElement>('.drawer-locale[open]');
+        if (languages) {
+          event.preventDefault();
+          languages.open = false;
+          languages.querySelector('summary')?.focus({preventScroll: true});
+        } else closeDrawer();
+        return;
+      }
       if (event.key !== 'Tab') return;
       const focusable = Array.from(this.drawer.querySelectorAll<HTMLElement>('a[href],button,summary,input,[tabindex]'))
-        .filter(el => el.tabIndex >= 0 && !el.matches(':disabled') && el.getClientRects().length > 0);
+        .filter(el => el.tabIndex >= 0 && !el.closest('[inert]') && !el.matches(':disabled') && el.getClientRects().length > 0);
       const first = focusable[0];
       const last = focusable.at(-1);
       if (document.activeElement === this.drawer || document.activeElement === (event.shiftKey ? first : last)) {
@@ -339,6 +356,8 @@ const languagePath = /^\/404(?:\.html)?\/?$/.test(Astro.url.pathname) ? '/' : As
     const index = document.querySelector<HTMLElement>('.journal-index');
     if (!index?.hidden) return;
     const headings = document.querySelectorAll<HTMLElement>('.journal-pages .editorial-section-title[id]');
+    const details = new Map(Array.from(document.querySelectorAll<HTMLAnchorElement>('.closing-index li a'),
+      (entry) => [entry.hash, entry.querySelector('small')?.textContent]));
     for (const [position, heading] of headings.entries()) {
       const link = document.createElement('a');
       const number = document.createElement('span');
@@ -346,11 +365,21 @@ const languagePath = /^\/404(?:\.html)?\/?$/.test(Astro.url.pathname) ? '/' : As
       number.ariaHidden = 'true';
       heading.tabIndex = -1;
       link.href = '#' + heading.id;
-      link.append(number, heading.textContent.trim());
+      const title = document.createElement('strong');
+      title.textContent = heading.textContent.trim();
+      const mark = heading.parentElement?.querySelector('.journal-signature svg')?.cloneNode(true);
+      if (mark instanceof SVGElement) {
+        mark.setAttribute('aria-hidden', 'true');
+        link.append(mark);
+      }
+      link.append(number, title);
       index.append(link);
       const marginLink = link.cloneNode(true) as HTMLAnchorElement;
       marginLink.dataset.label = heading.textContent.trim();
-      marginLink.setAttribute('aria-label', marginLink.textContent);
+      marginLink.setAttribute('aria-label', `${number.textContent} · ${title.textContent}`);
+      const detail = document.createElement('small');
+      detail.textContent = details.get(link.hash) ?? '';
+      link.append(detail);
       document.querySelector('[data-margin-links]')?.append(marginLink);
     }
     index.hidden = headings.length === 0;

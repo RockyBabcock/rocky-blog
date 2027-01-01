@@ -77,7 +77,7 @@ const MenuIcon = ({ className, id, locale }: MenuIconProps) => {
         style={{ viewTransitionName: 'home-menu-icon' }}
       >
         <button
-          className="flex-center text-shoka size-10 cursor-pointer rounded-full bg-white/20 select-none"
+          className="flex-center text-shoka size-11 cursor-pointer rounded-full bg-white/20 select-none"
           onClick={toggleDrawer}
           aria-label={label}
           aria-expanded={isOpen}

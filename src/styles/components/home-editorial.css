@@ -295,60 +295,6 @@
   border-color: hsl(var(--rule-hairline) / 0.9);
 }
 
-/* Unified multi-section editorial companion sheet (calmer recessed tone vs center T1 paper) */
-.rail-panel {
-  position: relative;
-  display: flex;
-  flex-direction: column;
-  border: 1px solid hsl(var(--rule-hairline) / 0.88);
-  border-radius: 0.625rem;
-  background: hsl(var(--surface-ledger) / 0.54);
-  overflow: hidden;
-}
-
-.dark .rail-panel {
-  background: hsl(var(--surface-ledger) / 0.82);
-  border-color: hsl(var(--rule-hairline) / 0.9);
-}
-
-.rail-panel::before {
-  content: "";
-  position: absolute;
-  top: 0;
-  inset-inline: 1rem;
-  height: 1px;
-  background: linear-gradient(
-    90deg,
-    transparent,
-    hsl(var(--primary) / 0.42) 30%,
-    hsl(var(--accent-copper) / 0.38) 70%,
-    transparent
-  );
-  pointer-events: none;
-}
-
-.rail-section {
-  display: flex;
-  flex-direction: column;
-  gap: 0.625rem;
-  padding: 0.875rem 0.9375rem;
-}
-
-.rail-section + .rail-section {
-  border-top: 1px solid hsl(var(--rule-hairline) / 0.72);
-}
-
-.rail-card-title {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 0.5rem;
-  color: hsl(var(--foreground));
-  font-size: 0.8125rem;
-  font-weight: 600;
-  letter-spacing: 0.025em;
-}
-
 /* ── Weighted Editorial Tags Band (Archival Typographic Specimen Tray) ─── */
 .editorial-tag-band {
   display: flex;

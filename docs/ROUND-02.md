@@ -170,6 +170,7 @@ pnpm audit:content
 | --- | --- |
 | `cover` | `pnpm test:cover:browser`，另设环境变量 `COVER_BROWSER=firefox` 复测 Firefox，需要安装相应的 Playwright 浏览器。 |
 | `reader` | `node tests/site/reader.browser.mjs`，读取生产构建 |
+| 双侧栏 | `node tests/site/margins.browser.mjs`，另设 `MARGINS_BROWSER=firefox`。从键盘打开，验证目录、语言、折叠链接、断点、焦点、历史、收藏及无脚本阅读架。 |
 | 时间线 | `node tests/site/writing-ridge.browser.mjs`，另设 `RIDGE_BROWSER=firefox`。跨年按月复算字数、篇数、峰点，核对近期与全年、键盘和触控、返回、照片失败、减弱动效与无脚本。 |
 | 章节与首页 | `node tests/site/chapters.browser.mjs`，可加 `CHAPTERS_BROWSER=firefox`。核对项目链接、首尾目录、定位分界线、专注、相同片段的回望和后退。 |
 | 打断与降级 | `node tests/site/interruptions.browser.mjs`，覆盖封面挂起与失败、连续前进后退中途切换减弱动效、滚动恢复与无脚本。 |
@@ -191,7 +192,7 @@ pnpm audit:content
 
 ### 2027-01-01　02.4-B　作者目录与阅读抽屉
 
-进行中。起点 `da5dc1f`。核对远端、[基线 CI](https://github.com/RockyBabcock/rocky-blog/actions/runs/53074625635)、生产首页与文章页。四项均属于 02.4-B，沿用第二轮的 21 项队列，不另起轮次。保留宽版正文、五栏、侧栏入口、文章页目录与系列、语言、搜索、命令、项目、折角、本地记录和完整书架。
+进行中 · 待核验。起点 `da5dc1f`，[先行计划 `7f2b8dc`](https://github.com/RockyBabcock/rocky-blog/commit/7f2b8dc2a3111c2414a6d44a6f95e0f93dff9b84)。核对远端、[基线 CI](https://github.com/RockyBabcock/rocky-blog/actions/runs/53074625635)、生产首页与文章页。四项均属于 02.4-B，沿用第二轮的 21 项队列，不另起轮次。保留宽版正文、五栏、侧栏入口、文章页目录与系列、语言、搜索、命令、项目、折角、本地记录和完整书架。
 
 | 顺序 | 实际观察与设计 | 实现入口与验收 |
 | --- | --- | --- |
@@ -201,6 +202,23 @@ pnpm audit:content
 | 04　回归与交接 | 保留同一数据下 1440 浅色、390 深色的左栏、右栏空状态与续读对照图。检查窄屏长标题和小高度屏幕。 | `tests/site` 增加双栏专项。执行[共同验收](#check)，另测 reader、frontispiece、prints、continuity、四语、关闭脚本和减弱动效。核对实现提交、CI、部署和正式站，写回组件说明与状态。 |
 
 **改前复现**　首页滚至精选，依次开关左侧目录和右侧阅读架。新浏览器先观察空态，再用隔离测试环境写入四条模拟阅读和两条收藏，第一篇为《山谷里，留给没写文章的月份》，进度 42%。按 768、992、993、1280 宽跨越断点复测，文章页对照 `/post/empty-months/`。
+
+**01　作者与目录**　用原有山峰照片做横幅，保留作者页和 GitHub 的独立链接。首页目录从五个实际标题和尾目录读取图记、数字与篇数。选中行保留铜色，同时有菱形和 `aria-current`。文章页沿用原来的目录与系列页签。首版截图发现署名被绝对定位的图片盖住，已把照片放在独立图层底部。
+
+**02　接着读**　太阳从左至右沿弧线移动，20 个小间隔各代表 5%。读者可直接看文字进度。初访从精选开始，有未完且能定位的文章时优先续读，否则按最近记录重读或从头读。原有书架、折角、周刊进度、常用分类、年份和清空确认仍在。全局 SVG 填色曾遮住天际线，现限定插画本身不填色，路径独立上色。
+
+**03　收起与展开**　菜单、关闭、收藏移除与历史删除都留出 44 px。展开子菜单后才允许 Tab 进入，Esc 先退出语言菜单。退回页边时预览保持收起，宽度跨过 992 / 993 时归还焦点到可见入口。320 法语环境中缺失的箭头字形换为细线绘制。读者历史与收藏仍只写入原有本地存储。
+
+**04　同尺寸前后对照**　均来自 Chromium 的生产构建，右栏续读使用独立浏览器里的模拟记录。
+
+| 视口与主题 | 左栏 · 作者与目录 | 右栏 · 初访 | 右栏 · 续读 |
+| --- | --- | --- | --- |
+| 1440 × 900 浅色 | [改前](./assets/showcase/round-02-drawer-1440-left-before.jpg) · [改后](./assets/showcase/round-02-drawer-1440-left-after.jpg) | [改前](./assets/showcase/round-02-drawer-1440-empty-before.jpg) · [改后](./assets/showcase/round-02-drawer-1440-empty-after.jpg) | [改前](./assets/showcase/round-02-drawer-1440-right-before.jpg) · [改后](./assets/showcase/round-02-drawer-1440-right-after.jpg) |
+| 390 × 844 深色 | [改前](./assets/showcase/round-02-drawer-390-left-before.jpg) · [改后](./assets/showcase/round-02-drawer-390-left-after.jpg) | [改前](./assets/showcase/round-02-drawer-390-empty-before.jpg) · [改后](./assets/showcase/round-02-drawer-390-empty-after.jpg) | [改前](./assets/showcase/round-02-drawer-390-right-before.jpg) · [改后](./assets/showcase/round-02-drawer-390-right-after.jpg) |
+
+**本地核验**　Chromium 与 Firefox 的双栏专项覆盖 320、390、768、993、1280 × 720、1440 和四语，另测 992 → 993、关闭脚本、减弱动效、文章目录和初访入口。模拟历史按 100%、42%、68%、100% 排序，首选 42%，删除后切至 68%，两篇未完记录都删除后回到最近的完整文章。Chromium 390 另测滑动途中系统取消，面板回位，随后点击有效。`reader`、`prints`、`continuity`、`folds`、`opening` 通过。`frontispiece` 并行运行时有一次 React #424，五组视口单独复跑全部通过，保留快速返回时的复查项。未验证实体 iOS Safari。
+
+`pnpm lint` 有两条原有提示，`knip:strict` 通过，`check` 零错误、两条原有弃用提示。标准 `pnpm test` 在这里的 `tsx` 管道创建阶段遇到 `listen EPERM`，同一批文件通过 `node --import tsx --test` 执行，256 项通过。构建 265 页，`audit:links` 核对 44,165 条引用，缺失 0。`audit:content` 四语各 29 篇，另有 3 期周刊。首页、归档、About 与 `/post/empty-months/` 的四语静态输出均有新入口。
 
 <a id="r02-ridge"></a>
 

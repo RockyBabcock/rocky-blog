@@ -12,7 +12,7 @@ import { getLocaleFromUrl, localizedPath, resolveNavName, stripLocaleFromPath, t
 import Social from './Social.astro';
 
 interface Props {
-  /** The drawer lays the profile out in a row; the desktop sider stacks it. */
+  /** A landscape masthead in the drawer, a stacked profile on article pages. */
   isDrawer?: boolean;
 }
 
@@ -29,6 +29,8 @@ const externalRouters = filteredRouters.filter((item) => item.external);
 const unavailableLabel = t(locale, 'nav.projectLinkUnavailable');
 const strippedPath = stripLocaleFromPath(Astro.url.pathname);
 const avatar = siteConfig.avatar ?? '/img/avatar.webp';
+const author = siteConfig.name ?? '';
+const breakAt = author.lastIndexOf(' ');
 const description = t(locale, 'home.subtitle');
 
 const resolveUrl = (item: Router) =>
@@ -58,11 +60,13 @@ const stats = [
         data-greet-evening={t(locale, 'homeInfo.greetingEvening')}
         data-greet-night={t(locale, 'homeInfo.greetingNight')}
       >
-        <ResponsiveImage src={avatar} maxWidth={256} sizes="128px" alt={`${siteConfig.name ?? ''} avatar`} width="128" height="128" loading="lazy" decoding="async" />
+        <ResponsiveImage src={avatar} maxWidth={isDrawer ? 512 : 256} sizes={isDrawer ? "min(100vw, 512px)" : "128px"} alt="" width="128" height="128" loading="lazy" decoding="async" />
         <span class="home-greeting" aria-hidden="true"></span>
       </div>
       <div class="home-identity-text">
-        <a class="home-name hover:underline underline-offset-4" href={localizedPath('/about', locale)}>{siteConfig.name}</a>
+        <a class="home-name hover:underline underline-offset-4" href={localizedPath('/about', locale)}>{isDrawer && breakAt > 0
+            ? <>{author.slice(0, breakAt)} <em>{author.slice(breakAt + 1)}</em></>
+            : author}</a>
         {!isDrawer && <p class="home-handle">{new URL(siteConfig.site).hostname}</p>}
         {description && <p class="home-description">{description}</p>}
         <Social />
@@ -82,7 +86,7 @@ const stats = [
 
   {isDrawer && strippedPath === '/' && (
     <nav class="journal-index" aria-label={t(locale,'drawer.index')} hidden>
-      <h2>{t(locale,'drawer.index')}</h2>
+      <h2><em lang="en" aria-hidden="true">Contents<span>.</span></em>{t(locale,'drawer.index')}</h2>
     </nav>
   )}
   <nav class="home-nav" data-home-nav aria-label={t(locale, 'drawer.navMenu')}>
@@ -104,7 +108,7 @@ const stats = [
                 <span class="home-nav-label">{displayName}</span>
                 <Icon name="ri:arrow-down-s-line" class="home-nav-chevron" />
               </button>
-              <div class="home-nav-collapse">
+              <div class="home-nav-collapse" inert={!hasCurrent}>
                 <div class="home-nav-children">
                   {item.children.map((child) => {
                     const isCurrent = child.path === strippedPath;
@@ -213,7 +217,9 @@ const stats = [
 
     const trigger = target?.closest?.('[data-collapse-trigger]');
     if (!trigger) return;
-    trigger.setAttribute('aria-expanded', String(trigger.getAttribute('aria-expanded') !== 'true'));
+    const expanded = trigger.getAttribute('aria-expanded') !== 'true';
+    trigger.setAttribute('aria-expanded', String(expanded));
+    trigger.nextElementSibling?.toggleAttribute('inert', !expanded);
   });
 
   /** The greeting follows the visitor's clock, so it is picked at hover time rather than at build time. */

@@ -1,7 +1,7 @@
 /*
   Sider: the desktop column (HomeSider.astro) and the profile + navigation shared with the mobile drawer
-  (HomeInfo.astro). One markup, two layouts: data-variant="sider" stacks the profile, "drawer" sets it
-  in a row so the navigation starts within thumb reach.
+  (HomeInfo.astro). One markup, two layouts: data-variant="sider" stacks the profile, "drawer" turns it
+  into the author masthead.
 
   On desktop the sider has no surface of its own: it stands on the page background, so it matches the
   article paper at the top and the footer area below, and only a fading silk thread divides the two.
@@ -235,17 +235,6 @@ html:is([data-motion="reduced"], .motion-off) .home-info .home-avatar .home-gree
   }
 }
 
-/* Without a segmented control above it (non-post pages), the profile keeps its distance from the drawer head. */
-.drawer-sider sider-content[data-type="home"] .home-info {
-  padding-top: 0.75rem;
-}
-
-/* Drawer: the halo reaches 4.5px past the avatar; inset it so its outer edge lines up with the content. */
-.home-info[data-variant="drawer"] .home-avatar {
-  margin-inline-start: 4.5px;
-}
-
-/* Desktop: Editor's Colophon Plate with datum bar, architectural portrait frame & hairline ledger. */
 .home-info[data-variant="sider"] .home-profile {
   position: relative;
   margin-top: 0.75rem;

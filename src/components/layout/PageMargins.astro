@@ -16,17 +16,17 @@ const locale = getLocaleFromUrl(Astro.url.pathname);
   {home && (
     <nav class="margin-index" aria-label={t(locale, 'drawer.index')}>
       <button type="button" data-index-trigger disabled aria-controls="mobile-drawer" aria-expanded="false" aria-haspopup="dialog"
-        aria-label={t(locale, 'drawer.openIndex') + ' · Contents.'} title={t(locale, 'drawer.openIndex')}>
+        aria-label={t(locale, 'drawer.openIndex') + ' · Contents.'}>
         <Icon name="ri:menu-2-line" aria-hidden="true" />
         <em lang="en">Contents.</em>
       </button>
       <div data-margin-links></div>
-      <a class="margin-archive" href={localizedPath('/archives',locale)}>{t(locale,'home.viewFullArchives')} ↗</a>
+      <a class="margin-archive" href={localizedPath('/archives',locale)}>{t(locale,'home.viewFullArchives')} <span class="journal-arrow" aria-hidden="true"></span></a>
     </nav>
   )}
   <aside class="margin-reading" aria-label={t(locale,'drawer.reading')}>
     <a data-reading-button href={localizedPath('/shelf',locale)} aria-haspopup="dialog" aria-controls="reading-drawer"
-      aria-expanded="false" title={t(locale, 'shelf.title')} aria-label={t(locale, 'shelf.title') + ' · Reading.'}>
+      aria-expanded="false" title={home ? undefined : t(locale, 'shelf.title')} aria-label={t(locale, 'shelf.title') + ' · Reading.'}>
       <Icon name="ri:bookmark-3-line" aria-hidden="true" />
       <em lang="en">Reading.</em>
       <span class="bookmark-total" hidden></span>
@@ -39,7 +39,7 @@ const locale = getLocaleFromUrl(Astro.url.pathname);
     )}
     {home && (
       <div class="margin-book">
-        <a href={localizedPath('/shelf',locale)}>{t(locale,'shelf.title')} ↗</a>
+        <a href={localizedPath('/shelf',locale)}>{t(locale,'shelf.title')} <span class="journal-arrow" aria-hidden="true"></span></a>
         <svg viewBox="0 0 170 76" fill="none" aria-hidden="true">
           <circle cx="114" cy="29" r="13" fill="var(--copper)" opacity=".82"/>
           <g stroke="currentColor" stroke-width=".8" stroke-linejoin="round">
@@ -88,7 +88,15 @@ const locale = getLocaleFromUrl(Astro.url.pathname);
 
       for (const rail of this.querySelectorAll<HTMLElement>('.home-margins > *')) {
         const reset = () => {rail.removeAttribute('data-dismissed');};
-        rail.addEventListener('pointerleave',reset,{signal:controller.signal});
+        // Moving away after Escape must not reopen a preview via :focus-visible.
+        rail.addEventListener('pointerleave', () => {
+          if (rail.matches(':focus-within') && rail.hasAttribute('data-dismissed')) {
+            rail.addEventListener('pointerenter', reset, {once:true,signal:controller.signal});
+          } else reset();
+        }, {signal:controller.signal});
+        rail.addEventListener('focusin', event => {
+          if ((event.target as Element).closest('[data-margin-links]')) reset();
+        }, {signal:controller.signal});
         rail.addEventListener('focusout',event => {
           if (!rail.contains(event.relatedTarget as Node)) reset();
         },{signal:controller.signal});

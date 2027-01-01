@@ -35,6 +35,10 @@
 
 `writing-ridge.css` 把一张本地摄影和目录平排，窄屏改成横幅。照片和文章链接、标题、阅读时长及署名复用 `readingPlate`，年标取该行的归档年。保留 `figure` 栏宽覆盖和数值不折行规则。`ArticleTitleText` 保持短词与包名完整。原生链接、起始封面和近期列表随 HTML 输出，脚本就绪才展示筛选器。无照片时只留深底和可读文字。年月选择和返回规则见[状态管理](./06-state-management.md#目录返回位置)。
 
+[首页双侧栏](../ROUND-02.md#r02-margins)共用 `MobileDrawer.astro`。左侧 `HomeInfo.astro` 使用作者头像的横幅裁切。`buildIndex()` 按正文标题的实际顺序克隆日照图记，用锚点匹配尾目录的统计文字，页边和抽屉无需维护第二份栏目表。`PageMargins.astro` 保留原生阅读架链接。
+
+右侧 `HomeRightRail.astro` 负责分类、年份和系列数据。`RightRailWidgets.tsx` 组合本地书架和历史，`ReadingLandscape.tsx` 复用 `brand.ts` 的山脊路径，用同一条二次曲线定位刻度和进度日轮。图形仅作辅助，百分比、文章和操作都保留文字。两个抽屉的版式在 `drawer-spreads.css`，开合与遮罩在 `drawer.css`。
+
 首页末尾的 `JournalContents.astro` 与抽屉和页边目录使用相同的栏目锚点。`index.astro` 按实际栏目顺序传入编号和统计量。精选取显示篇数，最新取分页文章总数，周刊统计已启用系列的文章，主题按标签去重，时间线和总字数覆盖归档。各栏可能收录同一篇文章，不能把行数相加当作总篇数。`journalSignatures` 供栏目题签和尾目录共用，静态链接支持无脚本返回，焦点和悬停通过 CSS 对应到日照弧线。
 
 `EditorsNote.astro` 用两张相纸连接随笔与技术文章，复用 `readingPlate` 的缩略图、预计时长、语言与路由。`LeadChapters.astro` 经 `PostList` 的具名插槽进入头条。它对至少五章的公开文章选取首章、中间章与末章，直接链接到构建时的标题锚点。两处均无需新增客户端脚本。
