@@ -1,117 +1,525 @@
+/* An annual plate beside a calibrated twelve-month engraving. */
 [data-home-timeline] [hidden] {
   display: none;
 }
-.writing-ridge {
-  color: hsl(var(--primary));
-  border-bottom: var(--rule);
+.writing-almanac {
+  --pine: hsl(var(--primary));
+  --soft-rule: 1px solid hsl(var(--foreground) / 0.135);
+  --mono: var(--font-editorial-mono);
+  --book: var(--font-editorial-serif);
+  min-width: 0;
 }
 .ridge-controls,
-.ridge-controls [role="group"] {
+.ridge-controls [role="group"],
+.ridge-readout,
+.ridge-readout .index-stepper,
+.ridge-key,
+.editorial-timeline-year-rail,
+.ridge-plate figcaption {
   display: flex;
   align-items: center;
-  gap: clamp(0.55rem, 2vw, 1.75rem);
-  flex-wrap: wrap;
 }
 .ridge-controls {
+  flex-wrap: wrap;
   justify-content: space-between;
-  gap: 0.25rem 1rem;
-  margin-bottom: 1rem;
+  margin-block: 0.65rem 1.25rem;
+  gap: 0.35rem 1.5rem;
+}
+.ridge-controls [role="group"] {
+  gap: clamp(0.65rem, 2.3vw, 2.2rem);
+  flex-wrap: wrap;
 }
 .ridge-controls button {
-  border-bottom: 2px solid transparent;
-  font: 500 1.45rem / 1 var(--font-editorial-serif);
+  cursor: pointer;
   min-width: 44px;
   min-height: 44px;
-  cursor: pointer;
+  color: var(--pine);
 }
-.ridge-controls button:where(:first-child) {
-  font: 500 0.84rem var(--font-editorial-display);
+.ridge-controls [data-year] {
+  position: relative;
+  font: 500 1.7rem / 1 var(--book);
+  font-variant-numeric: lining-nums;
+  padding: 0 0.125rem;
 }
-.ridge-controls button:where(:hover, [aria-pressed="true"]) {
+.ridge-controls [data-year=""] {
+  font: 600 0.91rem / 1.25 var(--font-editorial-display);
+}
+.ridge-controls [data-year]::after {
+  content: "";
+  position: absolute;
+  bottom: 0;
+  inset-inline: 0;
+  height: 2px;
+  background: currentColor;
+  transform: scaleX(0);
+  transition: transform 0.24s ease;
+}
+.ridge-controls [data-year]:is([aria-pressed="true"], :hover, :focus-visible) {
   color: var(--copper);
-  border-color: currentColor;
 }
-.ridge-controls output {
+.ridge-controls [data-year]:is([aria-pressed="true"], :hover, :focus-visible)::after {
+  transform: scaleX(1);
+}
+.ridge-readout {
+  gap: 1rem;
+}
+.ridge-readout output {
+  font: 500 0.86rem / 1.6 var(--mono);
   color: var(--copper);
-  font: 0.8rem / 1.6 var(--font-editorial-mono);
+  font-variant-numeric: tabular-nums;
+  text-wrap: balance;
+}
+.ridge-readout .index-stepper {
+  gap: 0.15rem;
+}
+.ridge-readout button {
+  display: grid;
+  place-items: center;
+  border-block: var(--rule);
+}
+.ridge-readout button:disabled {
+  opacity: 0.4;
+  cursor: default;
+}
+.ridge-readout button:enabled:hover {
+  background: color-mix(in srgb, var(--copper) 8%, transparent);
+  color: var(--copper);
+}
+.ridge-spread {
+  display: grid;
+  grid-template-columns: minmax(0, 4fr) minmax(0, 8fr);
+  gap: var(--gutter);
+  align-items: stretch;
+}
+.ridge-plate {
+  inline-size: 100%;
+  min-width: 0;
+  display: grid;
+  grid-template-rows: minmax(0, 1fr) auto;
+  min-height: 22rem;
+  max-height: min(70svh, 39rem);
+  position: sticky;
+  top: 5.5rem;
+  align-self: start;
+  height: 100%;
+}
+.ridge-print {
+  position: relative;
+  display: block;
+  isolation: isolate;
+  color: #fffaf1;
+  background: #233634;
+  box-shadow: 0 5px 14px #27201214;
+  --inset: clamp(1.1rem, 2vw, 2rem);
+}
+.ridge-frame,
+.ridge-frame img,
+.ridge-print::before,
+.ridge-print::after {
+  position: absolute;
+  inset: 0;
+}
+.ridge-frame {
+  overflow: hidden;
+  z-index: -2;
+}
+.ridge-frame img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+.ridge-print::before,
+.ridge-print::after {
+  content: "";
+  pointer-events: none;
+  z-index: -1;
+}
+.ridge-print::before {
+  background:
+    linear-gradient(165deg, #0b1719ad, #07121418 46%, transparent 54%),
+    linear-gradient(to top, #081618f7, #061113a1 28%, transparent 62%);
+}
+.ridge-print::after {
+  inset: 9px;
+  border: 1px solid #fffae84d;
+  background:
+    linear-gradient(#fff8e6c9, #fff8e6c9) left top / 17px 1px no-repeat,
+    linear-gradient(#fff8e6c9, #fff8e6c9) left top / 1px 17px no-repeat,
+    linear-gradient(#fff8e6c9, #fff8e6c9) right bottom / 17px 1px no-repeat,
+    linear-gradient(#fff8e6c9, #fff8e6c9) right bottom / 1px 17px no-repeat;
+}
+.ridge-year {
+  position: absolute;
+  top: var(--inset);
+  left: var(--inset);
+  font: italic 500 clamp(4.5rem, 8vw, 7.8rem) / 0.92 var(--book);
+  font-variant-numeric: lining-nums;
+  letter-spacing: -0.075em;
+  text-shadow: 0 2px 18px #01030544;
+}
+.ridge-year::after {
+  content: ".";
+  color: #f6b781;
+}
+.ridge-legend {
+  position: absolute;
+  inset-inline: var(--inset);
+  bottom: var(--inset);
+  display: grid;
+  gap: 0.55rem;
+}
+.ridge-date {
+  display: flex;
+  align-items: center;
+  gap: 0.65rem;
+  font: 500 0.78rem / 1.45 var(--mono);
+}
+.ridge-date::before {
+  content: "";
+  width: 1.65rem;
+  border-top: 1px solid #f8c498;
+}
+.ridge-legend strong {
+  font: 600 clamp(1.1rem, 1.6vw, 1.65rem) / 1.42 var(--book);
+  text-wrap: balance;
+  overflow-wrap: anywhere;
+}
+.ridge-legend strong::after {
+  content: "\00a0↗";
+  font: 400 0.8em var(--font-body);
+  color: #ffd7a8;
+}
+.ridge-plate figcaption {
+  gap: 1.1rem;
+  min-height: 44px;
+}
+.ridge-credit {
+  display: flex;
+  align-items: center;
+  min-height: 44px;
+  gap: 0.45rem;
+  color: hsl(var(--muted-foreground));
+  font: 500 0.72rem / 1.4 var(--mono);
+}
+.ridge-register {
+  flex: 1;
+  color: var(--pine);
+  opacity: 0.52;
+  height: 10px;
+  background:
+    repeating-linear-gradient(to right, currentColor 0 1px, transparent 1px 28px),
+    repeating-linear-gradient(to right, currentColor 0 1px, transparent 1px 7px) left center / 100% 4px no-repeat;
+}
+.ridge-key,
+.editorial-timeline-year-rail {
+  justify-content: space-between;
+  gap: 0.4rem;
+  font: 500 0.8rem / 1.45 var(--mono);
+}
+.ridge-key {
+  flex-wrap: wrap;
+  align-items: baseline;
+  color: var(--pine);
+  margin-bottom: 1.65rem;
+}
+.ridge-key :first-child {
+  font: 600 0.94rem / 1.45 var(--font-editorial-display);
+}
+.ridge-key :last-child {
+  color: hsl(var(--muted-foreground));
 }
 .ridge-plot {
+  --terrain: clamp(6.6rem, 9vw, 8.5rem);
   position: relative;
   display: grid;
   grid-template-columns: repeat(12, minmax(0, 1fr));
-  --terrain: clamp(5.75rem, 10vw, 9.5rem);
+  color: var(--pine);
+}
+.ridge-plot::before {
+  content: "";
+  pointer-events: none;
+  position: absolute;
+  inset: calc(var(--terrain) * 0.1) 0 auto;
+  height: calc(var(--terrain) * 0.8);
+  background: repeating-linear-gradient(to right, currentColor 0 2px, transparent 2px 6px) left center / 100% 1px no-repeat;
+  border-block: 1px solid currentColor;
+  opacity: 0.18;
 }
 .ridge-plot svg {
   position: absolute;
-  pointer-events: none;
   width: 100%;
   height: var(--terrain);
+  pointer-events: none;
+  overflow: visible;
 }
-.ridge-plot button {
-  min-width: 0;
+.ridge-month {
   position: relative;
-  font: 0.78rem / 1 var(--font-editorial-mono);
-  background: linear-gradient(
-    90deg,
-    transparent calc(50% - 0.5px),
-    hsl(var(--foreground) / 0.12) 50%,
-    transparent calc(50% + 0.5px)
-  );
-  background-size: 100% var(--terrain);
-  background-repeat: no-repeat;
+  min-width: 0;
   padding: var(--terrain) 0 0.65rem;
+  font: 500 0.78rem / 1.4 var(--mono);
   cursor: pointer;
 }
-.ridge-plot button::before {
+.ridge-point {
+  pointer-events: none;
+  position: absolute;
+  inset: 0 0 auto;
+  height: var(--terrain);
+  background: linear-gradient(to right, currentColor, currentColor) center center / 1px 80% no-repeat;
+  color: hsl(var(--foreground) / 0.11);
+}
+.ridge-point::before,
+.ridge-point::after {
   content: "";
-  display: block;
   position: absolute;
   left: 50%;
-  top: 0;
-  height: var(--terrain);
-  width: 100%;
-  translate: -50% 0;
-  background: radial-gradient(circle at 50% var(--summit), var(--copper) 3px, var(--paper) 3.5px 5px, transparent 5.5px);
+  top: var(--summit);
+  translate: -50% -50%;
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: var(--copper);
+  box-shadow: 0 0 0 2px var(--paper);
 }
-.ridge-plot button:disabled {
+.ridge-point::after {
+  display: none;
+}
+.ridge-point b {
+  white-space: nowrap;
+  position: absolute;
+  top: var(--summit);
+  left: 50%;
+  translate: -50% calc(-100% - 13px);
+  color: var(--copper);
+  font: 500 0.76rem / 1.25 var(--mono);
+  background: var(--paper);
+  padding-inline: 0.23rem;
+  opacity: 0;
+}
+.ridge-month:disabled {
   color: hsl(var(--muted-foreground));
   cursor: default;
 }
-.ridge-plot button:disabled::before {
-  background: none;
+.ridge-month:disabled .ridge-point::before {
+  display: none;
 }
-.ridge-plot button:enabled:is(:hover, :focus-visible, [aria-pressed="true"]) {
-  background-color: color-mix(in srgb, var(--copper) 8%, transparent);
+.ridge-month:is([data-reading], [aria-pressed="true"]) {
+  color: var(--copper);
+  font-weight: 700;
+}
+.ridge-month[aria-pressed="true"] .ridge-point {
+  color: var(--copper);
+  background-color: color-mix(in srgb, currentColor 7%, transparent);
+}
+.ridge-plot:not(:has([data-reading], [aria-pressed="true"])) [data-summit],
+.ridge-plot:not(:has([data-reading])) [aria-pressed="true"],
+.ridge-plot [data-reading] {
+  z-index: 1;
+  & .ridge-point::after {
+    display: block;
+    width: 19px;
+    height: 19px;
+    border: 1px solid var(--copper);
+    background: transparent;
+    box-shadow: 0 0 0 5px color-mix(in srgb, var(--copper) 12%, transparent);
+  }
+  & .ridge-point b {
+    opacity: 1;
+  }
+}
+.editorial-timeline-year-rail {
+  border-top: 3px double color-mix(in srgb, var(--pine) 42%, transparent);
+  border-bottom: var(--rule);
+  color: hsl(var(--muted-foreground));
+}
+.editorial-timeline-year-rail a {
+  display: flex;
+  gap: 0.5rem;
+  align-items: center;
+  min-height: 44px;
+  color: var(--pine);
+  font: 600 1.35rem / 1 var(--book);
+}
+.ridge-open {
+  font: 0.86rem var(--font-body);
+}
+.editorial-timeline-entry {
+  display: grid;
+  grid-template-columns: 5.75rem minmax(0, 1fr) auto 1.1rem;
+  gap: clamp(0.5rem, 1.4vw, 1.3rem);
+  align-items: baseline;
+  min-height: 3.35rem;
+  padding-block: 0.9rem;
+  border-bottom: var(--soft-rule);
+  position: relative;
+}
+.editorial-timeline-entry strong {
+  font: 550 clamp(1.01rem, 1.28vw, 1.2rem) / 1.52 var(--book);
+  overflow-wrap: anywhere;
+  text-wrap: balance;
+}
+.editorial-timeline-entry time,
+.editorial-timeline-entry small {
+  font: 500 0.78rem / 1.48 var(--mono);
+  color: hsl(var(--muted-foreground));
+  font-variant-numeric: tabular-nums;
+}
+.editorial-timeline-entry time {
+  padding-inline-start: 1rem;
+  white-space: nowrap;
+}
+.editorial-timeline-entry::before {
+  content: "";
+  position: absolute;
+  top: 1.65rem;
+  left: 1px;
+  width: 5px;
+  height: 5px;
+  border: 1px solid var(--pine);
+  transform: rotate(45deg);
+}
+.editorial-timeline-entry > span {
+  color: var(--pine);
+  transition: transform 0.24s ease;
+}
+.editorial-timeline-entry[data-match] time,
+.editorial-timeline-entry:is([data-viewing], :focus-visible, :hover),
+.ridge-credit:hover,
+.editorial-timeline-year-rail a:hover {
   color: var(--copper);
 }
-.ridge-plot button:enabled:is(:hover, :focus-visible, [aria-pressed="true"])::before {
-  background: radial-gradient(circle at 50% var(--summit), var(--copper) 5px, var(--paper) 5.5px 7px, transparent 7.5px);
+.editorial-timeline-entry:is([data-match], [data-viewing])::before {
+  background: var(--copper);
+  border-color: var(--copper);
 }
-@media (max-width: 520px) {
-  .ridge-controls output {
-    flex-basis: 100%;
+.editorial-timeline-entry:is(:hover, :focus-visible) > span {
+  transform: translate(2px, -2px);
+}
+.year-tail {
+  display: flex;
+  align-items: center;
+  min-height: 44px;
+  padding: 0.75rem 0;
+  font-size: 0.88rem;
+  color: var(--copper);
+}
+@media (width <= 850px) {
+  .ridge-spread {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 0.5rem;
   }
-  .ridge-plot button {
-    font-size: 0.67rem;
+  .ridge-plate {
+    position: relative;
+    top: 0;
+    min-height: 0;
+    max-height: none;
+    height: auto;
+  }
+  .ridge-print {
+    min-height: clamp(9rem, 30vw, 13rem);
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr);
+    gap: 1rem;
+    align-items: end;
+    padding: var(--inset);
+  }
+  .ridge-year {
+    position: static;
+    font-size: clamp(3rem, 10vw, 5rem);
+    align-self: start;
+  }
+  .ridge-legend {
+    position: static;
+    gap: 0.25rem;
+  }
+  .ridge-date {
+    font-size: 0.72rem;
+    flex-wrap: wrap;
+    gap: 0.2rem;
+  }
+  .ridge-date::before {
+    display: none;
+  }
+  .ridge-legend strong {
+    font-size: 1rem;
+  }
+  .ridge-print::before {
+    background: linear-gradient(130deg, #051612ad, transparent 50%), linear-gradient(to top, #051214f2, #04111221 95%);
+  }
+  .ridge-plot {
+    --terrain: 5.65rem;
   }
 }
-
-.ridge-caption {
-  display: inline-flex;
-  flex-wrap: wrap;
-  gap: 0.25rem 1rem;
-  font: 0.85rem / 1.6 var(--font-editorial-display);
+@media (width <= 680px) {
+  .ridge-controls {
+    display: block;
+    margin-block: 0.35rem 0.75rem;
+  }
+  .ridge-controls [role="group"] {
+    justify-content: space-between;
+  }
+  .ridge-readout {
+    justify-content: space-between;
+    gap: 0.5rem;
+    margin-top: 0.25rem;
+  }
+  .ridge-readout output {
+    font-size: 0.77rem;
+  }
+  .ridge-controls [data-year] {
+    font-size: 1.48rem;
+  }
+  .ridge-controls [data-year=""] {
+    font-size: 0.86rem;
+  }
+  .editorial-timeline-entry {
+    grid-template-columns: 4.75rem minmax(0, 1fr) auto;
+    gap: 0.55rem;
+  }
+  .editorial-timeline-entry strong {
+    font-size: 1.02rem;
+  }
+  .editorial-timeline-entry time {
+    font-size: 0.75rem;
+    padding-inline-start: 0;
+  }
+  .editorial-timeline-entry::before,
+  .editorial-timeline-entry small {
+    display: none;
+  }
+  .ridge-month {
+    font-size: 0.7rem;
+  }
+  .ridge-month:first-of-type b {
+    left: 0;
+    translate: 0 calc(-100% - 13px);
+  }
+  .ridge-month:last-of-type b {
+    left: auto;
+    right: 0;
+    translate: 0 calc(-100% - 13px);
+  }
+  .ridge-key {
+    font-size: 0.74rem;
+  }
 }
-.ridge-plot g path,
-.ridge-plot defs path {
-  fill: none;
+@media (width < 480px) {
+  .ridge-print {
+    min-height: 12rem;
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-rows: auto 1fr;
+    gap: 0.5rem;
+    padding: 1.25rem;
+  }
+  .ridge-year {
+    font-size: 3.4rem;
+  }
+  .ridge-legend strong {
+    font-size: 1.08rem;
+  }
 }
-
-.editorial-timeline-entry time {
-  flex-shrink: 0;
-  white-space: nowrap;
-  min-width: 5.3rem;
-}
-.editorial-timeline-entry > div {
-  min-width: 0;
+@media (prefers-reduced-motion: reduce) {
+  .ridge-controls [data-year]::after,
+  .editorial-timeline-entry > span {
+    transition: none;
+  }
 }

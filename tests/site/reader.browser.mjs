@@ -33,7 +33,7 @@ try {
       await page.evaluate(() => document.fonts.ready);
       const cover = page.locator('.cover-hero');
       const initialHeight = (await cover.boundingBox()).height;
-      const next = page.locator('[data-step="1"]');
+      const next = page.locator('.plate-dial [data-step="1"]');
       const plateCredit = page.locator('.plate-source:visible');
       for (const id of ['sculpted-sea-of-dunes', 'glacier-night-sky', 'matterhorn-alpenglow-clouds']) {
         await next.tap();
@@ -159,7 +159,7 @@ try {
     await expect(page.locator('.paginator a button')).toHaveCount(0);
     if (width === 1440) {
       await page.evaluate(() => window.scrollTo({ top: 0, behavior: 'instant' }));
-      const next = page.locator('[data-step="1"]');
+      const next = page.locator('.plate-dial [data-step="1"]');
       const source = page.locator('.plate-source:visible');
       await expect(page.locator('#banner-box img')).toHaveCount(1);
       await expect(source).toContainText('Sam Ferrara');

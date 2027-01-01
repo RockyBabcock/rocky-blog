@@ -170,6 +170,7 @@ pnpm audit:content
 | --- | --- |
 | `cover` | `pnpm test:cover:browser`，另设环境变量 `COVER_BROWSER=firefox` 复测 Firefox，需要安装相应的 Playwright 浏览器。 |
 | `reader` | `node tests/site/reader.browser.mjs`，读取生产构建 |
+| 时间线 | `node tests/site/writing-ridge.browser.mjs`，另设 `RIDGE_BROWSER=firefox`。跨年按月复算字数、篇数、峰点，核对近期与全年、键盘和触控、返回、照片失败、减弱动效与无脚本。 |
 | 章节与首页 | `node tests/site/chapters.browser.mjs`，可加 `CHAPTERS_BROWSER=firefox`。核对项目链接、首尾目录、定位分界线、专注、相同片段的回望和后退。 |
 | 打断与降级 | `node tests/site/interruptions.browser.mjs`，覆盖封面挂起与失败、连续前进后退中途切换减弱动效、滚动恢复与无脚本。 |
 | `reading-tools` | `pnpm test:reading-tools:browser`，另用 `READING_TOOLS_BROWSER=firefox pnpm test:reading-tools:browser` 复查 Firefox。 |
@@ -190,7 +191,7 @@ pnpm audit:content
 
 ### 2026-12-31　时间线精修与内容补编
 
-进行中。起点 `9419d3c`，该版 CI 与生产部署均通过。依维护者本次指示，优先重开 02.4-A 的写作时间线。沿用原第二轮 21 项和 01–04 交付顺序，保留其他四栏、首尾目录、周刊与双侧抽屉。沿用[前两批补记约定](#archive-notes)，此次明确委托只覆盖下列三稿，常规写作分工不变。
+进行中 · 待核验。起点 `9419d3c`，该版 CI 与生产部署均通过。依维护者本次指示，优先重开 02.4-A 的写作时间线。沿用原第二轮 21 项和 01–04 交付顺序，保留其他四栏、首尾目录、周刊与双侧抽屉。沿用[前两批补记约定](#archive-notes)，此次明确委托只覆盖下列三稿，常规写作分工不变。
 
 | 顺序 | 观察与方案 | 验收 |
 | --- | --- | --- |
@@ -200,6 +201,31 @@ pnpm audit:content
 | 04 文档与复核 | 记录 `writing-ridge.css`、图表数据与历史状态边界，补充归档日与发布日期的验收说明。 | 保留 1440 浅色、390 深色的近期与 2024 年 3 月对照。执行共同验收和时间线、阅读、索引专项，核对正式站、CI 和部署。 |
 
 改前复现　从首页第 05 栏选择 2024，再点 03。初态图注为全年统计，近期列表只列七篇，月选后左边年标下仍显示全年总数。手机日期列和竖线占据约三分之一栏宽。对照 [D3 的山脊图示例](https://observablehq.com/@d3/ridgeline-plot)，保留单年一条数据线和共同基线，内侧刻线只表示纹理，严禁伪造其它序列。
+
+**试排复核**　1440 宽的第一版被全局 `figure` 的 `fit-content` 收窄，绝对定位的年标逐字换行。390 宽的峰值也在千位分隔符处折行。给照片单独设定栏宽，数值保持单行，最窄屏把年标和标题上下排。专项测试在同一帧读取摄影、年标和标题边界，另测峰值文字的行高。
+
+**01　年度摄影**　[计划先行](https://github.com/RockyBabcock/rocky-blog/commit/8a1ca77e3b8fd0f8995c3e974a04a2b99901afe1)。保留纸色、松绿与铜色。照片取自现有图库并链接原始署名。1440 宽的摄影占左侧约 408 px，截图时能同时看到年标、字数和七篇近期稿。390 宽把照片移到上面。初稿中「明年还能打开吗？」只剩「吗？」在下一行。采用 `ArticleTitleText` 和均衡换行，标题改为在逗号处换行，正文标题原样保留。
+
+| 对照 | 1440 × 900 浅色 | 390 × 844 深色 |
+| --- | --- | --- |
+| 近期 | [改前](./assets/showcase/round-02-ridge-1440-recent-before.jpg) · [改后](./assets/showcase/round-02-ridge-1440-recent-after.jpg) | [改前](./assets/showcase/round-02-ridge-390-recent-before.jpg) · [改后](./assets/showcase/round-02-ridge-390-recent-after.jpg) |
+| 2024 年 3 月 | [改前](./assets/showcase/round-02-ridge-1440-march-before.jpg) · [改后](./assets/showcase/round-02-ridge-1440-march-after.jpg) | [改前](./assets/showcase/round-02-ridge-390-march-before.jpg) · [改后](./assets/showcase/round-02-ridge-390-march-after.jpg) |
+
+**02　月份与选文**　右侧先读山形，再读下面的日期和标题。全站 36 个月共用一个纵轴，2026 年 7 月的 6,023 字落在最高处。选择 2024 年 3 月后只列两篇，共 2,038 字。悬停和键盘预览只联动标记与读数，点击才改变筛选。再次点同月或按 Esc 返回全年。日期之间保留没有文章的月份，前后月按钮跳过它们。窄屏十二格不足 44 px 宽，另提供 44 × 44 的前后月按钮。脚本关闭时保留照片、近期文章和归档链接。慢图保留原照片和对应署名，新图解码后一起换。失败时保留文字链接，撤下失效照片和署名。
+
+**03　补稿与复现**　[引文核对](../src/content/blog/note/source-span.md)给同一段话换两个问题，手写测试样例，不把它当作在线模型测试。[凌晨一点半](../src/content/blog/note/second-one-thirty.md)用四条模拟借阅记录区分钟面和时刻，再用同一时间归还的第五条验分页。[空月份](../src/content/blog/note/front-end/empty-months.md)给出可独立打开的 SVG。直接从成稿提取并执行两段 Python，核对错误行号、旧版本和回拨前后差值。SQLite 用 C 作游标返回 E、D。解析 SVG 得到三个圆心 (50,10)、(150,90)、(250,50)。三篇通过 Markdown 检查，浏览器搜索 Structured、ZoneInfo 和 SVG 均能找到对应稿件。
+
+| 归档年 | 总篇数 | 中文界面估算字数 | 这次归入的月份 |
+| --- | ---: | ---: | --- |
+| 2024 | 10 | 8,635 | 08 引文核对 |
+| 2025 | 12 | 11,288 | 11 凌晨一点半 |
+| 2026 | 10 | 16,634 | 12 空月份 |
+
+**04　内容与维护**　归档共 32 篇，含周刊。精选和分页在四种界面下各 29 篇，无重复。构建与 Pagefind 由 249 页增至 265 页，逐路径相减为三篇正文和「工程实践」标签页各四种界面。英文、日文、法文界面回退中文原文，未生成译稿。四语首页、归档和三篇文章合计 20 个页面检查归档日期、每个入口的唯一性和 `datePublished`。`pnpm audit:links` 检查 43,635 处内部引用，缺失 0。同步[首页组件](./overview/05-ui-components.md)、[返回状态](./overview/06-state-management.md)和[上传清单](./muse/UPLOAD-CHECKLIST.md)。
+
+**本地验收**　`pnpm lint` 仅两条原有提示，`pnpm knip:strict` 通过，`pnpm check` 报 446 个文件、零错误和警告、两条既有提示。标准 `pnpm test` 在本地遇到 `tsx` 监听管道的 `EPERM`，用 `node --import tsx --test` 执行相同测试文件，256 项全过，另跑 `pnpm test:motion`。`pnpm build`、链接与内容审计、站内发现、索引和五档阅读测试通过。阅读测试将两个首页换图按钮定位限定在 `.plate-dial`，避免与时间线共用的箭头混淆。
+
+**交互核验**　Chromium 和 Firefox 各测 320 法文、390 中文深色、768 日文、993 英文深色、1280 × 720 和 1440 中文。六档逐月从文章重新算篇数、字数和高度，检查跳空月、选中提示、方向键、首尾、Esc 和布局。390、1440 从 3 月第二篇返回仍是原月和原稿。1280 挂起前一张照片，再切下一篇，迟到的错误不撤下新照片。当前照片请求失败时链接仍可用。另验无脚本入口。Firefox 远距离滚动后用视口坐标相减可能得到 43.99997 px，改读控件实际计算尺寸，保留 44 px 下限。均为浏览器模拟，未覆盖真机 iOS Safari。
 
 <a id="r02-contents"></a>
 

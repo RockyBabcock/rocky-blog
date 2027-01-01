@@ -1,12 +1,13 @@
 ---
+import ArticleTitleText from '@components/common/ArticleTitleText.astro';
 import EditorialKicker from '@components/common/EditorialKicker.astro';
-import { Routes } from '@constants/router';
+import IndexStepper from '@components/common/IndexStepper.astro';
 import { siteTimezone } from '@lib/config/site';
-import { getPostLastCategory, getPostReadingTime, getPostSlug, translateCategoryName } from '@lib/content';
+import { getPostReadingTime } from '@lib/content';
 import { bucketPostsByMonth, groupPostsByYear } from '@lib/content/index-groups';
+import { readingPlate } from '@lib/content/reading-plate';
 import { formatLocalizedMonthDay, formatLocalizedMonthYear } from '@lib/date';
 import { buildTimelinePreview, outputRidge } from '@lib/editorial';
-import { routeBuilder } from '@lib/route';
 import { Icon } from 'astro-icon/components';
 import type { BlogPost } from 'types/blog';
 import { localizedPath, t } from '@/i18n';
@@ -30,8 +31,13 @@ const totals = months.map((bucket) => ({
   words: bucket.posts.reduce((sum, post) => sum + getPostReadingTime(post).words, 0),
 }));
 const peak = Math.max(1, ...totals.map((bucket) => bucket.words));
+const plates = new Map(await Promise.all(posts.map(async (post) => [post, await readingPlate(post, locale)] as const)));
+const opening = timelinePreview[0]?.posts[0];
+const lead = opening && plates.get(opening);
+const number = (n: number) => String(n).padStart(2, '0');
+const tally = (n: number) => t(locale, n === 1 ? 'home.singlePost' : 'post.yearPosts', { count: n });
 const summary = (title: string, count: number, words: number) =>
-  `${title} · ${t(locale, 'post.yearPosts', { count })} · ${t(locale, 'post.wordCount', { count: words })}`;
+  `${title} · ${tally(count)} · ${t(locale, 'post.wordCount', { count: words.toLocaleString(locale) })}`;
 const years = yearGroups.map(({ year, posts }) => {
   const counts = Array<number>(12).fill(0);
   const words = Array<number>(12).fill(0);
@@ -44,6 +50,7 @@ const years = yearGroups.map(({ year, posts }) => {
     year,
     counts,
     words,
+    summit: words.indexOf(Math.max(...words)),
     ...outputRidge(words, peak),
     summary: summary(
       String(year),
@@ -56,8 +63,8 @@ const archivesHref = localizedPath('/archives', locale);
 ---
 
 {
-  timelinePreview.length > 0 && (
-    <section aria-labelledby="home-timeline-heading" class="flex flex-col gap-4" data-home-timeline>
+  opening && lead && (
+    <section aria-labelledby="home-timeline-heading" class="writing-almanac" data-home-timeline>
       <div class="editorial-section-head">
         <div class="editorial-section-title-group">
           <EditorialKicker label="ARCHIVE" number={sectionNumber} variant="numbered" />
@@ -73,178 +80,126 @@ const archivesHref = localizedPath('/archives', locale);
         </a>
       </div>
 
-      <div class="writing-ridge" hidden>
-        <div class="ridge-controls">
-          <div role="group" aria-label={t(locale,'home.byMonth')}>
-            <button type="button" data-year="" aria-pressed="true">{t(locale,'home.recentWriting')}</button>
-            {years.map(group => (
-              <button type="button" data-year={group.year} aria-pressed="false">{group.year}</button>
-            ))}
-          </div>
-          <div class="ridge-caption"><span>{t(locale,'home.monthlyOutput')}</span><output>{years[0].summary}</output></div>
+      <div class="ridge-controls" hidden>
+        <div role="group" aria-label={t(locale,'home.byYear')}>
+          <button type="button" data-year="" aria-pressed="true">{t(locale,'home.recentWriting')}</button>
+          {years.map(group => (
+            <button type="button" data-year={group.year} aria-pressed="false">{group.year}</button>
+          ))}
         </div>
-        {years.map((group,index) => (
-          <div class="ridge-plot" data-plot={group.year} data-summary={group.summary} hidden={index!==0}
-            role="group" aria-label={group.year+' · '+t(locale,'home.monthlyOutput')}>
-            <svg viewBox="0 0 1200 100" preserveAspectRatio="none" aria-hidden="true">
-              <path d={group.path + ' L1200 90 L0 90Z'} fill="currentColor" opacity=".075" />
-              <g stroke="currentColor" fill="none" stroke-width=".9">
-                <path d={group.path} stroke-width="1.6" vector-effect="non-scaling-stroke"/>
-                {Array.from({length:9},(_,i) => (
-                  <use href={`#ridge-${group.year}`} transform={`translate(0 ${9*(i+1)}) scale(1 ${1-(i+1)*.1})`} opacity=".48"/>
-                ))}
-              </g>
-              <defs><path id={`ridge-${group.year}`} d={group.path} vector-effect="non-scaling-stroke"/></defs>
-            </svg>
-            {group.counts.map((count,i) => (
-              <button type="button" data-month={i+1} disabled={!count} aria-pressed="false"
-                data-caption={summary(formatLocalizedMonthYear(group.year,i+1,locale),count,group.words[i])}
-                aria-label={String(i+1).padStart(2,'0')+' · '+summary(formatLocalizedMonthYear(group.year,i+1,locale),count,group.words[i])}
-                style={`--summit: ${90-group.heights[i]}%`}>
-                <span>{String(i+1).padStart(2,'0')}</span>
-              </button>
+        <div class="ridge-readout">
+          <output aria-live="polite">{years[0].summary}</output>
+          <IndexStepper locale={locale} byMonth />
+        </div>
+      </div>
+
+      <div class="ridge-spread">
+        <figure class="ridge-plate">
+          <a class="ridge-print" href={lead.url}>
+            <span class="ridge-frame" data-photo-key={lead.slug}>
+              <img alt="" loading="lazy" decoding="async" width="800" height="600" src={lead.cover} />
+            </span>
+            <span class="ridge-year">{years[0].year}</span>
+            <span class="ridge-legend">
+              <span class="ridge-date">{formatLocalizedMonthDay(opening.data.date, locale)} · {lead.readingTime}</span>
+              <strong lang={lead.original}><ArticleTitleText title={lead.title} language={lead.original} /></strong>
+            </span>
+          </a>
+          <figcaption>
+            <span class="ridge-register" aria-hidden="true"></span>
+            <a class="ridge-credit" href={lead.source} hidden={!lead.source} target="_blank" rel="noopener noreferrer">
+              <Icon name="ri:camera-line" aria-hidden="true" /><span>{lead.photographer}</span> ↗
+            </a>
+          </figcaption>
+        </figure>
+        <div class="ridge-index">
+          <div class="writing-ridge" hidden>
+            <div class="ridge-key">
+              <span>{t(locale, 'home.monthlyOutput')}</span>
+              <span>{t(locale, 'home.chooseMonth')}</span>
+            </div>
+            {years.map((group,index) => (
+              <div class="ridge-plot" data-plot={group.year} data-summary={group.summary} hidden={index!==0}
+                role="group" aria-label={group.year+' · '+t(locale,'home.monthlyOutput')}>
+                <svg viewBox="0 0 1200 100" preserveAspectRatio="none" aria-hidden="true">
+                  <defs>
+                    <path id={`ridge-${group.year}`} d={group.path} vector-effect="non-scaling-stroke" />
+                    <pattern id={`engraving-${group.year}`} width="6" height="6" patternUnits="userSpaceOnUse">
+                      <path d="M0 6L6 0" stroke="currentColor" opacity=".38" vector-effect="non-scaling-stroke"/>
+                    </pattern>
+                  </defs>
+                  <path d={group.path + ' L1200 90 L0 90Z'} fill="currentColor" opacity=".09"/>
+                  <path d={group.path + ' L1200 90 L0 90Z'} fill={`url(#engraving-${group.year})`}/>
+                  <g stroke="currentColor" fill="none">
+                    <use href={`#ridge-${group.year}`} stroke-width="1.5"/>
+                    {Array.from({length:12},(_,i) => (
+                      <use href={`#ridge-${group.year}`} transform={`translate(0 ${90*(i+1)/13}) scale(1 ${1-(i+1)/13})`}
+                        stroke-width=".8" opacity=".63"/>
+                    ))}
+                  </g>
+                </svg>
+                {group.counts.map((count,i) => {
+                  const label = summary(formatLocalizedMonthYear(group.year,i+1,locale), count, group.words[i]);
+                  return (
+                    <button class="ridge-month" type="button" data-month={i+1} disabled={!count} aria-pressed="false"
+                      data-caption={label} data-total={tally(count)} aria-label={label} data-summit={group.summit===i && count ? '' : undefined}
+                      style={`--summit: ${90-group.heights[i]}%`}>
+                      <span class="ridge-point" aria-hidden="true"><b>{group.words[i].toLocaleString(locale)}</b></span>
+                      <span>{number(i+1)}</span>
+                    </button>
+                  );
+                })}
+              </div>
             ))}
           </div>
-        ))}
-      </div>
-      <div class="editorial-timeline-band editorial-grid-surface">
-        {yearGroups.map((group) => {
-          const initial = group.posts.filter(post => preview.has(post)).length;
-          return (
-          <div class="editorial-timeline-year-group" data-period={group.year} hidden={!initial}>
-            <div class="editorial-timeline-year-rail">
-              <a
-                href={`${archivesHref}#year-${group.year}`}
-                class="editorial-display text-foreground hover:text-primary text-3xl leading-none font-bold tracking-[-0.03em] transition-colors tabular-nums md:text-2xl"
-              >
-                {group.year}
-              </a>
-              <span class="text-muted-foreground font-mono text-[11px] tracking-[0.06em] tabular-nums">
-                {t(locale, 'post.yearPosts', { count: group.posts.length })}
-              </span>
-            </div>
 
-            <div class="editorial-timeline-list">
-              {group.posts.map((post) => {
-                const slug = getPostSlug(post);
-                const href = localizedPath(
-                  routeBuilder(Routes.Post, { slug, link: post.data.link, title: post.data.title }),
-                  locale,
-                );
-                const cat = getPostLastCategory(post);
-                const catLabel = cat.name ? translateCategoryName(cat.name, locale) : '';
-
-                return (
-                  <a href={href} data-month-post={monthByPost.get(post)} data-initial={preview.has(post) ? 'yes' : 'no'} hidden={!preview.has(post)} class="editorial-timeline-entry group">
-                    <div class="flex min-w-0 items-baseline gap-3.5">
-                      <time
-                        datetime={post.data.date.toISOString()}
-                        class="text-muted-foreground w-14 shrink-0 font-mono text-xs tabular-nums"
-                      >
-                        {formatLocalizedMonthDay(post.data.date, locale)}
-                      </time>
-                      <span class="text-foreground group-hover:text-primary truncate text-[0.9375rem] font-medium transition-colors md:text-sm">
-                        {post.data.title}
-                      </span>
-                    </div>
-                    {catLabel && (
-                      <span class="text-muted-foreground/85 shrink-0 font-mono text-[11px] tracking-[0.02em] md:hidden">
-                        {catLabel}
-                      </span>
+          <div class="editorial-timeline-band">
+            {yearGroups.map((group) => {
+              const initial = group.posts.filter(post => preview.has(post)).length;
+              return (
+                <div class="editorial-timeline-year-group" data-period={group.year} hidden={!initial}>
+                  <div class="editorial-timeline-year-rail">
+                    <a href={`${archivesHref}#year-${group.year}`} aria-label={t(locale, 'home.yearArchive', {year: group.year})}>
+                      {group.year}<span class="ridge-open" aria-hidden="true"> ↗</span>
+                    </a>
+                    <span data-recent={t(locale,'home.recentWriting')+' · '+tally(initial)}
+                      data-all={tally(group.posts.length)}>{t(locale,'home.recentWriting')} · {tally(initial)}</span>
+                  </div>
+                  <div class="editorial-timeline-list">
+                    {group.posts.map((post) => {
+                      const plate = plates.get(post);
+                      if (!plate) return null;
+                      return (
+                        <a href={plate.url} data-month-post={monthByPost.get(post)} data-initial={preview.has(post) ? 'yes' : 'no'}
+                          data-words={getPostReadingTime(post).words} data-cover={plate.cover} data-slug={plate.slug} data-credit={plate.photographer} data-source={plate.source}
+                          data-reading={plate.readingTime} class="editorial-timeline-entry" hidden={!preview.has(post)}>
+                          <time datetime={post.data.date.toISOString()}>{formatLocalizedMonthDay(post.data.date, locale)}</time>
+                          <strong lang={plate.original}><ArticleTitleText title={plate.title} language={plate.original} /></strong>
+                          <small>{plate.category}</small>
+                          <span aria-hidden="true">↗</span>
+                        </a>
+                      );
+                    })}
+                    {initial > 0 && initial < group.posts.length && (
+                      <a class="year-tail" href={`${archivesHref}#year-${group.year}`}>{t(locale,'home.yearArchive',{year:group.year})} →</a>
                     )}
-                  </a>
-                );
-              })}
-              {initial > 0 && initial < group.posts.length && (
-                <a class="year-tail" href={`${archivesHref}#year-${group.year}`}>{t(locale,'home.yearArchive',{year:group.year})} →</a>
-              )}
-            </div>
+                  </div>
+                </div>
+              );
+            })}
           </div>
-          );
-        })}
+        </div>
       </div>
     </section>
   )
 }
 
 <script>
-  import { journalMotion } from '@lib/journal-motion';
+  import { onIndexReady } from '@lib/index-preview';
+  import { bindRidge } from './writing-ridge';
 
-  document.addEventListener('astro:page-load', () => {
-    const chart = document.querySelector<HTMLElement>('.writing-ridge');
-    if (!chart?.hidden) return;
-    const filters = [...chart.querySelectorAll<HTMLButtonElement>('[data-year]')];
-    const plots = [...chart.querySelectorAll<HTMLElement>('[data-plot]')];
-    const output = chart.querySelector('output')!;
-    const groups = [...document.querySelectorAll<HTMLElement>('[data-period]')];
-    const motion = journalMotion();
-    let year = '';
-    let month = '';
-    let label = output.textContent;
-    function choose(nextYear: string, nextMonth = '', remember = true) {
-      const newPlot = plots.find(plot=>plot.dataset.plot === nextYear) ?? plots[0];
-      const changed = newPlot.hidden;
-      year = nextYear;
-      month = nextMonth;
-      label = newPlot.dataset.summary!;
-      for (const plot of plots) {
-        plot.hidden = plot !== newPlot;
-        for (const button of plot.querySelectorAll<HTMLButtonElement>('[data-month]')) {
-          const selected = plot === newPlot && button.dataset.month === month;
-          if (selected) label = button.dataset.caption!;
-          button.setAttribute('aria-pressed',String(selected));
-        }
-      }
-      output.textContent = label;
-      for (const filter of filters) filter.setAttribute('aria-pressed',String(filter.dataset.year === year));
-      for (const group of groups) {
-        const items = group.querySelectorAll<HTMLElement>('[data-month-post]');
-        let visible = 0;
-        for (const item of items) {
-          item.hidden = year ? group.dataset.period !== year || (!!month && item.dataset.monthPost !== month) : item.dataset.initial !== 'yes';
-          if (!item.hidden) visible++;
-        }
-        group.hidden = !visible;
-        const tail = group.querySelector<HTMLElement>('.year-tail');
-        if (tail) tail.hidden = !!year;
-      }
-      if (!remember) return;
-      history.replaceState({ ...history.state, writingPeriod: { year, month } }, '');
-      motion(full => {
-        const effects: Animation[] = [];
-        if (full && changed) effects.push(newPlot.querySelector('svg')!.animate(
-          {clipPath:['inset(0 100% 0 0)','inset(0 0 0 0)']},{duration:550,easing:'cubic-bezier(.2,.7,.1,1)'}));
-        for (const group of groups) if (!group.hidden) effects.push(group.animate(
-          {opacity:[.35,1],transform:[full ? 'translateY(8px)' : 'none','none']},{duration:270}));
-        return effects;
-      });
-    }
-    for (const filter of filters) filter.addEventListener('click',()=>choose(filter.dataset.year!));
-    for (const plot of plots) {
-      const buttons = [...plot.querySelectorAll<HTMLButtonElement>('button:enabled')];
-      buttons.forEach((button,index) => {
-        const show = () => {output.textContent=button.dataset.caption!;};
-        const reset = () => {output.textContent=label;};
-        button.addEventListener('pointerenter',show);
-        button.addEventListener('pointerleave',reset);
-        button.addEventListener('focus',show);
-        button.addEventListener('blur',reset);
-        button.addEventListener('click',()=>choose(plot.dataset.plot!,button.dataset.month === month ? '' : button.dataset.month));
-        button.addEventListener('keydown',event=>{
-          if (event.key !== 'ArrowLeft' && event.key !== 'ArrowRight') return;
-          event.preventDefault();
-          const step = event.key === 'ArrowLeft' ? -1 : 1;
-          buttons[(index+step+buttons.length)%buttons.length].focus({preventScroll:true});
-        });
-      });
-    }
-    const saved = history.state?.writingPeriod;
-    const previous = plots.find(plot => plot.dataset.plot === saved?.year);
-    if (previous) {
-      const validMonth = [...previous.querySelectorAll<HTMLButtonElement>('button:enabled')]
-        .some(button => button.dataset.month === saved.month);
-      choose(saved.year, validMonth ? saved.month : '', false);
-    }
-    chart.hidden = false;
+  onIndexReady(() => {
+    const root = document.querySelector<HTMLElement>('[data-home-timeline]');
+    if (root) bindRidge(root);
   });
 </script>

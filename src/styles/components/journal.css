@@ -261,12 +261,6 @@ body:has(.journal-home) {
   border-top: var(--rule);
   padding-top: 1.25rem;
 }
-.year-tail {
-  border-top: 1px dashed var(--copper);
-  padding: 0.9rem 0;
-  font-size: 0.9rem;
-  color: var(--copper);
-}
 .journal-edition {
   font: 0.62rem var(--font-editorial-mono);
   letter-spacing: 0.14em;
@@ -325,16 +319,7 @@ body:has(.journal-home) {
   .header-content .mobile-wordmark .logo-text {
     display: none;
   }
-  .journal-pages .editorial-timeline-entry {
-    padding-inline: 0.35rem;
-  }
-  .journal-pages .editorial-timeline-entry time {
-    width: 4.5rem;
-  }
-  .journal-pages .editorial-timeline-entry .truncate {
-    white-space: normal;
-    overflow-wrap: anywhere;
-  }
+
   .journal-pages .compact-post-row > span {
     width: 1.4rem;
   }

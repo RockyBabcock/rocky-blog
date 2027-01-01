@@ -31,6 +31,10 @@
 
 `config/site.yaml` 为顶栏、作者抽屉和命令面板提供相同的项目链接。WorldSignal 指向 `https://worldsignal.report/`，切换语言不改写域名。缺少地址的 Homepage 在导航中保留不可用状态，命令面板仅列出有效链接。
 
+[写作时间线](../ROUND-02.md#r02-ridge)的 `EditorialTimeline.astro` 从 `getArchivePosts` 的日期副本生成每月篇数和字数。`buildTimelinePreview` 决定近期可见行，`bucketPostsByMonth` 遵循站点时区。每年保留十二个等宽位置，缺稿月取零。所有年份共享最高月为分母，`outputRidge` 把数值投到 80 个纵向单位。圆点和曲线端点共用高度数组。内层细线复用同一路径，只是纹理。顶部报全年或预览月，列表横线上只报实际列出的篇数。
+
+`writing-ridge.css` 把一张本地摄影和目录平排，窄屏改成横幅。照片和文章链接、标题、阅读时长及署名复用 `readingPlate`，年标取该行的归档年。保留 `figure` 栏宽覆盖和数值不折行规则。`ArticleTitleText` 保持短词与包名完整。原生链接、起始封面和近期列表随 HTML 输出，脚本就绪才展示筛选器。无照片时只留深底和可读文字。年月选择和返回规则见[状态管理](./06-state-management.md#目录返回位置)。
+
 首页末尾的 `JournalContents.astro` 与抽屉和页边目录使用相同的栏目锚点。`index.astro` 按实际栏目顺序传入编号和统计量。精选取显示篇数，最新取分页文章总数，周刊统计已启用系列的文章，主题按标签去重，时间线和总字数覆盖归档。各栏可能收录同一篇文章，不能把行数相加当作总篇数。`journalSignatures` 供栏目题签和尾目录共用，静态链接支持无脚本返回，焦点和悬停通过 CSS 对应到日照弧线。
 
 `EditorsNote.astro` 用两张相纸连接随笔与技术文章，复用 `readingPlate` 的缩略图、预计时长、语言与路由。`LeadChapters.astro` 经 `PostList` 的具名插槽进入头条。它对至少五章的公开文章选取首章、中间章与末章，直接链接到构建时的标题锚点。两处均无需新增客户端脚本。
