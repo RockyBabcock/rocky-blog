@@ -1,6 +1,6 @@
 # Rocky Blog — 项目需求、状态与 Agent 交接
 
-> **最后核对日期：** 2026-12-31（Pacific）<br>
+> **最后核对日期：** 2027-01-02（Pacific）<br>
  > **原始代码 / 图库基线（2026-12-08）：** `main`，`7dafc677402bd1bacee50b95ae2f5ee040c6cfaf`<br>
  > **设计参考与 Agent 规范基线：** `main`，本轮同步更新<br>
  > **第二轮优化**　[执行总表](./ROUND-02.md) · [任务顺序](./ROUND-02.md#queue) · [交接步骤](./ROUND-02.md#run)<br>
@@ -122,6 +122,13 @@ Rocky Blog 是一个由外部 MuseAI 提供文章内容、以阅读和发现为�
 实现细节必须以当前源代码为准，入口索引见 [架构总览](./overview/00-overview.md)。
 
 ## 4. 已确认的验证状态
+
+### 02.4-B 作者目录与阅读抽屉 · 2027-01-02
+
+[实现 `6ae6f22`](https://github.com/RockyBabcock/rocky-blog/commit/6ae6f229c9d11d7b88e49aa52b8515b8edcf3886) 的 [CI 53124485986](https://github.com/RockyBabcock/rocky-blog/actions/runs/53124485986) 通过，含标准 `pnpm test`、构建及链接审计。[生产部署](https://vercel.com/rockybabcocks-projects/rocky-blog/TjrZZ5MhVepEog2BssazfFFJCXWt) 为 READY，提交一致，绑定 `imrocky.cv` 和 `www.imrocky.cv`。
+
+- 左栏的山峰横幅保留作者页与 GitHub 两个入口，栏目图记与首页一致。右栏日轮按本地阅读进度定位，优先续读，初访跳转至精选。书架、历史、折角保留原有存储边界。
+- 265 页共 44,165 条站内引用，缺失 0。正式站四语首页、归档、文章及 About 共 16 页均有新版标记。Chromium、Firefox 各测六档宽度，另测 992 / 993 断点。实体 iOS Safari 尚未验证。[双栏改前改后对照与验收](./ROUND-02.md#r02-margins)。
 
 ### 02.4-A 写作时间线与三篇中文补稿 · 2026-12-31
 

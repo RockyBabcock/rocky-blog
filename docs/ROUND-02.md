@@ -1,9 +1,9 @@
 # Rocky Blog · 第二轮优化执行总表
 
-> 2027-01-01（洛杉矶）更新 · [imrocky.cv](https://imrocky.cv/) · 目标分支 `main`<br>
-> **已完成**　[02.1 首页封面与选文](#r02-1)（含[视觉精修](#cover-refinement)和[换图修复](#cover-review)） · [02.2-A 文章扉页](#r02-2) · [02.2-B 长文与短文排版](#r02-type) · [02.2-C 阅读工具](#r02-tools) · [02.3 滚动与返回](#r02-3) · [02.4-A 首页导览](#r02-contents)<br>
+> 2027-01-02（洛杉矶）更新 · [imrocky.cv](https://imrocky.cv/) · 目标分支 `main`<br>
+> **已完成**　[02.1 首页封面与选文](#r02-1)（含[视觉精修](#cover-refinement)和[换图修复](#cover-review)） · [02.2-A 文章扉页](#r02-2) · [02.2-B 长文与短文排版](#r02-type) · [02.2-C 阅读工具](#r02-tools) · [02.3 滚动与返回](#r02-3) · [02.4-A 首页导览](#r02-contents) · [02.4-B 双侧栏](#r02-margins)<br>
 > **已完成插入项**　[内容补编 01](#archive-notes) · [内容补编 02](#archive-notes-02) · [时间线补编](#r02-ridge) · 共十五篇中文稿<br>
-> **进行中**　[02.4-B 左右侧栏精修 · 01–04](#r02-margins)<br>
+> **进行中**　无 · [双侧栏 01–04 已核验](#r02-margins)<br>
 > **下一项**　[02.4-C About 信息层级](#r02-4) · **阻塞**　无
 
 [任务顺序](#queue) · [每次怎么做](#run) · [共同验收](#check) · [执行记录](#history)
@@ -101,7 +101,7 @@
 ## 02.4　首页下半部、双侧抽屉与 About
 
 - [x] **02.4-A　重排栏目节奏。** [时间线精修](#r02-ridge)。卷首语突出两篇选文的关系，周刊突出期号和目录，探索按主题选图，时间线按年、月与实际字数组织。首尾栏目可用目录往返，所有五栏及原有直达链接保留。
-- [ ] **02.4-B　校准左右抽屉。** [执行记录](#r02-margins)。左边定位作者与栏目，右边续读和收藏。检查 768、993、1280 像素附近的开合和工具栏避让。两侧互斥，底层不误触，关闭后焦点和滚动位置恢复。
+- [x] **02.4-B　校准左右抽屉。** [执行记录](#r02-margins)。左边定位作者与栏目，右边续读和收藏。检查 768、993、1280 像素附近的开合和工具栏避让。两侧互斥，底层不误触，关闭后焦点和滚动位置恢复。
 - [ ] **02.4-C　重做 About 的信息层级。** 用现有作者简介、GitHub、文章索引、语言和项目署名组织作者页，呼应首页 RB 字标。四语页从作者介绍均可到达归档、标签和阅读架。保留上游署名，不编造履历或联系方式。
 
 入口　`src/pages/index.astro`、`src/components/home/`、`PageMargins.astro`、`MobileDrawer.astro`、`src/pages/about.astro`。<br>
@@ -192,7 +192,7 @@ pnpm audit:content
 
 ### 2027-01-01　02.4-B　作者目录与阅读抽屉
 
-进行中 · 待核验。起点 `da5dc1f`，[先行计划 `7f2b8dc`](https://github.com/RockyBabcock/rocky-blog/commit/7f2b8dc2a3111c2414a6d44a6f95e0f93dff9b84)。核对远端、[基线 CI](https://github.com/RockyBabcock/rocky-blog/actions/runs/53074625635)、生产首页与文章页。四项均属于 02.4-B，沿用第二轮的 21 项队列，不另起轮次。保留宽版正文、五栏、侧栏入口、文章页目录与系列、语言、搜索、命令、项目、折角、本地记录和完整书架。
+已完成。起点 `da5dc1f`，[先行计划 `7f2b8dc`](https://github.com/RockyBabcock/rocky-blog/commit/7f2b8dc2a3111c2414a6d44a6f95e0f93dff9b84)。核对远端、[基线 CI](https://github.com/RockyBabcock/rocky-blog/actions/runs/53074625635)、生产首页与文章页。四项均属于 02.4-B，沿用第二轮的 21 项队列，不另起轮次。保留宽版正文、五栏、侧栏入口、文章页目录与系列、语言、搜索、命令、项目、折角、本地记录和完整书架。
 
 | 顺序 | 实际观察与设计 | 实现入口与验收 |
 | --- | --- | --- |
@@ -219,6 +219,10 @@ pnpm audit:content
 **本地核验**　Chromium 与 Firefox 的双栏专项覆盖 320、390、768、993、1280 × 720、1440 和四语，另测 992 → 993、关闭脚本、减弱动效、文章目录和初访入口。模拟历史按 100%、42%、68%、100% 排序，首选 42%，删除后切至 68%，两篇未完记录都删除后回到最近的完整文章。Chromium 390 另测滑动途中系统取消，面板回位，随后点击有效。`reader`、`prints`、`continuity`、`folds`、`opening` 通过。`frontispiece` 并行运行时有一次 React #424，五组视口单独复跑全部通过，保留快速返回时的复查项。未验证实体 iOS Safari。
 
 `pnpm lint` 有两条原有提示，`knip:strict` 通过，`check` 零错误、两条原有弃用提示。标准 `pnpm test` 在这里的 `tsx` 管道创建阶段遇到 `listen EPERM`，同一批文件通过 `node --import tsx --test` 执行，256 项通过。构建 265 页，`audit:links` 核对 44,165 条引用，缺失 0。`audit:content` 四语各 29 篇，另有 3 期周刊。首页、归档、About 与 `/post/empty-months/` 的四语静态输出均有新入口。
+
+**2027-01-02　发布复核**　[实现 `6ae6f22`](https://github.com/RockyBabcock/rocky-blog/commit/6ae6f229c9d11d7b88e49aa52b8515b8edcf3886) 的 [CI 53124485986](https://github.com/RockyBabcock/rocky-blog/actions/runs/53124485986) 通过，含标准 `pnpm test`、构建及链接审计。[生产部署](https://vercel.com/rockybabcocks-projects/rocky-blog/TjrZZ5MhVepEog2BssazfFFJCXWt) 为 READY，提交一致，绑定 `imrocky.cv` 和 `www.imrocky.cv`。
+
+正式站逐一核对中文、英文、日文、法文的[首页](https://imrocky.cv/)、[归档](https://imrocky.cv/archives/)、[文章](https://imrocky.cv/post/empty-months/)和 [About](https://imrocky.cv/about/)，16 页都包含新面板、对应语言的书架与折角链接、选文入口及 WorldSignal。Chromium 使用正式站返回的 HTML 和静态资源，在 390、1440 宽复测目录跳转、语言、焦点、清空与删除、续读和无脚本书架链接。两组均通过，未捕获脚本异常为 0。最终构建复跑 `frontispiece` 也通过，累计两次单独复跑均未再出现 #424。下一项为 [02.4-C About 信息层级](#r02-4)。
 
 <a id="r02-ridge"></a>
 
